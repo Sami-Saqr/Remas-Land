@@ -4,9 +4,14 @@ abstract final class AppConstants {
   static const String routeSplash = '/splash';
   static const String routeLogin = '/login';
   static const String routeRegister = '/register';
+  static const String routeForgotPassword = '/forgot-password';
+  static const String routeVerifyOtp = '/verify-otp';
+  static const String routeResetPassword = '/reset-password';
   static const String routeHome = '/home';
+  static const String routeCategories = '/categories';
   static const String routeSearch = '/search';
   static const String routeCart = '/cart';
+  static const String routeChatbot = '/chatbot';
   static const String routePay = '/pay';
   static const String routeMore = '/more';
   static const String routeCategory = '/category/:slug';
@@ -20,6 +25,7 @@ abstract final class AppConstants {
   static const String routeSettings = '/account/settings';
   static const String routeHelp = '/account/help';
   static const String routeChat = '/account/chat';
+  static const String routeProfile = '/account/profile';
 
   static String categoryPath(String slug) => '/category/$slug';
   static String productPath(String id) => '/product/$id';
@@ -31,7 +37,7 @@ abstract final class AppConstants {
 
   // Local database
   static const String databaseFileName = 'remas_land.sqlite';
-  static const int currentSeedVersion = 1;
+  static const int currentSeedVersion = 2;
 
   // Demo flags
   // TODO(M9): Set seedDemoCart to false before release and clear seeded cart items.

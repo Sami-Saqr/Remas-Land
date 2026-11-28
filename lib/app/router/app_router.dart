@@ -1,17 +1,33 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import 'package:remas_land/app/theme/app_theme.dart';
 import 'package:remas_land/core/constants/app_constants.dart';
+import 'package:remas_land/core/constants/app_strings.dart';
 import 'package:remas_land/core/widgets/widgets.dart';
+import 'package:remas_land/features/account/presentation/addresses_screen.dart';
+import 'package:remas_land/features/account/presentation/chatbot_screen.dart';
+import 'package:remas_land/features/account/presentation/favorites_screen.dart';
+import 'package:remas_land/features/account/presentation/help_screen.dart';
+import 'package:remas_land/features/account/presentation/more_screen.dart';
+import 'package:remas_land/features/account/presentation/orders_screen.dart';
 import 'package:remas_land/features/account/presentation/profile_screen.dart';
+import 'package:remas_land/features/account/presentation/promos_screen.dart';
+import 'package:remas_land/features/account/presentation/rewards_screen.dart';
+import 'package:remas_land/features/account/presentation/settings_screen.dart';
+import 'package:remas_land/features/auth/presentation/forgot_password_screen.dart';
 import 'package:remas_land/features/auth/presentation/login_screen.dart';
+import 'package:remas_land/features/auth/presentation/otp_verification_screen.dart';
 import 'package:remas_land/features/auth/presentation/register_screen.dart';
+import 'package:remas_land/features/auth/presentation/reset_password_screen.dart';
 import 'package:remas_land/features/auth/presentation/splash_screen.dart';
 import 'package:remas_land/features/cart/presentation/cart_provider.dart';
 import 'package:remas_land/features/cart/presentation/cart_screen.dart';
+import 'package:remas_land/features/cart/presentation/checkout_screen.dart';
+import 'package:remas_land/features/catalog/presentation/categories_screen.dart';
 import 'package:remas_land/features/catalog/presentation/category_products_screen.dart';
+import 'package:remas_land/features/catalog/presentation/product_detail_screen.dart';
 import 'package:remas_land/features/home/presentation/home_screen.dart';
 import 'package:remas_land/features/search/presentation/search_screen.dart';
 
@@ -19,7 +35,7 @@ final GlobalKey<NavigatorState> _rootNavigatorKey = GlobalKey<NavigatorState>(
   debugLabel: 'root',
 );
 
-/// Line-count badge (distinct SKUs) so it matches Figma badge and "My Cart (N items)".
+/// Line-count badge (distinct SKUs) so it matches badge and "My Cart (N items)".
 final cartLineCountProvider = Provider<int>((ref) {
   return ref.watch(cartSummaryProvider).value?.distinctItemCount ?? 0;
 });
@@ -29,7 +45,7 @@ final cartBadgeCountProvider = Provider<int>((ref) {
   return ref.watch(cartLineCountProvider);
 });
 
-/// Declarative GoRouter configuration with a 5-tab StatefulShellRoute.
+/// Declarative GoRouter configuration with 5-tab shell (Home, Category, Cart, Chatbot, Profile).
 final appRouterProvider = Provider<GoRouter>((ref) {
   return GoRouter(
     navigatorKey: _rootNavigatorKey,
@@ -87,11 +103,26 @@ final appRouterProvider = Provider<GoRouter>((ref) {
           },
         ),
       ),
+      GoRoute(
+        path: AppConstants.routeForgotPassword,
+        builder: (context, state) => const ForgotPasswordScreen(),
+      ),
+      GoRoute(
+        path: AppConstants.routeVerifyOtp,
+        builder: (context, state) => OtpVerificationScreen(
+          args: state.extra as OtpVerificationArgs?,
+        ),
+      ),
+      GoRoute(
+        path: AppConstants.routeResetPassword,
+        builder: (context, state) => const ResetPasswordScreen(),
+      ),
       StatefulShellRoute.indexedStack(
         builder: (context, state, navigationShell) {
           return _AppShellScaffold(navigationShell: navigationShell);
         },
         branches: [
+          // 0: Home
           StatefulShellBranch(
             routes: [
               GoRoute(
@@ -105,16 +136,22 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                   return CategoryProductsScreen(slug: slug);
                 },
               ),
-            ],
-          ),
-          StatefulShellBranch(
-            routes: [
               GoRoute(
                 path: AppConstants.routeSearch,
                 builder: (context, state) => const SearchScreen(),
               ),
             ],
           ),
+          // 1: Category
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: AppConstants.routeCategories,
+                builder: (context, state) => const CategoriesScreen(),
+              ),
+            ],
+          ),
+          // 2: Cart
           StatefulShellBranch(
             routes: [
               GoRoute(
@@ -123,20 +160,21 @@ final appRouterProvider = Provider<GoRouter>((ref) {
               ),
             ],
           ),
+          // 3: Chatbot
           StatefulShellBranch(
             routes: [
               GoRoute(
-                path: AppConstants.routePay,
-                builder: (context, state) =>
-                    const CategoryProductsScreen(slug: 'all'),
+                path: AppConstants.routeChatbot,
+                builder: (context, state) => const ChatbotScreen(),
               ),
             ],
           ),
+          // 4: More & Account
           StatefulShellBranch(
             routes: [
               GoRoute(
                 path: AppConstants.routeMore,
-                builder: (context, state) => const ProfileScreen(),
+                builder: (context, state) => const MoreScreen(),
               ),
             ],
           ),
@@ -146,104 +184,130 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(
         parentNavigatorKey: _rootNavigatorKey,
         path: AppConstants.routeProduct,
-        builder: (context, state) => _PushedPlaceholderPage(
-          title: 'Product ${state.pathParameters['id'] ?? ''}',
+        builder: (context, state) => ProductDetailScreen(
+          productId: state.pathParameters['id'] ?? '',
         ),
       ),
       GoRoute(
         parentNavigatorKey: _rootNavigatorKey,
         path: AppConstants.routeCheckout,
-        builder: (context, state) =>
-            const _PushedPlaceholderPage(title: 'Checkout'),
+        builder: (context, state) => const CheckoutScreen(),
       ),
       GoRoute(
         parentNavigatorKey: _rootNavigatorKey,
         path: AppConstants.routeOrders,
-        builder: (context, state) =>
-            const _PushedPlaceholderPage(title: 'Orders'),
+        builder: (context, state) => const OrdersScreen(),
+      ),
+      GoRoute(
+        parentNavigatorKey: _rootNavigatorKey,
+        path: AppConstants.routeProfile,
+        builder: (context, state) => const ProfileScreen(),
       ),
       GoRoute(
         parentNavigatorKey: _rootNavigatorKey,
         path: AppConstants.routeAddresses,
-        builder: (context, state) =>
-            const _PushedPlaceholderPage(title: 'Delivery Addresses'),
+        builder: (context, state) => const AddressesScreen(),
       ),
       GoRoute(
         parentNavigatorKey: _rootNavigatorKey,
         path: AppConstants.routeRewards,
-        builder: (context, state) =>
-            const _PushedPlaceholderPage(title: 'Rewards'),
+        builder: (context, state) => const RewardsScreen(),
       ),
       GoRoute(
         parentNavigatorKey: _rootNavigatorKey,
         path: AppConstants.routeFavorites,
-        builder: (context, state) =>
-            const _PushedPlaceholderPage(title: 'Favorites & Saved Lists'),
+        builder: (context, state) => const FavoritesScreen(),
       ),
       GoRoute(
         parentNavigatorKey: _rootNavigatorKey,
         path: AppConstants.routePromos,
-        builder: (context, state) =>
-            const _PushedPlaceholderPage(title: 'Promo Codes & Vouchers'),
+        builder: (context, state) => const PromosScreen(),
       ),
       GoRoute(
         parentNavigatorKey: _rootNavigatorKey,
         path: AppConstants.routeSettings,
-        builder: (context, state) =>
-            const _PushedPlaceholderPage(title: 'Settings & Preferences'),
+        builder: (context, state) => const SettingsScreen(),
       ),
       GoRoute(
         parentNavigatorKey: _rootNavigatorKey,
         path: AppConstants.routeHelp,
-        builder: (context, state) =>
-            const _PushedPlaceholderPage(title: 'Help & FAQs'),
+        builder: (context, state) => const HelpScreen(),
       ),
       GoRoute(
         parentNavigatorKey: _rootNavigatorKey,
         path: AppConstants.routeChat,
-        builder: (context, state) =>
-            const _PushedPlaceholderPage(title: 'Chat with Us'),
+        builder: (context, state) => const ChatbotScreen(),
       ),
     ],
   );
 });
 
-class _AppShellScaffold extends ConsumerWidget {
+class _AppShellScaffold extends ConsumerStatefulWidget {
   const _AppShellScaffold({required this.navigationShell});
 
   final StatefulNavigationShell navigationShell;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final cartCount = ref.watch(cartBadgeCountProvider);
-
-    return Scaffold(
-      extendBody: true,
-      body: navigationShell,
-      bottomNavigationBar: AppBottomNavBar(
-        currentIndex: navigationShell.currentIndex,
-        cartItemCount: cartCount,
-        onTap: (index) {
-          navigationShell.goBranch(
-            index,
-            initialLocation: index == navigationShell.currentIndex,
-          );
-        },
-      ),
-    );
-  }
+  ConsumerState<_AppShellScaffold> createState() => _AppShellScaffoldState();
 }
 
-class _PushedPlaceholderPage extends StatelessWidget {
-  const _PushedPlaceholderPage({required this.title});
+class _AppShellScaffoldState extends ConsumerState<_AppShellScaffold> {
+  DateTime? _lastBackPressed;
 
-  final String title;
+  void _handleBackPress() {
+    final router = GoRouter.of(context);
+    if (router.canPop()) {
+      router.pop();
+      return;
+    }
+
+    if (widget.navigationShell.currentIndex != 0) {
+      widget.navigationShell.goBranch(0);
+      return;
+    }
+
+    final now = DateTime.now();
+    if (_lastBackPressed != null &&
+        now.difference(_lastBackPressed!) <= const Duration(seconds: 2)) {
+      SystemNavigator.pop();
+      return;
+    }
+
+    _lastBackPressed = now;
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        const SnackBar(
+          content: Text(AppStrings.pressBackAgainToExit),
+          duration: Duration(seconds: 2),
+        ),
+      );
+  }
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: Text(title)),
-      body: Center(child: Text(title, style: AppTypography.sectionTitle)),
+    final cartCount = ref.watch(cartBadgeCountProvider);
+
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, _) {
+        if (didPop) return;
+        _handleBackPress();
+      },
+      child: Scaffold(
+        extendBody: true,
+        body: widget.navigationShell,
+        bottomNavigationBar: AppBottomNavBar(
+          currentIndex: widget.navigationShell.currentIndex,
+          cartItemCount: cartCount,
+          onTap: (index) {
+            widget.navigationShell.goBranch(
+              index,
+              initialLocation: index == widget.navigationShell.currentIndex,
+            );
+          },
+        ),
+      ),
     );
   }
 }

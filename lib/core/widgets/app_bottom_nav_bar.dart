@@ -5,8 +5,8 @@ import 'package:remas_land/app/theme/app_theme.dart';
 import 'package:remas_land/core/constants/app_assets.dart';
 import 'package:remas_land/core/constants/app_strings.dart';
 
-/// Curved bottom navigation bar inspired by CurvedNavigationBar:
-/// the concave notch and floating circle smoothly animate to whichever tab is active.
+/// Curved bottom navigation bar with 5 tabs:
+/// Home, Category, Cart, Chatbot, Profile.
 class AppBottomNavBar extends StatelessWidget {
   const AppBottomNavBar({
     required this.currentIndex,
@@ -32,12 +32,7 @@ class AppBottomNavBar extends StatelessWidget {
     ),
     _NavTabConfig(
       branchIndex: 1,
-      label: AppStrings.navSearch,
-      iconAsset: AppAssets.navSearchLine,
-    ),
-    _NavTabConfig(
-      branchIndex: 3,
-      label: 'Shop',
+      label: AppStrings.navCategory,
       iconAsset: AppAssets.navShop,
     ),
     _NavTabConfig(
@@ -45,6 +40,11 @@ class AppBottomNavBar extends StatelessWidget {
       label: AppStrings.navCart,
       iconAsset: AppAssets.navCartLine,
       isCart: true,
+    ),
+    _NavTabConfig(
+      branchIndex: 3,
+      label: AppStrings.navChatbot,
+      iconData: Icons.smart_toy_outlined,
     ),
     _NavTabConfig(
       branchIndex: 4,
@@ -85,7 +85,6 @@ class AppBottomNavBar extends StatelessWidget {
                 clipBehavior: Clip.none,
                 alignment: Alignment.bottomCenter,
                 children: [
-                  // Curved #173146 background bar
                   Positioned(
                     left: 0,
                     right: 0,
@@ -93,13 +92,11 @@ class AppBottomNavBar extends StatelessWidget {
                     height: _barHeight + bottomPadding,
                     child: CustomPaint(
                       painter: _CurvedNavBarPainter(
-                        color: AppColors.navNavy,
+                        color: AppColors.primary,
                         notchCenterX: notchCenterX,
                       ),
                     ),
                   ),
-
-                  // 5 tab slots
                   Positioned(
                     left: _horizontalPadding,
                     right: _horizontalPadding,
@@ -113,6 +110,7 @@ class AppBottomNavBar extends StatelessWidget {
                           child: _NavTabItem(
                             label: tab.label,
                             iconAsset: tab.iconAsset,
+                            iconData: tab.iconData,
                             isSelected: isSelected,
                             badgeCount: tab.isCart ? cartItemCount : 0,
                             onTap: () => onTap(tab.branchIndex),
@@ -121,8 +119,6 @@ class AppBottomNavBar extends StatelessWidget {
                       }),
                     ),
                   ),
-
-                  // Floating active circle ("الكورة") positioned over active tab
                   Positioned(
                     left: notchCenterX - (_fabSize / 2),
                     top: 0,
@@ -132,16 +128,16 @@ class AppBottomNavBar extends StatelessWidget {
                         width: _fabSize,
                         height: _fabSize,
                         decoration: const BoxDecoration(
-                          color: AppColors.navNavy,
+                          color: AppColors.primary,
                           shape: BoxShape.circle,
                           boxShadow: AppShadows.shadowNav,
                         ),
                         alignment: Alignment.center,
                         child: _IconWithBadge(
                           iconAsset: activeTab.iconAsset,
+                          iconData: activeTab.iconData,
                           color: AppColors.navTeal,
-                          badgeCount:
-                              activeTab.isCart ? cartItemCount : 0,
+                          badgeCount: activeTab.isCart ? cartItemCount : 0,
                         ),
                       ),
                     ),
@@ -160,13 +156,15 @@ class _NavTabConfig {
   const _NavTabConfig({
     required this.branchIndex,
     required this.label,
-    required this.iconAsset,
+    this.iconAsset,
+    this.iconData,
     this.isCart = false,
   });
 
   final int branchIndex;
   final String label;
-  final String iconAsset;
+  final String? iconAsset;
+  final IconData? iconData;
   final bool isCart;
 }
 
@@ -217,29 +215,29 @@ class _CurvedNavBarPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_CurvedNavBarPainter oldDelegate) =>
-      oldDelegate.color != color ||
-      oldDelegate.notchCenterX != notchCenterX;
+      oldDelegate.color != color || oldDelegate.notchCenterX != notchCenterX;
 }
 
 class _NavTabItem extends StatelessWidget {
   const _NavTabItem({
     required this.label,
-    required this.iconAsset,
     required this.isSelected,
     required this.onTap,
+    this.iconAsset,
+    this.iconData,
     this.badgeCount = 0,
   });
 
   final String label;
-  final String iconAsset;
+  final String? iconAsset;
+  final IconData? iconData;
   final bool isSelected;
   final int badgeCount;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    final labelColor =
-        isSelected ? AppColors.navTeal : AppColors.onPrimary;
+    final labelColor = isSelected ? AppColors.navTeal : AppColors.onPrimary;
 
     return InkWell(
       onTap: onTap,
@@ -252,6 +250,7 @@ class _NavTabItem extends StatelessWidget {
             if (!isSelected)
               _IconWithBadge(
                 iconAsset: iconAsset,
+                iconData: iconData,
                 color: AppColors.onPrimary,
                 badgeCount: badgeCount,
               )
@@ -278,12 +277,14 @@ class _NavTabItem extends StatelessWidget {
 
 class _IconWithBadge extends StatelessWidget {
   const _IconWithBadge({
-    required this.iconAsset,
     required this.color,
+    this.iconAsset,
+    this.iconData,
     this.badgeCount = 0,
   });
 
-  final String iconAsset;
+  final String? iconAsset;
+  final IconData? iconData;
   final Color color;
   final int badgeCount;
 
@@ -292,12 +293,15 @@ class _IconWithBadge extends StatelessWidget {
     return Stack(
       clipBehavior: Clip.none,
       children: [
-        SvgPicture.asset(
-          iconAsset,
-          width: 24,
-          height: 24,
-          colorFilter: ColorFilter.mode(color, BlendMode.srcIn),
-        ),
+        if (iconAsset != null)
+          SvgPicture.asset(
+            iconAsset!,
+            width: 24,
+            height: 24,
+            colorFilter: ColorFilter.mode(color, BlendMode.srcIn),
+          )
+        else
+          Icon(iconData ?? Icons.circle, size: 24, color: color),
         if (badgeCount > 0)
           Positioned(
             right: -8,
@@ -309,7 +313,7 @@ class _IconWithBadge extends StatelessWidget {
               ),
               padding: const EdgeInsets.symmetric(horizontal: 4),
               decoration: const BoxDecoration(
-                color: AppColors.primaryBright,
+                color: AppColors.accentAmber,
                 borderRadius: AppRadii.radiusPill,
               ),
               alignment: Alignment.center,

@@ -4,13 +4,21 @@ import 'package:flutter/material.dart';
 ///
 /// Light mode only. Category Products Page is unified onto this palette.
 abstract final class AppColors {
-  // Primary brand blues
-  static const Color primary = Color(0xFF1D4ED8);
-  static const Color primaryBright = Color(0xFF2563EB);
-  static const Color primaryDark = Color(0xFF1E40AF);
-  static const Color primaryDeep = Color(0xFF1E3A8A);
+  // Primary brand colors (#173146)
+  static const Color primary = Color(0xFF173146);
+  static const Color primaryBright = Color(0xFF173146);
+  static const Color primaryDark = Color(0xFF102536);
+  static const Color primaryDeep = Color(0xFF0A1926);
   static const Color navNavy = Color(0xFF173146);
   static const Color navTeal = Color(0xFF00C3D0);
+
+  // Dark mode surfaces & text
+  static const Color darkScaffoldBg = Color(0xFF0B131E);
+  static const Color darkSurface = Color(0xFF132234);
+  static const Color darkSurfaceTint = Color(0xFF1B2E44);
+  static const Color darkBorder = Color(0xFF283C54);
+  static const Color darkInkPrimary = Color(0xFFF1F5F9);
+  static const Color darkInkSecondary = Color(0xFFCBD5E1);
 
   // Backgrounds & surfaces
   static const Color scaffoldBg = Color(0xFFF9F9FF);
@@ -49,8 +57,8 @@ abstract final class AppColors {
   static const Color overlayWhite20 = Color(0x33FFFFFF);
   static const Color overlayWhite15 = Color(0x26FFFFFF);
   static const Color overlayWhite10 = Color(0x1AFFFFFF);
-  static const Color primaryOverlay10 = Color(0x1A1D4ED8);
-  static const Color primaryBrightOverlay10 = Color(0x1A2563EB);
+  static const Color primaryOverlay10 = Color(0x1A173146);
+  static const Color primaryBrightOverlay10 = Color(0x1A173146);
   static const Color badgeTint50 = Color(0x80DEE8FF);
   static const Color surfaceTintStrong50 = Color(0x80E7EEFF);
 

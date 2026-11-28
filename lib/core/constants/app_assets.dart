@@ -2,6 +2,7 @@
 abstract final class AppAssets {
   static const String _icons = 'assets/icons';
   static const String _images = 'assets/images';
+  static const String _photos = 'assets/images/Photos';
 
   // Bottom navigation SVG icons (unselected & selected)
   static const String navHome = '$_icons/82e6e.svg';
@@ -52,6 +53,19 @@ abstract final class AppAssets {
   static const String videoPoster = '$_images/video_poster.png';
   static const String promoVideo = 'assets/video/اعلان-هيثم-شاكر.mp4';
 
+  // Exact Home Figma section assets
+  static const String popCowBadge = '$_images/pop_cow_badge.png';
+  static const String popMomo = '$_images/pop_momo.png';
+  static const String popSheklata = '$_images/pop_sheklata.png';
+  static const String popYogurt = '$_images/pop_yogurt.png';
+  static const String offerHealthawiya = '$_images/offer_healthawiya.png';
+  static const String offerGarasElfosha = '$_images/offer_garas_elfosha.png';
+  static const String discoverCheeseBlue = '$_images/discover_cheese_blue.png';
+  static const String discoverCheeseGreen = '$_images/discover_cheese_green.png';
+  static const String topMilkBottles = '$_images/top_milk_bottles.png';
+  static const String topZmixBottle = '$_images/top_zmix_bottle.png';
+  static const String recSpreadCheese = '$_images/rec_spread_cheese.png';
+
   // Shared UI SVG icons
   static const String iconPlusWhite = '$_icons/894d7.svg';
   static const String iconPlusSmallBlue = '$_icons/f538d.svg';
@@ -76,38 +90,52 @@ abstract final class AppAssets {
   static const String userAvatar = '$_images/d4683.png';
   static const String accountAvatar = '$_images/0946e.png';
 
+  // Remas Land authentic product photography
+  static const String remasCheddar = '$_photos/شيدر.png';
+  static const String remasQuraish = '$_photos/قريش.png';
+  static const String remasQishta = '$_photos/قشطة.png';
+  static const String remasCreamy = '$_photos/كريمي.png';
+  static const String remasSpreads = '$_photos/سبريدات.png';
+  static const String remasNaturalSpreads = '$_photos/سبريدات طبيعي.png';
+  static const String remasMorta = '$_photos/مورتة.png';
+  static const String remasSauces = '$_photos/صوصات.png';
+  static const String remasSheklata = '$_photos/شكليطة.png';
+  static const String remasMomo = '$_photos/مومو.png';
+  static const String remasNaturalSalads = '$_photos/سلطات طبيعي.png';
+  static const String remasVegSalads = '$_photos/سلطات نباتي.png';
+
   // Promo & deal banners
-  static const String promoQashtouta = '$_images/83389.png';
-  static const String promoCheeseWeek = '$_images/0023e.png';
-  static const String categoryCheeseBanner = '$_images/84729.png';
-  static const String dealBreakfastBundle = '$_images/e6d90.png';
-  static const String dealSweetNight = '$_images/15e8a.png';
-  static const String dealSubscription = '$_images/a5233.png';
+  static const String promoQashtouta = remasSpreads;
+  static const String promoCheeseWeek = remasCheddar;
+  static const String categoryCheeseBanner = remasCheddar;
+  static const String dealBreakfastBundle = remasQuraish;
+  static const String dealSweetNight = remasSheklata;
+  static const String dealSubscription = '$_images/fc51b.png';
 
   // Categories
-  static const String catMilk = '$_images/8688d.png';
-  static const String catCheese = '$_images/a9d03.png';
-  static const String catYogurt = '$_images/9b337.png';
-  static const String catButterCream = '$_images/64325.png';
-  static const String catDesserts = '$_images/5b52b.png';
-  static const String catFreshDairy = '$_images/a7d3d.png';
-  static const String catIceCream = '$_images/61f0b.png';
-  static const String catBakery = '$_images/bakery.png';
-  static const String catFreshFarm = '$_images/7c12c.png';
-  static const String catCream = '$_images/107cc.png';
+  static const String catMilk = '$_images/top_milk_bottles.png';
+  static const String catCheese = remasCheddar;
+  static const String catYogurt = '$_images/pop_yogurt.png';
+  static const String catButterCream = remasQishta;
+  static const String catDesserts = remasSheklata;
+  static const String catFreshDairy = remasCreamy;
+  static const String catIceCream = remasMomo;
+  static const String catBakery = remasSpreads;
+  static const String catFreshFarm = remasQuraish;
+  static const String catCream = remasQishta;
 
-  // Products
+  // Products (all Remas Land cheese & dairy)
   static const String prodBuffaloMilk = '$_images/fc51b.png';
-  static const String prodBuffaloMilkGlass = '$_images/ede16.png';
-  static const String prodQashtoutaLotus = '$_images/bf5f9.png';
-  static const String prodRumiCheese = '$_images/83f60.png';
-  static const String prodBaladiQishta = '$_images/24df0.png';
-  static const String prodLabanRayeb = '$_images/df32b.png';
-  static const String prodBuffaloButter = '$_images/77a63.png';
-  static const String prodCheeseFeastBox = '$_images/5f489.png';
-  static const String prodDomtyFeta = '$_images/1d7f6.png';
-  static const String prodGreekYogurt = '$_images/1097a.png';
-  static const String prodSaltedButter = '$_images/cb256.png';
-  static const String prodCloverHoney = '$_images/e4e60.png';
-  static const String prodMiniFeteer = '$_images/bakery.png';
+  static const String prodBuffaloMilkGlass = '$_images/top_milk_bottles.png';
+  static const String prodQashtoutaLotus = remasSheklata;
+  static const String prodRumiCheese = remasCheddar;
+  static const String prodBaladiQishta = remasQishta;
+  static const String prodLabanRayeb = '$_images/fc51b.png';
+  static const String prodBuffaloButter = remasMorta;
+  static const String prodCheeseFeastBox = remasSpreads;
+  static const String prodDomtyFeta = remasQuraish;
+  static const String prodGreekYogurt = '$_images/pop_yogurt.png';
+  static const String prodSaltedButter = remasCreamy;
+  static const String prodCloverHoney = remasSauces;
+  static const String prodMiniFeteer = remasNaturalSpreads;
 }

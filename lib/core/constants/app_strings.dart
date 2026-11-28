@@ -23,8 +23,10 @@ abstract final class AppStrings {
 
   // Bottom navigation tabs
   static const String navHome = 'Home';
+  static const String navCategory = 'Category';
   static const String navSearch = 'Search';
   static const String navCart = 'Cart';
+  static const String navChatbot = 'Chatbot';
   static const String navPay = 'Pay';
   static const String navMore = 'More';
   static const String navProfile = 'Profile';
@@ -47,6 +49,12 @@ abstract final class AppStrings {
 
   // Home & Discovery
   static const String deliverToLabel = 'DELIVER TO';
+  static const String addDestination = 'Add destination';
+  static const String discoverNewProductsTitle = 'Discover Our New Products';
+  static const String popularItemsTitle = 'Popular Items';
+  static const String newOffersTitle = 'New Offers';
+  static const String topRatedItemsTitle = 'Top Rated Items';
+  static const String recommendedForYouTitle = 'Recommended For You';
   static const String aislesOverline = 'AISLES & LARDER';
   static const String spotlightTitle = 'The Spotlight';
   static const String specialOffersTitle = 'Special Offers';
@@ -102,4 +110,5 @@ abstract final class AppStrings {
   static const String exploreSectionHeader = 'EXPLORE';
   static const String accountCareSectionHeader = 'ACCOUNT & CARE';
   static const String logOut = 'Log Out';
+  static const String pressBackAgainToExit = 'Press back again to exit';
 }

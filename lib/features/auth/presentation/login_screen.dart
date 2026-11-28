@@ -1,20 +1,23 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:remas_land/app/theme/app_theme.dart';
 import 'package:remas_land/core/constants/app_assets.dart';
 import 'package:remas_land/core/constants/app_constants.dart';
+import 'package:remas_land/core/storage/prefs_service.dart';
+import 'package:remas_land/features/auth/presentation/widgets/auth_brand_header_widget.dart';
 
 /// Login screen matching screenshots/4 - Login.png.
-class LoginScreen extends StatefulWidget {
+class LoginScreen extends ConsumerStatefulWidget {
   const LoginScreen({super.key});
 
   @override
-  State<LoginScreen> createState() => _LoginScreenState();
+  ConsumerState<LoginScreen> createState() => _LoginScreenState();
 }
 
-class _LoginScreenState extends State<LoginScreen> {
+class _LoginScreenState extends ConsumerState<LoginScreen> {
   final _formKey = GlobalKey<FormState>();
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
@@ -27,9 +30,16 @@ class _LoginScreenState extends State<LoginScreen> {
     super.dispose();
   }
 
-  void _signIn() {
-    if (_formKey.currentState?.validate() ?? false) {
+  Future<void> _completeSignIn() async {
+    await ref.read(prefsServiceProvider).setLoggedIn(true);
+    if (mounted) {
       context.go(AppConstants.routeHome);
+    }
+  }
+
+  Future<void> _signIn() async {
+    if (_formKey.currentState?.validate() ?? false) {
+      await _completeSignIn();
     }
   }
 
@@ -49,49 +59,26 @@ class _LoginScreenState extends State<LoginScreen> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 const SizedBox(height: AppSpacing.sm),
-                // Top navy circle with cow mascot
-                Center(
-                  child: Container(
-                    width: 132,
-                    height: 132,
-                    decoration: const BoxDecoration(
-                      color: AppColors.navNavy,
-                      shape: BoxShape.circle,
-                    ),
-                    padding: const EdgeInsets.all(10),
-                    child: Image.asset(
-                      AppAssets.cowMascot,
-                      fit: BoxFit.contain,
-                    ),
-                  ),
-                ),
-                const SizedBox(height: AppSpacing.md),
-                // Stacked Remas Land Arabic logo
-                Center(
-                  child: Image.asset(
-                    AppAssets.remasLogoStacked,
-                    height: 92,
-                    fit: BoxFit.contain,
-                  ),
-                ),
+                const AuthBrandHeader(mascotSize: 140, logoHeight: 88),
                 const SizedBox(height: AppSpacing.md),
                 Text(
                   'Welcome Back',
                   textAlign: TextAlign.center,
                   style: AppTypography.pageTitle.copyWith(
-                    color: AppColors.navNavy,
-                    fontSize: 24,
+                    color: AppColors.primary,
+                    fontSize: 20,
                   ),
                 ),
                 const SizedBox(height: AppSpacing.xs),
                 Text(
-                  'Hello Jos, sign in to continue!',
+                  'Hello, sign in to continue!',
                   textAlign: TextAlign.center,
                   style: AppTypography.bodyMedium.copyWith(
                     color: AppColors.inkMuted,
+                    fontSize: 13,
                   ),
                 ),
-                const SizedBox(height: 4),
+                const SizedBox(height: 2),
                 Wrap(
                   alignment: WrapAlignment.center,
                   children: [
@@ -99,6 +86,7 @@ class _LoginScreenState extends State<LoginScreen> {
                       'Or ',
                       style: AppTypography.bodyMedium.copyWith(
                         color: AppColors.inkMuted,
+                        fontSize: 13,
                       ),
                     ),
                     GestureDetector(
@@ -107,6 +95,7 @@ class _LoginScreenState extends State<LoginScreen> {
                         'Create new account',
                         style: AppTypography.bodySemiBold.copyWith(
                           color: AppColors.accentAmber,
+                          fontSize: 13,
                         ),
                       ),
                     ),
@@ -190,13 +179,7 @@ class _LoginScreenState extends State<LoginScreen> {
                 const SizedBox(height: AppSpacing.md),
                 Center(
                   child: GestureDetector(
-                    onTap: () {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(
-                          content: Text('Password reset link sent locally.'),
-                        ),
-                      );
-                    },
+                    onTap: () => context.push(AppConstants.routeForgotPassword),
                     child: Text(
                       'Forgot Password?',
                       style: AppTypography.bodyMedium.copyWith(
@@ -219,13 +202,13 @@ class _LoginScreenState extends State<LoginScreen> {
                 _SocialFullButton(
                   iconAsset: AppAssets.authFacebook,
                   label: 'Connect with Facebook',
-                  onTap: () => context.go(AppConstants.routeHome),
+                  onTap: _completeSignIn,
                 ),
                 const SizedBox(height: AppSpacing.md),
                 _SocialFullButton(
                   iconAsset: AppAssets.authGoogle,
                   label: 'Connect with Google',
-                  onTap: () => context.go(AppConstants.routeHome),
+                  onTap: _completeSignIn,
                 ),
               ],
             ),

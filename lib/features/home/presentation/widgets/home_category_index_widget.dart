@@ -71,10 +71,14 @@ class HomeCategoryIndex extends StatelessWidget {
                   ],
                 ),
               ),
-              Text(
-                AppStrings.categoriesTitleAr,
-                style: AppTypography.sectionTitle.copyWith(
-                  fontWeight: FontWeight.w700,
+              const SizedBox(width: AppSpacing.sm),
+              Flexible(
+                child: Text(
+                  AppStrings.categoriesTitleAr,
+                  style: AppTypography.sectionTitle.copyWith(
+                    fontWeight: FontWeight.w700,
+                  ),
+                  overflow: TextOverflow.ellipsis,
                 ),
               ),
             ],
@@ -83,36 +87,66 @@ class HomeCategoryIndex extends StatelessWidget {
         const SizedBox(height: AppSpacing.sm),
         Padding(
           padding: AppSpacing.screenHorizontal,
-          child: GridView.builder(
-            padding: EdgeInsets.zero,
-            shrinkWrap: true,
-            physics: const NeverScrollableScrollPhysics(),
-            itemCount: 9,
-            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-              crossAxisCount: 3,
-              crossAxisSpacing: AppSpacing.sm,
-              mainAxisSpacing: AppSpacing.sm,
-            ),
-            itemBuilder: (context, index) {
-              if (index == 6) {
-                return _ExploreAllTile(
-                  onTap: onViewAll ?? () => onCategoryTap(categories.first),
-                );
-              }
-              final asset = _gridAssets[index]!;
-              final isLimitedOffers = index == 2;
-              final cat = categories[index % categories.length];
-              return _CategoryCalligraphyTile(
-                imageAsset: asset,
-                isPlainImage: isLimitedOffers,
-                onTap: isLimitedOffers
-                    ? (onOffersTap ?? () => onCategoryTap(cat))
-                    : () => onCategoryTap(cat),
-              );
-            },
+          child: HomeCategoryGrid(
+            categories: categories,
+            onCategoryTap: onCategoryTap,
+            onViewAll: onViewAll,
+            onOffersTap: onOffersTap,
           ),
         ),
       ],
+    );
+  }
+}
+
+/// Reusable 3-column category calligraphy grid shared between Home and Category screens.
+class HomeCategoryGrid extends StatelessWidget {
+  const HomeCategoryGrid({
+    required this.categories,
+    required this.onCategoryTap,
+    this.onViewAll,
+    this.onOffersTap,
+    this.showMoreTile = true,
+    super.key,
+  });
+
+  final List<CategoryEntity> categories;
+  final void Function(CategoryEntity) onCategoryTap;
+  final VoidCallback? onViewAll;
+  final VoidCallback? onOffersTap;
+  final bool showMoreTile;
+
+  @override
+  Widget build(BuildContext context) {
+    final itemCount = showMoreTile ? 9 : 8;
+    return GridView.builder(
+      padding: EdgeInsets.zero,
+      shrinkWrap: true,
+      physics: const NeverScrollableScrollPhysics(),
+      itemCount: itemCount,
+      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+        crossAxisCount: 3,
+        crossAxisSpacing: AppSpacing.sm,
+        mainAxisSpacing: AppSpacing.sm,
+      ),
+      itemBuilder: (context, index) {
+        if (showMoreTile && index == 6) {
+          return _ExploreAllTile(
+            onTap: onViewAll ?? () => onCategoryTap(categories.first),
+          );
+        }
+        final assetIndex = (!showMoreTile && index >= 6) ? index + 1 : index;
+        final asset = HomeCategoryIndex._gridAssets[assetIndex]!;
+        final isLimitedOffers = assetIndex == 2;
+        final cat = categories[assetIndex % categories.length];
+        return _CategoryCalligraphyTile(
+          imageAsset: asset,
+          isPlainImage: isLimitedOffers,
+          onTap: isLimitedOffers
+              ? (onOffersTap ?? () => onCategoryTap(cat))
+              : () => onCategoryTap(cat),
+        );
+      },
     );
   }
 }

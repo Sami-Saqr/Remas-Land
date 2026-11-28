@@ -20,22 +20,20 @@ import 'package:shared_preferences/shared_preferences.dart';
 // Helpers
 // ---------------------------------------------------------------------------
 
-AppDatabase buildInMemoryDb() => AppDatabase.forTesting(NativeDatabase.memory());
+AppDatabase buildInMemoryDb() =>
+    AppDatabase.forTesting(NativeDatabase.memory());
 
 GoRouter testRouter(Widget home) => GoRouter(
-      initialLocation: '/home',
-      routes: [
-        GoRoute(path: '/home', builder: (_, _) => home),
-        GoRoute(
-          path: '/category/:slug',
-          builder: (_, _) => const SizedBox.shrink(),
-        ),
-        GoRoute(
-          path: '/product/:id',
-          builder: (_, _) => const SizedBox.shrink(),
-        ),
-      ],
-    );
+  initialLocation: '/home',
+  routes: [
+    GoRoute(path: '/home', builder: (_, _) => home),
+    GoRoute(
+      path: '/category/:slug',
+      builder: (_, _) => const SizedBox.shrink(),
+    ),
+    GoRoute(path: '/product/:id', builder: (_, _) => const SizedBox.shrink()),
+  ],
+);
 
 Future<SharedPreferences> buildTestSharedPrefs() async {
   SharedPreferences.setMockInitialValues({});
@@ -137,16 +135,21 @@ void main() {
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 200));
 
+      expect(find.text(AppStrings.discoverNewProductsTitle), findsOneWidget);
+      expect(find.text(AppStrings.newOffersTitle), findsOneWidget);
+
+      await tester.drag(find.byType(CustomScrollView), const Offset(0, -500));
+      await tester.pump();
       expect(find.text(AppStrings.categoriesTitleAr), findsOneWidget);
 
-      await tester.drag(find.byType(CustomScrollView), const Offset(0, -550));
+      await tester.drag(find.byType(CustomScrollView), const Offset(0, -500));
       await tester.pump();
-      expect(find.text(AppStrings.mostSoldTitle), findsOneWidget);
+      expect(find.text(AppStrings.topRatedItemsTitle), findsOneWidget);
 
       await disposeAndClose(tester, db);
     });
 
-    testWidgets('tapping first View All navigates to /category/all', (
+    testWidgets('tapping first See All navigates to /category/all', (
       tester,
     ) async {
       tester.view.physicalSize = const Size(390, 844);
@@ -181,9 +184,9 @@ void main() {
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 200));
 
-      final viewMoreFinder = find.text(AppStrings.viewMoreAr);
-      expect(viewMoreFinder, findsWidgets);
-      await tester.tap(viewMoreFinder.first);
+      final seeAllFinder = find.text(AppStrings.seeAll);
+      expect(seeAllFinder, findsWidgets);
+      await tester.tap(seeAllFinder.first);
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 200));
       expect(pushedSlug, 'all');
@@ -191,7 +194,7 @@ void main() {
       await disposeAndClose(tester, db);
     });
 
-    testWidgets('tapping a Most Sold product navigates to /product/:id', (
+    testWidgets('tapping a Top Rated product navigates to /product/:id', (
       tester,
     ) async {
       tester.view.physicalSize = const Size(390, 844);
@@ -226,9 +229,9 @@ void main() {
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 200));
 
-      await tester.drag(find.byType(CustomScrollView), const Offset(0, -550));
+      await tester.drag(find.byType(CustomScrollView), const Offset(0, -1000));
       await tester.pump();
-      await tester.tap(find.text(AppStrings.startingLabel).first);
+      await tester.tap(find.textContaining('Remas Land').first);
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 200));
       expect(pushedId, isNotNull);

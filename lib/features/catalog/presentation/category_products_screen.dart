@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:remas_land/app/theme/app_theme.dart';
+import 'package:remas_land/core/constants/app_assets.dart';
 import 'package:remas_land/core/constants/app_constants.dart';
 import 'package:remas_land/core/constants/app_strings.dart';
 import 'package:remas_land/core/widgets/widgets.dart';
@@ -92,10 +93,11 @@ class _CategoryProductsScreenState
           final filtered = _applyFilters(products);
           return Column(
             children: [
+              const _RemasDairyInfoBanner(),
               Padding(
                 padding: const EdgeInsets.fromLTRB(
                   AppSpacing.lg,
-                  AppSpacing.md,
+                  AppSpacing.sm,
                   AppSpacing.lg,
                   AppSpacing.sm,
                 ),
@@ -182,6 +184,80 @@ class _CategoryProductsScreenState
             ],
           );
         },
+      ),
+    );
+  }
+}
+
+class _RemasDairyInfoBanner extends StatelessWidget {
+  const _RemasDairyInfoBanner();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: double.infinity,
+      margin: const EdgeInsets.fromLTRB(
+        AppSpacing.lg,
+        AppSpacing.md,
+        AppSpacing.lg,
+        0,
+      ),
+      padding: const EdgeInsets.all(AppSpacing.md),
+      decoration: const BoxDecoration(
+        borderRadius: AppRadii.radiusLg,
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [
+            AppColors.primary,
+            Color(0xFF042282),
+          ],
+        ),
+        boxShadow: AppShadows.shadowCard,
+      ),
+      child: Row(
+        children: [
+          Container(
+            width: 52,
+            height: 52,
+            padding: const EdgeInsets.all(6),
+            decoration: const BoxDecoration(
+              color: AppColors.overlayWhite15,
+              borderRadius: AppRadii.radiusMd,
+            ),
+            child: Image.asset(
+              AppAssets.cowMascot,
+              fit: BoxFit.contain,
+            ),
+          ),
+          const SizedBox(width: AppSpacing.md),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Remas Land Dairy',
+                  style: AppTypography.bodySemiBold.copyWith(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.onPrimary,
+                  ),
+                ),
+                const SizedBox(height: 3),
+                Text(
+                  '100% pure Egyptian farm-fresh milk, artisanal cheeses & yogurt delivered cold-chain daily.',
+                  style: AppTypography.caption.copyWith(
+                    fontSize: 11,
+                    color: AppColors.onPrimaryMuted,
+                    height: 1.35,
+                  ),
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }

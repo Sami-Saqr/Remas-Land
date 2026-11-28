@@ -48,12 +48,17 @@ abstract final class AppTheme {
       scaffoldBackgroundColor: AppColors.scaffoldBg,
       dividerColor: AppColors.borderLight,
       appBarTheme: const AppBarTheme(
-        backgroundColor: AppColors.scaffoldBg,
-        foregroundColor: AppColors.inkPrimary,
+        backgroundColor: AppColors.primary,
+        foregroundColor: AppColors.onPrimary,
         elevation: 0,
         scrolledUnderElevation: 0,
         centerTitle: true,
-        titleTextStyle: AppTypography.appBarTitle,
+        titleTextStyle: TextStyle(
+          fontFamily: AppTypography.fontPrimary,
+          fontSize: 18,
+          fontWeight: FontWeight.w700,
+          color: AppColors.onPrimary,
+        ),
       ),
       cardTheme: const CardThemeData(
         color: AppColors.surface,
@@ -69,6 +74,73 @@ abstract final class AppTheme {
           fontSize: 13,
           fontWeight: FontWeight.w500,
           color: AppColors.onPrimary,
+        ),
+      ),
+    );
+  }
+
+  static ThemeData get dark {
+    const colorScheme = ColorScheme(
+      brightness: Brightness.dark,
+      primary: AppColors.navTeal,
+      onPrimary: AppColors.primaryDeep,
+      primaryContainer: AppColors.primary,
+      onPrimaryContainer: AppColors.onPrimary,
+      secondary: AppColors.navTeal,
+      onSecondary: AppColors.primaryDeep,
+      secondaryContainer: AppColors.darkSurfaceTint,
+      onSecondaryContainer: AppColors.darkInkPrimary,
+      tertiary: AppColors.accentAmber,
+      onTertiary: AppColors.primaryDeep,
+      tertiaryContainer: AppColors.accentAmberDark,
+      onTertiaryContainer: AppColors.accentPeach,
+      error: AppColors.error,
+      onError: AppColors.onPrimary,
+      errorContainer: AppColors.errorTint,
+      onErrorContainer: AppColors.error,
+      surface: AppColors.darkSurface,
+      onSurface: AppColors.darkInkPrimary,
+      surfaceContainerHighest: AppColors.darkSurfaceTint,
+      onSurfaceVariant: AppColors.darkInkSecondary,
+      outline: AppColors.darkBorder,
+      outlineVariant: AppColors.darkSurfaceTint,
+      shadow: Color(0x40000000),
+    );
+
+    return ThemeData(
+      useMaterial3: true,
+      brightness: Brightness.dark,
+      colorScheme: colorScheme,
+      fontFamily: AppTypography.fontPrimary,
+      scaffoldBackgroundColor: AppColors.darkScaffoldBg,
+      dividerColor: AppColors.darkBorder,
+      appBarTheme: const AppBarTheme(
+        backgroundColor: AppColors.primary,
+        foregroundColor: AppColors.onPrimary,
+        elevation: 0,
+        scrolledUnderElevation: 0,
+        centerTitle: true,
+        titleTextStyle: TextStyle(
+          fontFamily: AppTypography.fontPrimary,
+          fontSize: 18,
+          fontWeight: FontWeight.w700,
+          color: AppColors.onPrimary,
+        ),
+      ),
+      cardTheme: const CardThemeData(
+        color: AppColors.darkSurface,
+        elevation: 0,
+        margin: EdgeInsets.zero,
+        shape: RoundedRectangleBorder(borderRadius: AppRadii.radiusLg),
+      ),
+      snackBarTheme: const SnackBarThemeData(
+        behavior: SnackBarBehavior.floating,
+        backgroundColor: AppColors.darkSurfaceTint,
+        contentTextStyle: TextStyle(
+          fontFamily: AppTypography.fontPrimary,
+          fontSize: 13,
+          fontWeight: FontWeight.w500,
+          color: AppColors.darkInkPrimary,
         ),
       ),
     );

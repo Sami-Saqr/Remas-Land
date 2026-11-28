@@ -27,10 +27,7 @@ class DatabaseSeeder {
     }
 
     final existingCategories = await db.select(db.categories).get();
-    if (existingCategories.isNotEmpty) {
-      await prefs?.setSeedVersion(AppConstants.currentSeedVersion);
-      return;
-    }
+    final isFirstInstall = existingCategories.isEmpty;
 
     await db.transaction(() async {
       for (final category in SeedCatalogMeta.categories()) {
@@ -46,10 +43,12 @@ class DatabaseSeeder {
         await db.into(db.banners).insertOnConflictUpdate(banner);
       }
 
-      await _seedUserAndAddresses();
-      await _seedWalletAndCards();
-      await _seedPromoCodesAndFavorites();
-      await _seedInitialCartAndOrders();
+      if (isFirstInstall) {
+        await _seedUserAndAddresses();
+        await _seedWalletAndCards();
+        await _seedPromoCodesAndFavorites();
+        await _seedInitialCartAndOrders();
+      }
     });
 
     await prefs?.setSeedVersion(AppConstants.currentSeedVersion);

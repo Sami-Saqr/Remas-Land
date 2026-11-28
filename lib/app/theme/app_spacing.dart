@@ -11,6 +11,8 @@ abstract final class AppSpacing {
   static const double xl = 20;
   static const double xxl = 24;
   static const double xxxl = 32;
+  static const double sectionGap = 24;
+  static const double sectionGapLg = 28;
 
   // Screen layout padding
   static const EdgeInsets screenHorizontal =

@@ -2,14 +2,11 @@ import 'package:flutter/material.dart';
 
 import 'package:remas_land/app/theme/app_colors.dart';
 
-/// Typography tokens extracted from Figma.
-///
-/// Uses bundled font families: `PlusJakartaSans` (primary), `PlayfairDisplay`
-/// (category promo accent), and `LiberationMono` (digital card digits).
+/// Typography tokens for Remas Land using bundled `Cairo` font family.
 abstract final class AppTypography {
-  static const String fontPrimary = 'PlusJakartaSans';
-  static const String fontDisplaySerif = 'PlayfairDisplay';
-  static const String fontMono = 'LiberationMono';
+  static const String fontPrimary = 'Cairo';
+  static const String fontDisplaySerif = 'Cairo';
+  static const String fontMono = 'Cairo';
 
   static const TextStyle balanceHero = TextStyle(
     fontFamily: fontPrimary,
@@ -61,7 +58,7 @@ abstract final class AppTypography {
     fontWeight: FontWeight.w700,
     height: 23.38 / 17,
     letterSpacing: -0.425,
-    color: AppColors.inkPrimary,
+    color: AppColors.onPrimary,
   );
 
   static const TextStyle cardTitle = TextStyle(

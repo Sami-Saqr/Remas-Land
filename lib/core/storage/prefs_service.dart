@@ -25,6 +25,10 @@ class PrefsService {
   static const String _keyActivePromoCode = 'cart_active_promo_code';
   static const String _keyColdPackagingAlert = 'pref_cold_packaging_alert';
   static const String _keyDietaryLactoseFree = 'pref_dietary_lactose_free';
+  static const String _keyThemeMode = 'pref_theme_mode';
+  static const String _keyLanguageCode = 'pref_language_code';
+  static const String _keyAvatarAsset = 'pref_avatar_asset';
+  static const String _keyIsLoggedIn = 'pref_is_logged_in';
 
   int getSeedVersion() => _prefs.getInt(_keySeedVersion) ?? 0;
 
@@ -79,6 +83,46 @@ class PrefsService {
       await _prefs.setBool(_keyDietaryLactoseFree, enabled);
     } on Exception catch (error) {
       throw StorageFailure('Unable to save dietary preference: $error');
+    }
+  }
+
+  String getThemeMode() => _prefs.getString(_keyThemeMode) ?? 'light';
+
+  Future<void> setThemeMode(String mode) async {
+    try {
+      await _prefs.setString(_keyThemeMode, mode);
+    } on Exception catch (error) {
+      throw StorageFailure('Unable to save theme mode: $error');
+    }
+  }
+
+  String getLanguageCode() => _prefs.getString(_keyLanguageCode) ?? 'en';
+
+  Future<void> setLanguageCode(String code) async {
+    try {
+      await _prefs.setString(_keyLanguageCode, code);
+    } on Exception catch (error) {
+      throw StorageFailure('Unable to save language preference: $error');
+    }
+  }
+
+  String? getAvatarAsset() => _prefs.getString(_keyAvatarAsset);
+
+  Future<void> setAvatarAsset(String asset) async {
+    try {
+      await _prefs.setString(_keyAvatarAsset, asset);
+    } on Exception catch (error) {
+      throw StorageFailure('Unable to save avatar asset: $error');
+    }
+  }
+
+  bool isLoggedIn() => _prefs.getBool(_keyIsLoggedIn) ?? false;
+
+  Future<void> setLoggedIn(bool loggedIn) async {
+    try {
+      await _prefs.setBool(_keyIsLoggedIn, loggedIn);
+    } on Exception catch (error) {
+      throw StorageFailure('Unable to save login state: $error');
     }
   }
 }

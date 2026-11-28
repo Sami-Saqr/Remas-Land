@@ -1,11 +1,9 @@
-// Home sticky header — Figma node-id=1:283 "Header".
-// Two-row header: #173146 top delivery bar + white Remas Land Arabic logo strip.
-
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
 
+import 'package:remas_land/app/theme/app_settings_provider.dart';
 import 'package:remas_land/app/theme/app_theme.dart';
 import 'package:remas_land/core/constants/app_assets.dart';
 import 'package:remas_land/core/constants/app_constants.dart';
@@ -19,7 +17,7 @@ class HomeHeaderDelegate extends SliverPersistentHeaderDelegate {
   final double topPadding;
 
   static const double _topRowHeight = 58;
-  static const double _logoRowHeight = 68;
+  static const double _logoRowHeight = 78;
   static const double _contentHeight = _topRowHeight + _logoRowHeight;
 
   @override
@@ -50,25 +48,27 @@ class _HomeHeaderWidget extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final addressAsync = ref.watch(defaultAddressProvider);
+    final avatarAsset = ref.watch(avatarAssetProvider);
+    final isDark = Theme.of(context).brightness == Brightness.dark;
 
-    final String areaName = addressAsync.when(
-      data: (address) => address?.area ?? 'Zamalek',
+    final String destinationText = addressAsync.when(
+      data: (address) => address?.shortDisplay ?? AppStrings.addDestination,
       loading: () => '—',
-      error: (_, _) => 'Zamalek',
+      error: (_, _) => AppStrings.addDestination,
     );
 
     return Container(
-      decoration: const BoxDecoration(
-        color: AppColors.surface,
+      decoration: BoxDecoration(
+        color: isDark ? AppColors.darkSurface : AppColors.surface,
         boxShadow: AppShadows.shadowHeader,
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          // Top navy bar (#173146)
+          // Top primary (#173146) delivery bar
           Container(
             height: topPadding + HomeHeaderDelegate._topRowHeight,
-            color: AppColors.navNavy,
+            color: AppColors.primary,
             padding: EdgeInsets.only(
               top: topPadding,
               left: AppSpacing.lg,
@@ -76,42 +76,51 @@ class _HomeHeaderWidget extends ConsumerWidget {
             ),
             child: Row(
               children: [
-                Expanded(child: _LocationPill(area: areaName)),
+                Expanded(
+                  child: GestureDetector(
+                    onTap: () => context.push(AppConstants.routeAddresses),
+                    child: _LocationPill(area: destinationText),
+                  ),
+                ),
                 const SizedBox(width: AppSpacing.xs),
-                SizedBox(
-                  width: 40,
-                  height: 40,
-                  child: Center(
-                    child: SvgPicture.asset(
-                      AppAssets.headerBellWhite,
-                      width: 15,
-                      height: 18,
+                InkWell(
+                  onTap: () => context.push(AppConstants.routePromos),
+                  borderRadius: AppRadii.radiusPill,
+                  child: SizedBox(
+                    width: 40,
+                    height: 40,
+                    child: Center(
+                      child: SvgPicture.asset(
+                        AppAssets.headerBellWhite,
+                        width: 16,
+                        height: 19,
+                      ),
                     ),
                   ),
                 ),
                 const SizedBox(width: AppSpacing.xs),
                 GestureDetector(
                   onTap: () => context.go(AppConstants.routeMore),
-                  child: const CircleAvatar(
-                    radius: 16,
-                    backgroundImage: AssetImage(AppAssets.userAvatar),
+                  child: CircleAvatar(
+                    radius: 17,
+                    backgroundImage: AssetImage(avatarAsset),
                   ),
                 ),
               ],
             ),
           ),
-          // White logo strip with enlarged Remas Land Arabic calligraphy
+          // Enlarged Remas Land Arabic calligraphy logo strip
           ClipRect(
             child: Container(
               height: HomeHeaderDelegate._logoRowHeight,
               width: double.infinity,
-              color: AppColors.surface,
+              color: isDark ? AppColors.darkSurface : AppColors.surface,
               alignment: Alignment.center,
               child: Transform.scale(
-                scale: 1.95,
+                scale: 2.35,
                 child: Image.asset(
                   AppAssets.remasLogoAr,
-                  height: 58,
+                  height: 62,
                   fit: BoxFit.contain,
                 ),
               ),
@@ -149,7 +158,7 @@ class _LocationPill extends StatelessWidget {
             area,
             style: AppTypography.bodySemiBold.copyWith(
               color: AppColors.onPrimary,
-              fontSize: 15,
+              fontSize: 14,
             ),
             overflow: TextOverflow.ellipsis,
           ),

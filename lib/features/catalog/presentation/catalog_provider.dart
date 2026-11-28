@@ -29,3 +29,12 @@ final favoriteIdsProvider = StreamProvider<Set<String>>((ref) {
 final favoriteProductsProvider = StreamProvider<List<ProductEntity>>((ref) {
   return ref.watch(catalogRepositoryProvider).watchFavoriteProducts();
 });
+
+final allProductsProvider = StreamProvider<List<ProductEntity>>((ref) {
+  return ref.watch(catalogRepositoryProvider).watchProductsByCategory('all');
+});
+
+final productByIdProvider =
+    FutureProvider.family<ProductEntity?, String>((ref, id) {
+  return ref.watch(catalogRepositoryProvider).getProductById(id);
+});

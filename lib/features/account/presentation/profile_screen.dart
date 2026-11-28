@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import 'package:remas_land/app/theme/app_settings_provider.dart';
 import 'package:remas_land/app/theme/app_theme.dart';
-import 'package:remas_land/core/constants/app_assets.dart';
 import 'package:remas_land/core/constants/app_constants.dart';
 import 'package:remas_land/core/constants/app_strings.dart';
 import 'package:remas_land/core/widgets/widgets.dart';
@@ -17,11 +17,12 @@ class ProfileScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final profileAsync = ref.watch(userProfileProvider);
     final addressAsync = ref.watch(defaultAddressProvider);
+    final avatarAsset = ref.watch(avatarAssetProvider);
 
     return Scaffold(
-      backgroundColor: AppColors.scaffoldBg,
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(
-        backgroundColor: AppColors.navNavy,
+        backgroundColor: AppColors.primary,
         foregroundColor: AppColors.onPrimary,
         title: const Text(AppStrings.navProfile),
       ),
@@ -32,7 +33,7 @@ class ProfileScreen extends ConsumerWidget {
         ),
         data: (profile) {
           final addressText =
-              addressAsync.value?.shortDisplay ?? 'Zamalek, Cairo';
+              addressAsync.value?.shortDisplay ?? AppStrings.addDestination;
 
           return ListView(
             padding: const EdgeInsets.fromLTRB(
@@ -49,11 +50,7 @@ class ProfileScreen extends ConsumerWidget {
                   children: [
                     CircleAvatar(
                       radius: 30,
-                      backgroundImage: AssetImage(
-                        profile.avatarAsset.isNotEmpty
-                            ? profile.avatarAsset
-                            : AppAssets.userAvatar,
-                      ),
+                      backgroundImage: AssetImage(avatarAsset),
                     ),
                     const SizedBox(width: AppSpacing.md),
                     Expanded(

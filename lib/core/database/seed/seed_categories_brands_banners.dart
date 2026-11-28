@@ -184,9 +184,9 @@ abstract final class SeedCatalogMeta {
         const BannersCompanion(
           id: Value('hero_qashtouta'),
           badgeText: Value('25% OFF'),
-          title: Value('Artisanal Egyptian\nQashtouta'),
+          title: Value('Remas Land\nCheese Spreads'),
           ctaLabel: Value('Order Now'),
-          targetCategoryId: Value('desserts'),
+          targetCategoryId: Value('cheese'),
           imageAsset: Value(AppAssets.promoQashtouta),
           gradientStartHex: Value(0xFF1D4ED8),
           gradientEndHex: Value(0xFF2563EB),
@@ -197,7 +197,7 @@ abstract final class SeedCatalogMeta {
         const BannersCompanion(
           id: Value('hero_cheese'),
           badgeText: Value('Up to 35% OFF'),
-          title: Value('Farmhouse Cheese\nWeek'),
+          title: Value('Remas Land\nCheddar Week'),
           ctaLabel: Value('Explore'),
           targetCategoryId: Value('cheese'),
           imageAsset: Value(AppAssets.promoCheeseWeek),
@@ -210,12 +210,12 @@ abstract final class SeedCatalogMeta {
         const BannersCompanion(
           id: Value('deal_breakfast'),
           badgeText: Value('SAVE 45 EGP'),
-          title: Value('Weekend Breakfast\nBundle'),
+          title: Value('Remas Breakfast\nBundle'),
           subtitle: Value(
-            'Fresh Baladi Feteer + Artisanal Qishta + Black Honey jar.',
+            'Remas Land Fresh Quraish Cheese + Pasteurized Qishta + Laban Rayeb.',
           ),
           ctaLabel: Value('Claim Bundle'),
-          targetCategoryId: Value('bakery'),
+          targetCategoryId: Value('cheese'),
           imageAsset: Value(AppAssets.dealBreakfastBundle),
           gradientStartHex: Value(0xFFFFFFFF),
           gradientEndHex: Value(0xFFFFFFFF),
@@ -225,10 +225,10 @@ abstract final class SeedCatalogMeta {
         ),
         const BannersCompanion(
           id: Value('deal_sweets'),
-          badgeText: Value('FROM 180 EGP'),
-          title: Value('Sweet Indulgence Night'),
+          badgeText: Value('FROM 75 EGP'),
+          title: Value('Remas Sheklata Treat'),
           subtitle: Value(
-            'Assorted Qashtouta Trio: Speculoos Lotus, Green Pistachio & Fresh…',
+            'Remas Land Sheklata Chocolate Hazelnut Cream with Fresh Milk…',
           ),
           ctaLabel: Value('Order Sweets'),
           targetCategoryId: Value('desserts'),
@@ -242,9 +242,9 @@ abstract final class SeedCatalogMeta {
         const BannersCompanion(
           id: Value('deal_subscription'),
           badgeText: Value('SUBSCRIBE & SAVE 15%'),
-          title: Value('Pantry Restock\nSubscription'),
+          title: Value('Remas Dairy\nSubscription'),
           subtitle: Value(
-            'Weekly Milk, Farm Eggs & Laban with automated doorstep priority…',
+            'Weekly Remas Land Laban Rayeb, Fresh Milk & Cheddar with doorstep priority…',
           ),
           ctaLabel: Value('Set Schedule'),
           targetCategoryId: Value('milk'),
