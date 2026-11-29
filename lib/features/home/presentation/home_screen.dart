@@ -34,9 +34,7 @@ class HomeScreen extends ConsumerWidget {
       body: feedAsync.when(
         loading: () => _withHeader(
           topPadding: topPadding,
-          child: const SliverFillRemaining(
-            child: AppLoadingView(),
-          ),
+          child: const SliverFillRemaining(child: AppLoadingView()),
         ),
         error: (err, _) => _withHeader(
           topPadding: topPadding,
@@ -55,10 +53,7 @@ class HomeScreen extends ConsumerWidget {
     );
   }
 
-  Widget _withHeader({
-    required double topPadding,
-    required Widget child,
-  }) {
+  Widget _withHeader({required double topPadding, required Widget child}) {
     return CustomScrollView(
       slivers: [
         SliverPersistentHeader(
@@ -170,9 +165,7 @@ class _HomeFeedBody extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: AppSpacing.md),
-                HomeCoverCarousel(
-                  onBannerTap: () => goCategory('all'),
-                ),
+                HomeCoverCarousel(onBannerTap: () => goCategory('all')),
               ],
             ),
           ),

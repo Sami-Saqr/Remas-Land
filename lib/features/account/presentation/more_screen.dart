@@ -31,9 +31,8 @@ class MoreScreen extends ConsumerWidget {
       ),
       body: profileAsync.when(
         loading: () => const AppLoadingView(),
-        error: (_, _) => AppErrorView(
-          onRetry: () => ref.invalidate(userProfileProvider),
-        ),
+        error: (_, _) =>
+            AppErrorView(onRetry: () => ref.invalidate(userProfileProvider)),
         data: (profile) => ListView(
           padding: const EdgeInsets.fromLTRB(
             AppSpacing.lg,
@@ -57,7 +56,7 @@ class MoreScreen extends ConsumerWidget {
                   child: _BentoCard(
                     iconData: Icons.receipt_long_outlined,
                     iconBgColor: const Color(0x1A1D4ED8),
-                    iconColor: const Color(0xFF1D4ED8),
+                    iconColor: AppColors.primary,
                     badgeLabel: '2 active',
                     title: 'Orders',
                     subtitle: 'Track & reorder fast',
@@ -98,7 +97,7 @@ class MoreScreen extends ConsumerWidget {
                   _MenuRow(
                     iconData: Icons.favorite_border,
                     iconBgColor: AppColors.surfaceSoft,
-                    iconColor: const Color(0xFF1D4ED8),
+                    iconColor: AppColors.primary,
                     title: 'Favorites & Saved Lists',
                     subtitle: '6 artisanal items saved',
                     onTap: () => context.push(AppConstants.routeFavorites),
@@ -116,7 +115,7 @@ class MoreScreen extends ConsumerWidget {
                   _MenuRow(
                     iconData: Icons.local_offer_outlined,
                     iconBgColor: AppColors.surfaceSoft,
-                    iconColor: const Color(0xFF1D4ED8),
+                    iconColor: AppColors.primary,
                     title: 'Promo Codes & Vouchers',
                     subtitle: 'Discounts on cream & desserts',
                     onTap: () => context.push(AppConstants.routePromos),
@@ -145,7 +144,7 @@ class MoreScreen extends ConsumerWidget {
                   _MenuRow(
                     iconData: Icons.chat_bubble_outline,
                     iconBgColor: AppColors.surfaceSoft,
-                    iconColor: const Color(0xFF1D4ED8),
+                    iconColor: AppColors.primary,
                     title: 'Chat with Us',
                     subtitle: 'Speak with our master dairy concierge',
                     onTap: () => context.push(AppConstants.routeChatbot),
@@ -192,11 +191,7 @@ class MoreScreen extends ConsumerWidget {
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Icon(
-                      Icons.logout,
-                      size: 18,
-                      color: AppColors.error,
-                    ),
+                    const Icon(Icons.logout, size: 18, color: AppColors.error),
                     const SizedBox(width: AppSpacing.sm),
                     Text(
                       AppStrings.logOut,
@@ -258,7 +253,7 @@ class _ProfileCard extends StatelessWidget {
                   width: 18,
                   height: 18,
                   decoration: const BoxDecoration(
-                    color: Color(0xFF2563EB),
+                    color: AppColors.primary,
                     shape: BoxShape.circle,
                     boxShadow: AppShadows.shadowCard,
                   ),
@@ -294,7 +289,7 @@ class _ProfileCard extends StatelessWidget {
                 Text(
                   'Baladi Milk Club • ${profile.tierLabel}',
                   style: AppTypography.overline.copyWith(
-                    color: const Color(0xFF2563EB),
+                    color: AppColors.primary,
                     fontSize: 10,
                     letterSpacing: 0.4,
                   ),
@@ -399,7 +394,7 @@ class _BentoCard extends StatelessWidget {
                         vertical: 2,
                       ),
                       decoration: const BoxDecoration(
-                        color: Color(0xFF1D4ED8),
+                        color: AppColors.primary,
                         borderRadius: AppRadii.radiusPill,
                       ),
                       child: Text(
@@ -442,7 +437,7 @@ class _MorningPassBanner extends StatelessWidget {
       padding: const EdgeInsets.all(AppSpacing.md),
       decoration: const BoxDecoration(
         gradient: LinearGradient(
-          colors: [Color(0xFF1D4ED8), Color(0xFF2563EB), Color(0xFF1E40AF)],
+          colors: [AppColors.primary, Color(0xFF1F5785), AppColors.primary],
           stops: [0, 0.5, 1],
         ),
         borderRadius: AppRadii.radiusMd,
@@ -502,7 +497,7 @@ class _MorningPassBanner extends StatelessWidget {
             child: Text(
               'Active',
               style: AppTypography.overline.copyWith(
-                color: const Color(0xFF2563EB),
+                color: AppColors.primary,
                 fontWeight: FontWeight.w700,
                 fontSize: 10,
                 letterSpacing: 0.4,

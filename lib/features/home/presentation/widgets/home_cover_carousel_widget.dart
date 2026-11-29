@@ -8,10 +8,7 @@ import 'package:remas_land/core/constants/app_assets.dart';
 /// Auto-scrolling "Discover Our New Products" carousel matching Figma node 2:850.
 /// Each card displays product details text on the left and two product images on the right.
 class HomeCoverCarousel extends StatefulWidget {
-  const HomeCoverCarousel({
-    required this.onBannerTap,
-    super.key,
-  });
+  const HomeCoverCarousel({required this.onBannerTap, super.key});
 
   final VoidCallback onBannerTap;
 
@@ -24,7 +21,7 @@ class _HomeCoverCarouselState extends State<HomeCoverCarousel> {
     _DiscoverCardSpec(
       headline: 'طعم اكتر .. بسعر أقل',
       subline1: 'عروض ريماس لاند',
-      subline2: 'خصم لحد 10%',
+      subline2: 'خصم لحد %10',
       priceLabel: 'أسعار تبدء من',
       priceValue: '80 جنية',
       topRightImage: AppAssets.discoverCheeseBlue,
@@ -32,7 +29,7 @@ class _HomeCoverCarouselState extends State<HomeCoverCarousel> {
     ),
     _DiscoverCardSpec(
       headline: 'حليب طازج .. جودة يومية',
-      subline1: 'منتجات ألبان طبيعية 100%',
+      subline1: 'منتجات ألبان طبيعية %100',
       subline2: 'توصيل مبرد لباب البيت',
       priceLabel: 'أسعار تبدء من',
       priceValue: '45 جنية',
@@ -104,10 +101,7 @@ class _HomeCoverCarouselState extends State<HomeCoverCarousel> {
                     gradient: LinearGradient(
                       begin: Alignment.topLeft,
                       end: Alignment.bottomRight,
-                      colors: [
-                        Color(0xFFF2F2F7),
-                        Color(0xFFD4D4E0),
-                      ],
+                      colors: [Color(0xFFF2F2F7), Color(0xFFD4D4E0)],
                     ),
                   ),
                   clipBehavior: Clip.antiAlias,
