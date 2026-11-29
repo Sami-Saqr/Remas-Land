@@ -37,13 +37,13 @@ class _HomeCoverCarouselState extends State<HomeCoverCarousel> {
       bottomRightImage: AppAssets.topZmixBottle,
     ),
     _DiscoverCardSpec(
-      headline: 'أجبان كريمي .. طعم أصيل',
+      headline: 'أجبان كريمي..طعم أصيل',
       subline1: 'تشكيلة جبن ريماس لاند',
       subline2: 'مكونات طبيعية بالكامل',
       priceLabel: 'أسعار تبدء من',
       priceValue: '65 جنية',
       topRightImage: AppAssets.recSpreadCheese,
-      bottomRightImage: AppAssets.discoverCheeseBlue,
+      bottomRightImage: AppAssets.redSpreadCheese,
     ),
   ];
 
@@ -109,22 +109,22 @@ class _HomeCoverCarouselState extends State<HomeCoverCarousel> {
                     children: [
                       // Two product images on the right side
                       Positioned(
-                        right: -12,
-                        top: -8,
+                        right: -20,
+                        top: -60,
                         child: Image.asset(
                           card.topRightImage,
-                          width: 112,
-                          height: 102,
+                          width: 120,
+                          height: 186,
                           fit: BoxFit.contain,
                         ),
                       ),
                       Positioned(
-                        right: 4,
-                        bottom: -6,
+                        right: -20,
+                        bottom: -60,
                         child: Image.asset(
                           card.bottomRightImage,
-                          width: 104,
-                          height: 86,
+                          width: 120,
+                          height: 186,
                           fit: BoxFit.contain,
                         ),
                       ),
@@ -146,7 +146,7 @@ class _HomeCoverCarouselState extends State<HomeCoverCarousel> {
                                   style: AppTypography.bodySemiBold.copyWith(
                                     fontSize: 15,
                                     fontWeight: FontWeight.w700,
-                                    color: const Color(0xFF0088FF),
+                                    color: AppColors.primary,
                                     height: 1.3,
                                   ),
                                   maxLines: 1,
@@ -186,7 +186,7 @@ class _HomeCoverCarouselState extends State<HomeCoverCarousel> {
                                   style: AppTypography.bodySemiBold.copyWith(
                                     fontSize: 15,
                                     fontWeight: FontWeight.w700,
-                                    color: const Color(0xFF0088FF),
+                                    color: AppColors.primary,
                                   ),
                                 ),
                               ],

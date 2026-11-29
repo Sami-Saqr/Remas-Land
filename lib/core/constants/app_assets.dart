@@ -61,10 +61,11 @@ abstract final class AppAssets {
   static const String offerHealthawiya = '$_images/offer_healthawiya.png';
   static const String offerGarasElfosha = '$_images/offer_garas_elfosha.png';
   static const String discoverCheeseBlue = '$_images/discover_cheese_blue.png';
+  static const String redSpreadCheese = '$_images/red_spread_cheese.png';
   static const String discoverCheeseGreen =
       '$_images/discover_cheese_green.png';
-  static const String topMilkBottles = '$_images/top_milk_bottles.png';
-  static const String topZmixBottle = '$_images/top_zmix_bottle.png';
+  static const String topMilkBottles = '$_images/discover_milk_or.png';
+  static const String topZmixBottle = '$_images/discover_milk_pur.png';
   static const String recSpreadCheese = '$_images/rec_spread_cheese.png';
 
   // Shared UI SVG icons
