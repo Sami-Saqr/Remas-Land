@@ -40,8 +40,8 @@ abstract final class AppAssets {
   // Auth & Splash assets
   static const String remasLogoStacked = '$_images/remas_logo_stacked.png';
   static const String cowMascot = '$_images/cow_mascot.png';
-  static const String authGoogle = '$_icons/auth_google.svg';
-  static const String authFacebook = '$_icons/auth_facebook.svg';
+  static const String authGoogle = '$_icons/google.svg';
+  static const String authFacebook = '$_icons/facebook.svg';
   static const String authChevronLeft = '$_icons/auth_chevron_left.svg';
 
   // Updated Home Figma assets (Cover carousel, Limited Offers, Z-mix, Video)

@@ -58,7 +58,9 @@ class _OtpVerificationScreenState extends ConsumerState<OtpVerificationScreen> {
     final code = _controllers.map((c) => c.text.trim()).join();
     if (code.length < 4) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Please enter the 4-digit verification code.')),
+        const SnackBar(
+          content: Text('Please enter the 4-digit verification code.'),
+        ),
       );
       return;
     }
@@ -84,12 +86,11 @@ class _OtpVerificationScreenState extends ConsumerState<OtpVerificationScreen> {
   Widget build(BuildContext context) {
     final args = widget.args;
     final isPhone = args?.channel == OtpChannel.phone;
-    final target = args?.target ?? (isPhone ? '+20 100 000 0000' : 'user@remasland.com');
+    final target =
+        args?.target ?? (isPhone ? '+20 100 000 0000' : 'user@remasland.com');
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Verification'),
-      ),
+      appBar: AppBar(title: const Text('Verification')),
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(AppSpacing.xxl),
@@ -198,7 +199,7 @@ class _OtpVerificationScreenState extends ConsumerState<OtpVerificationScreen> {
                 child: Text(
                   'Resend Code',
                   style: AppTypography.bodySemiBold.copyWith(
-                    color: AppColors.accentAmber,
+                    color: AppColors.primary,
                   ),
                 ),
               ),

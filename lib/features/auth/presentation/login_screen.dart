@@ -94,7 +94,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                       child: Text(
                         'Create new account',
                         style: AppTypography.bodySemiBold.copyWith(
-                          color: AppColors.accentAmber,
+                          color: AppColors.primary,
                           fontSize: 13,
                         ),
                       ),
@@ -136,9 +136,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                       vertical: AppSpacing.md,
                     ),
                     suffixIcon: IconButton(
-                      onPressed: () => setState(
-                        () => _obscurePassword = !_obscurePassword,
-                      ),
+                      onPressed: () =>
+                          setState(() => _obscurePassword = !_obscurePassword),
                       icon: Icon(
                         _obscurePassword
                             ? Icons.visibility_off_outlined
@@ -183,7 +182,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                     child: Text(
                       'Forgot Password?',
                       style: AppTypography.bodyMedium.copyWith(
-                        color: AppColors.accentAmber,
+                        color: AppColors.primary,
                       ),
                     ),
                   ),

@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:remas_land/app/theme/app_theme.dart';
 
 /// Badge variants used across Home, Category, Wallet, and Account screens.
-enum AppBadgeTone { primary, amber, softBlue }
+enum AppBadgeTone { primary, amber, softBlue, primar }
 
 /// Compact label badge (`-15%`, `Fresh Raw`, `Bestseller`, `2 active`).
 class AppBadge extends StatelessWidget {
@@ -23,6 +23,7 @@ class AppBadge extends StatelessWidget {
     final (bg, fg) = switch (tone) {
       AppBadgeTone.primary => (AppColors.primary, AppColors.onPrimary),
       AppBadgeTone.amber => (AppColors.accentAmber, AppColors.accentAmberInk),
+      AppBadgeTone.primar => (AppColors.primary, AppColors.onPrimary),
       AppBadgeTone.softBlue => (AppColors.dotInactive, AppColors.primaryDark),
     };
 
@@ -81,10 +82,7 @@ class AppPillChip extends StatelessWidget {
           onTap: onTap,
           customBorder: const StadiumBorder(),
           child: Padding(
-            padding: const EdgeInsets.symmetric(
-              horizontal: 14,
-              vertical: 6,
-            ),
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [

@@ -153,11 +153,11 @@ class _CategoryProductsScreenState
                         itemCount: filtered.length,
                         gridDelegate:
                             const SliverGridDelegateWithFixedCrossAxisCount(
-                          crossAxisCount: 2,
-                          crossAxisSpacing: AppSpacing.md,
-                          mainAxisSpacing: AppSpacing.md,
-                          childAspectRatio: 0.72,
-                        ),
+                              crossAxisCount: 2,
+                              crossAxisSpacing: AppSpacing.md,
+                              mainAxisSpacing: AppSpacing.md,
+                              childAspectRatio: 0.72,
+                            ),
                         itemBuilder: (context, index) {
                           final product = filtered[index];
                           final isFav = favIds.contains(product.id);
@@ -173,10 +173,8 @@ class _CategoryProductsScreenState
                                 catalogRepo.toggleFavorite(product.id),
                             onAddToCart: () =>
                                 cartRepo.addOrIncrement(product.id),
-                            onDecrement: () => cartRepo.setQuantity(
-                              product.id,
-                              qty - 1,
-                            ),
+                            onDecrement: () =>
+                                cartRepo.setQuantity(product.id, qty - 1),
                           );
                         },
                       ),
@@ -208,10 +206,7 @@ class _RemasDairyInfoBanner extends StatelessWidget {
         gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [
-            AppColors.primary,
-            Color(0xFF042282),
-          ],
+          colors: [AppColors.primary, Color(0xFF275B86)],
         ),
         boxShadow: AppShadows.shadowCard,
       ),
@@ -225,10 +220,7 @@ class _RemasDairyInfoBanner extends StatelessWidget {
               color: AppColors.overlayWhite15,
               borderRadius: AppRadii.radiusMd,
             ),
-            child: Image.asset(
-              AppAssets.cowMascot,
-              fit: BoxFit.contain,
-            ),
+            child: Image.asset(AppAssets.cowMascot, fit: BoxFit.contain),
           ),
           const SizedBox(width: AppSpacing.md),
           Expanded(
@@ -318,10 +310,7 @@ class _ProductGridCard extends StatelessWidget {
                     Positioned(
                       top: 6,
                       left: 6,
-                      child: AppBadge(
-                        label: product.badgeText!,
-                        pill: true,
-                      ),
+                      child: AppBadge(label: product.badgeText!, pill: true),
                     ),
                   Positioned(
                     top: 4,
@@ -334,8 +323,9 @@ class _ProductGridCard extends StatelessWidget {
                         child: Icon(
                           isFavorite ? Icons.favorite : Icons.favorite_border,
                           size: 16,
-                          color:
-                              isFavorite ? AppColors.error : AppColors.inkMuted,
+                          color: isFavorite
+                              ? AppColors.error
+                              : AppColors.inkMuted,
                         ),
                       ),
                     ),

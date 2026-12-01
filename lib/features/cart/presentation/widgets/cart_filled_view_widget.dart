@@ -100,7 +100,7 @@ class CartFilledViewWidget extends ConsumerWidget {
                           ),
                           AppBadge(
                             label: AppStrings.pairAndSave,
-                            tone: AppBadgeTone.amber,
+                            tone: AppBadgeTone.primar,
                             pill: true,
                           ),
                         ],
@@ -299,10 +299,7 @@ class _CartItemTile extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                 ),
                 const SizedBox(height: 2),
-                Text(
-                  item.product.unitLabel,
-                  style: AppTypography.caption,
-                ),
+                Text(item.product.unitLabel, style: AppTypography.caption),
                 const SizedBox(height: AppSpacing.xs),
                 AppPriceText(
                   pricePiasters: item.lineTotalPiasters,
@@ -354,8 +351,9 @@ class _SummaryRow extends StatelessWidget {
         AppPriceText(
           pricePiasters: pricePiasters,
           fontSize: 14,
-          priceColor:
-              isDiscount ? AppColors.accentAmberDark : AppColors.inkPrimary,
+          priceColor: isDiscount
+              ? AppColors.accentAmberDark
+              : AppColors.inkPrimary,
         ),
       ],
     );
@@ -387,10 +385,7 @@ class _CartCheckoutFooter extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               const Text('Total', style: AppTypography.caption),
-              AppPriceText(
-                pricePiasters: summary.totalPiasters,
-                fontSize: 18,
-              ),
+              AppPriceText(pricePiasters: summary.totalPiasters, fontSize: 18),
             ],
           ),
           const SizedBox(width: AppSpacing.lg),
