@@ -79,6 +79,8 @@ class _HomeFeedBody extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     void goCategory(String slug) =>
         context.push(AppConstants.categoryPath(slug));
     void goProduct(ProductEntity p) =>
@@ -107,10 +109,12 @@ class _HomeFeedBody extends StatelessWidget {
           ),
         ),
 
-        // 2. Discover Our New Products (auto-scrolling carousel)
+        // 2. Discover Our New Products (tinted — warm cheese cream)
         SliverToBoxAdapter(
-          child: Padding(
-            padding: const EdgeInsets.only(bottom: AppSpacing.sectionGap),
+          child: _HomeSectionBand(
+            backgroundColor: isDark
+                ? AppColors.darkHomeSectionDiscoverBg
+                : AppColors.homeSectionDiscoverBg,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -127,7 +131,9 @@ class _HomeFeedBody extends StatelessWidget {
                               style: AppTypography.sectionTitle.copyWith(
                                 fontSize: 16,
                                 fontWeight: FontWeight.w700,
-                                color: AppColors.primary,
+                                color: isDark
+                                    ? AppColors.darkInkPrimary
+                                    : AppColors.primary,
                               ),
                             ),
                             const SizedBox(height: 2),
@@ -135,7 +141,9 @@ class _HomeFeedBody extends StatelessWidget {
                               'We are here with the best Cheese in town.',
                               style: AppTypography.micro.copyWith(
                                 fontSize: 9,
-                                color: AppColors.primary,
+                                color: isDark
+                                    ? AppColors.darkInkSecondary
+                                    : AppColors.primary,
                               ),
                             ),
                           ],
@@ -171,10 +179,9 @@ class _HomeFeedBody extends StatelessWidget {
           ),
         ),
 
-        // 3. Popular ITEMS (MoMo, Sheklata, Yogurt)
+        // 3. Popular ITEMS (normal scaffold background)
         SliverToBoxAdapter(
-          child: Padding(
-            padding: const EdgeInsets.only(bottom: AppSpacing.sectionGap),
+          child: _HomeSectionBand(
             child: HomePopularItemsSection(
               onItemTap: (_) => goCategory('all'),
               onSeeAll: () => goCategory('all'),
@@ -182,10 +189,12 @@ class _HomeFeedBody extends StatelessWidget {
           ),
         ),
 
-        // 4. New Offers (exact Figma posters)
+        // 4. New Offers (tinted — warm promo peach)
         SliverToBoxAdapter(
-          child: Padding(
-            padding: const EdgeInsets.only(bottom: AppSpacing.sectionGap),
+          child: _HomeSectionBand(
+            backgroundColor: isDark
+                ? AppColors.darkHomeSectionOffersBg
+                : AppColors.homeSectionOffersBg,
             child: HomeNewOffersSection(
               onOfferTap: () => goCategory('offers'),
               onSeeAll: () => goCategory('offers'),
@@ -193,11 +202,10 @@ class _HomeFeedBody extends StatelessWidget {
           ),
         ),
 
-        // 5. Categories (الاقسام)
+        // 5. Categories (normal scaffold background)
         if (feed.allCategories.isNotEmpty)
           SliverToBoxAdapter(
-            child: Padding(
-              padding: const EdgeInsets.only(bottom: AppSpacing.sectionGap),
+            child: _HomeSectionBand(
               child: HomeCategoryIndex(
                 categories: feed.allCategories,
                 onCategoryTap: (cat) => goCategory(cat.id),
@@ -207,11 +215,13 @@ class _HomeFeedBody extends StatelessWidget {
             ),
           ),
 
-        // 6. Top Rated Items
+        // 6. Top Rated Items (tinted — fresh dairy aqua)
         if (topRatedItems.isNotEmpty)
           SliverToBoxAdapter(
-            child: Padding(
-              padding: const EdgeInsets.only(bottom: AppSpacing.sectionGap),
+            child: _HomeSectionBand(
+              backgroundColor: isDark
+                  ? AppColors.darkHomeSectionTopRatedBg
+                  : AppColors.homeSectionTopRatedBg,
               child: HomeProductRailSection(
                 title: AppStrings.topRatedItemsTitle,
                 products: topRatedItems.take(8).toList(),
@@ -222,11 +232,10 @@ class _HomeFeedBody extends StatelessWidget {
             ),
           ),
 
-        // 7. Recommended For You
+        // 7. Recommended For You (normal scaffold background)
         if (recommendedItems.isNotEmpty)
           SliverToBoxAdapter(
-            child: Padding(
-              padding: const EdgeInsets.only(bottom: AppSpacing.sectionGap),
+            child: _HomeSectionBand(
               child: HomeRecommendedGridSection(
                 products: recommendedItems,
                 onProductTap: goProduct,
@@ -238,6 +247,26 @@ class _HomeFeedBody extends StatelessWidget {
         // Bottom safe area padding for curved bottom navbar
         const SliverToBoxAdapter(child: SizedBox(height: 112)),
       ],
+    );
+  }
+}
+
+class _HomeSectionBand extends StatelessWidget {
+  const _HomeSectionBand({
+    required this.child,
+    this.backgroundColor,
+  });
+
+  final Widget child;
+  final Color? backgroundColor;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: double.infinity,
+      color: backgroundColor,
+      padding: const EdgeInsets.symmetric(vertical: AppSpacing.xl),
+      child: child,
     );
   }
 }

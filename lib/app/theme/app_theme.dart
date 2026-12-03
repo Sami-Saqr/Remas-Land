@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:remas_land/app/theme/app_colors.dart';
 import 'package:remas_land/app/theme/app_radii.dart';
 import 'package:remas_land/app/theme/app_typography.dart';
+import 'package:remas_land/core/widgets/app_header_shape.dart';
 
 export 'app_colors.dart';
 export 'app_radii.dart';
@@ -47,13 +48,16 @@ abstract final class AppTheme {
       fontFamily: AppTypography.fontPrimary,
       scaffoldBackgroundColor: AppColors.scaffoldBg,
       dividerColor: AppColors.borderLight,
-      appBarTheme: const AppBarTheme(
+      appBarTheme: AppBarTheme(
         backgroundColor: AppColors.primary,
         foregroundColor: AppColors.onPrimary,
-        elevation: 0,
-        scrolledUnderElevation: 0,
+        elevation: 2,
+        scrolledUnderElevation: 2,
+        shadowColor: colorScheme.shadow,
+        toolbarHeight: kToolbarHeight + 17,
+        shape: const AppHeaderWaveBorder(),
         centerTitle: true,
-        titleTextStyle: TextStyle(
+        titleTextStyle: const TextStyle(
           fontFamily: AppTypography.fontPrimary,
           fontSize: 18,
           fontWeight: FontWeight.w700,
@@ -114,13 +118,16 @@ abstract final class AppTheme {
       fontFamily: AppTypography.fontPrimary,
       scaffoldBackgroundColor: AppColors.darkScaffoldBg,
       dividerColor: AppColors.darkBorder,
-      appBarTheme: const AppBarTheme(
+      appBarTheme: AppBarTheme(
         backgroundColor: AppColors.primary,
         foregroundColor: AppColors.onPrimary,
-        elevation: 0,
-        scrolledUnderElevation: 0,
+        elevation: 2,
+        scrolledUnderElevation: 2,
+        shadowColor: colorScheme.shadow,
+        toolbarHeight: kToolbarHeight + 17,
+        shape: const AppHeaderWaveBorder(),
         centerTitle: true,
-        titleTextStyle: TextStyle(
+        titleTextStyle: const TextStyle(
           fontFamily: AppTypography.fontPrimary,
           fontSize: 18,
           fontWeight: FontWeight.w700,

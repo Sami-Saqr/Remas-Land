@@ -1,10 +1,14 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:remas_land/app/theme/app_theme.dart';
+import 'package:remas_land/core/constants/app_assets.dart';
 import 'package:remas_land/core/constants/app_constants.dart';
+import 'package:remas_land/core/constants/app_strings.dart';
+import 'package:remas_land/core/widgets/app_search_field.dart';
 
-/// Search bar matching Figma Home Page (node 2:705).
+/// Pill-shaped Home search bar styled identically to [AppSearchField].
 class HomeSearchBar extends StatelessWidget {
   const HomeSearchBar({super.key});
 
@@ -13,42 +17,40 @@ class HomeSearchBar extends StatelessWidget {
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xl),
+      padding: AppSpacing.screenHorizontal,
       child: InkWell(
         onTap: () => context.push(AppConstants.routeSearch),
-        borderRadius: AppRadii.radiusMd,
+        borderRadius: AppRadii.radiusPill,
         child: Container(
-          height: 46,
-          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+          height: AppSpacing.searchBarHeight,
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
           decoration: BoxDecoration(
-            color: isDark ? AppColors.darkSurface : AppColors.surface,
-            borderRadius: AppRadii.radiusMd,
-            border: Border.all(
-              color: isDark ? AppColors.darkBorder : AppColors.primary,
-              width: 1.1,
-            ),
+            color: isDark ? AppColors.darkSurfaceTint : AppColors.surfaceTint,
+            borderRadius: AppRadii.radiusPill,
           ),
           child: Row(
             children: [
-              Icon(
-                Icons.search_rounded,
-                size: 22,
-                color: isDark ? AppColors.darkInkPrimary : AppColors.primary,
+              SvgPicture.asset(
+                AppAssets.iconSearchInput,
+                width: 16,
+                height: 16,
+                colorFilter: isDark
+                    ? const ColorFilter.mode(
+                        AppColors.darkInkSecondary,
+                        BlendMode.srcIn,
+                      )
+                    : null,
               ),
               const SizedBox(width: AppSpacing.sm),
               Expanded(
-                child: Text(
-                  'Search',
+                child: TypewriterHintText(
+                  phrases: AppStrings.searchAnimatedHints,
                   style: AppTypography.bodyMedium.copyWith(
-                    fontSize: 15,
-                    color: AppColors.inkFaint,
+                    color: isDark
+                        ? AppColors.darkInkSecondary
+                        : AppColors.inkMuted,
                   ),
                 ),
-              ),
-              const Icon(
-                Icons.mic_none_rounded,
-                size: 22,
-                color: AppColors.inkFaint,
               ),
             ],
           ),

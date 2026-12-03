@@ -26,7 +26,7 @@ class MoreScreen extends ConsumerWidget {
     return Scaffold(
       backgroundColor: AppColors.scaffoldBg,
       appBar: AppBar(
-        title: const Text(AppStrings.navMore),
+        title: const Text(AppStrings.navSettings),
         automaticallyImplyLeading: false,
       ),
       body: profileAsync.when(
@@ -87,9 +87,7 @@ class MoreScreen extends ConsumerWidget {
               const SizedBox(height: AppSpacing.md),
             ],
 
-            // ── EXPLORE section ───────────────────────────────────────────
-            const _SectionHeader(label: AppStrings.exploreSectionHeader),
-            const SizedBox(height: AppSpacing.xs),
+            // ── Unified Menu List ─────────────────────────────────────────
             AppCard(
               padding: EdgeInsets.zero,
               child: Column(
@@ -99,7 +97,6 @@ class MoreScreen extends ConsumerWidget {
                     iconBgColor: AppColors.surfaceSoft,
                     iconColor: AppColors.primary,
                     title: 'Favorites & Saved Lists',
-                    subtitle: '6 artisanal items saved',
                     onTap: () => context.push(AppConstants.routeFavorites),
                   ),
                   const Divider(height: 1, indent: 60),
@@ -108,7 +105,6 @@ class MoreScreen extends ConsumerWidget {
                     iconBgColor: AppColors.badgeTint,
                     iconColor: AppColors.primary,
                     title: 'Invite a Friend',
-                    subtitle: 'Share the artisanal love',
                     onTap: () {},
                   ),
                   const Divider(height: 1, indent: 60),
@@ -117,27 +113,14 @@ class MoreScreen extends ConsumerWidget {
                     iconBgColor: AppColors.surfaceSoft,
                     iconColor: AppColors.primary,
                     title: 'Promo Codes & Vouchers',
-                    subtitle: 'Discounts on cream & desserts',
                     onTap: () => context.push(AppConstants.routePromos),
                   ),
-                ],
-              ),
-            ),
-            const SizedBox(height: AppSpacing.md),
-
-            // ── ACCOUNT & CARE section ─────────────────────────────────────
-            const _SectionHeader(label: AppStrings.accountCareSectionHeader),
-            const SizedBox(height: AppSpacing.xs),
-            AppCard(
-              padding: EdgeInsets.zero,
-              child: Column(
-                children: [
+                  const Divider(height: 1, indent: 60),
                   _MenuRow(
                     iconData: Icons.location_on_outlined,
                     iconBgColor: AppColors.badgeTint,
                     iconColor: AppColors.primary,
                     title: 'Delivery Addresses',
-                    subtitle: 'Zamalek, Maadi (2 saved)',
                     onTap: () => context.push(AppConstants.routeAddresses),
                   ),
                   const Divider(height: 1, indent: 60),
@@ -146,7 +129,6 @@ class MoreScreen extends ConsumerWidget {
                     iconBgColor: AppColors.surfaceSoft,
                     iconColor: AppColors.primary,
                     title: 'Chat with Us',
-                    subtitle: 'Speak with our master dairy concierge',
                     onTap: () => context.push(AppConstants.routeChatbot),
                   ),
                   const Divider(height: 1, indent: 60),
@@ -155,7 +137,6 @@ class MoreScreen extends ConsumerWidget {
                     iconBgColor: AppColors.badgeTint,
                     iconColor: AppColors.primary,
                     title: 'Settings & Preferences',
-                    subtitle: 'Dietary tags, cold packaging alerts',
                     onTap: () => context.push(AppConstants.routeSettings),
                   ),
                   const Divider(height: 1, indent: 60),
@@ -164,7 +145,6 @@ class MoreScreen extends ConsumerWidget {
                     iconBgColor: AppColors.badgeTint,
                     iconColor: AppColors.primary,
                     title: 'Help & FAQs',
-                    subtitle: 'Delivery zones, shelf life & storage',
                     onTap: () => context.push(AppConstants.routeHelp),
                   ),
                 ],
@@ -510,35 +490,12 @@ class _MorningPassBanner extends StatelessWidget {
   }
 }
 
-class _SectionHeader extends StatelessWidget {
-  const _SectionHeader({required this.label});
-
-  final String label;
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(4, 0, 4, 4),
-      child: Text(
-        label,
-        style: AppTypography.overline.copyWith(
-          color: AppColors.inkSecondary,
-          fontSize: 13,
-          fontWeight: FontWeight.w600,
-          letterSpacing: 0.65,
-        ),
-      ),
-    );
-  }
-}
-
 class _MenuRow extends StatelessWidget {
   const _MenuRow({
     required this.iconData,
     required this.iconBgColor,
     required this.iconColor,
     required this.title,
-    required this.subtitle,
     required this.onTap,
   });
 
@@ -546,7 +503,6 @@ class _MenuRow extends StatelessWidget {
   final Color iconBgColor;
   final Color iconColor;
   final String title;
-  final String subtitle;
   final VoidCallback onTap;
 
   @override
@@ -569,23 +525,10 @@ class _MenuRow extends StatelessWidget {
             ),
             const SizedBox(width: AppSpacing.md),
             Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    title,
-                    style: AppTypography.bodySemiBold.copyWith(fontSize: 16),
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                  Text(
-                    subtitle,
-                    style: AppTypography.caption.copyWith(
-                      color: AppColors.inkSecondary,
-                      fontSize: 12,
-                    ),
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ],
+              child: Text(
+                title,
+                style: AppTypography.bodySemiBold.copyWith(fontSize: 16),
+                overflow: TextOverflow.ellipsis,
               ),
             ),
             const Icon(

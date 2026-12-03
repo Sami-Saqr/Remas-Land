@@ -228,21 +228,7 @@ class CartFilledViewWidget extends ConsumerWidget {
                 ),
               ),
               const SizedBox(height: AppSpacing.md),
-              const Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Icon(
-                    Icons.ac_unit_rounded,
-                    size: 15,
-                    color: AppColors.primary,
-                  ),
-                  SizedBox(width: AppSpacing.xs),
-                  Text(
-                    AppStrings.coldChainGuarantee,
-                    style: AppTypography.caption,
-                  ),
-                ],
-              ),
+              const _DeliveryNoteCard(),
               const SizedBox(height: AppSpacing.md),
             ],
           ),
@@ -393,6 +379,97 @@ class _CartCheckoutFooter extends StatelessWidget {
             child: AppPrimaryButton(
               label: AppStrings.goToCheckout,
               onPressed: () => context.push(AppConstants.routeCheckout),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _DeliveryNoteCard extends ConsumerStatefulWidget {
+  const _DeliveryNoteCard();
+
+  @override
+  ConsumerState<_DeliveryNoteCard> createState() => _DeliveryNoteCardState();
+}
+
+class _DeliveryNoteCardState extends ConsumerState<_DeliveryNoteCard> {
+  late final TextEditingController _controller;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = TextEditingController(
+      text: ref.read(cartDeliveryNoteProvider),
+    );
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final primaryInk = isDark ? AppColors.darkInkPrimary : AppColors.inkPrimary;
+    final mutedInk = isDark ? AppColors.darkInkSecondary : AppColors.inkMuted;
+    final borderColor = isDark ? AppColors.darkBorder : AppColors.borderLight;
+
+    return AppCard(
+      padding: AppSpacing.cardPaddingLg,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              const Icon(
+                Icons.edit_note_rounded,
+                size: 20,
+                color: AppColors.primary,
+              ),
+              const SizedBox(width: AppSpacing.xs),
+              Expanded(
+                child: Text(
+                  AppStrings.orderNoteTitle,
+                  style: AppTypography.cardTitle.copyWith(color: primaryInk),
+                ),
+              ),
+              Text(
+                AppStrings.orderNoteOptional,
+                style: AppTypography.caption.copyWith(color: mutedInk),
+              ),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          TextField(
+            controller: _controller,
+            maxLines: 3,
+            minLines: 2,
+            maxLength: 200,
+            textInputAction: TextInputAction.done,
+            onChanged: (value) {
+              ref.read(cartDeliveryNoteProvider.notifier).setNote(value);
+            },
+            style: AppTypography.bodyMedium.copyWith(color: primaryInk),
+            decoration: InputDecoration(
+              hintText: AppStrings.orderNoteHint,
+              hintStyle: AppTypography.caption.copyWith(color: mutedInk),
+              filled: true,
+              fillColor:
+                  isDark ? AppColors.darkSurfaceTint : AppColors.surfaceTint,
+              contentPadding: const EdgeInsets.all(AppSpacing.md),
+              counterStyle: AppTypography.micro.copyWith(color: mutedInk),
+              enabledBorder: OutlineInputBorder(
+                borderRadius: AppRadii.radiusMd,
+                borderSide: BorderSide(color: borderColor),
+              ),
+              focusedBorder: const OutlineInputBorder(
+                borderRadius: AppRadii.radiusMd,
+                borderSide: BorderSide(color: AppColors.primary, width: 1.2),
+              ),
             ),
           ),
         ],

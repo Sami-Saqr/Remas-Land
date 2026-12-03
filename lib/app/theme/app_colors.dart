@@ -32,6 +32,14 @@ abstract final class AppColors {
   static const Color dotInactive = Color(0xFFD8E3FB);
   static const Color surfaceSoft = Color(0xFFEFF6FF);
 
+  // Home alternating section backgrounds (matched to each section's products)
+  static const Color homeSectionDiscoverBg = Color(0xFFFDF5E6); // Warm cheese cream
+  static const Color homeSectionOffersBg = Color(0xFFFFF0E8); // Warm promo peach
+  static const Color homeSectionTopRatedBg = Color(0xFFE9F7F8); // Fresh dairy aqua
+  static const Color darkHomeSectionDiscoverBg = Color(0xFF1A1E29);
+  static const Color darkHomeSectionOffersBg = Color(0xFF211B24);
+  static const Color darkHomeSectionTopRatedBg = Color(0xFF10222C);
+
   // Text & ink
   static const Color inkPrimary = Color(0xFF111C2D);
   static const Color inkSecondary = Color(0xFF434655);

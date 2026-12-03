@@ -29,6 +29,7 @@ abstract final class AppStrings {
   static const String navChatbot = 'Chatbot';
   static const String navPay = 'Pay';
   static const String navMore = 'More';
+  static const String navSettings = 'Settings';
   static const String navProfile = 'Profile';
 
   // Common actions & states
@@ -75,6 +76,13 @@ abstract final class AppStrings {
 
   // Search & Category
   static const String searchPlaceholder = 'Search milk, cheese, desserts...';
+  static const List<String> searchAnimatedHints = [
+    'Search for cheese',
+    'Search for milk',
+    'Search for yogurt',
+    'Search for butter',
+    'Search for desserts',
+  ];
   static const String searchInCategoryPlaceholder =
       'Search in this category...';
   static const String popularSearchesOverline = 'POPULAR SEARCHES';
@@ -97,6 +105,10 @@ abstract final class AppStrings {
   static const String goToCheckout = 'Go to Checkout';
   static const String coldChainGuarantee =
       'Guaranteed Cold Chain & Fresh Delivery';
+  static const String orderNoteTitle = 'Note for Delivery / Order';
+  static const String orderNoteOptional = 'Optional';
+  static const String orderNoteHint =
+      'Add a note for the driver or any special request (e.g. call on arrival, leave at door)...';
 
   // Wallet & Pay
   static const String encryptedLabel = 'ENCRYPTED';

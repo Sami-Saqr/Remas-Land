@@ -67,6 +67,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
             child: AppSearchField(
               controller: _controller,
               hintText: AppStrings.searchPlaceholder,
+              animatedHints: AppStrings.searchAnimatedHints,
               onChanged: (_) => setState(() {}),
               onClear: () => setState(_controller.clear),
             ),

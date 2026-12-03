@@ -53,3 +53,18 @@ final ordersListProvider = StreamProvider<List<OrderEntity>>((ref) {
 final activeOrdersCountProvider = StreamProvider<int>((ref) {
   return ref.watch(ordersRepositoryProvider).watchActiveOrdersCount();
 });
+
+/// Holds the customer's optional delivery/order note entered in My Cart.
+class CartDeliveryNoteNotifier extends Notifier<String> {
+  @override
+  String build() => '';
+
+  void setNote(String value) => state = value;
+
+  void clear() => state = '';
+}
+
+final cartDeliveryNoteProvider =
+    NotifierProvider<CartDeliveryNoteNotifier, String>(
+  CartDeliveryNoteNotifier.new,
+);

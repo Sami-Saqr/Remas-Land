@@ -3,6 +3,7 @@ export 'app_badges.dart';
 export 'app_bottom_nav_bar.dart';
 export 'app_buttons.dart';
 export 'app_card.dart';
+export 'app_header_shape.dart';
 export 'app_price_text.dart';
 export 'app_quantity_stepper.dart';
 export 'app_search_field.dart';

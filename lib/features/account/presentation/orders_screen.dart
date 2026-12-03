@@ -5,22 +5,32 @@ import 'package:go_router/go_router.dart';
 import 'package:remas_land/app/theme/app_theme.dart';
 import 'package:remas_land/core/constants/app_constants.dart';
 import 'package:remas_land/core/widgets/widgets.dart';
+import 'package:remas_land/features/account/presentation/order_details_screen.dart';
+import 'package:remas_land/features/account/presentation/widgets/order_card_widget.dart';
 import 'package:remas_land/features/cart/presentation/cart_provider.dart';
 
-/// Displays recently placed orders with status, items summary, and reorder action.
-class OrdersScreen extends ConsumerWidget {
+/// Displays placed orders with filter pills, expandable cards, inline rating,
+/// and a full Order Details view available for the latest 3 orders.
+class OrdersScreen extends ConsumerStatefulWidget {
   const OrdersScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<OrdersScreen> createState() => _OrdersScreenState();
+}
+
+class _OrdersScreenState extends ConsumerState<OrdersScreen> {
+  static const List<String> _filters = ['All', 'Delivered', 'In Progress'];
+
+  int _selectedFilter = 0;
+  final Map<String, int> _ratings = {};
+
+  @override
+  Widget build(BuildContext context) {
     final ordersAsync = ref.watch(ordersListProvider);
+    final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return Scaffold(
-      appBar: AppBar(
-        backgroundColor: AppColors.primary,
-        foregroundColor: AppColors.onPrimary,
-        title: const Text('My Orders'),
-      ),
+      appBar: AppBar(title: const Text('My Orders')),
       body: ordersAsync.when(
         loading: () => const AppLoadingView(),
         error: (_, _) => AppErrorView(
@@ -36,102 +46,142 @@ class OrdersScreen extends ConsumerWidget {
             );
           }
 
-          return ListView.separated(
-            padding: const EdgeInsets.all(AppSpacing.lg),
-            itemCount: orders.length,
-            separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.md),
-            itemBuilder: (context, index) {
-              final order = orders[index];
-              final totalEgp = (order.totalPiasters / 100).round();
-              final dateStr =
-                  '${order.createdAt.day}/${order.createdAt.month}/${order.createdAt.year}';
+          // Only the latest 3 orders (sorted newest-first) expose Order Details.
+          final recentOrderIds = orders.take(3).map((o) => o.id).toSet();
 
-              return AppCard(
-                padding: AppSpacing.cardPaddingLg,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Text(
-                          order.orderNumber,
-                          style: AppTypography.sectionTitle,
+          final filteredOrders = orders.where((o) {
+            return switch (_selectedFilter) {
+              1 => o.status == 'delivered',
+              2 => o.status == 'preparing' || o.status == 'on_the_way',
+              _ => true,
+            };
+          }).toList();
+
+          return Column(
+            children: [
+              // Filter pill chips
+              SizedBox(
+                height: 54,
+                child: ListView.separated(
+                  scrollDirection: Axis.horizontal,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.lg,
+                    vertical: AppSpacing.sm,
+                  ),
+                  itemCount: _filters.length,
+                  separatorBuilder: (_, _) =>
+                      const SizedBox(width: AppSpacing.sm),
+                  itemBuilder: (context, index) {
+                    final selected = index == _selectedFilter;
+                    return GestureDetector(
+                      onTap: () => setState(() => _selectedFilter = index),
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: AppSpacing.lg,
+                          vertical: AppSpacing.sm,
                         ),
-                        AppBadge(
-                          label: order.status.toUpperCase(),
-                          tone: order.status == 'delivered'
-                              ? AppBadgeTone.softBlue
-                              : AppBadgeTone.amber,
-                          pill: true,
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: AppSpacing.xs),
-                    Text(
-                      '$dateStr • ${order.addressSummary}',
-                      style: AppTypography.caption,
-                    ),
-                    const Divider(height: AppSpacing.lg),
-                    ...order.items.take(3).map(
-                          (item) => Padding(
-                            padding: const EdgeInsets.only(bottom: 4),
-                            child: Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              children: [
-                                Expanded(
-                                  child: Text(
-                                    '${item.quantity}× ${item.productName}',
-                                    style: AppTypography.bodyMedium,
-                                    overflow: TextOverflow.ellipsis,
-                                  ),
-                                ),
-                                Text(
-                                  '${(item.unitPricePiasters * item.quantity / 100).round()} EGP',
-                                  style: AppTypography.caption,
-                                ),
-                              ],
-                            ),
+                        decoration: BoxDecoration(
+                          color: selected
+                              ? (isDark
+                                  ? AppColors.navTeal
+                                  : AppColors.primary)
+                              : (isDark
+                                  ? AppColors.darkSurface
+                                  : AppColors.surface),
+                          borderRadius: AppRadii.radiusPill,
+                          border: Border.all(
+                            color: selected
+                                ? Colors.transparent
+                                : (isDark
+                                    ? AppColors.darkBorder
+                                    : AppColors.borderLight),
                           ),
                         ),
-                    if (order.items.length > 3)
-                      Text(
-                        '+ ${order.items.length - 3} more item(s)',
-                        style: AppTypography.caption,
-                      ),
-                    const SizedBox(height: AppSpacing.md),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Text(
-                          'Total: $totalEgp EGP',
-                          style: AppTypography.bodySemiBold,
+                        alignment: Alignment.center,
+                        child: Text(
+                          _filters[index],
+                          style: AppTypography.bodySemiBold.copyWith(
+                            fontSize: 13,
+                            color: selected
+                                ? (isDark
+                                    ? AppColors.primaryDeep
+                                    : AppColors.onPrimary)
+                                : (isDark
+                                    ? AppColors.darkInkPrimary
+                                    : AppColors.inkPrimary),
+                          ),
                         ),
-                        OutlinedButton.icon(
-                          onPressed: () async {
-                            await ref
-                                .read(ordersRepositoryProvider)
-                                .reorder(order);
-                            if (context.mounted) {
+                      ),
+                    );
+                  },
+                ),
+              ),
+
+              // Orders list
+              Expanded(
+                child: filteredOrders.isEmpty
+                    ? AppEmptyView(
+                        title: 'No matching orders',
+                        message: 'Try switching to another filter.',
+                        actionLabel: 'Show All',
+                        onAction: () => setState(() => _selectedFilter = 0),
+                      )
+                    : ListView.separated(
+                        padding: const EdgeInsets.fromLTRB(
+                          AppSpacing.lg,
+                          AppSpacing.xs,
+                          AppSpacing.lg,
+                          AppSpacing.xxxl,
+                        ),
+                        itemCount: filteredOrders.length,
+                        separatorBuilder: (_, _) =>
+                            const SizedBox(height: AppSpacing.md),
+                        itemBuilder: (context, index) {
+                          final order = filteredOrders[index];
+                          final hasDetails = recentOrderIds.contains(order.id);
+                          return OrderCardWidget(
+                            order: order,
+                            showViewDetails: hasDetails,
+                            rating: _ratings[order.id] ?? 0,
+                            onRate: (stars) {
+                              setState(() => _ratings[order.id] = stars);
                               ScaffoldMessenger.of(context).showSnackBar(
                                 SnackBar(
                                   content: Text(
-                                    'Items from ${order.orderNumber} added to cart',
+                                    'Rated ${order.orderNumber} $stars/5 stars',
                                   ),
+                                  duration: const Duration(seconds: 1),
                                 ),
                               );
-                              context.go(AppConstants.routeCart);
-                            }
-                          },
-                          icon: const Icon(Icons.replay, size: 16),
-                          label: const Text('Reorder'),
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
-              );
-            },
+                            },
+                            onViewDetails: hasDetails
+                                ? () => Navigator.of(context).push(
+                                      MaterialPageRoute<void>(
+                                        builder: (_) =>
+                                            OrderDetailsScreen(order: order),
+                                      ),
+                                    )
+                                : null,
+                            onReorder: () async {
+                              await ref
+                                  .read(ordersRepositoryProvider)
+                                  .reorder(order);
+                              if (context.mounted) {
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  SnackBar(
+                                    content: Text(
+                                      'Items from ${order.orderNumber} added to cart',
+                                    ),
+                                  ),
+                                );
+                                context.go(AppConstants.routeCart);
+                              }
+                            },
+                          );
+                        },
+                      ),
+              ),
+            ],
           );
         },
       ),
