@@ -296,13 +296,9 @@ class _ProductGridCard extends StatelessWidget {
                     child: Container(
                       width: double.infinity,
                       color: AppColors.surfaceTint,
-                      child: Image.asset(
-                        product.imageAsset,
+                      child: AppProductImage(
+                        imagePath: product.imageAsset,
                         fit: BoxFit.cover,
-                        errorBuilder: (_, _, _) => const Icon(
-                          Icons.local_grocery_store_outlined,
-                          color: AppColors.primary,
-                        ),
                       ),
                     ),
                   ),

@@ -142,14 +142,10 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
                         color: isDark
                             ? AppColors.darkSurfaceTint
                             : AppColors.surfaceTint,
-                        child: Image.asset(
-                          product.imageAsset,
+                        child: AppProductImage(
+                          imagePath: product.imageAsset,
                           fit: BoxFit.cover,
-                          errorBuilder: (_, _, _) => const Icon(
-                            Icons.local_grocery_store_outlined,
-                            size: 56,
-                            color: AppColors.primary,
-                          ),
+                          fallbackIconSize: 56,
                         ),
                       ),
                     ),
@@ -300,8 +296,8 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
                                   children: [
                                     ClipRRect(
                                       borderRadius: AppRadii.radiusMd,
-                                      child: Image.asset(
-                                        item.imageAsset,
+                                      child: AppProductImage(
+                                        imagePath: item.imageAsset,
                                         height: 82,
                                         width: double.infinity,
                                         fit: BoxFit.cover,

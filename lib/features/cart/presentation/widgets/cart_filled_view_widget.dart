@@ -132,13 +132,10 @@ class CartFilledViewWidget extends ConsumerWidget {
                                           color: AppColors.surfaceTint,
                                           borderRadius: AppRadii.radiusMd,
                                         ),
-                                        child: Image.asset(
-                                          prod.imageAsset,
-                                          fit: BoxFit.contain,
-                                          errorBuilder: (_, _, _) => const Icon(
-                                            Icons.shopping_bag_outlined,
-                                            color: AppColors.primary,
-                                          ),
+                                        child: AppProductImage(
+                                          imagePath: prod.imageAsset,
+                                          fallbackIcon:
+                                              Icons.shopping_bag_outlined,
                                         ),
                                       ),
                                     ),
@@ -263,13 +260,12 @@ class _CartItemTile extends StatelessWidget {
               width: 68,
               height: 68,
               color: AppColors.surfaceTint,
-              child: Image.asset(
-                item.product.imageAsset,
+              child: AppProductImage(
+                imagePath: item.product.imageAsset,
+                width: 68,
+                height: 68,
                 fit: BoxFit.cover,
-                errorBuilder: (_, _, _) => const Icon(
-                  Icons.shopping_bag_outlined,
-                  color: AppColors.primary,
-                ),
+                fallbackIcon: Icons.shopping_bag_outlined,
               ),
             ),
           ),

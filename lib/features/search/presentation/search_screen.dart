@@ -179,13 +179,11 @@ class _SearchResultTile extends StatelessWidget {
               width: 64,
               height: 64,
               color: AppColors.surfaceTint,
-              child: Image.asset(
-                product.imageAsset,
+              child: AppProductImage(
+                imagePath: product.imageAsset,
+                width: 64,
+                height: 64,
                 fit: BoxFit.cover,
-                errorBuilder: (_, _, _) => const Icon(
-                  Icons.local_grocery_store_outlined,
-                  color: AppColors.primary,
-                ),
               ),
             ),
           ),

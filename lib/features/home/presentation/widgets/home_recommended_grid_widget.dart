@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'package:remas_land/app/theme/app_theme.dart';
 import 'package:remas_land/core/constants/app_strings.dart';
+import 'package:remas_land/core/widgets/widgets.dart';
 import 'package:remas_land/features/catalog/domain/product_entity.dart';
 
 /// "Recommended For You" horizontal card list matching Figma node 2:550.
@@ -98,19 +99,15 @@ class HomeRecommendedGridSection extends StatelessWidget {
                   children: [
                     ClipRRect(
                       borderRadius: BorderRadius.circular(7),
-                      child: Image.asset(
-                        product.imageAsset,
+                      child: Container(
                         width: 64,
                         height: 64,
-                        fit: BoxFit.cover,
-                        errorBuilder: (_, _, _) => Container(
+                        color: AppColors.surfaceTint,
+                        child: AppProductImage(
+                          imagePath: product.imageAsset,
                           width: 64,
                           height: 64,
-                          color: AppColors.surfaceTint,
-                          child: const Icon(
-                            Icons.local_grocery_store_outlined,
-                            color: AppColors.primary,
-                          ),
+                          fit: BoxFit.cover,
                         ),
                       ),
                     ),

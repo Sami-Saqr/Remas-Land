@@ -5,6 +5,7 @@ export 'app_buttons.dart';
 export 'app_card.dart';
 export 'app_header_shape.dart';
 export 'app_price_text.dart';
+export 'app_product_image.dart';
 export 'app_quantity_stepper.dart';
 export 'app_search_field.dart';
 export 'app_state_views.dart';

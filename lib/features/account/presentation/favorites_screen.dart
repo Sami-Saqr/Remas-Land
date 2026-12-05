@@ -54,18 +54,17 @@ class FavoritesScreen extends ConsumerWidget {
                   children: [
                     ClipRRect(
                       borderRadius: AppRadii.radiusMd,
-                      child: Image.asset(
-                        product.imageAsset,
+                      child: Container(
                         width: 72,
                         height: 72,
-                        fit: BoxFit.cover,
-                        errorBuilder: (_, _, _) => Container(
+                        color: isDark
+                            ? AppColors.darkSurfaceTint
+                            : AppColors.surfaceTint,
+                        child: AppProductImage(
+                          imagePath: product.imageAsset,
                           width: 72,
                           height: 72,
-                          color: isDark
-                              ? AppColors.darkSurfaceTint
-                              : AppColors.surfaceTint,
-                          child: const Icon(Icons.local_grocery_store_outlined),
+                          fit: BoxFit.cover,
                         ),
                       ),
                     ),

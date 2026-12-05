@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:remas_land/app/theme/app_theme.dart';
 import 'package:remas_land/core/constants/app_assets.dart';
 import 'package:remas_land/core/constants/app_strings.dart';
+import 'package:remas_land/core/widgets/app_product_image.dart';
 import 'package:remas_land/features/cart/domain/order_entity.dart';
 
 /// Expandable order card with status badge, inline items drawer, optional
@@ -194,14 +195,11 @@ class _OrderCardWidgetState extends State<OrderCardWidget> {
                               color: isDark
                                   ? AppColors.darkSurfaceTint
                                   : AppColors.surfaceTint,
-                              child: Image.asset(
-                                item.imageAsset,
-                                fit: BoxFit.contain,
-                                errorBuilder: (_, _, _) => const Icon(
-                                  Icons.local_grocery_store_outlined,
-                                  size: 20,
-                                  color: AppColors.primary,
-                                ),
+                              child: AppProductImage(
+                                imagePath: item.imageAsset,
+                                width: 44,
+                                height: 44,
+                                fallbackIconSize: 20,
                               ),
                             ),
                           ),

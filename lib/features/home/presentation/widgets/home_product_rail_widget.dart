@@ -165,13 +165,9 @@ class _RailProductCard extends StatelessWidget {
             Center(
               child: SizedBox(
                 height: 76,
-                child: Image.asset(
-                  product.imageAsset,
-                  fit: BoxFit.contain,
-                  errorBuilder: (_, _, _) => const Icon(
-                    Icons.local_grocery_store_outlined,
-                    color: AppColors.primary,
-                  ),
+                child: AppProductImage(
+                  imagePath: product.imageAsset,
+                  height: 76,
                 ),
               ),
             ),

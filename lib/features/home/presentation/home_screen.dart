@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:remas_land/app/theme/app_theme.dart';
 import 'package:remas_land/core/constants/app_constants.dart';
 import 'package:remas_land/core/constants/app_strings.dart';
+import 'package:remas_land/core/supabase/supabase_provider.dart';
 import 'package:remas_land/core/widgets/app_state_views.dart';
 import 'package:remas_land/features/catalog/domain/product_entity.dart';
 import 'package:remas_land/features/catalog/presentation/catalog_provider.dart';
@@ -27,6 +28,8 @@ class HomeScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final feedAsync = ref.watch(homeFeedProvider);
     final allProducts = ref.watch(allProductsProvider).value ?? const [];
+    final supabaseProducts =
+        ref.watch(supabaseProductsProvider).value ?? const [];
     final topPadding = MediaQuery.paddingOf(context).top;
 
     return Scaffold(
@@ -44,10 +47,17 @@ class HomeScreen extends ConsumerWidget {
             ),
           ),
         ),
-        data: (feed) => _HomeFeedBody(
-          feed: feed,
-          allProducts: allProducts,
-          topPadding: topPadding,
+        data: (feed) => RefreshIndicator(
+          onRefresh: () async {
+            await ref.read(supabaseSyncServiceProvider).syncAll();
+            ref.invalidate(supabaseProductsProvider);
+          },
+          child: _HomeFeedBody(
+            feed: feed,
+            allProducts: allProducts,
+            supabaseProducts: supabaseProducts,
+            topPadding: topPadding,
+          ),
         ),
       ),
     );
@@ -70,11 +80,13 @@ class _HomeFeedBody extends StatelessWidget {
   const _HomeFeedBody({
     required this.feed,
     required this.allProducts,
+    required this.supabaseProducts,
     required this.topPadding,
   });
 
   final HomeFeedEntity feed;
   final List<ProductEntity> allProducts;
+  final List<ProductEntity> supabaseProducts;
   final double topPadding;
 
   @override
@@ -188,6 +200,23 @@ class _HomeFeedBody extends StatelessWidget {
             ),
           ),
         ),
+
+        // 3b. Live Products from Supabase Store
+        if (supabaseProducts.isNotEmpty)
+          SliverToBoxAdapter(
+            child: _HomeSectionBand(
+              backgroundColor: isDark
+                  ? AppColors.darkHomeSectionTopRatedBg
+                  : AppColors.homeSectionTopRatedBg,
+              child: HomeProductRailSection(
+                title: 'New From Remas Store',
+                products: supabaseProducts,
+                showRating: true,
+                onProductTap: goProduct,
+                onSeeAll: () => goCategory('all'),
+              ),
+            ),
+          ),
 
         // 4. New Offers (tinted — warm promo peach)
         SliverToBoxAdapter(
