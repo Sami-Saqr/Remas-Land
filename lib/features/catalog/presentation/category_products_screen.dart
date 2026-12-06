@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:remas_land/app/theme/app_theme.dart';
@@ -7,25 +7,40 @@ import 'package:remas_land/core/constants/app_assets.dart';
 import 'package:remas_land/core/constants/app_constants.dart';
 import 'package:remas_land/core/constants/app_strings.dart';
 import 'package:remas_land/core/widgets/widgets.dart';
-import 'package:remas_land/features/cart/presentation/cart_provider.dart';
+import 'package:remas_land/features/cart/presentation/bloc/cart_bloc.dart';
+import 'package:remas_land/features/catalog/domain/catalog_repository.dart';
 import 'package:remas_land/features/catalog/domain/product_entity.dart';
-import 'package:remas_land/features/catalog/presentation/catalog_provider.dart';
+import 'package:remas_land/features/catalog/presentation/bloc/catalog_bloc.dart';
+import 'package:remas_land/features/catalog/presentation/bloc/category_products_bloc.dart';
 
 /// Category & Brand Products storefront screen (route `/category/:slug`).
-class CategoryProductsScreen extends ConsumerStatefulWidget {
+class CategoryProductsScreen extends StatelessWidget {
   const CategoryProductsScreen({required this.slug, super.key});
 
   final String slug;
 
   @override
-  ConsumerState<CategoryProductsScreen> createState() =>
-      _CategoryProductsScreenState();
+  Widget build(BuildContext context) {
+    return BlocProvider(
+      create: (ctx) =>
+          CategoryProductsBloc(ctx.read<CatalogRepository>())
+            ..add(CategoryProductsStarted(slug)),
+      child: _CategoryProductsView(slug: slug),
+    );
+  }
 }
 
-class _CategoryProductsScreenState
-    extends ConsumerState<CategoryProductsScreen> {
+class _CategoryProductsView extends StatefulWidget {
+  const _CategoryProductsView({required this.slug});
+
+  final String slug;
+
+  @override
+  State<_CategoryProductsView> createState() => _CategoryProductsViewState();
+}
+
+class _CategoryProductsViewState extends State<_CategoryProductsView> {
   final _searchController = TextEditingController();
-  String _filter = 'All';
 
   @override
   void dispose() {
@@ -34,42 +49,33 @@ class _CategoryProductsScreenState
   }
 
   String _formatTitle(String slug) {
-    if (slug == 'all') return 'All Products';
-    if (slug == 'offers') return AppStrings.specialOffersTitle;
-    final clean = slug.replaceFirst('brand-', '').replaceAll('-', ' ');
-    if (clean.isEmpty) return 'Products';
-    return clean
+    if (slug == AppConstants.categorySlugAll) {
+      return AppStrings.allProductsTitle;
+    }
+    if (slug == AppConstants.categorySlugOffers) {
+      return AppStrings.specialOffersTitle;
+    }
+    final cleanTitle = slug.replaceFirst('brand-', '').replaceAll('-', ' ');
+    if (cleanTitle.isEmpty) return AppStrings.productsTitle;
+    return cleanTitle
         .split(' ')
-        .map((w) => w.isEmpty ? '' : '${w[0].toUpperCase()}${w.substring(1)}')
+        .map(
+          (word) => word.isEmpty
+              ? ''
+              : '${word[0].toUpperCase()}${word.substring(1)}',
+        )
         .join(' ');
-  }
-
-  List<ProductEntity> _applyFilters(List<ProductEntity> items) {
-    final kw = _searchController.text.trim().toLowerCase();
-    return items.where((p) {
-      if (kw.isNotEmpty && !p.name.toLowerCase().contains(kw)) {
-        return false;
-      }
-      if (_filter == 'On Sale' && !p.isOnSale) {
-        return false;
-      }
-      if (_filter == 'Popular' && !p.isPopular) {
-        return false;
-      }
-      return true;
-    }).toList();
   }
 
   @override
   Widget build(BuildContext context) {
-    final productsAsync = ref.watch(categoryProductsProvider(widget.slug));
-    final favIds = ref.watch(favoriteIdsProvider).value ?? <String>{};
-    final cartItems = ref.watch(cartSummaryProvider).value?.items ?? const [];
+    final favIds = context.select((CatalogBloc bloc) => bloc.state.favoriteIds);
+    final cartItems = context.select(
+      (CartBloc bloc) => bloc.state.summary?.items ?? const [],
+    );
     final qtyById = {
       for (final item in cartItems) item.product.id: item.quantity,
     };
-    final cartRepo = ref.read(cartRepositoryProvider);
-    final catalogRepo = ref.read(catalogRepositoryProvider);
 
     return Scaffold(
       backgroundColor: AppColors.scaffoldBg,
@@ -84,13 +90,21 @@ class _CategoryProductsScreenState
           ),
         ],
       ),
-      body: productsAsync.when(
-        loading: () => const AppLoadingView(),
-        error: (_, _) => AppErrorView(
-          onRetry: () => ref.invalidate(categoryProductsProvider(widget.slug)),
-        ),
-        data: (products) {
-          final filtered = _applyFilters(products);
+      body: BlocBuilder<CategoryProductsBloc, CategoryProductsState>(
+        builder: (context, state) {
+          if (state.status == CategoryProductsStatus.error) {
+            return AppErrorView(
+              onRetry: () => context
+                  .read<CategoryProductsBloc>()
+                  .add(CategoryProductsStarted(widget.slug)),
+            );
+          }
+          if (state.status == CategoryProductsStatus.initial ||
+              state.status == CategoryProductsStatus.loading) {
+            return const AppLoadingView();
+          }
+
+          final filtered = state.filteredProducts;
           return Column(
             children: [
               const _RemasDairyInfoBanner(),
@@ -104,17 +118,28 @@ class _CategoryProductsScreenState
                 child: AppSearchField(
                   controller: _searchController,
                   hintText: AppStrings.searchInCategoryPlaceholder,
-                  onChanged: (_) => setState(() {}),
-                  onClear: () => setState(_searchController.clear),
+                  onChanged: (value) => context
+                      .read<CategoryProductsBloc>()
+                      .add(CategoryProductsSearchChanged(value)),
+                  onClear: () {
+                    _searchController.clear();
+                    context
+                        .read<CategoryProductsBloc>()
+                        .add(const CategoryProductsSearchChanged(''));
+                  },
                 ),
               ),
               SizedBox(
-                height: 36,
+                height: AppSpacing.chipBarHeight,
                 child: ListView(
                   scrollDirection: Axis.horizontal,
                   padding: AppSpacing.screenHorizontal,
-                  children: ['All', 'On Sale', 'Popular'].map((chip) {
-                    final selected = _filter == chip;
+                  children: const [
+                    AppStrings.filterAll,
+                    AppStrings.filterOnSale,
+                    AppStrings.filterPopular,
+                  ].map((chip) {
+                    final selected = state.selectedFilter == chip;
                     return Padding(
                       padding: const EdgeInsets.only(right: AppSpacing.sm),
                       child: ChoiceChip(
@@ -127,7 +152,9 @@ class _CategoryProductsScreenState
                               : AppColors.inkPrimary,
                           fontWeight: FontWeight.w600,
                         ),
-                        onSelected: (_) => setState(() => _filter = chip),
+                        onSelected: (_) => context
+                            .read<CategoryProductsBloc>()
+                            .add(CategoryProductsFilterChanged(chip)),
                       ),
                     );
                   }).toList(),
@@ -138,17 +165,19 @@ class _CategoryProductsScreenState
                 child: filtered.isEmpty
                     ? AppEmptyView(
                         actionLabel: AppStrings.clear,
-                        onAction: () => setState(() {
+                        onAction: () {
                           _searchController.clear();
-                          _filter = 'All';
-                        }),
+                          context
+                              .read<CategoryProductsBloc>()
+                              .add(const CategoryProductsFiltersCleared());
+                        },
                       )
                     : GridView.builder(
                         padding: const EdgeInsets.fromLTRB(
                           AppSpacing.lg,
                           AppSpacing.sm,
                           AppSpacing.lg,
-                          108,
+                          AppSpacing.navBarClearance,
                         ),
                         itemCount: filtered.length,
                         gridDelegate:
@@ -160,21 +189,27 @@ class _CategoryProductsScreenState
                             ),
                         itemBuilder: (context, index) {
                           final product = filtered[index];
-                          final isFav = favIds.contains(product.id);
-                          final qty = qtyById[product.id] ?? 0;
+                          final isFavorite = favIds.contains(product.id);
+                          final cartQuantity = qtyById[product.id] ?? 0;
                           return _ProductGridCard(
                             product: product,
-                            isFavorite: isFav,
-                            cartQuantity: qty,
+                            isFavorite: isFavorite,
+                            cartQuantity: cartQuantity,
                             onTap: () => context.push(
                               AppConstants.productPath(product.id),
                             ),
-                            onToggleFav: () =>
-                                catalogRepo.toggleFavorite(product.id),
-                            onAddToCart: () =>
-                                cartRepo.addOrIncrement(product.id),
-                            onDecrement: () =>
-                                cartRepo.setQuantity(product.id, qty - 1),
+                            onToggleFav: () => context
+                                .read<CatalogBloc>()
+                                .add(CatalogFavoriteToggled(product.id)),
+                            onAddToCart: () => context
+                                .read<CartBloc>()
+                                .add(CartItemAdded(product.id)),
+                            onDecrement: () => context.read<CartBloc>().add(
+                                  CartItemQuantityUpdated(
+                                    product.id,
+                                    cartQuantity - 1,
+                                  ),
+                                ),
                           );
                         },
                       ),
@@ -206,16 +241,16 @@ class _RemasDairyInfoBanner extends StatelessWidget {
         gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [AppColors.primary, Color(0xFF275B86)],
+          colors: [AppColors.primary, AppColors.categoryBannerGradientEnd],
         ),
         boxShadow: AppShadows.shadowCard,
       ),
       child: Row(
         children: [
           Container(
-            width: 52,
-            height: 52,
-            padding: const EdgeInsets.all(6),
+            width: AppSpacing.productThumbMd,
+            height: AppSpacing.productThumbMd,
+            padding: const EdgeInsets.all(AppSpacing.tight),
             decoration: const BoxDecoration(
               color: AppColors.overlayWhite15,
               borderRadius: AppRadii.radiusMd,
@@ -228,16 +263,16 @@ class _RemasDairyInfoBanner extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Remas Land Dairy',
+                  AppStrings.dairyTagline,
                   style: AppTypography.bodySemiBold.copyWith(
                     fontSize: 15,
                     fontWeight: FontWeight.w700,
                     color: AppColors.onPrimary,
                   ),
                 ),
-                const SizedBox(height: 3),
+                const SizedBox(height: AppSpacing.xxs),
                 Text(
-                  '100% pure Egyptian farm-fresh milk, artisanal cheeses & yogurt delivered cold-chain daily.',
+                  AppStrings.dairyDescriptionBanner,
                   style: AppTypography.caption.copyWith(
                     fontSize: 11,
                     color: AppColors.onPrimaryMuted,

@@ -37,7 +37,7 @@ class HomeNewOffersSection extends StatelessWidget {
                 child: Text(
                   AppStrings.newOffersTitle,
                   style: AppTypography.sectionTitle.copyWith(
-                    fontSize: 16,
+                    fontSize: AppSpacing.lg,
                     fontWeight: FontWeight.w700,
                     color: isDark ? AppColors.darkInkPrimary : AppColors.primary,
                   ),
@@ -51,15 +51,14 @@ class HomeNewOffersSection extends StatelessWidget {
                     Text(
                       AppStrings.seeAll,
                       style: AppTypography.caption.copyWith(
-                        fontSize: 12,
-                        color: const Color(0x803B3B3B),
+                        color: AppColors.inkMuted50,
                       ),
                     ),
-                    const SizedBox(width: 2),
+                    const SizedBox(width: AppSpacing.xxs),
                     const Icon(
                       Icons.chevron_right,
-                      size: 16,
-                      color: Color(0x803B3B3B),
+                      size: AppSpacing.iconSizeSm,
+                      color: AppColors.inkMuted50,
                     ),
                   ],
                 ),
@@ -69,7 +68,7 @@ class HomeNewOffersSection extends StatelessWidget {
         ),
         const SizedBox(height: AppSpacing.sm),
         SizedBox(
-          height: 204,
+          height: AppSpacing.offersRailHeight,
           child: ListView.separated(
             scrollDirection: Axis.horizontal,
             padding: AppSpacing.screenHorizontal,
@@ -80,21 +79,15 @@ class HomeNewOffersSection extends StatelessWidget {
               return GestureDetector(
                 onTap: onOfferTap,
                 child: Container(
-                  width: 158,
+                  width: AppSpacing.productRailCardWidth,
                   padding: const EdgeInsets.symmetric(
-                    horizontal: 12,
-                    vertical: 8,
+                    horizontal: AppSpacing.md,
+                    vertical: AppSpacing.sm,
                   ),
                   decoration: BoxDecoration(
                     color: isDark ? AppColors.darkSurface : AppColors.surface,
-                    borderRadius: BorderRadius.circular(10),
-                    boxShadow: const [
-                      BoxShadow(
-                        color: Color(0x1F000000),
-                        blurRadius: 4,
-                        offset: Offset(0, 1),
-                      ),
-                    ],
+                    borderRadius: AppRadii.radiusCard,
+                    boxShadow: AppShadows.shadowSoftCard,
                   ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -103,25 +96,24 @@ class HomeNewOffersSection extends StatelessWidget {
                         children: [
                           const Icon(
                             Icons.star_rounded,
-                            size: 16,
+                            size: AppSpacing.iconSizeSm,
                             color: AppColors.accentAmber,
                           ),
-                          const SizedBox(width: 4),
+                          const SizedBox(width: AppSpacing.xs),
                           Text(
                             offer.rating,
                             style: AppTypography.caption.copyWith(
-                              fontSize: 12,
                               color: isDark
                                   ? AppColors.darkInkPrimary
-                                  : const Color(0xFF0D0D0D),
+                                  : AppColors.inkDark,
                             ),
                           ),
                         ],
                       ),
-                      const SizedBox(height: 6),
+                      const SizedBox(height: AppSpacing.tight),
                       Expanded(
                         child: ClipRRect(
-                          borderRadius: BorderRadius.circular(6),
+                          borderRadius: AppRadii.radiusSm,
                           child: Image.asset(
                             offer.imageAsset,
                             width: double.infinity,

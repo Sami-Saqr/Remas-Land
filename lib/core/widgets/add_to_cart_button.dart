@@ -1,11 +1,11 @@
-// Small circular "add to cart" (+) button shared by Spotlight and Special Offers cards.
-
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
 import 'package:remas_land/app/theme/app_theme.dart';
+import 'package:remas_land/core/constants/app_assets.dart';
+import 'package:remas_land/core/constants/app_constants.dart';
 
-/// Round blue `+` button used on product cards to add an item to the cart.
+/// Round primary `+` button used on product cards to add an item to the cart.
 class AddToCartButton extends StatelessWidget {
   const AddToCartButton({
     required this.onTap,
@@ -29,7 +29,7 @@ class AddToCartButton extends StatelessWidget {
             ..showSnackBar(
               SnackBar(
                 content: Text(feedbackLabel!),
-                duration: const Duration(milliseconds: 1200),
+                duration: AppConstants.snackbarShortDuration,
                 behavior: SnackBarBehavior.floating,
               ),
             );
@@ -45,9 +45,9 @@ class AddToCartButton extends StatelessWidget {
         ),
         child: Center(
           child: SvgPicture.asset(
-            'assets/icons/12237.svg',
-            width: 16,
-            height: 16,
+            AppAssets.iconPlusSmallWhite,
+            width: AppSpacing.iconSizeSm,
+            height: AppSpacing.iconSizeSm,
             colorFilter: const ColorFilter.mode(
               AppColors.onPrimary,
               BlendMode.srcIn,

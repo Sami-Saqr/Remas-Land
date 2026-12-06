@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import 'package:remas_land/app/theme/app_theme.dart';
 import 'package:remas_land/core/constants/app_assets.dart';
+import 'package:remas_land/core/constants/app_constants.dart';
 
 /// Auto-scrolling "Discover Our New Products" carousel matching Figma node 2:850.
 /// Each card displays product details text on the left and two product images on the right.
@@ -61,12 +62,12 @@ class _HomeCoverCarouselState extends State<HomeCoverCarousel> {
       viewportFraction: 0.88,
     );
 
-    _timer = Timer.periodic(const Duration(seconds: 3), (_) {
+    _timer = Timer.periodic(AppConstants.bannerAutoSlideDuration, (_) {
       if (!mounted || !_controller.hasClients) return;
-      final next = (_controller.page?.round() ?? _initialPage) + 1;
+      final nextPage = (_controller.page?.round() ?? _initialPage) + 1;
       _controller.animateToPage(
-        next,
-        duration: const Duration(milliseconds: 650),
+        nextPage,
+        duration: AppConstants.coverCarouselTransitionDuration,
         curve: Curves.easeInOutCubic,
       );
     });
@@ -95,13 +96,16 @@ class _HomeCoverCarouselState extends State<HomeCoverCarousel> {
               return GestureDetector(
                 onTap: widget.onBannerTap,
                 child: Container(
-                  margin: const EdgeInsets.symmetric(horizontal: 6),
+                  margin: const EdgeInsets.symmetric(horizontal: AppSpacing.tight),
                   decoration: const BoxDecoration(
                     borderRadius: AppRadii.radiusLg,
                     gradient: LinearGradient(
                       begin: Alignment.topLeft,
                       end: Alignment.bottomRight,
-                      colors: [Color(0xFFF2F2F7), Color(0xFFD4D4E0)],
+                      colors: [
+                        AppColors.coverCardGradientStart,
+                        AppColors.coverCardGradientEnd,
+                      ],
                     ),
                   ),
                   clipBehavior: Clip.antiAlias,
@@ -152,20 +156,18 @@ class _HomeCoverCarouselState extends State<HomeCoverCarousel> {
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
                                 ),
-                                const SizedBox(height: 4),
+                                const SizedBox(height: AppSpacing.xs),
                                 Text(
                                   card.subline1,
                                   style: AppTypography.caption.copyWith(
-                                    fontSize: 12,
-                                    color: const Color(0xFF8E8E93),
+                                    color: AppColors.inkSubtle,
                                     height: 1.3,
                                   ),
                                 ),
                                 Text(
                                   card.subline2,
                                   style: AppTypography.caption.copyWith(
-                                    fontSize: 12,
-                                    color: const Color(0xFF8E8E93),
+                                    color: AppColors.inkSubtle,
                                     height: 1.3,
                                   ),
                                 ),
@@ -177,8 +179,8 @@ class _HomeCoverCarouselState extends State<HomeCoverCarousel> {
                                 Text(
                                   card.priceLabel,
                                   style: AppTypography.micro.copyWith(
-                                    fontSize: 10,
-                                    color: const Color(0xFF8E8E93),
+                                    fontSize: AppSpacing.compact,
+                                    color: AppColors.inkSubtle,
                                   ),
                                 ),
                                 Text(
@@ -204,13 +206,13 @@ class _HomeCoverCarouselState extends State<HomeCoverCarousel> {
         const SizedBox(height: AppSpacing.md),
         Row(
           mainAxisAlignment: MainAxisAlignment.center,
-          children: List.generate(_cards.length, (i) {
-            final isActive = i == _activeIndex;
+          children: List.generate(_cards.length, (index) {
+            final isActive = index == _activeIndex;
             return AnimatedContainer(
-              duration: const Duration(milliseconds: 220),
-              margin: const EdgeInsets.symmetric(horizontal: 4),
-              width: 8,
-              height: 8,
+              duration: AppConstants.indicatorAnimationDuration,
+              margin: const EdgeInsets.symmetric(horizontal: AppSpacing.xs),
+              width: AppSpacing.sm,
+              height: AppSpacing.sm,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
                 color: isActive ? AppColors.primary : AppColors.dotInactive,

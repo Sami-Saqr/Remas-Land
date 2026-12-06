@@ -3,11 +3,11 @@
 ## 1. Project Identity & Scope
 - **App**: Remas Land (English only, Android + iOS, local SQLite backend via Drift — no remote server).
 - **Architecture**: Feature-first Clean Architecture (`data` / `domain` / `presentation`) under `lib/features/<feature>/`, with shared infrastructure in `lib/core/` and app shell in `lib/app/`.
-- **State & Navigation**: `flutter_riverpod` for state management; `go_router` for declarative routing; `drift` (+ `sqlite3_flutter_libs`) for local persistence; `shared_preferences` for lightweight preferences; `freezed` + `json_annotation` + `equatable` for immutable models/entities.
+- **State & Navigation**: `flutter_bloc` (`Bloc` & `Cubit`, `RepositoryProvider` / `MultiRepositoryProvider` for DI) for state management; `go_router` for declarative routing; `drift` (+ `sqlite3_flutter_libs`) for local persistence; `shared_preferences` for lightweight preferences; `freezed` + `json_annotation` + `equatable` for immutable models/entities.
 
 ## 2. Coding & UI Standards
 - **File size limit**: Keep every Dart file under ~300 lines. Split large widgets/controllers into focused private or feature widgets.
-- **Naming**: `snake_case.dart` files, `PascalCase` classes/widgets/enums, `camelCase` members. Suffixes: `*_screen.dart`, `*_widget.dart`, `*_provider.dart`, `*_repository.dart`, `*_dao.dart`, `*_table.dart`, `*_entity.dart`, `*_model.dart`.
+- **Naming**: `snake_case.dart` files, `PascalCase` classes/widgets/enums, `camelCase` members. Suffixes: `*_screen.dart`, `*_widget.dart`, `*_bloc.dart`, `*_event.dart`, `*_state.dart`, `*_cubit.dart`, `*_repository.dart`, `*_dao.dart`, `*_table.dart`, `*_entity.dart`, `*_model.dart`.
 - **No hardcoded values**: Never hardcode colors, text styles, spacing, radii, shadows, or repeated UI strings. Always use tokens from `lib/app/theme/` and constants from `lib/core/constants/`.
 - **State handling**: Every async/list screen or widget MUST explicitly handle **loading**, **empty**, **error**, and **success** states.
 - **Widget reuse**: Check `lib/core/widgets/` before creating a new shared button, card, badge, stepper, or bottom bar.

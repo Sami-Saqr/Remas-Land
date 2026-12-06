@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 
 import 'package:remas_land/app/theme/app_theme.dart';
 import 'package:remas_land/core/constants/app_constants.dart';
+import 'package:remas_land/core/constants/app_strings.dart';
 import 'package:remas_land/features/auth/presentation/widgets/auth_brand_header_widget.dart';
 
 /// Step 3 of Forgot Password: set and confirm a new password, then return to Login.
@@ -15,15 +16,15 @@ class ResetPasswordScreen extends StatefulWidget {
 
 class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
   final _formKey = GlobalKey<FormState>();
-  final _newPassController = TextEditingController();
-  final _confirmPassController = TextEditingController();
+  final _newPasswordController = TextEditingController();
+  final _confirmPasswordController = TextEditingController();
   bool _obscureNew = true;
   bool _obscureConfirm = true;
 
   @override
   void dispose() {
-    _newPassController.dispose();
-    _confirmPassController.dispose();
+    _newPasswordController.dispose();
+    _confirmPasswordController.dispose();
     super.dispose();
   }
 
@@ -31,7 +32,7 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
     if (!(_formKey.currentState?.validate() ?? false)) return;
     ScaffoldMessenger.of(context).showSnackBar(
       const SnackBar(
-        content: Text('Password updated! Please sign in with your new password.'),
+        content: Text(AppStrings.passwordUpdatedNotice),
       ),
     );
     context.go(AppConstants.routeLogin);
@@ -41,7 +42,7 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('New Password'),
+        title: const Text(AppStrings.newPasswordTitle),
       ),
       body: SafeArea(
         child: SingleChildScrollView(
@@ -54,13 +55,13 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
                 const AuthBrandHeader(mascotSize: 108, logoHeight: 70),
                 const SizedBox(height: AppSpacing.lg),
                 const Text(
-                  'Create New Password',
+                  AppStrings.createNewPasswordHeading,
                   textAlign: TextAlign.center,
                   style: AppTypography.pageTitle,
                 ),
                 const SizedBox(height: AppSpacing.sm),
                 Text(
-                  'Enter and confirm your new password below.',
+                  AppStrings.createNewPasswordInstruction,
                   textAlign: TextAlign.center,
                   style: AppTypography.bodyMedium.copyWith(
                     color: AppColors.inkMuted,
@@ -68,13 +69,13 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
                 ),
                 const SizedBox(height: AppSpacing.xxl),
                 TextFormField(
-                  controller: _newPassController,
+                  controller: _newPasswordController,
                   obscureText: _obscureNew,
                   decoration: InputDecoration(
-                    hintText: 'New Password',
+                    hintText: AppStrings.newPasswordHint,
                     filled: true,
                     fillColor: AppColors.surfaceTint,
-                    border: OutlineInputBorder(
+                    border: const OutlineInputBorder(
                       borderRadius: AppRadii.radiusMd,
                       borderSide: BorderSide.none,
                     ),
@@ -88,19 +89,21 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
                           setState(() => _obscureNew = !_obscureNew),
                     ),
                   ),
-                  validator: (v) => (v == null || v.length < 6)
-                      ? 'Password must be at least 6 characters'
-                      : null,
+                  validator: (value) =>
+                      (value == null ||
+                              value.length < AppConstants.minPasswordLength)
+                          ? AppStrings.passwordMinLengthError
+                          : null,
                 ),
                 const SizedBox(height: AppSpacing.md),
                 TextFormField(
-                  controller: _confirmPassController,
+                  controller: _confirmPasswordController,
                   obscureText: _obscureConfirm,
                   decoration: InputDecoration(
-                    hintText: 'Confirm New Password',
+                    hintText: AppStrings.confirmNewPasswordHint,
                     filled: true,
                     fillColor: AppColors.surfaceTint,
-                    border: OutlineInputBorder(
+                    border: const OutlineInputBorder(
                       borderRadius: AppRadii.radiusMd,
                       borderSide: BorderSide.none,
                     ),
@@ -114,28 +117,28 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
                           setState(() => _obscureConfirm = !_obscureConfirm),
                     ),
                   ),
-                  validator: (v) {
-                    if (v != _newPassController.text) {
-                      return 'Passwords do not match';
+                  validator: (value) {
+                    if (value != _newPasswordController.text) {
+                      return AppStrings.passwordsDoNotMatch;
                     }
                     return null;
                   },
                 ),
                 const SizedBox(height: AppSpacing.xxl),
                 SizedBox(
-                  height: 52,
+                  height: AppSpacing.buttonHeightPrimary,
                   child: ElevatedButton(
                     onPressed: _submit,
                     style: ElevatedButton.styleFrom(
                       backgroundColor: AppColors.primary,
                       foregroundColor: AppColors.onPrimary,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(14),
+                      shape: const RoundedRectangleBorder(
+                        borderRadius: AppRadii.radiusButton,
                       ),
                     ),
                     child: const Text(
-                      'UPDATE PASSWORD',
-                      style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
+                      AppStrings.updatePasswordButton,
+                      style: AppTypography.primaryButton,
                     ),
                   ),
                 ),

@@ -1,25 +1,24 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:remas_land/app/theme/app_theme.dart';
 import 'package:remas_land/core/constants/app_assets.dart';
 import 'package:remas_land/core/constants/app_constants.dart';
-import 'package:remas_land/core/storage/prefs_service.dart';
+import 'package:remas_land/core/constants/app_strings.dart';
+import 'package:remas_land/features/auth/presentation/cubit/auth_cubit.dart';
 import 'package:remas_land/features/auth/presentation/widgets/auth_brand_header_widget.dart';
 
-import '../../../core/constants/app_strings.dart';
-
-/// Login screen matching screenshots/4 - Login.png.
-class LoginScreen extends ConsumerStatefulWidget {
+/// Login screen matching Figma authentication layout.
+class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
 
   @override
-  ConsumerState<LoginScreen> createState() => _LoginScreenState();
+  State<LoginScreen> createState() => _LoginScreenState();
 }
 
-class _LoginScreenState extends ConsumerState<LoginScreen> {
+class _LoginScreenState extends State<LoginScreen> {
   final _formKey = GlobalKey<FormState>();
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
@@ -33,7 +32,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   }
 
   Future<void> _completeSignIn() async {
-    await ref.read(prefsServiceProvider).setLoggedIn(true);
+    await context.read<AuthCubit>().signIn();
     if (mounted) {
       context.go(AppConstants.routeHome);
     }
@@ -52,15 +51,15 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.symmetric(
-            horizontal: AppSpacing.double24,
-            vertical: AppSpacing.double16,
+            horizontal: AppSpacing.xxl,
+            vertical: AppSpacing.lg,
           ),
           child: Form(
             key: _formKey,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                const SizedBox(height: AppSpacing.double8),
+                const SizedBox(height: AppSpacing.sm),
                 const AuthBrandHeader(mascotSize: 140, logoHeight: 88),
                 const SizedBox(height: AppSpacing.md),
                 Text(
@@ -68,7 +67,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                   textAlign: TextAlign.center,
                   style: AppTypography.pageTitle.copyWith(
                     color: AppColors.primary,
-                    fontSize: AppSpacing.double24,
+                    fontSize: AppSpacing.xxl,
                   ),
                 ),
                 const SizedBox(height: AppSpacing.xs),
@@ -77,33 +76,34 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                   textAlign: TextAlign.center,
                   style: AppTypography.bodyMedium.copyWith(
                     color: AppColors.inkMuted,
-                    fontSize: AppSpacing.double12,
+                    fontSize: AppSpacing.md,
                   ),
                 ),
-                const SizedBox(height: AppSpacing.double2),
+                const SizedBox(height: AppSpacing.xxs),
                 Wrap(
                   alignment: WrapAlignment.center,
                   children: [
                     Text(
-                      AppStrings.Or,
+                      AppStrings.orLabel,
                       style: AppTypography.bodyMedium.copyWith(
                         color: AppColors.inkMuted,
-                        fontSize: AppSpacing.double12,
+                        fontSize: AppSpacing.md,
                       ),
                     ),
+                    const SizedBox(width: AppSpacing.xs),
                     GestureDetector(
                       onTap: () => context.go(AppConstants.routeRegister),
                       child: Text(
                         AppStrings.createNewAccount,
                         style: AppTypography.bodySemiBold.copyWith(
                           color: AppColors.primary,
-                          fontSize: AppSpacing.double12,
+                          fontSize: AppSpacing.md,
                         ),
                       ),
                     ),
                   ],
                 ),
-                const SizedBox(height: AppSpacing.double20),
+                const SizedBox(height: AppSpacing.xl),
                 TextFormField(
                   controller: _emailController,
                   keyboardType: TextInputType.emailAddress,
@@ -113,17 +113,14 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                       color: AppColors.inkMuted,
                     ),
                     border: InputBorder.none,
-                    contentPadding: const EdgeInsets.symmetric(
-                      horizontal: AppSpacing.double12,
-                      vertical: AppSpacing.double12,
-                    ),
+                    contentPadding: AppSpacing.cardPaddingMd,
                   ),
-                  validator: (v) => (v == null || v.trim().isEmpty)
+                  validator: (value) => (value == null || value.trim().isEmpty)
                       ? AppStrings.pleaseEnterUsernameOrEmail
                       : null,
                 ),
                 const Divider(height: 1, color: AppColors.borderLight),
-                const SizedBox(height: AppSpacing.double8),
+                const SizedBox(height: AppSpacing.sm),
                 TextFormField(
                   controller: _passwordController,
                   obscureText: _obscurePassword,
@@ -133,10 +130,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                       color: AppColors.inkMuted,
                     ),
                     border: InputBorder.none,
-                    contentPadding: const EdgeInsets.symmetric(
-                      horizontal: AppSpacing.double12,
-                      vertical: AppSpacing.double12,
-                    ),
+                    contentPadding: AppSpacing.cardPaddingMd,
                     suffixIcon: IconButton(
                       onPressed: () =>
                           setState(() => _obscurePassword = !_obscurePassword),
@@ -145,41 +139,37 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                             ? Icons.visibility_off_outlined
                             : Icons.visibility_outlined,
                         color: AppColors.inkMuted,
-                        size: AppSpacing.double22,
+                        size: AppSpacing.iconSizeXl,
                       ),
                     ),
                   ),
-                  validator: (v) => (v == null || v.isEmpty)
+                  validator: (value) => (value == null || value.isEmpty)
                       ? AppStrings.pleaseEnterYourPassword
                       : null,
                 ),
                 const Divider(height: 1, color: AppColors.borderLight),
-                const SizedBox(height: AppSpacing.double20),
+                const SizedBox(height: AppSpacing.xl),
                 SizedBox(
-                  height: AppSpacing.double52,
+                  height: AppSpacing.buttonHeightPrimary,
                   child: ElevatedButton(
                     onPressed: _signIn,
                     style: ElevatedButton.styleFrom(
                       backgroundColor: AppColors.navNavy,
                       foregroundColor: AppColors.onPrimary,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(
-                          AppSpacing.double14,
-                        ),
+                      shape: const RoundedRectangleBorder(
+                        borderRadius: AppRadii.radiusButton,
                       ),
-                      elevation: AppSpacing.zero,
+                      elevation: AppSpacing.none,
                     ),
                     child: Text(
                       AppStrings.signIn,
-                      style: AppTypography.bodySemiBold.copyWith(
-                        color: AppColors.onPrimary,
-                        fontSize: AppSpacing.double16,
-                        fontWeight: FontWeight.w700,
+                      style: AppTypography.primaryButton.copyWith(
+                        fontSize: AppSpacing.lg,
                       ),
                     ),
                   ),
                 ),
-                const SizedBox(height: AppSpacing.double12),
+                const SizedBox(height: AppSpacing.md),
                 Center(
                   child: GestureDetector(
                     onTap: () => context.push(AppConstants.routeForgotPassword),
@@ -191,28 +181,26 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                     ),
                   ),
                 ),
-                const SizedBox(height: AppSpacing.double16),
+                const SizedBox(height: AppSpacing.lg),
                 Center(
                   child: Text(
-                    AppStrings.Or,
+                    AppStrings.orLabel,
                     style: AppTypography.caption.copyWith(
                       color: AppColors.inkMuted,
                       fontWeight: FontWeight.w600,
                     ),
                   ),
                 ),
-
-                /// todo this section need to refactor as a design
                 const SizedBox(height: AppSpacing.lg),
                 _SocialFullButton(
                   iconAsset: AppAssets.authFacebook,
-                  label: 'Connect with Facebook',
+                  label: AppStrings.connectWithFacebook,
                   onTap: _completeSignIn,
                 ),
                 const SizedBox(height: AppSpacing.md),
                 _SocialFullButton(
                   iconAsset: AppAssets.authGoogle,
-                  label: 'Connect with Google',
+                  label: AppStrings.connectWithGoogle,
                   onTap: _completeSignIn,
                 ),
               ],
@@ -239,20 +227,20 @@ class _SocialFullButton extends StatelessWidget {
   Widget build(BuildContext context) {
     return InkWell(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(AppSpacing.double12),
+      borderRadius: AppRadii.radiusLg,
       child: Container(
-        height: 50,
-        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.double16),
-        decoration: BoxDecoration(
+        height: AppSpacing.buttonHeightLg,
+        padding: AppSpacing.screenHorizontal,
+        decoration: const BoxDecoration(
           color: AppColors.surfaceTint,
-          borderRadius: BorderRadius.circular(AppSpacing.double12),
+          borderRadius: AppRadii.radiusLg,
         ),
         child: Row(
           children: [
             SvgPicture.asset(
               iconAsset,
-              width: AppSpacing.double22,
-              height: AppSpacing.double22,
+              width: AppSpacing.iconSizeXl,
+              height: AppSpacing.iconSizeXl,
             ),
             Expanded(
               child: Text(
@@ -264,7 +252,7 @@ class _SocialFullButton extends StatelessWidget {
                 ),
               ),
             ),
-            const SizedBox(width: AppSpacing.double22),
+            const SizedBox(width: AppSpacing.iconSizeXl),
           ],
         ),
       ),

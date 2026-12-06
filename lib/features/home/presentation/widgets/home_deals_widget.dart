@@ -30,13 +30,13 @@ class HomeDealsSection extends StatelessWidget {
           title: AppStrings.shopDealsTitle,
         ),
         const SizedBox(height: AppSpacing.md),
-        for (int i = 0; i < deals.length; i++) ...[
-          if (i > 0) const SizedBox(height: AppSpacing.sm),
+        for (int index = 0; index < deals.length; index++) ...[
+          if (index > 0) const SizedBox(height: AppSpacing.sm),
           Padding(
             padding: AppSpacing.screenHorizontal,
             child: _DealCard(
-              deal: deals[i],
-              onTap: () => onDealTap(deals[i]),
+              deal: deals[index],
+              onTap: () => onDealTap(deals[index]),
             ),
           ),
         ],
@@ -53,8 +53,8 @@ class _DealCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final gradStart = Color(deal.gradientStartHex);
-    final gradEnd = Color(deal.gradientEndHex);
+    final gradientStart = Color(deal.gradientStartHex);
+    final gradientEnd = Color(deal.gradientEndHex);
 
     return ClipRRect(
       borderRadius: AppRadii.radiusXl,
@@ -69,7 +69,7 @@ class _DealCard extends StatelessWidget {
               DecoratedBox(
                 decoration: BoxDecoration(
                   gradient: LinearGradient(
-                    colors: [gradStart, gradEnd],
+                    colors: [gradientStart, gradientEnd],
                   ),
                 ),
               ),
@@ -141,7 +141,7 @@ class _DealCard extends StatelessWidget {
                     AppPrimaryButton(
                       label: deal.ctaLabel,
                       onPressed: onTap,
-                      height: 32,
+                      height: AppSpacing.buttonHeightSm,
                       expanded: false,
                       backgroundColor: AppColors.onPrimary,
                       foregroundColor: Color(deal.ctaTextColorHex),

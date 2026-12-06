@@ -1,121 +1,133 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:remas_land/app/theme/app_theme.dart';
 import 'package:remas_land/core/constants/app_assets.dart';
 import 'package:remas_land/core/constants/app_constants.dart';
 import 'package:remas_land/core/constants/app_strings.dart';
-import 'package:remas_land/features/account/presentation/account_provider.dart';
+import 'package:remas_land/features/account/presentation/bloc/account_bloc.dart';
 import 'package:remas_land/features/cart/domain/order_entity.dart';
-import 'package:remas_land/features/cart/presentation/cart_provider.dart';
+import 'package:remas_land/features/cart/presentation/bloc/orders_bloc.dart';
 
 /// Detailed receipt view for a recent order showing delivery info, line items,
 /// price breakdown, reorder, and help actions.
-class OrderDetailsScreen extends ConsumerWidget {
+class OrderDetailsScreen extends StatelessWidget {
   const OrderDetailsScreen({required this.order, super.key});
 
   final OrderEntity order;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final profile = ref.watch(userProfileProvider).value;
+    final profile = context.select((AccountBloc bloc) => bloc.state.profile);
     final primaryInk = isDark ? AppColors.darkInkPrimary : AppColors.inkPrimary;
     final secondaryInk =
         isDark ? AppColors.darkInkSecondary : AppColors.inkSecondary;
     final dividerColor = isDark ? AppColors.darkBorder : AppColors.borderLight;
 
-    return Scaffold(
-      appBar: AppBar(title: const Text('Order Details')),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.only(bottom: AppSpacing.xxxl),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // Store header block
-            Padding(
-              padding: const EdgeInsets.all(AppSpacing.lg),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Container(
-                    width: 52,
-                    height: 52,
-                    padding: const EdgeInsets.all(AppSpacing.xs),
-                    decoration: BoxDecoration(
-                      color: isDark
-                          ? AppColors.darkSurfaceTint
-                          : AppColors.surface,
-                      borderRadius: AppRadii.radiusMd,
-                      border: Border.all(color: dividerColor),
-                    ),
-                    child: Image.asset(
-                      AppAssets.remasLogoAr,
-                      fit: BoxFit.contain,
-                    ),
-                  ),
-                  const SizedBox(width: AppSpacing.md),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          AppStrings.brandName,
-                          style: AppTypography.sectionTitle.copyWith(
-                            fontSize: 18,
-                            color: primaryInk,
-                          ),
-                        ),
-                        const SizedBox(height: AppSpacing.xxs),
-                        Text(
-                          _formatFullDateTime(order.createdAt),
-                          style: AppTypography.bodyMedium.copyWith(
-                            color: secondaryInk,
-                          ),
-                        ),
-                        const SizedBox(height: AppSpacing.xxs),
-                        Text(
-                          'Order ID: ${order.orderNumber}',
-                          style: AppTypography.bodyMedium.copyWith(
-                            color: secondaryInk,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
+    return BlocListener<OrdersBloc, OrdersState>(
+      listenWhen: (prev, curr) => prev.actionStatus != curr.actionStatus,
+      listener: (context, state) {
+        if (state.actionStatus == OrdersActionStatus.reordered) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(state.actionMessage ?? 'Items added to cart'),
             ),
-            Divider(height: 1, color: dividerColor),
-
-            // Delivery address block
-            Padding(
-              padding: const EdgeInsets.all(AppSpacing.lg),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Padding(
-                    padding: const EdgeInsets.only(top: 2),
-                    child: Icon(
-                      Icons.location_on_outlined,
-                      size: 22,
-                      color: primaryInk,
+          );
+          context.read<OrdersBloc>().add(const OrdersActionReset());
+          context.go(AppConstants.routeCart);
+        }
+      },
+      child: Scaffold(
+        appBar: AppBar(title: const Text(AppStrings.orderDetailsTitle)),
+        body: SingleChildScrollView(
+          padding: const EdgeInsets.only(bottom: AppSpacing.xxxl),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // Store header block
+              Padding(
+                padding: AppSpacing.cardPaddingLg,
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Container(
+                      width: AppSpacing.buttonHeightPrimary,
+                      height: AppSpacing.buttonHeightPrimary,
+                      padding: const EdgeInsets.all(AppSpacing.xs),
+                      decoration: BoxDecoration(
+                        color: isDark
+                            ? AppColors.darkSurfaceTint
+                            : AppColors.surface,
+                        borderRadius: AppRadii.radiusMd,
+                        border: Border.all(color: dividerColor),
+                      ),
+                      child: Image.asset(
+                        AppAssets.remasLogoAr,
+                        fit: BoxFit.contain,
+                      ),
                     ),
-                  ),
-                  const SizedBox(width: AppSpacing.md),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          'Delivery Address',
-                          style: AppTypography.cardTitle.copyWith(
-                            fontSize: 16,
-                            fontWeight: FontWeight.w700,
-                            color: primaryInk,
+                    const SizedBox(width: AppSpacing.md),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            AppStrings.brandName,
+                            style: AppTypography.sectionTitle.copyWith(
+                              fontSize: 18,
+                              color: primaryInk,
+                            ),
                           ),
-                        ),
+                          const SizedBox(height: AppSpacing.xxs),
+                          Text(
+                            _formatFullDateTime(order.createdAt),
+                            style: AppTypography.bodyMedium.copyWith(
+                              color: secondaryInk,
+                            ),
+                          ),
+                          const SizedBox(height: AppSpacing.xxs),
+                          Text(
+                            'Order ID: ${order.orderNumber}',
+                            style: AppTypography.bodyMedium.copyWith(
+                              color: secondaryInk,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              Divider(height: 1, color: dividerColor),
+
+              // Delivery address block
+              Padding(
+                padding: AppSpacing.cardPaddingLg,
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.only(top: AppSpacing.xxs),
+                      child: Icon(
+                        Icons.location_on_outlined,
+                        size: AppSpacing.iconSizeXl,
+                        color: primaryInk,
+                      ),
+                    ),
+                    const SizedBox(width: AppSpacing.md),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            AppStrings.deliveryAddressTitle,
+                            style: AppTypography.cardTitle.copyWith(
+                              fontWeight: FontWeight.w700,
+                              color: primaryInk,
+                            ),
+                          ),
                         if (profile != null) ...[
                           const SizedBox(height: AppSpacing.xs),
                           Text(
@@ -211,14 +223,14 @@ class OrderDetailsScreen extends ConsumerWidget {
                   ),
                   const SizedBox(height: AppSpacing.sm),
                   _SummaryRow(
-                    label: 'Subtotal',
+                    label: AppStrings.subtotalLabel,
                     value: _formatEgp(order.subtotalPiasters),
                     primaryInk: primaryInk,
                   ),
                   if (order.discountPiasters > 0) ...[
                     const SizedBox(height: AppSpacing.sm),
                     _SummaryRow(
-                      label: 'Discount',
+                      label: AppStrings.discountLabel,
                       value: _formatEgp(order.discountPiasters),
                       primaryInk: primaryInk,
                       highlighted: true,
@@ -226,28 +238,28 @@ class OrderDetailsScreen extends ConsumerWidget {
                   ],
                   const SizedBox(height: AppSpacing.sm),
                   _SummaryRow(
-                    label: 'Delivery fee',
+                    label: AppStrings.deliveryFeeLabel,
                     value: _formatEgp(order.deliveryFeePiasters),
                     primaryInk: primaryInk,
                   ),
                   if (order.packagingFeePiasters > 0) ...[
                     const SizedBox(height: AppSpacing.sm),
                     _SummaryRow(
-                      label: 'Service fee',
+                      label: AppStrings.serviceFeeLabel,
                       value: _formatEgp(order.packagingFeePiasters),
                       primaryInk: primaryInk,
                     ),
                   ],
                   const SizedBox(height: AppSpacing.sm),
                   _SummaryRow(
-                    label: 'Total',
+                    label: AppStrings.totalLabel,
                     value: _formatEgp(order.totalPiasters),
                     primaryInk: primaryInk,
                     isBold: true,
                   ),
                   const SizedBox(height: AppSpacing.sm),
                   _SummaryRow(
-                    label: 'Payment method',
+                    label: AppStrings.paymentMethodTitle,
                     value: order.paymentMethod,
                     primaryInk: primaryInk,
                   ),
@@ -270,28 +282,15 @@ class OrderDetailsScreen extends ConsumerWidget {
                     width: double.infinity,
                     height: AppSpacing.buttonHeightLg,
                     child: OutlinedButton(
-                      onPressed: () async {
-                        await ref
-                            .read(ordersRepositoryProvider)
-                            .reorder(order);
-                        if (context.mounted) {
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(
-                              content: Text(
-                                'Items from ${order.orderNumber} added to cart',
-                              ),
-                            ),
-                          );
-                          context.go(AppConstants.routeCart);
-                        }
-                      },
+                      onPressed: () =>
+                          context.read<OrdersBloc>().add(OrderReordered(order)),
                       style: OutlinedButton.styleFrom(
                         foregroundColor: primaryInk,
                         side: BorderSide(color: primaryInk, width: 1.1),
                         shape: const StadiumBorder(),
                       ),
                       child: Text(
-                        'Order again',
+                        AppStrings.orderAgain,
                         style: AppTypography.bodySemiBold.copyWith(
                           fontSize: 15,
                           color: primaryInk,
@@ -310,9 +309,12 @@ class OrderDetailsScreen extends ConsumerWidget {
                         side: BorderSide(color: dividerColor),
                         shape: const StadiumBorder(),
                       ),
-                      icon: const Icon(Icons.headset_mic_outlined, size: 18),
+                      icon: const Icon(
+                        Icons.headset_mic_outlined,
+                        size: AppSpacing.iconSizeMd,
+                      ),
                       label: Text(
-                        'Get help',
+                        AppStrings.getHelp,
                         style: AppTypography.bodySemiBold.copyWith(
                           fontSize: 15,
                           color: primaryInk,
@@ -326,26 +328,27 @@ class OrderDetailsScreen extends ConsumerWidget {
           ],
         ),
       ),
+      ),
     );
   }
 
   static String _formatEgp(int piasters) =>
-      '${AppStrings.currencyCode} ${(piasters / 100).toStringAsFixed(2)}';
+      '${AppStrings.currencyCode} ${(piasters / AppConstants.piastersPerEgp).toStringAsFixed(2)}';
 
-  static String _formatFullDateTime(DateTime dt) {
-    final d = dt.day.toString().padLeft(2, '0');
-    final m = dt.month.toString().padLeft(2, '0');
-    final h = dt.hour.toString().padLeft(2, '0');
-    final min = dt.minute.toString().padLeft(2, '0');
-    return '$d/$m/${dt.year} $h:$min';
+  static String _formatFullDateTime(DateTime dateTime) {
+    final day = dateTime.day.toString().padLeft(2, '0');
+    final month = dateTime.month.toString().padLeft(2, '0');
+    final hour = dateTime.hour.toString().padLeft(2, '0');
+    final minute = dateTime.minute.toString().padLeft(2, '0');
+    return '$day/$month/${dateTime.year} $hour:$minute';
   }
 
   static String _formatStatusLabel(String status) {
     return switch (status) {
-      'delivered' => 'Delivered',
-      'on_the_way' => 'On the way',
-      'preparing' => 'Preparing',
-      'cancelled' => 'Cancelled',
+      'delivered' => AppStrings.statusDelivered,
+      'on_the_way' => AppStrings.statusOnTheWay,
+      'preparing' => AppStrings.statusPreparing,
+      'cancelled' => AppStrings.statusCancelled,
       _ => status,
     };
   }

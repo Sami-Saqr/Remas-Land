@@ -26,7 +26,7 @@ class AppQuantityStepper extends StatelessWidget {
     final buttonSize =
         compact ? AppSpacing.stepperButtonSm : AppSpacing.stepperButtonMd;
     final plusColor = compact ? AppColors.primary : AppColors.primaryBright;
-    final qtyStyle = compact
+    final quantityStyle = compact
         ? AppTypography.chipLabel.copyWith(
             fontWeight: FontWeight.w700,
             color: AppColors.inkPrimary,
@@ -34,7 +34,7 @@ class AppQuantityStepper extends StatelessWidget {
         : AppTypography.cardTitle;
 
     return Container(
-      padding: EdgeInsets.all(compact ? 3 : 2),
+      padding: EdgeInsets.all(compact ? 3 : AppSpacing.xxs),
       decoration: BoxDecoration(
         color: AppColors.surfaceTintStrong,
         borderRadius: AppRadii.radiusPill,
@@ -60,7 +60,7 @@ class AppQuantityStepper extends StatelessWidget {
             child: Text(
               '$quantity',
               textAlign: TextAlign.center,
-              style: qtyStyle,
+              style: quantityStyle,
             ),
           ),
           _StepperCircle(

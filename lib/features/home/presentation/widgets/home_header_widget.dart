@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
 
@@ -8,7 +8,7 @@ import 'package:remas_land/core/constants/app_assets.dart';
 import 'package:remas_land/core/constants/app_constants.dart';
 import 'package:remas_land/core/constants/app_strings.dart';
 import 'package:remas_land/core/widgets/app_header_shape.dart';
-import 'package:remas_land/features/account/presentation/account_provider.dart';
+import 'package:remas_land/features/account/presentation/bloc/account_bloc.dart';
 
 /// Sticky two-row header rendered as a [SliverPersistentHeader] delegate.
 class HomeHeaderDelegate extends SliverPersistentHeaderDelegate {
@@ -40,21 +40,23 @@ class HomeHeaderDelegate extends SliverPersistentHeaderDelegate {
   }
 }
 
-class _HomeHeaderWidget extends ConsumerWidget {
+class _HomeHeaderWidget extends StatelessWidget {
   const _HomeHeaderWidget({required this.topPadding});
 
   final double topPadding;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final addressAsync = ref.watch(defaultAddressProvider);
+  Widget build(BuildContext context) {
+    final accountState = context.watch<AccountBloc>().state;
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
-    final String destinationText = addressAsync.when(
-      data: (address) => address?.shortDisplay ?? AppStrings.addDestination,
-      loading: () => '—',
-      error: (_, _) => AppStrings.addDestination,
-    );
+    final String destinationText = switch (accountState.status) {
+      AccountStatus.initial || AccountStatus.loading
+          when accountState.defaultAddress == null =>
+        AppStrings.placeholderDash,
+      _ =>
+        accountState.defaultAddress?.shortDisplay ?? AppStrings.addDestination,
+    };
 
     return Material(
       color: isDark ? AppColors.darkSurface : AppColors.surface,

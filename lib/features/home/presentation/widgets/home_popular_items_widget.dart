@@ -20,22 +20,22 @@ class HomePopularItemsSection extends StatelessWidget {
       label: 'MoMo',
       query: 'momo',
       imageAsset: AppAssets.popMomo,
-      borderColor: Color(0xFFFA77FD),
-      textColor: Color(0xFF773E66),
+      borderColor: AppColors.popularMomoBorder,
+      textColor: AppColors.popularMomoText,
     ),
     _PopularItemSpec(
       label: 'Sheklata',
       query: 'sheklata',
       imageAsset: AppAssets.popSheklata,
-      borderColor: Color(0xFFAC7F5E),
-      textColor: Color(0xFFAC7F5E),
+      borderColor: AppColors.popularSheklataAccent,
+      textColor: AppColors.popularSheklataAccent,
     ),
     _PopularItemSpec(
       label: 'Yogurt',
       query: 'yogurt',
       imageAsset: AppAssets.popYogurt,
-      borderColor: Color(0xFF013C6A),
-      textColor: Color(0xFF013C6A),
+      borderColor: AppColors.popularYogurtAccent,
+      textColor: AppColors.popularYogurtAccent,
     ),
   ];
 
@@ -50,8 +50,8 @@ class HomePopularItemsSection extends StatelessWidget {
             children: [
               Image.asset(
                 AppAssets.popCowBadge,
-                width: 21,
-                height: 28,
+                width: AppSpacing.xl,
+                height: AppSpacing.sectionGapLg,
                 fit: BoxFit.contain,
               ),
               const SizedBox(width: AppSpacing.xs),
@@ -60,19 +60,19 @@ class HomePopularItemsSection extends StatelessWidget {
                   text: TextSpan(
                     children: [
                       TextSpan(
-                        text: 'Popular ',
+                        text: AppStrings.popularTitle,
                         style: AppTypography.sectionTitle.copyWith(
-                          fontSize: 20,
+                          fontSize: AppSpacing.xl,
                           fontWeight: FontWeight.w700,
-                          color: Colors.black,
+                          color: AppColors.inkPureBlack,
                         ),
                       ),
                       TextSpan(
-                        text: 'ITEMS',
+                        text: AppStrings.popularItemsSuffix,
                         style: AppTypography.sectionTitle.copyWith(
-                          fontSize: 16,
+                          fontSize: AppSpacing.lg,
                           fontWeight: FontWeight.w700,
-                          color: const Color(0xFFAC7F5E),
+                          color: AppColors.popularSheklataAccent,
                         ),
                       ),
                     ],
@@ -87,15 +87,14 @@ class HomePopularItemsSection extends StatelessWidget {
                     Text(
                       AppStrings.seeAll,
                       style: AppTypography.caption.copyWith(
-                        fontSize: 12,
-                        color: const Color(0x803B3B3B),
+                        color: AppColors.inkMuted50,
                       ),
                     ),
-                    const SizedBox(width: 2),
+                    const SizedBox(width: AppSpacing.xxs),
                     const Icon(
                       Icons.chevron_right,
-                      size: 16,
-                      color: Color(0x803B3B3B),
+                      size: AppSpacing.iconSizeSm,
+                      color: AppColors.inkMuted50,
                     ),
                   ],
                 ),
@@ -105,7 +104,7 @@ class HomePopularItemsSection extends StatelessWidget {
         ),
         const SizedBox(height: AppSpacing.sm),
         SizedBox(
-          height: 44,
+          height: AppSpacing.productThumbSm,
           child: ListView.separated(
             scrollDirection: Axis.horizontal,
             padding: AppSpacing.screenHorizontal,
@@ -120,12 +119,12 @@ class HomePopularItemsSection extends StatelessWidget {
                   padding: const EdgeInsets.only(
                     left: AppSpacing.sm,
                     right: AppSpacing.xl,
-                    top: 6,
-                    bottom: 6,
+                    top: AppSpacing.tight,
+                    bottom: AppSpacing.tight,
                   ),
                   decoration: BoxDecoration(
                     color: AppColors.surface,
-                    borderRadius: BorderRadius.circular(7),
+                    borderRadius: AppRadii.radiusCompact,
                     border: Border.all(color: item.borderColor, width: 0.9),
                   ),
                   child: Row(
@@ -134,7 +133,7 @@ class HomePopularItemsSection extends StatelessWidget {
                       Image.asset(
                         item.imageAsset,
                         height: 26,
-                        width: 32,
+                        width: AppSpacing.xxxl,
                         fit: BoxFit.contain,
                       ),
                       const SizedBox(width: AppSpacing.sm),

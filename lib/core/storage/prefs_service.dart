@@ -1,18 +1,5 @@
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:remas_land/core/errors/failures.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-
-/// Overridden in `main.dart` with the initialized [SharedPreferences] instance.
-final sharedPreferencesProvider = Provider<SharedPreferences>((ref) {
-  throw UnimplementedError(
-    'sharedPreferencesProvider must be overridden in ProviderScope.',
-  );
-});
-
-/// Provider for [PrefsService].
-final prefsServiceProvider = Provider<PrefsService>((ref) {
-  return PrefsService(ref.watch(sharedPreferencesProvider));
-});
 
 /// Lightweight preferences wrapper backed by [SharedPreferences].
 class PrefsService {

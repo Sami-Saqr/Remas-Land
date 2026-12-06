@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:remas_land/app/theme/app_theme.dart';
@@ -7,18 +7,20 @@ import 'package:remas_land/core/constants/app_constants.dart';
 import 'package:remas_land/core/constants/app_strings.dart';
 import 'package:remas_land/core/widgets/widgets.dart';
 import 'package:remas_land/features/cart/domain/cart_item_entity.dart';
-import 'package:remas_land/features/cart/presentation/cart_provider.dart';
+import 'package:remas_land/features/cart/presentation/bloc/cart_bloc.dart';
 
 /// Filled cart view with items, pairing suggestions, and order summary.
-class CartFilledViewWidget extends ConsumerWidget {
+class CartFilledViewWidget extends StatelessWidget {
   const CartFilledViewWidget({required this.summary, super.key});
 
   final CartSummaryEntity summary;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final cartRepo = ref.read(cartRepositoryProvider);
-    final pairingsAsync = ref.watch(pairingSuggestionsProvider);
+  Widget build(BuildContext context) {
+    final cartBloc = context.read<CartBloc>();
+    final pairings = context.select(
+      (CartBloc bloc) => bloc.state.pairingSuggestions,
+    );
 
     return Column(
       children: [
@@ -71,111 +73,110 @@ class CartFilledViewWidget extends ConsumerWidget {
                   padding: const EdgeInsets.only(bottom: AppSpacing.md),
                   child: _CartItemTile(
                     item: item,
-                    onIncrement: () => cartRepo.addOrIncrement(item.product.id),
-                    onDecrement: () => cartRepo.setQuantity(
-                      item.product.id,
-                      item.quantity - 1,
+                    onIncrement: () =>
+                        cartBloc.add(CartItemAdded(item.product.id)),
+                    onDecrement: () => cartBloc.add(
+                      CartItemQuantityUpdated(
+                        item.product.id,
+                        item.quantity - 1,
+                      ),
                     ),
-                    onRemove: () => cartRepo.removeItem(item.product.id),
+                    onRemove: () =>
+                        cartBloc.add(CartItemRemoved(item.product.id)),
                   ),
                 );
               }),
 
               // Goes Great With (Pair & Save)
-              pairingsAsync.when(
-                loading: () => const SizedBox.shrink(),
-                error: (_, _) => const SizedBox.shrink(),
-                data: (pairings) {
-                  if (pairings.isEmpty) return const SizedBox.shrink();
-                  return Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const SizedBox(height: AppSpacing.sm),
-                      const Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Text(
-                            AppStrings.goesGreatWithTitle,
-                            style: AppTypography.sectionTitle,
-                          ),
-                          AppBadge(
-                            label: AppStrings.pairAndSave,
-                            tone: AppBadgeTone.primar,
-                            pill: true,
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: AppSpacing.md),
-                      SizedBox(
-                        height: 176,
-                        child: ListView.separated(
-                          scrollDirection: Axis.horizontal,
-                          itemCount: pairings.length,
-                          separatorBuilder: (_, _) =>
-                              const SizedBox(width: AppSpacing.md),
-                          itemBuilder: (context, idx) {
-                            final prod = pairings[idx];
-                            return SizedBox(
-                              width: 142,
-                              child: AppCard(
-                                onTap: () => context.push(
-                                  AppConstants.productPath(prod.id),
-                                ),
-                                padding: const EdgeInsets.all(AppSpacing.sm),
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Expanded(
-                                      child: Container(
-                                        width: double.infinity,
-                                        decoration: const BoxDecoration(
-                                          color: AppColors.surfaceTint,
-                                          borderRadius: AppRadii.radiusMd,
-                                        ),
-                                        child: AppProductImage(
-                                          imagePath: prod.imageAsset,
-                                          fallbackIcon:
-                                              Icons.shopping_bag_outlined,
-                                        ),
+              if (pairings.isNotEmpty)
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const SizedBox(height: AppSpacing.sm),
+                    const Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Text(
+                          AppStrings.goesGreatWithTitle,
+                          style: AppTypography.sectionTitle,
+                        ),
+                        AppBadge(
+                          label: AppStrings.pairAndSave,
+                          pill: true,
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: AppSpacing.md),
+                    SizedBox(
+                      height: 176,
+                      child: ListView.separated(
+                        scrollDirection: Axis.horizontal,
+                        itemCount: pairings.length,
+                        separatorBuilder: (_, _) =>
+                            const SizedBox(width: AppSpacing.md),
+                        itemBuilder: (context, index) {
+                          final pairingProduct = pairings[index];
+                          return SizedBox(
+                            width: 142,
+                            child: AppCard(
+                              onTap: () => context.push(
+                                AppConstants.productPath(pairingProduct.id),
+                              ),
+                              padding: AppSpacing.cardPaddingSm,
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Expanded(
+                                    child: Container(
+                                      width: double.infinity,
+                                      decoration: const BoxDecoration(
+                                        color: AppColors.surfaceTint,
+                                        borderRadius: AppRadii.radiusMd,
+                                      ),
+                                      child: AppProductImage(
+                                        imagePath: pairingProduct.imageAsset,
+                                        fallbackIcon:
+                                            Icons.shopping_bag_outlined,
                                       ),
                                     ),
-                                    const SizedBox(height: AppSpacing.xs),
-                                    Text(
-                                      prod.name,
-                                      style: AppTypography.microBold,
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                    ),
-                                    const SizedBox(height: 2),
-                                    Row(
-                                      mainAxisAlignment:
-                                          MainAxisAlignment.spaceBetween,
-                                      children: [
-                                        AppPriceText(
-                                          pricePiasters: prod.pricePiasters,
-                                          fontSize: 13,
+                                  ),
+                                  const SizedBox(height: AppSpacing.xs),
+                                  Text(
+                                    pairingProduct.name,
+                                    style: AppTypography.microBold,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                  const SizedBox(height: AppSpacing.xxs),
+                                  Row(
+                                    mainAxisAlignment:
+                                        MainAxisAlignment.spaceBetween,
+                                    children: [
+                                      AppPriceText(
+                                        pricePiasters:
+                                            pairingProduct.pricePiasters,
+                                        fontSize: 13,
+                                      ),
+                                      AddToCartButton(
+                                        size: AppSpacing.stepperButtonMd,
+                                        feedbackLabel:
+                                            'Added ${pairingProduct.name} to cart',
+                                        onTap: () => cartBloc.add(
+                                          CartItemAdded(pairingProduct.id),
                                         ),
-                                        AddToCartButton(
-                                          size: 28,
-                                          feedbackLabel:
-                                              'Added ${prod.name} to cart',
-                                          onTap: () =>
-                                              cartRepo.addOrIncrement(prod.id),
-                                        ),
-                                      ],
-                                    ),
-                                  ],
-                                ),
+                                      ),
+                                    ],
+                                  ),
+                                ],
                               ),
-                            );
-                          },
-                        ),
+                            ),
+                          );
+                        },
                       ),
-                      const SizedBox(height: AppSpacing.lg),
-                    ],
-                  );
-                },
-              ),
+                    ),
+                    const SizedBox(height: AppSpacing.lg),
+                  ],
+                ),
 
               // Order summary card
               AppCard(
@@ -189,17 +190,17 @@ class CartFilledViewWidget extends ConsumerWidget {
                     ),
                     const SizedBox(height: AppSpacing.md),
                     _SummaryRow(
-                      label: 'Subtotal',
+                      label: AppStrings.subtotalLabel,
                       pricePiasters: summary.subtotalPiasters,
                     ),
                     const SizedBox(height: AppSpacing.xs),
                     _SummaryRow(
-                      label: 'Delivery Fee',
+                      label: AppStrings.deliveryFeeLabel,
                       pricePiasters: summary.deliveryFeePiasters,
                     ),
                     const SizedBox(height: AppSpacing.xs),
                     _SummaryRow(
-                      label: 'Cold Packaging',
+                      label: AppStrings.coldPackagingLabel,
                       pricePiasters: summary.packagingFeePiasters,
                     ),
                     if (summary.promoDiscountPiasters > 0) ...[
@@ -214,7 +215,10 @@ class CartFilledViewWidget extends ConsumerWidget {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        const Text('Total', style: AppTypography.cardTitle),
+                        const Text(
+                          AppStrings.totalLabel,
+                          style: AppTypography.cardTitle,
+                        ),
                         AppPriceText(
                           pricePiasters: summary.totalPiasters,
                           fontSize: 18,
@@ -354,7 +358,7 @@ class _CartCheckoutFooter extends StatelessWidget {
         AppSpacing.lg,
         AppSpacing.md,
         AppSpacing.lg,
-        112,
+        AppSpacing.navBarClearanceLg,
       ),
       decoration: const BoxDecoration(
         color: AppColors.surface,
@@ -366,7 +370,7 @@ class _CartCheckoutFooter extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Text('Total', style: AppTypography.caption),
+              const Text(AppStrings.totalLabel, style: AppTypography.caption),
               AppPriceText(pricePiasters: summary.totalPiasters, fontSize: 18),
             ],
           ),
@@ -383,21 +387,21 @@ class _CartCheckoutFooter extends StatelessWidget {
   }
 }
 
-class _DeliveryNoteCard extends ConsumerStatefulWidget {
+class _DeliveryNoteCard extends StatefulWidget {
   const _DeliveryNoteCard();
 
   @override
-  ConsumerState<_DeliveryNoteCard> createState() => _DeliveryNoteCardState();
+  State<_DeliveryNoteCard> createState() => _DeliveryNoteCardState();
 }
 
-class _DeliveryNoteCardState extends ConsumerState<_DeliveryNoteCard> {
+class _DeliveryNoteCardState extends State<_DeliveryNoteCard> {
   late final TextEditingController _controller;
 
   @override
   void initState() {
     super.initState();
     _controller = TextEditingController(
-      text: ref.read(cartDeliveryNoteProvider),
+      text: context.read<CartBloc>().state.deliveryNote,
     );
   }
 
@@ -444,10 +448,10 @@ class _DeliveryNoteCardState extends ConsumerState<_DeliveryNoteCard> {
             controller: _controller,
             maxLines: 3,
             minLines: 2,
-            maxLength: 200,
+            maxLength: AppConstants.maxOrderNoteLength,
             textInputAction: TextInputAction.done,
             onChanged: (value) {
-              ref.read(cartDeliveryNoteProvider.notifier).setNote(value);
+              context.read<CartBloc>().add(CartDeliveryNoteChanged(value));
             },
             style: AppTypography.bodyMedium.copyWith(color: primaryInk),
             decoration: InputDecoration(

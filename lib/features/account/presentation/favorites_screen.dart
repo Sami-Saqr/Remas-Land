@@ -1,69 +1,78 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:remas_land/app/theme/app_theme.dart';
 import 'package:remas_land/core/constants/app_constants.dart';
+import 'package:remas_land/core/constants/app_strings.dart';
 import 'package:remas_land/core/widgets/widgets.dart';
-import 'package:remas_land/features/cart/presentation/cart_provider.dart';
-import 'package:remas_land/features/catalog/presentation/catalog_provider.dart';
+import 'package:remas_land/features/cart/presentation/bloc/cart_bloc.dart';
+import 'package:remas_land/features/catalog/presentation/bloc/catalog_bloc.dart';
 
 /// Displays all products the user has marked as favorite.
-class FavoritesScreen extends ConsumerWidget {
+class FavoritesScreen extends StatelessWidget {
   const FavoritesScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final favoritesAsync = ref.watch(favoriteProductsProvider);
+  Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return Scaffold(
       appBar: AppBar(
         backgroundColor: AppColors.primary,
         foregroundColor: AppColors.onPrimary,
-        title: const Text('Favorites & Saved Lists'),
+        title: const Text(AppStrings.favoritesTitle),
       ),
-      body: favoritesAsync.when(
-        loading: () => const AppLoadingView(),
-        error: (_, _) => AppErrorView(
-          onRetry: () => ref.invalidate(favoriteProductsProvider),
-        ),
-        data: (products) {
+      body: BlocBuilder<CatalogBloc, CatalogState>(
+        builder: (context, state) {
+          if (state.status == CatalogStatus.error &&
+              state.favoriteProducts.isEmpty) {
+            return AppErrorView(
+              onRetry: () =>
+                  context.read<CatalogBloc>().add(const CatalogStarted()),
+            );
+          }
+          if ((state.status == CatalogStatus.initial ||
+                  state.status == CatalogStatus.loading) &&
+              state.favoriteProducts.isEmpty) {
+            return const AppLoadingView();
+          }
+
+          final products = state.favoriteProducts;
           if (products.isEmpty) {
             return AppEmptyView(
-              title: 'No favorites yet',
-              message:
-                  'Tap the heart icon on any product to save it here for quick access.',
-              actionLabel: 'Browse Products',
+              title: AppStrings.noFavoritesTitle,
+              message: AppStrings.noFavoritesMessage,
+              actionLabel: AppStrings.browseProductsCta,
               onAction: () => context.go(AppConstants.routeHome),
             );
           }
 
           return ListView.separated(
-            padding: const EdgeInsets.all(AppSpacing.lg),
+            padding: AppSpacing.cardPaddingLg,
             itemCount: products.length,
             separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.md),
             itemBuilder: (context, index) {
               final product = products[index];
-              final egp = (product.pricePiasters / 100).round();
+              final priceEgp =
+                  (product.pricePiasters / AppConstants.piastersPerEgp).round();
 
               return AppCard(
                 onTap: () => context.push(AppConstants.productPath(product.id)),
-                padding: AppSpacing.cardPaddingMd,
                 child: Row(
                   children: [
                     ClipRRect(
                       borderRadius: AppRadii.radiusMd,
                       child: Container(
-                        width: 72,
-                        height: 72,
+                        width: AppSpacing.productThumbXl,
+                        height: AppSpacing.productThumbXl,
                         color: isDark
                             ? AppColors.darkSurfaceTint
                             : AppColors.surfaceTint,
                         child: AppProductImage(
                           imagePath: product.imageAsset,
-                          width: 72,
-                          height: 72,
+                          width: AppSpacing.productThumbXl,
+                          height: AppSpacing.productThumbXl,
                           fit: BoxFit.cover,
                         ),
                       ),
@@ -79,14 +88,14 @@ class FavoritesScreen extends ConsumerWidget {
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                           ),
-                          const SizedBox(height: 2),
+                          const SizedBox(height: AppSpacing.xxs),
                           Text(
                             '${product.farmLabel} • ${product.unitLabel}',
                             style: AppTypography.caption,
                           ),
                           const SizedBox(height: AppSpacing.xs),
                           Text(
-                            '$egp EGP',
+                            '$priceEgp ${AppStrings.currencyCode}',
                             style: AppTypography.bodySemiBold.copyWith(
                               color: isDark
                                   ? AppColors.navTeal
@@ -103,24 +112,22 @@ class FavoritesScreen extends ConsumerWidget {
                             Icons.favorite,
                             color: AppColors.error,
                           ),
-                          onPressed: () => ref
-                              .read(catalogRepositoryProvider)
-                              .toggleFavorite(product.id),
+                          onPressed: () => context
+                              .read<CatalogBloc>()
+                              .add(CatalogFavoriteToggled(product.id)),
                         ),
                         AddToCartButton(
                           size: 30,
-                          onTap: () async {
-                            await ref
-                                .read(cartRepositoryProvider)
-                                .addOrIncrement(product.id);
-                            if (context.mounted) {
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                SnackBar(
-                                  content: Text('${product.name} added to cart'),
-                                  duration: const Duration(seconds: 1),
-                                ),
-                              );
-                            }
+                          onTap: () {
+                            context
+                                .read<CartBloc>()
+                                .add(CartItemAdded(product.id));
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(
+                                content: Text('${product.name} added to cart'),
+                                duration: AppConstants.snackbarShortDuration,
+                              ),
+                            );
                           },
                         ),
                       ],

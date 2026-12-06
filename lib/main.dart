@@ -1,10 +1,8 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:remas_land/app/app.dart';
 import 'package:remas_land/core/database/app_database.dart';
-import 'package:remas_land/core/database/database_provider.dart';
 import 'package:remas_land/core/database/seed/database_seeder.dart';
 import 'package:remas_land/core/storage/prefs_service.dart';
 import 'package:remas_land/core/supabase/supabase_config.dart';
@@ -41,12 +39,10 @@ Future<void> main() async {
   );
 
   runApp(
-    ProviderScope(
-      overrides: [
-        sharedPreferencesProvider.overrideWithValue(sharedPrefs),
-        appDatabaseProvider.overrideWithValue(database),
-      ],
-      child: const RemasLandApp(),
+    RemasLandApp(
+      database: database,
+      sharedPreferences: sharedPrefs,
+      supabaseClient: supabaseClient,
     ),
   );
 }

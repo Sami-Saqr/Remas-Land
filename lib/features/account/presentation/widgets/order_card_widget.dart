@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'package:remas_land/app/theme/app_theme.dart';
 import 'package:remas_land/core/constants/app_assets.dart';
+import 'package:remas_land/core/constants/app_constants.dart';
 import 'package:remas_land/core/constants/app_strings.dart';
 import 'package:remas_land/core/widgets/app_product_image.dart';
 import 'package:remas_land/features/cart/domain/order_entity.dart';
@@ -37,8 +38,10 @@ class _OrderCardWidgetState extends State<OrderCardWidget> {
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final order = widget.order;
-    final totalQty = order.items.fold<int>(0, (sum, i) => sum + i.quantity);
-    final itemCountLabel = '$totalQty ${totalQty == 1 ? 'item' : 'items'}';
+    final totalQuantity =
+        order.items.fold<int>(0, (sum, item) => sum + item.quantity);
+    final itemCountLabel =
+        '$totalQuantity ${totalQuantity == 1 ? 'item' : 'items'}';
     final primaryInk = isDark ? AppColors.darkInkPrimary : AppColors.inkPrimary;
     final secondaryInk =
         isDark ? AppColors.darkInkSecondary : AppColors.inkMuted;
@@ -104,8 +107,8 @@ class _OrderCardWidgetState extends State<OrderCardWidget> {
                 Row(
                   children: [
                     Container(
-                      width: 48,
-                      height: 48,
+                      width: AppSpacing.productThumbMd,
+                      height: AppSpacing.productThumbMd,
                       padding: const EdgeInsets.all(AppSpacing.xs),
                       decoration: BoxDecoration(
                         color: isDark
@@ -127,14 +130,13 @@ class _OrderCardWidgetState extends State<OrderCardWidget> {
                           Text(
                             AppStrings.brandName,
                             style: AppTypography.cardTitle.copyWith(
-                              fontSize: 16,
                               fontWeight: FontWeight.w700,
                               color: primaryInk,
                             ),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                           ),
-                          const SizedBox(height: 2),
+                          const SizedBox(height: AppSpacing.xxs),
                           Text(
                             'Order ID: ${order.orderNumber}',
                             style: AppTypography.caption.copyWith(
@@ -151,10 +153,7 @@ class _OrderCardWidgetState extends State<OrderCardWidget> {
                       onTap: () => setState(() => _expanded = !_expanded),
                       borderRadius: AppRadii.radiusSm,
                       child: Padding(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: AppSpacing.xs,
-                          vertical: AppSpacing.xs,
-                        ),
+                        padding: const EdgeInsets.all(AppSpacing.xs),
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
@@ -164,12 +163,12 @@ class _OrderCardWidgetState extends State<OrderCardWidget> {
                                 color: secondaryInk,
                               ),
                             ),
-                            const SizedBox(width: 2),
+                            const SizedBox(width: AppSpacing.xxs),
                             Icon(
                               _expanded
                                   ? Icons.keyboard_arrow_up_rounded
                                   : Icons.keyboard_arrow_down_rounded,
-                              size: 20,
+                              size: AppSpacing.iconSizeLg,
                               color: primaryInk,
                             ),
                           ],
@@ -190,16 +189,16 @@ class _OrderCardWidgetState extends State<OrderCardWidget> {
                           ClipRRect(
                             borderRadius: AppRadii.radiusSm,
                             child: Container(
-                              width: 44,
-                              height: 44,
+                              width: AppSpacing.productThumbSm,
+                              height: AppSpacing.productThumbSm,
                               color: isDark
                                   ? AppColors.darkSurfaceTint
                                   : AppColors.surfaceTint,
                               child: AppProductImage(
                                 imagePath: item.imageAsset,
-                                width: 44,
-                                height: 44,
-                                fallbackIconSize: 20,
+                                width: AppSpacing.productThumbSm,
+                                height: AppSpacing.productThumbSm,
+                                fallbackIconSize: AppSpacing.iconSizeLg,
                               ),
                             ),
                           ),
@@ -216,7 +215,7 @@ class _OrderCardWidgetState extends State<OrderCardWidget> {
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
                                 ),
-                                const SizedBox(height: 2),
+                                const SizedBox(height: AppSpacing.xxs),
                                 Text(
                                   '${item.quantity}x • ${item.unitLabel}',
                                   style: AppTypography.caption.copyWith(
@@ -230,7 +229,7 @@ class _OrderCardWidgetState extends State<OrderCardWidget> {
                           ),
                           const SizedBox(width: AppSpacing.sm),
                           Text(
-                            '${AppStrings.currencyCode} ${(item.unitPricePiasters * item.quantity / 100).toStringAsFixed(2)}',
+                            '${AppStrings.currencyCode} ${(item.unitPricePiasters * item.quantity / AppConstants.piastersPerEgp).toStringAsFixed(2)}',
                             style: AppTypography.caption.copyWith(
                               fontWeight: FontWeight.w600,
                               color: primaryInk,
@@ -252,7 +251,7 @@ class _OrderCardWidgetState extends State<OrderCardWidget> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          '${AppStrings.currencyCode} ${(order.totalPiasters / 100).toStringAsFixed(2)}',
+                          '${AppStrings.currencyCode} ${(order.totalPiasters / AppConstants.piastersPerEgp).toStringAsFixed(2)}',
                           style: AppTypography.bodySemiBold.copyWith(
                             fontSize: 15,
                             color: primaryInk,
@@ -265,9 +264,8 @@ class _OrderCardWidgetState extends State<OrderCardWidget> {
                             onTap: widget.onViewDetails,
                             behavior: HitTestBehavior.opaque,
                             child: Text(
-                              'View details',
+                              AppStrings.viewDetails,
                               style: AppTypography.bodySemiBold.copyWith(
-                                fontSize: 14,
                                 color: primaryInk,
                                 decoration: TextDecoration.underline,
                                 decorationColor: primaryInk,
@@ -289,9 +287,8 @@ class _OrderCardWidgetState extends State<OrderCardWidget> {
                         ),
                       ),
                       child: Text(
-                        'Order again',
+                        AppStrings.orderAgain,
                         style: AppTypography.bodySemiBold.copyWith(
-                          fontSize: 14,
                           color: primaryInk,
                         ),
                       ),
@@ -314,15 +311,15 @@ class _OrderCardWidgetState extends State<OrderCardWidget> {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text(
-                  'Rate',
+                  AppStrings.rateLabel,
                   style: AppTypography.bodySemiBold.copyWith(
                     color: primaryInk,
                   ),
                 ),
                 Row(
                   mainAxisSize: MainAxisSize.min,
-                  children: List.generate(5, (i) {
-                    final star = i + 1;
+                  children: List.generate(AppConstants.maxRatingStars, (index) {
+                    final star = index + 1;
                     final filled = star <= widget.rating;
                     return InkWell(
                       onTap: () => widget.onRate(star),
@@ -333,7 +330,7 @@ class _OrderCardWidgetState extends State<OrderCardWidget> {
                           filled
                               ? Icons.star_rounded
                               : Icons.star_border_rounded,
-                          size: 24,
+                          size: AppSpacing.xxl,
                           color: filled
                               ? AppColors.accentAmber
                               : AppColors.inkFaint,
@@ -374,15 +371,15 @@ class _OrderCardWidgetState extends State<OrderCardWidget> {
 
   static String _formatStatusLabel(String status) {
     return switch (status) {
-      'delivered' => 'Delivered',
-      'on_the_way' => 'On the way',
-      'preparing' => 'Preparing',
-      'cancelled' => 'Cancelled',
+      'delivered' => AppStrings.statusDelivered,
+      'on_the_way' => AppStrings.statusOnTheWay,
+      'preparing' => AppStrings.statusPreparing,
+      'cancelled' => AppStrings.statusCancelled,
       _ => status,
     };
   }
 
-  static String _formatShortDateTime(DateTime dt) {
+  static String _formatShortDateTime(DateTime dateTime) {
     const months = [
       'Jan',
       'Feb',
@@ -397,10 +394,10 @@ class _OrderCardWidgetState extends State<OrderCardWidget> {
       'Nov',
       'Dec',
     ];
-    final month = months[dt.month - 1];
-    final period = dt.hour >= 12 ? 'pm' : 'am';
-    final hour12 = dt.hour % 12 == 0 ? 12 : dt.hour % 12;
-    final minute = dt.minute.toString().padLeft(2, '0');
-    return '$month ${dt.day} • $hour12:$minute$period';
+    final month = months[dateTime.month - 1];
+    final period = dateTime.hour >= 12 ? 'pm' : 'am';
+    final hour12 = dateTime.hour % 12 == 0 ? 12 : dateTime.hour % 12;
+    final minute = dateTime.minute.toString().padLeft(2, '0');
+    return '$month ${dateTime.day} • $hour12:$minute$period';
   }
 }

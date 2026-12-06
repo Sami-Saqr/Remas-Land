@@ -37,7 +37,7 @@ class AppCard extends StatelessWidget {
       child: onTap == null
           ? content
           : Material(
-              color: Colors.transparent,
+              color: AppColors.transparent,
               borderRadius: borderRadius,
               child: InkWell(
                 onTap: onTap,

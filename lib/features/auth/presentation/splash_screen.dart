@@ -1,24 +1,24 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:remas_land/app/theme/app_theme.dart';
 import 'package:remas_land/core/constants/app_assets.dart';
 import 'package:remas_land/core/constants/app_constants.dart';
-import 'package:remas_land/core/storage/prefs_service.dart';
+import 'package:remas_land/features/auth/presentation/cubit/auth_cubit.dart';
 
 
 /// Animated Splash screen: logo descends from top while mascot rises from bottom.
-class SplashScreen extends ConsumerStatefulWidget {
+class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});
 
   @override
-  ConsumerState<SplashScreen> createState() => _SplashScreenState();
+  State<SplashScreen> createState() => _SplashScreenState();
 }
 
-class _SplashScreenState extends ConsumerState<SplashScreen>
+class _SplashScreenState extends State<SplashScreen>
     with SingleTickerProviderStateMixin {
   late final AnimationController _controller;
   late final Animation<double> _fadeAnimation;
@@ -32,11 +32,11 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
     super.initState();
     _controller = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: AppSpacing.splashMilliseconds),
+      duration: AppConstants.splashAnimationDuration,
     );
     _fadeAnimation = CurvedAnimation(
       parent: _controller,
-      curve: const Interval(AppSpacing.zero, 0.75, curve: Curves.easeOutCubic),
+      curve: const Interval(AppSpacing.none, 0.75, curve: Curves.easeOutCubic),
     );
     _logoSlideAnimation = Tween<Offset>(
       begin: const Offset(0, -0.85),
@@ -64,9 +64,9 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
     );
     _controller.forward();
 
-    _navTimer = Timer(const Duration(milliseconds: 2300), () {
+    _navTimer = Timer(AppConstants.splashNavigationDelay, () {
       if (mounted) {
-        final isLoggedIn = ref.read(prefsServiceProvider).isLoggedIn();
+        final isLoggedIn = context.read<AuthCubit>().state.isLoggedIn;
         context.go(
           isLoggedIn ? AppConstants.routeHome : AppConstants.routeLogin,
         );

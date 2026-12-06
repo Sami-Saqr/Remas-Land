@@ -104,7 +104,10 @@ class _CategoryTile extends StatelessWidget {
                   gradient: LinearGradient(
                     begin: Alignment.topCenter,
                     end: Alignment.bottomCenter,
-                    colors: [Colors.transparent, Color(0xCC111C2D)],
+                    colors: [
+                      AppColors.transparent,
+                      AppColors.exploreOverlayDark,
+                    ],
                   ),
                 ),
               ),

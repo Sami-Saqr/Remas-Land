@@ -27,7 +27,7 @@ class AuthBrandHeader extends StatelessWidget {
               color: AppColors.primary,
               shape: BoxShape.circle,
             ),
-            padding: const EdgeInsets.all(10),
+            padding: const EdgeInsets.all(AppSpacing.compact),
             child: Image.asset(
               AppAssets.cowMascot,
               fit: BoxFit.contain,

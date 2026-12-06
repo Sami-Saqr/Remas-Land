@@ -30,14 +30,12 @@ class SupabaseSyncResult {
 /// Drift storage while preserving all existing local test/seed data.
 class SupabaseSyncService {
   const SupabaseSyncService({
-    required SupabaseClient client,
-    required AppDatabase db,
-    required SupabaseProductsService productsService,
-  })  : _client = client,
-        _db = db,
-        _productsService = productsService;
+    required this._client,
+    required this._db,
+    required this._productsService,
+  });
 
-  final SupabaseClient _client;
+  final SupabaseClient? _client;
   final AppDatabase _db;
   final SupabaseProductsService _productsService;
 
@@ -48,6 +46,7 @@ class SupabaseSyncService {
   /// Each table is synced independently so missing remote tables or offline
   /// states never crash the app or remove local test data.
   Future<SupabaseSyncResult> syncAll() async {
+    if (_client == null) return const SupabaseSyncResult();
     final categoriesCount = await syncCategories();
     final brandsCount = await syncBrands();
     final bannersCount = await syncBanners();
@@ -65,8 +64,10 @@ class SupabaseSyncService {
 
   /// Merges remote `categories` rows into local SQLite without deleting seed data.
   Future<int> syncCategories() async {
+    final client = _client;
+    if (client == null) return 0;
     try {
-      final response = await _client.from('categories').select();
+      final response = await client.from('categories').select();
       final rows = List<Map<String, dynamic>>.from(response);
       if (rows.isEmpty) return 0;
 
@@ -102,8 +103,10 @@ class SupabaseSyncService {
 
   /// Merges remote `brands` rows into local SQLite without deleting seed data.
   Future<int> syncBrands() async {
+    final client = _client;
+    if (client == null) return 0;
     try {
-      final response = await _client.from('brands').select();
+      final response = await client.from('brands').select();
       final rows = List<Map<String, dynamic>>.from(response);
       if (rows.isEmpty) return 0;
 
@@ -130,8 +133,10 @@ class SupabaseSyncService {
 
   /// Merges remote `banners` rows into local SQLite without deleting seed data.
   Future<int> syncBanners() async {
+    final client = _client;
+    if (client == null) return 0;
     try {
-      final response = await _client.from('banners').select();
+      final response = await client.from('banners').select();
       final rows = List<Map<String, dynamic>>.from(response);
       if (rows.isEmpty) return 0;
 
@@ -167,8 +172,10 @@ class SupabaseSyncService {
 
   /// Merges remote `promo_codes` rows into local SQLite without deleting seed data.
   Future<int> syncPromoCodes() async {
+    final client = _client;
+    if (client == null) return 0;
     try {
-      final response = await _client
+      final response = await client
           .from('promo_codes')
           .select()
           .eq('is_active', true);

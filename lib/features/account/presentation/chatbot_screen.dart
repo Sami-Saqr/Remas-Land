@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'package:remas_land/app/theme/app_theme.dart';
+import 'package:remas_land/core/constants/app_strings.dart';
 
 /// Interactive Remas Land dairy assistant chatbot screen.
 class ChatbotScreen extends StatefulWidget {
@@ -11,7 +12,7 @@ class ChatbotScreen extends StatefulWidget {
 }
 
 class _ChatbotScreenState extends State<ChatbotScreen> {
-  final TextEditingController _inputCtrl = TextEditingController();
+  final TextEditingController _inputController = TextEditingController();
   final List<({String text, bool isUser})> _messages = [
     (
       text:
@@ -29,7 +30,7 @@ class _ChatbotScreenState extends State<ChatbotScreen> {
 
   @override
   void dispose() {
-    _inputCtrl.dispose();
+    _inputController.dispose();
     super.dispose();
   }
 
@@ -42,7 +43,7 @@ class _ChatbotScreenState extends State<ChatbotScreen> {
       _messages.add((text: trimmed, isUser: true));
       _messages.add((text: reply, isUser: false));
     });
-    _inputCtrl.clear();
+    _inputController.clear();
   }
 
   String _generateReply(String query) {
@@ -70,20 +71,21 @@ class _ChatbotScreenState extends State<ChatbotScreen> {
       appBar: AppBar(
         backgroundColor: AppColors.primary,
         foregroundColor: AppColors.onPrimary,
-        title: const Text('Remas Chatbot'),
+        title: const Text(AppStrings.chatbotTitle),
       ),
       body: Column(
         children: [
           Expanded(
             child: ListView.separated(
-              padding: const EdgeInsets.all(AppSpacing.lg),
+              padding: AppSpacing.cardPaddingLg,
               itemCount: _messages.length,
               separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.sm),
               itemBuilder: (context, index) {
-                final msg = _messages[index];
+                final message = _messages[index];
                 return Align(
-                  alignment:
-                      msg.isUser ? Alignment.centerRight : Alignment.centerLeft,
+                  alignment: message.isUser
+                      ? Alignment.centerRight
+                      : Alignment.centerLeft,
                   child: Container(
                     constraints: const BoxConstraints(maxWidth: 290),
                     padding: const EdgeInsets.symmetric(
@@ -91,7 +93,7 @@ class _ChatbotScreenState extends State<ChatbotScreen> {
                       vertical: AppSpacing.sm,
                     ),
                     decoration: BoxDecoration(
-                      color: msg.isUser
+                      color: message.isUser
                           ? AppColors.primary
                           : (isDark
                               ? AppColors.darkSurface
@@ -99,9 +101,9 @@ class _ChatbotScreenState extends State<ChatbotScreen> {
                       borderRadius: AppRadii.radiusLg,
                     ),
                     child: Text(
-                      msg.text,
+                      message.text,
                       style: AppTypography.bodyMedium.copyWith(
-                        color: msg.isUser
+                        color: message.isUser
                             ? AppColors.onPrimary
                             : (isDark
                                 ? AppColors.darkInkPrimary
@@ -114,10 +116,10 @@ class _ChatbotScreenState extends State<ChatbotScreen> {
             ),
           ),
           SizedBox(
-            height: 40,
+            height: AppSpacing.iconCircleLg,
             child: ListView.separated(
               scrollDirection: Axis.horizontal,
-              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+              padding: AppSpacing.screenHorizontal,
               itemCount: _quickPrompts.length,
               separatorBuilder: (_, _) => const SizedBox(width: AppSpacing.sm),
               itemBuilder: (context, index) {
@@ -133,22 +135,22 @@ class _ChatbotScreenState extends State<ChatbotScreen> {
           Padding(
             padding: EdgeInsets.fromLTRB(
               AppSpacing.lg,
-              0,
+              AppSpacing.none,
               AppSpacing.lg,
-              MediaQuery.paddingOf(context).bottom + 92,
+              MediaQuery.paddingOf(context).bottom + AppSpacing.fabClearance,
             ),
             child: Row(
               children: [
                 Expanded(
                   child: TextField(
-                    controller: _inputCtrl,
+                    controller: _inputController,
                     decoration: InputDecoration(
-                      hintText: 'Ask Remas Assistant...',
+                      hintText: AppStrings.chatbotHint,
                       filled: true,
                       fillColor: isDark
                           ? AppColors.darkSurface
                           : AppColors.surfaceTint,
-                      border: OutlineInputBorder(
+                      border: const OutlineInputBorder(
                         borderRadius: AppRadii.radiusPill,
                         borderSide: BorderSide.none,
                       ),
@@ -165,7 +167,7 @@ class _ChatbotScreenState extends State<ChatbotScreen> {
                   backgroundColor: AppColors.primary,
                   child: IconButton(
                     icon: const Icon(Icons.send, color: AppColors.onPrimary),
-                    onPressed: () => _sendMessage(_inputCtrl.text),
+                    onPressed: () => _sendMessage(_inputController.text),
                   ),
                 ),
               ],

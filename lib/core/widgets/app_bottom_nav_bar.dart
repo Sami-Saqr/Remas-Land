@@ -3,6 +3,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 
 import 'package:remas_land/app/theme/app_theme.dart';
 import 'package:remas_land/core/constants/app_assets.dart';
+import 'package:remas_land/core/constants/app_constants.dart';
 import 'package:remas_land/core/constants/app_strings.dart';
 
 /// Curved bottom navigation bar with 5 tabs:
@@ -54,8 +55,8 @@ class AppBottomNavBar extends StatelessWidget {
   ];
 
   int _visualIndexForBranch(int branchIndex) {
-    final idx = _tabs.indexWhere((t) => t.branchIndex == branchIndex);
-    return idx >= 0 ? idx : 0;
+    final tabIndex = _tabs.indexWhere((tab) => tab.branchIndex == branchIndex);
+    return tabIndex >= 0 ? tabIndex : 0;
   }
 
   @override
@@ -72,11 +73,11 @@ class AppBottomNavBar extends StatelessWidget {
 
         return TweenAnimationBuilder<double>(
           tween: Tween<double>(end: activeVisualIndex.toDouble()),
-          duration: const Duration(milliseconds: 280),
+          duration: AppConstants.indicatorAnimationDuration,
           curve: Curves.easeOutCubic,
-          builder: (context, animPos, _) {
+          builder: (context, animatedPosition, _) {
             final notchCenterX =
-                _horizontalPadding + slotWidth * (animPos + 0.5);
+                _horizontalPadding + slotWidth * (animatedPosition + 0.5);
             final activeTab = _tabs[activeVisualIndex];
 
             return SizedBox(
@@ -103,9 +104,9 @@ class AppBottomNavBar extends StatelessWidget {
                     bottom: bottomPadding,
                     height: _barHeight,
                     child: Row(
-                      children: List.generate(_tabs.length, (i) {
-                        final tab = _tabs[i];
-                        final isSelected = i == activeVisualIndex;
+                      children: List.generate(_tabs.length, (tabIndex) {
+                        final tab = _tabs[tabIndex];
+                        final isSelected = tabIndex == activeVisualIndex;
                         return Expanded(
                           child: _NavTabItem(
                             label: tab.label,

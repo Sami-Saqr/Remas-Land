@@ -1,23 +1,23 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
-import 'package:remas_land/app/theme/app_settings_provider.dart';
+import 'package:remas_land/app/theme/app_settings_cubit.dart';
 import 'package:remas_land/app/theme/app_theme.dart';
 import 'package:remas_land/core/constants/app_constants.dart';
 import 'package:remas_land/core/constants/app_strings.dart';
 import 'package:remas_land/core/widgets/widgets.dart';
-import 'package:remas_land/features/account/presentation/account_provider.dart';
+import 'package:remas_land/features/account/presentation/bloc/account_bloc.dart';
 
 /// User profile screen accessed from the Home avatar or Profile bottom tab.
-class ProfileScreen extends ConsumerWidget {
+class ProfileScreen extends StatelessWidget {
   const ProfileScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final profileAsync = ref.watch(userProfileProvider);
-    final addressAsync = ref.watch(defaultAddressProvider);
-    final avatarAsset = ref.watch(avatarAssetProvider);
+  Widget build(BuildContext context) {
+    final avatarAsset = context.select(
+      (AppSettingsCubit cubit) => cubit.state.avatarAsset,
+    );
 
     return Scaffold(
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
@@ -26,21 +26,28 @@ class ProfileScreen extends ConsumerWidget {
         foregroundColor: AppColors.onPrimary,
         title: const Text(AppStrings.navProfile),
       ),
-      body: profileAsync.when(
-        loading: () => const AppLoadingView(),
-        error: (_, _) => AppErrorView(
-          onRetry: () => ref.invalidate(userProfileProvider),
-        ),
-        data: (profile) {
+      body: BlocBuilder<AccountBloc, AccountState>(
+        builder: (context, state) {
+          if (state.status == AccountStatus.error && state.profile == null) {
+            return AppErrorView(
+              onRetry: () =>
+                  context.read<AccountBloc>().add(const AccountStarted()),
+            );
+          }
+          final profile = state.profile;
+          if (profile == null) {
+            return const AppLoadingView();
+          }
+
           final addressText =
-              addressAsync.value?.shortDisplay ?? AppStrings.addDestination;
+              state.defaultAddress?.shortDisplay ?? AppStrings.addDestination;
 
           return ListView(
             padding: const EdgeInsets.fromLTRB(
               AppSpacing.lg,
               AppSpacing.lg,
               AppSpacing.lg,
-              116,
+              AppSpacing.navBarClearanceLg,
             ),
             children: [
               // User identity card
@@ -49,7 +56,7 @@ class ProfileScreen extends ConsumerWidget {
                 child: Row(
                   children: [
                     CircleAvatar(
-                      radius: 30,
+                      radius: AppSpacing.avatarRadiusXl,
                       backgroundImage: AssetImage(avatarAsset),
                     ),
                     const SizedBox(width: AppSpacing.md),
@@ -118,37 +125,37 @@ class ProfileScreen extends ConsumerWidget {
                   children: [
                     _ProfileMenuRow(
                       icon: Icons.receipt_long_outlined,
-                      title: 'My Orders',
+                      title: AppStrings.myOrdersTitle,
                       onTap: () => context.push(AppConstants.routeOrders),
                     ),
                     const Divider(height: 1),
                     _ProfileMenuRow(
                       icon: Icons.card_giftcard_outlined,
-                      title: 'Rewards',
+                      title: AppStrings.rewardsTitle,
                       onTap: () => context.push(AppConstants.routeRewards),
                     ),
                     const Divider(height: 1),
                     _ProfileMenuRow(
                       icon: Icons.favorite_border,
-                      title: 'Favorites & Saved Lists',
+                      title: AppStrings.favoritesTitle,
                       onTap: () => context.push(AppConstants.routeFavorites),
                     ),
                     const Divider(height: 1),
                     _ProfileMenuRow(
                       icon: Icons.local_offer_outlined,
-                      title: 'Promo Codes & Vouchers',
+                      title: AppStrings.promosTitle,
                       onTap: () => context.push(AppConstants.routePromos),
                     ),
                     const Divider(height: 1),
                     _ProfileMenuRow(
                       icon: Icons.settings_outlined,
-                      title: 'Settings & Preferences',
+                      title: AppStrings.settingsTitle,
                       onTap: () => context.push(AppConstants.routeSettings),
                     ),
                     const Divider(height: 1),
                     _ProfileMenuRow(
                       icon: Icons.help_outline,
-                      title: 'Help & FAQs',
+                      title: AppStrings.helpAndFaqsTitle,
                       onTap: () => context.push(AppConstants.routeHelp),
                     ),
                   ],

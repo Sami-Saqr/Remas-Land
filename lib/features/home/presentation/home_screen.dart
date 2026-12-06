@@ -1,16 +1,17 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:remas_land/app/theme/app_theme.dart';
 import 'package:remas_land/core/constants/app_constants.dart';
 import 'package:remas_land/core/constants/app_strings.dart';
-import 'package:remas_land/core/supabase/supabase_provider.dart';
 import 'package:remas_land/core/widgets/app_state_views.dart';
 import 'package:remas_land/features/catalog/domain/product_entity.dart';
-import 'package:remas_land/features/catalog/presentation/catalog_provider.dart';
+import 'package:remas_land/features/catalog/presentation/bloc/catalog_bloc.dart';
 import 'package:remas_land/features/home/domain/home_feed_entity.dart';
-import 'package:remas_land/features/home/presentation/home_provider.dart';
+import 'package:remas_land/features/home/presentation/bloc/home_bloc.dart';
 import 'package:remas_land/features/home/presentation/widgets/home_category_index_widget.dart';
 import 'package:remas_land/features/home/presentation/widgets/home_cover_carousel_widget.dart';
 import 'package:remas_land/features/home/presentation/widgets/home_header_widget.dart';
@@ -21,44 +22,54 @@ import 'package:remas_land/features/home/presentation/widgets/home_recommended_g
 import 'package:remas_land/features/home/presentation/widgets/home_search_bar_widget.dart';
 
 /// Home screen following the exact Figma Home Page layout (node 2:540).
-class HomeScreen extends ConsumerWidget {
+class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final feedAsync = ref.watch(homeFeedProvider);
-    final allProducts = ref.watch(allProductsProvider).value ?? const [];
-    final supabaseProducts =
-        ref.watch(supabaseProductsProvider).value ?? const [];
+  Widget build(BuildContext context) {
+    final allProducts = context.select(
+      (CatalogBloc bloc) => bloc.state.allProducts,
+    );
     final topPadding = MediaQuery.paddingOf(context).top;
 
     return Scaffold(
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
-      body: feedAsync.when(
-        loading: () => _withHeader(
-          topPadding: topPadding,
-          child: const SliverFillRemaining(child: AppLoadingView()),
-        ),
-        error: (err, _) => _withHeader(
-          topPadding: topPadding,
-          child: SliverFillRemaining(
-            child: AppErrorView(
-              onRetry: () => ref.invalidate(homeFeedProvider),
+      body: BlocBuilder<HomeBloc, HomeState>(
+        builder: (context, state) {
+          if (state.status == HomeStatus.error && state.feed == null) {
+            return _withHeader(
+              topPadding: topPadding,
+              child: SliverFillRemaining(
+                child: AppErrorView(
+                  onRetry: () =>
+                      context.read<HomeBloc>().add(const HomeStarted()),
+                ),
+              ),
+            );
+          }
+
+          final feed = state.feed;
+          if (feed == null) {
+            return _withHeader(
+              topPadding: topPadding,
+              child: const SliverFillRemaining(child: AppLoadingView()),
+            );
+          }
+
+          return RefreshIndicator(
+            onRefresh: () async {
+              final completer = Completer<void>();
+              context.read<HomeBloc>().add(HomeRefreshed(completer));
+              await completer.future;
+            },
+            child: _HomeFeedBody(
+              feed: feed,
+              allProducts: allProducts,
+              supabaseProducts: state.supabaseProducts,
+              topPadding: topPadding,
             ),
-          ),
-        ),
-        data: (feed) => RefreshIndicator(
-          onRefresh: () async {
-            await ref.read(supabaseSyncServiceProvider).syncAll();
-            ref.invalidate(supabaseProductsProvider);
-          },
-          child: _HomeFeedBody(
-            feed: feed,
-            allProducts: allProducts,
-            supabaseProducts: supabaseProducts,
-            topPadding: topPadding,
-          ),
-        ),
+          );
+        },
       ),
     );
   }
@@ -93,17 +104,17 @@ class _HomeFeedBody extends StatelessWidget {
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
-    void goCategory(String slug) =>
+    void navigateToCategory(String slug) =>
         context.push(AppConstants.categoryPath(slug));
-    void goProduct(ProductEntity p) =>
-        context.push(AppConstants.productPath(p.id));
+    void navigateToProduct(ProductEntity product) =>
+        context.push(AppConstants.productPath(product.id));
 
     final combinedBase = allProducts.isNotEmpty
         ? allProducts
         : [...feed.spotlightProducts, ...feed.specialOffers];
 
     final topRatedItems = [...combinedBase]
-      ..sort((a, b) => b.rating.compareTo(a.rating));
+      ..sort((first, second) => second.rating.compareTo(first.rating));
     final recommendedItems = combinedBase.reversed.toList();
 
     return CustomScrollView(
@@ -141,16 +152,16 @@ class _HomeFeedBody extends StatelessWidget {
                             Text(
                               AppStrings.discoverNewProductsTitle,
                               style: AppTypography.sectionTitle.copyWith(
-                                fontSize: 16,
+                                fontSize: AppSpacing.lg,
                                 fontWeight: FontWeight.w700,
                                 color: isDark
                                     ? AppColors.darkInkPrimary
                                     : AppColors.primary,
                               ),
                             ),
-                            const SizedBox(height: 2),
+                            const SizedBox(height: AppSpacing.xxs),
                             Text(
-                              'We are here with the best Cheese in town.',
+                              AppStrings.discoverTagline,
                               style: AppTypography.micro.copyWith(
                                 fontSize: 9,
                                 color: isDark
@@ -162,18 +173,19 @@ class _HomeFeedBody extends StatelessWidget {
                         ),
                       ),
                       GestureDetector(
-                        onTap: () => goCategory('all'),
+                        onTap: () =>
+                            navigateToCategory(AppConstants.categorySlugAll),
                         child: Container(
                           padding: const EdgeInsets.symmetric(
-                            horizontal: 12,
-                            vertical: 6,
+                            horizontal: AppSpacing.md,
+                            vertical: AppSpacing.tight,
                           ),
-                          decoration: BoxDecoration(
+                          decoration: const BoxDecoration(
                             color: AppColors.primary,
-                            borderRadius: BorderRadius.circular(15),
+                            borderRadius: AppRadii.radiusBadgePill,
                           ),
                           child: Text(
-                            'Buy Now',
+                            AppStrings.buyNow,
                             style: AppTypography.microBold.copyWith(
                               fontSize: 9,
                               color: AppColors.onPrimary,
@@ -185,7 +197,10 @@ class _HomeFeedBody extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: AppSpacing.md),
-                HomeCoverCarousel(onBannerTap: () => goCategory('all')),
+                HomeCoverCarousel(
+                  onBannerTap: () =>
+                      navigateToCategory(AppConstants.categorySlugAll),
+                ),
               ],
             ),
           ),
@@ -195,8 +210,9 @@ class _HomeFeedBody extends StatelessWidget {
         SliverToBoxAdapter(
           child: _HomeSectionBand(
             child: HomePopularItemsSection(
-              onItemTap: (_) => goCategory('all'),
-              onSeeAll: () => goCategory('all'),
+              onItemTap: (_) =>
+                  navigateToCategory(AppConstants.categorySlugAll),
+              onSeeAll: () => navigateToCategory(AppConstants.categorySlugAll),
             ),
           ),
         ),
@@ -209,11 +225,12 @@ class _HomeFeedBody extends StatelessWidget {
                   ? AppColors.darkHomeSectionTopRatedBg
                   : AppColors.homeSectionTopRatedBg,
               child: HomeProductRailSection(
-                title: 'New From Remas Store',
+                title: AppStrings.newFromStoreTitle,
                 products: supabaseProducts,
                 showRating: true,
-                onProductTap: goProduct,
-                onSeeAll: () => goCategory('all'),
+                onProductTap: navigateToProduct,
+                onSeeAll: () =>
+                    navigateToCategory(AppConstants.categorySlugAll),
               ),
             ),
           ),
@@ -225,8 +242,10 @@ class _HomeFeedBody extends StatelessWidget {
                 ? AppColors.darkHomeSectionOffersBg
                 : AppColors.homeSectionOffersBg,
             child: HomeNewOffersSection(
-              onOfferTap: () => goCategory('offers'),
-              onSeeAll: () => goCategory('offers'),
+              onOfferTap: () =>
+                  navigateToCategory(AppConstants.categorySlugOffers),
+              onSeeAll: () =>
+                  navigateToCategory(AppConstants.categorySlugOffers),
             ),
           ),
         ),
@@ -237,9 +256,11 @@ class _HomeFeedBody extends StatelessWidget {
             child: _HomeSectionBand(
               child: HomeCategoryIndex(
                 categories: feed.allCategories,
-                onCategoryTap: (cat) => goCategory(cat.id),
-                onViewAll: () => goCategory('all'),
-                onOffersTap: () => goCategory('offers'),
+                onCategoryTap: (category) => navigateToCategory(category.id),
+                onViewAll: () =>
+                    navigateToCategory(AppConstants.categorySlugAll),
+                onOffersTap: () =>
+                    navigateToCategory(AppConstants.categorySlugOffers),
               ),
             ),
           ),
@@ -255,8 +276,9 @@ class _HomeFeedBody extends StatelessWidget {
                 title: AppStrings.topRatedItemsTitle,
                 products: topRatedItems.take(8).toList(),
                 showRating: true,
-                onProductTap: goProduct,
-                onSeeAll: () => goCategory('all'),
+                onProductTap: navigateToProduct,
+                onSeeAll: () =>
+                    navigateToCategory(AppConstants.categorySlugAll),
               ),
             ),
           ),
@@ -267,14 +289,17 @@ class _HomeFeedBody extends StatelessWidget {
             child: _HomeSectionBand(
               child: HomeRecommendedGridSection(
                 products: recommendedItems,
-                onProductTap: goProduct,
-                onSeeAll: () => goCategory('all'),
+                onProductTap: navigateToProduct,
+                onSeeAll: () =>
+                    navigateToCategory(AppConstants.categorySlugAll),
               ),
             ),
           ),
 
         // Bottom safe area padding for curved bottom navbar
-        const SliverToBoxAdapter(child: SizedBox(height: 112)),
+        const SliverToBoxAdapter(
+          child: SizedBox(height: AppSpacing.navBarClearanceLg),
+        ),
       ],
     );
   }

@@ -1,4 +1,4 @@
-/// Application-wide non-string constants, routes, and business defaults.
+/// Application-wide non-string constants, routes, timings, and business defaults.
 abstract final class AppConstants {
   // Route paths
   static const String routeSplash = '/splash';
@@ -27,14 +27,35 @@ abstract final class AppConstants {
   static const String routeChat = '/account/chat';
   static const String routeProfile = '/account/profile';
 
+  static const String categorySlugAll = 'all';
+  static const String categorySlugOffers = 'offers';
   static String categoryPath(String slug) => '/category/$slug';
   static String productPath(String id) => '/product/$id';
+
+  // Durations & animations
+  static const Duration splashAnimationDuration = Duration(milliseconds: 1000);
+  static const Duration splashNavigationDelay = Duration(milliseconds: 2300);
+  static const Duration bannerAutoSlideDuration = Duration(seconds: 3);
+  static const Duration bannerTransitionDuration = Duration(milliseconds: 420);
+  static const Duration coverCarouselTransitionDuration =
+      Duration(milliseconds: 650);
+  static const Duration indicatorAnimationDuration = Duration(milliseconds: 280);
+  static const Duration chipAnimationDuration = Duration(milliseconds: 180);
+  static const Duration snackbarShortDuration = Duration(seconds: 1);
+  static const Duration exitPromptDuration = Duration(seconds: 2);
+
+  // Form & pagination limits
+  static const int minPasswordLength = 6;
+  static const int otpDigitCount = 4;
+  static const int maxOrderNoteLength = 200;
+  static const int recentOrderDetailsLimit = 3;
+  static const int maxRatingStars = 5;
+  static const int specialOffersCountdownSeconds = 8 * 60 + 34;
 
   // Order & fee defaults in integer piasters (100 piasters = 1.00 EGP)
   static const int piastersPerEgp = 100;
   static const int standardDeliveryFeePiasters = 2500;
   static const int coldPackagingFeePiasters = 1000;
-
 
   // Local database
   static const String databaseFileName = 'remas_land.sqlite';

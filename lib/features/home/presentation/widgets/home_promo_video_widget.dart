@@ -48,13 +48,13 @@ class _HomePromoVideoSectionState extends State<HomePromoVideoSection> {
   }
 
   void _togglePlay() {
-    final c = _controller;
-    if (c == null || !_isInitialized) return;
+    final videoController = _controller;
+    if (videoController == null || !_isInitialized) return;
     setState(() {
-      if (c.value.isPlaying) {
-        c.pause();
+      if (videoController.value.isPlaying) {
+        videoController.pause();
       } else {
-        c.play();
+        videoController.play();
       }
     });
   }

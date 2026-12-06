@@ -1,29 +1,27 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
 import 'package:remas_land/app/theme/app_theme.dart';
+import 'package:remas_land/core/constants/app_strings.dart';
 import 'package:remas_land/core/widgets/widgets.dart';
 import 'package:remas_land/features/account/domain/account_entity.dart';
-import 'package:remas_land/features/account/presentation/account_provider.dart';
+import 'package:remas_land/features/account/presentation/bloc/account_bloc.dart';
 
 /// Delivery addresses management screen: select default, add new, or delete.
-class AddressesScreen extends ConsumerWidget {
+class AddressesScreen extends StatelessWidget {
   const AddressesScreen({super.key});
 
-  Future<void> _showAddAddressDialog(
-    BuildContext context,
-    WidgetRef ref,
-  ) async {
-    final labelCtrl = TextEditingController(text: 'Home');
-    final streetCtrl = TextEditingController();
-    final areaCtrl = TextEditingController();
-    final cityCtrl = TextEditingController(text: 'Cairo');
+  Future<void> _showAddAddressDialog(BuildContext context) async {
+    final labelController = TextEditingController(text: 'Home');
+    final streetController = TextEditingController();
+    final areaController = TextEditingController();
+    final cityController = TextEditingController(text: 'Cairo');
     final formKey = GlobalKey<FormState>();
 
     final saved = await showDialog<bool>(
       context: context,
-      builder: (ctx) => AlertDialog(
-        title: const Text('Add Delivery Destination'),
+      builder: (dialogContext) => AlertDialog(
+        title: const Text(AppStrings.addDestinationDialogTitle),
         content: Form(
           key: formKey,
           child: SingleChildScrollView(
@@ -31,28 +29,38 @@ class AddressesScreen extends ConsumerWidget {
               mainAxisSize: MainAxisSize.min,
               children: [
                 TextFormField(
-                  controller: labelCtrl,
-                  decoration: const InputDecoration(labelText: 'Label (Home/Work)'),
-                  validator: (v) =>
-                      (v == null || v.trim().isEmpty) ? 'Required' : null,
+                  controller: labelController,
+                  decoration: const InputDecoration(
+                    labelText: 'Label (Home/Work)',
+                  ),
+                  validator: (value) => (value == null || value.trim().isEmpty)
+                      ? AppStrings.requiredField
+                      : null,
                 ),
                 TextFormField(
-                  controller: areaCtrl,
-                  decoration: const InputDecoration(labelText: 'Area (e.g. Maadi)'),
-                  validator: (v) =>
-                      (v == null || v.trim().isEmpty) ? 'Required' : null,
+                  controller: areaController,
+                  decoration: const InputDecoration(
+                    labelText: 'Area (e.g. Maadi)',
+                  ),
+                  validator: (value) => (value == null || value.trim().isEmpty)
+                      ? AppStrings.requiredField
+                      : null,
                 ),
                 TextFormField(
-                  controller: streetCtrl,
-                  decoration: const InputDecoration(labelText: 'Street / Building'),
-                  validator: (v) =>
-                      (v == null || v.trim().isEmpty) ? 'Required' : null,
+                  controller: streetController,
+                  decoration: const InputDecoration(
+                    labelText: 'Street / Building',
+                  ),
+                  validator: (value) => (value == null || value.trim().isEmpty)
+                      ? AppStrings.requiredField
+                      : null,
                 ),
                 TextFormField(
-                  controller: cityCtrl,
+                  controller: cityController,
                   decoration: const InputDecoration(labelText: 'City'),
-                  validator: (v) =>
-                      (v == null || v.trim().isEmpty) ? 'Required' : null,
+                  validator: (value) => (value == null || value.trim().isEmpty)
+                      ? AppStrings.requiredField
+                      : null,
                 ),
               ],
             ),
@@ -60,16 +68,16 @@ class AddressesScreen extends ConsumerWidget {
         ),
         actions: [
           TextButton(
-            onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Cancel'),
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: const Text(AppStrings.cancel),
           ),
           ElevatedButton(
             onPressed: () {
               if (formKey.currentState?.validate() ?? false) {
-                Navigator.pop(ctx, true);
+                Navigator.pop(dialogContext, true);
               }
             },
-            child: const Text('Save'),
+            child: const Text(AppStrings.save),
           ),
         ],
       ),
@@ -78,15 +86,15 @@ class AddressesScreen extends ConsumerWidget {
     if (saved == true) {
       final newAddress = AddressEntity(
         id: 'addr_${DateTime.now().millisecondsSinceEpoch}',
-        label: labelCtrl.text.trim(),
-        street: streetCtrl.text.trim(),
-        area: areaCtrl.text.trim(),
-        city: cityCtrl.text.trim(),
+        label: labelController.text.trim(),
+        street: streetController.text.trim(),
+        area: areaController.text.trim(),
+        city: cityController.text.trim(),
         etaText: '25-35 mins',
         isDefault: true,
       );
-      await ref.read(accountRepositoryProvider).saveAddress(newAddress);
       if (context.mounted) {
+        context.read<AccountBloc>().add(AccountAddressSaved(newAddress));
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text('Destination updated to ${newAddress.area}')),
         );
@@ -95,34 +103,41 @@ class AddressesScreen extends ConsumerWidget {
   }
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final addressesAsync = ref.watch(addressesProvider);
-
+  Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
         backgroundColor: AppColors.primary,
         foregroundColor: AppColors.onPrimary,
-        title: const Text('Delivery Addresses'),
+        title: const Text(AppStrings.deliveryAddressesTitle),
       ),
       floatingActionButton: FloatingActionButton.extended(
         backgroundColor: AppColors.primary,
         foregroundColor: AppColors.onPrimary,
-        onPressed: () => _showAddAddressDialog(context, ref),
+        onPressed: () => _showAddAddressDialog(context),
         icon: const Icon(Icons.add_location_alt_outlined),
-        label: const Text('Add Destination'),
+        label: const Text(AppStrings.addDestinationButton),
       ),
-      body: addressesAsync.when(
-        loading: () => const AppLoadingView(),
-        error: (_, _) => AppErrorView(
-          onRetry: () => ref.invalidate(addressesProvider),
-        ),
-        data: (addresses) {
+      body: BlocBuilder<AccountBloc, AccountState>(
+        builder: (context, state) {
+          if (state.status == AccountStatus.error && state.addresses.isEmpty) {
+            return AppErrorView(
+              onRetry: () =>
+                  context.read<AccountBloc>().add(const AccountStarted()),
+            );
+          }
+          if ((state.status == AccountStatus.initial ||
+                  state.status == AccountStatus.loading) &&
+              state.addresses.isEmpty) {
+            return const AppLoadingView();
+          }
+
+          final addresses = state.addresses;
           if (addresses.isEmpty) {
             return AppEmptyView(
-              title: 'No destination added',
-              message: 'Add your delivery destination to see it on Home.',
-              actionLabel: 'Add Destination',
-              onAction: () => _showAddAddressDialog(context, ref),
+              title: AppStrings.noDestinationTitle,
+              message: AppStrings.noDestinationMessage,
+              actionLabel: AppStrings.addDestinationButton,
+              onAction: () => _showAddAddressDialog(context),
             );
           }
 
@@ -131,33 +146,31 @@ class AddressesScreen extends ConsumerWidget {
               AppSpacing.lg,
               AppSpacing.lg,
               AppSpacing.lg,
-              96,
+              AppSpacing.fabClearance,
             ),
             itemCount: addresses.length,
             separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.md),
             itemBuilder: (context, index) {
-              final addr = addresses[index];
+              final address = addresses[index];
               return AppCard(
-                onTap: () async {
-                  await ref
-                      .read(accountRepositoryProvider)
-                      .setDefaultAddress(addr.id);
-                  if (context.mounted) {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(
-                        content: Text('Delivering to ${addr.shortDisplay}'),
-                      ),
-                    );
-                  }
+                onTap: () {
+                  context
+                      .read<AccountBloc>()
+                      .add(AccountDefaultAddressSet(address.id));
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(
+                      content: Text('Delivering to ${address.shortDisplay}'),
+                    ),
+                  );
                 },
                 padding: AppSpacing.cardPaddingLg,
                 child: Row(
                   children: [
                     Icon(
-                      addr.isDefault
+                      address.isDefault
                           ? Icons.radio_button_checked
                           : Icons.radio_button_off,
-                      color: addr.isDefault
+                      color: address.isDefault
                           ? AppColors.primary
                           : AppColors.inkMuted,
                     ),
@@ -168,31 +181,37 @@ class AddressesScreen extends ConsumerWidget {
                         children: [
                           Row(
                             children: [
-                              Text(addr.label,
-                                  style: AppTypography.bodySemiBold),
-                              if (addr.isDefault) ...[
+                              Text(
+                                address.label,
+                                style: AppTypography.bodySemiBold,
+                              ),
+                              if (address.isDefault) ...[
                                 const SizedBox(width: AppSpacing.sm),
                                 const AppBadge(
-                                  label: 'DEFAULT',
+                                  label: AppStrings.defaultBadgeLabel,
                                   tone: AppBadgeTone.softBlue,
                                   pill: true,
                                 ),
                               ],
                             ],
                           ),
-                          const SizedBox(height: 4),
-                          Text(addr.shortDisplay,
-                              style: AppTypography.bodyMedium),
-                          Text(addr.city, style: AppTypography.caption),
+                          const SizedBox(height: AppSpacing.xs),
+                          Text(
+                            address.shortDisplay,
+                            style: AppTypography.bodyMedium,
+                          ),
+                          Text(address.city, style: AppTypography.caption),
                         ],
                       ),
                     ),
                     IconButton(
-                      icon: const Icon(Icons.delete_outline,
-                          color: AppColors.error),
-                      onPressed: () => ref
-                          .read(accountRepositoryProvider)
-                          .deleteAddress(addr.id),
+                      icon: const Icon(
+                        Icons.delete_outline,
+                        color: AppColors.error,
+                      ),
+                      onPressed: () => context
+                          .read<AccountBloc>()
+                          .add(AccountAddressDeleted(address.id)),
                     ),
                   ],
                 ),

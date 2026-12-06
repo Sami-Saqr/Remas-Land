@@ -138,13 +138,13 @@ class HomeCategoryGrid extends StatelessWidget {
         final assetIndex = (!showMoreTile && index >= 6) ? index + 1 : index;
         final asset = HomeCategoryIndex._gridAssets[assetIndex]!;
         final isLimitedOffers = assetIndex == 2;
-        final cat = categories[assetIndex % categories.length];
+        final category = categories[assetIndex % categories.length];
         return _CategoryCalligraphyTile(
           imageAsset: asset,
           isPlainImage: isLimitedOffers,
           onTap: isLimitedOffers
-              ? (onOffersTap ?? () => onCategoryTap(cat))
-              : () => onCategoryTap(cat),
+              ? (onOffersTap ?? () => onCategoryTap(category))
+              : () => onCategoryTap(category),
         );
       },
     );
@@ -226,13 +226,13 @@ class _ExploreAllTile extends StatelessWidget {
                 ),
               ),
             ),
-            const SizedBox(height: 4),
+            const SizedBox(height: AppSpacing.xs),
             Text(
               AppStrings.viewMoreAr,
               style: AppTypography.overline.copyWith(
                 color: AppColors.primaryBright,
                 fontWeight: FontWeight.w700,
-                letterSpacing: 0,
+                letterSpacing: AppSpacing.none,
               ),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,

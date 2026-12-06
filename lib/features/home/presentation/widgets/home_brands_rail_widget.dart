@@ -65,8 +65,8 @@ class _BrandCircle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final bg = Color(brand.bgColorHex);
-    final fg = Color(brand.textColorHex);
+    final backgroundColor = Color(brand.bgColorHex);
+    final foregroundColor = Color(brand.textColorHex);
 
     return GestureDetector(
       onTap: onTap,
@@ -76,7 +76,7 @@ class _BrandCircle extends StatelessWidget {
           Container(
             width: _circleDiameter,
             height: _circleDiameter,
-            padding: const EdgeInsets.all(4),
+            padding: const EdgeInsets.all(AppSpacing.xs),
             decoration: const BoxDecoration(
               color: AppColors.surface,
               shape: BoxShape.circle,
@@ -84,26 +84,26 @@ class _BrandCircle extends StatelessWidget {
             ),
             child: Container(
               decoration: BoxDecoration(
-                color: bg,
+                color: backgroundColor,
                 shape: BoxShape.circle,
               ),
-              padding: const EdgeInsets.symmetric(horizontal: 4),
+              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs),
               alignment: Alignment.center,
               child: FittedBox(
                 fit: BoxFit.scaleDown,
                 child: Text(
                   brand.name,
                   style: AppTypography.appBarTitle.copyWith(
-                    fontSize: 12,
-                    color: fg,
+                    fontSize: AppSpacing.md,
+                    color: foregroundColor,
                   ),
                 ),
               ),
             ),
           ),
-          const SizedBox(height: 6),
+          const SizedBox(height: AppSpacing.tight),
           SizedBox(
-            width: _circleDiameter + 8,
+            width: _circleDiameter + AppSpacing.sm,
             child: Text(
               brand.name,
               style: AppTypography.overline.copyWith(

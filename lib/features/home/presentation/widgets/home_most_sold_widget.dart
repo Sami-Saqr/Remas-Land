@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'package:remas_land/app/theme/app_theme.dart';
+import 'package:remas_land/core/constants/app_constants.dart';
 import 'package:remas_land/core/constants/app_strings.dart';
 import 'package:remas_land/features/catalog/domain/product_entity.dart';
 
@@ -87,7 +88,8 @@ class _MostSoldCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final egp = (product.pricePiasters / 100).round();
+    final priceEgp =
+        (product.pricePiasters / AppConstants.piastersPerEgp).round();
 
     return GestureDetector(
       onTap: onTap,
@@ -137,10 +139,12 @@ class _MostSoldCard extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                   ),
                 ),
-                const SizedBox(width: 4),
+                const SizedBox(width: AppSpacing.xs),
                 Text(
-                  '$egp EGP',
-                  style: AppTypography.bodySemiBold.copyWith(fontSize: 12),
+                  '$priceEgp ${AppStrings.currencyCode}',
+                  style: AppTypography.bodySemiBold.copyWith(
+                    fontSize: AppSpacing.md,
+                  ),
                 ),
               ],
             ),

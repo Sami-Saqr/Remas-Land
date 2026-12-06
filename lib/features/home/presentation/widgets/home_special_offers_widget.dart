@@ -5,6 +5,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import 'package:remas_land/app/theme/app_theme.dart';
+import 'package:remas_land/core/constants/app_constants.dart';
 import 'package:remas_land/core/constants/app_strings.dart';
 import 'package:remas_land/core/widgets/add_to_cart_button.dart';
 import 'package:remas_land/core/widgets/app_badges.dart';
@@ -30,18 +31,17 @@ class HomeSpecialOffers extends StatefulWidget {
 }
 
 class _HomeSpecialOffersState extends State<HomeSpecialOffers> {
-  static const int _startSeconds = 8 * 60 + 34; // 08:34
-  late int _remaining;
+  late int _remainingSeconds;
   Timer? _timer;
 
   @override
   void initState() {
     super.initState();
-    _remaining = _startSeconds;
+    _remainingSeconds = AppConstants.specialOffersCountdownSeconds;
     _timer = Timer.periodic(const Duration(seconds: 1), (_) {
       if (!mounted) return;
       setState(() {
-        if (_remaining > 0) _remaining--;
+        if (_remainingSeconds > 0) _remainingSeconds--;
       });
     });
   }
@@ -53,9 +53,9 @@ class _HomeSpecialOffersState extends State<HomeSpecialOffers> {
   }
 
   String get _countdownLabel {
-    final m = (_remaining ~/ 60).toString().padLeft(2, '0');
-    final s = (_remaining % 60).toString().padLeft(2, '0');
-    return 'Ends in $m:${s}m';
+    final minutes = (_remainingSeconds ~/ 60).toString().padLeft(2, '0');
+    final seconds = (_remainingSeconds % 60).toString().padLeft(2, '0');
+    return 'Ends in $minutes:${seconds}m';
   }
 
   @override
@@ -140,13 +140,13 @@ class _HomeSpecialOffersState extends State<HomeSpecialOffers> {
           padding: AppSpacing.screenHorizontal,
           child: Row(
             children: [
-              for (int i = 0; i < shown.length; i++) ...[
-                if (i > 0) const SizedBox(width: AppSpacing.sm),
+              for (int index = 0; index < shown.length; index++) ...[
+                if (index > 0) const SizedBox(width: AppSpacing.sm),
                 Expanded(
                   child: _SpecialOfferCard(
-                    product: shown[i],
-                    onTap: () => widget.onProductTap(shown[i]),
-                    onAdd: () => widget.onAddToCart(shown[i]),
+                    product: shown[index],
+                    onTap: () => widget.onProductTap(shown[index]),
+                    onAdd: () => widget.onAddToCart(shown[index]),
                   ),
                 ),
               ],

@@ -1,13 +1,9 @@
 import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:remas_land/app/app.dart';
-import 'package:remas_land/app/router/app_router.dart';
 import 'package:remas_land/core/constants/app_strings.dart';
 import 'package:remas_land/core/database/app_database.dart';
-import 'package:remas_land/core/database/database_provider.dart';
-import 'package:remas_land/core/storage/prefs_service.dart';
 import 'package:remas_land/core/widgets/widgets.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -24,13 +20,9 @@ void main() {
     final db = AppDatabase.forTesting(NativeDatabase.memory());
 
     await tester.pumpWidget(
-      ProviderScope(
-        overrides: [
-          appDatabaseProvider.overrideWithValue(db),
-          sharedPreferencesProvider.overrideWithValue(sharedPrefs),
-          cartBadgeCountProvider.overrideWithValue(0),
-        ],
-        child: const RemasLandApp(),
+      RemasLandApp(
+        database: db,
+        sharedPreferences: sharedPrefs,
       ),
     );
     // Splash screen transitions smoothly to Login after 2.2s
@@ -111,13 +103,9 @@ void main() {
     final db = AppDatabase.forTesting(NativeDatabase.memory());
 
     await tester.pumpWidget(
-      ProviderScope(
-        overrides: [
-          appDatabaseProvider.overrideWithValue(db),
-          sharedPreferencesProvider.overrideWithValue(sharedPrefs),
-          cartBadgeCountProvider.overrideWithValue(0),
-        ],
-        child: const RemasLandApp(),
+      RemasLandApp(
+        database: db,
+        sharedPreferences: sharedPrefs,
       ),
     );
 

@@ -10,12 +10,11 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 /// so they work across Home, Categories, Search, Detail, Cart, and Favorites.
 class SupabaseProductsService {
   const SupabaseProductsService({
-    required SupabaseClient client,
-    required AppDatabase db,
-  })  : _client = client,
-        _db = db;
+    required this._client,
+    required this._db,
+  });
 
-  final SupabaseClient _client;
+  final SupabaseClient? _client;
   final AppDatabase _db;
 
   static const String _tableName = 'products';
@@ -23,7 +22,10 @@ class SupabaseProductsService {
 
   /// Fetches active products directly from Supabase and maps them to entities.
   Future<List<ProductEntity>> fetchActiveProducts() async {
-    final response = await _client
+    final client = _client;
+    if (client == null) return const [];
+
+    final response = await client
         .from(_tableName)
         .select()
         .eq('is_active', true)

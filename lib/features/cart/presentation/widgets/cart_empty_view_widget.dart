@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
 
@@ -8,22 +8,22 @@ import 'package:remas_land/core/constants/app_assets.dart';
 import 'package:remas_land/core/constants/app_constants.dart';
 import 'package:remas_land/core/constants/app_strings.dart';
 import 'package:remas_land/core/widgets/widgets.dart';
-import 'package:remas_land/features/catalog/presentation/catalog_provider.dart';
+import 'package:remas_land/features/catalog/presentation/bloc/catalog_bloc.dart';
 
 /// Empty cart view with SVG bag illustration and trending categories rail.
-class CartEmptyViewWidget extends ConsumerWidget {
+class CartEmptyViewWidget extends StatelessWidget {
   const CartEmptyViewWidget({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final categoriesAsync = ref.watch(categoriesProvider);
+  Widget build(BuildContext context) {
+    final catalogState = context.watch<CatalogBloc>().state;
 
     return ListView(
       padding: const EdgeInsets.fromLTRB(
         AppSpacing.lg,
         AppSpacing.xxl,
         AppSpacing.lg,
-        120,
+        AppSpacing.navBarClearanceXl,
       ),
       children: [
         // Illustration + empty copy
@@ -94,18 +94,26 @@ class CartEmptyViewWidget extends ConsumerWidget {
           ],
         ),
         const SizedBox(height: AppSpacing.md),
-        categoriesAsync.when(
-          loading: () => const SizedBox(
-            height: 110,
-            child: Center(child: CircularProgressIndicator()),
-          ),
-          error: (_, _) => const SizedBox.shrink(),
-          data: (categories) {
-            final top = categories.take(6).toList();
+        Builder(
+          builder: (context) {
+            if ((catalogState.status == CatalogStatus.initial ||
+                    catalogState.status == CatalogStatus.loading) &&
+                catalogState.categories.isEmpty) {
+              return const SizedBox(
+                height: 110,
+                child: Center(child: CircularProgressIndicator()),
+              );
+            }
+            if (catalogState.status == CatalogStatus.error &&
+                catalogState.categories.isEmpty) {
+              return const SizedBox.shrink();
+            }
+
+            final topCategories = catalogState.categories.take(6).toList();
             return GridView.builder(
               shrinkWrap: true,
               physics: const NeverScrollableScrollPhysics(),
-              itemCount: top.length,
+              itemCount: topCategories.length,
               gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
                 crossAxisCount: 3,
                 mainAxisSpacing: AppSpacing.md,
@@ -113,10 +121,11 @@ class CartEmptyViewWidget extends ConsumerWidget {
                 childAspectRatio: 0.85,
               ),
               itemBuilder: (context, index) {
-                final cat = top[index];
+                final category = topCategories[index];
                 return AppCard(
-                  onTap: () => context.push(AppConstants.categoryPath(cat.id)),
-                  padding: const EdgeInsets.all(AppSpacing.sm),
+                  onTap: () =>
+                      context.push(AppConstants.categoryPath(category.id)),
+                  padding: AppSpacing.cardPaddingSm,
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
@@ -129,7 +138,7 @@ class CartEmptyViewWidget extends ConsumerWidget {
                           ),
                           padding: const EdgeInsets.all(AppSpacing.xs),
                           child: Image.asset(
-                            cat.imageAsset,
+                            category.imageAsset,
                             fit: BoxFit.contain,
                             errorBuilder: (_, _, _) => const Icon(
                               Icons.category_outlined,
@@ -140,7 +149,7 @@ class CartEmptyViewWidget extends ConsumerWidget {
                       ),
                       const SizedBox(height: AppSpacing.xs),
                       Text(
-                        cat.name,
+                        category.name,
                         style: AppTypography.microBold,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,

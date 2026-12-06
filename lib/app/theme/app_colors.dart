@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 
 /// Color tokens extracted from the Remas Land Figma design system.
-///
-/// Light mode only. Category Products Page is unified onto this palette.
 abstract final class AppColors {
+  static const Color transparent = Colors.transparent;
+
   // Primary brand colors (#173146)
   static const Color primary = Color(0xFF173146);
   static const Color primaryBright = Color(0xFF173146);
@@ -23,27 +23,53 @@ abstract final class AppColors {
   // Backgrounds & surfaces
   static const Color scaffoldBg = Color(0xFFF9F9FF);
   static const Color surface = Color(0xFFFFFFFF);
-  static const Color surfaceNav = Color(0xF2FFFFFF); // 95% white
-  static const Color surfaceHeader = Color(0xE6F9F9FF); // 90% scaffoldBg
+  static const Color surfaceNav = Color(0xF2FFFFFF);
+  static const Color surfaceHeader = Color(0xE6F9F9FF);
   static const Color surfaceTint = Color(0xFFF0F3FF);
   static const Color surfaceTintStrong = Color(0xFFE7EEFF);
+  static const Color inputSurface = Color(0xFFF5F7FA);
   static const Color badgeTint = Color(0xFFDEE8FF);
   static const Color pillTint = Color(0xFFDCE1FF);
   static const Color dotInactive = Color(0xFFD8E3FB);
   static const Color surfaceSoft = Color(0xFFEFF6FF);
 
-  // Home alternating section backgrounds (matched to each section's products)
-  static const Color homeSectionDiscoverBg = Color(0xFFFDF5E6); // Warm cheese cream
-  static const Color homeSectionOffersBg = Color(0xFFFFF0E8); // Warm promo peach
-  static const Color homeSectionTopRatedBg = Color(0xFFE9F7F8); // Fresh dairy aqua
+  // Home alternating section backgrounds
+  static const Color homeSectionDiscoverBg = Color(0xFFFDF5E6);
+  static const Color homeSectionOffersBg = Color(0xFFFFF0E8);
+  static const Color homeSectionTopRatedBg = Color(0xFFE9F7F8);
   static const Color darkHomeSectionDiscoverBg = Color(0xFF1A1E29);
   static const Color darkHomeSectionOffersBg = Color(0xFF211B24);
   static const Color darkHomeSectionTopRatedBg = Color(0xFF10222C);
+
+  // Gradients & promotional banners
+  static const Color coverCardGradientStart = Color(0xFFF2F2F7);
+  static const Color coverCardGradientEnd = Color(0xFFD4D4E0);
+  static const Color zMixBannerStart = Color(0xFF262432);
+  static const Color zMixBannerEnd = Color(0xFFDC2626);
+  static const Color categoryBannerGradientEnd = Color(0xFF275B86);
+  static const Color morningPassGradientMid = Color(0xFF1F5785);
+  static const Color exploreOverlayDark = Color(0xCC111C2D);
+
+  // Popular item pills
+  static const Color popularMomoBorder = Color(0xFFFA77FD);
+  static const Color popularMomoText = Color(0xFF773E66);
+  static const Color popularSheklataAccent = Color(0xFFAC7F5E);
+  static const Color popularYogurtAccent = Color(0xFF013C6A);
+
+  // Bento card accents
+  static const Color bentoOrdersIconBg = Color(0x1A1D4ED8);
+  static const Color bentoOrdersGlow = Color(0x0D0037B0);
+  static const Color bentoRewardsGlow = Color(0x1AFE932C);
 
   // Text & ink
   static const Color inkPrimary = Color(0xFF111C2D);
   static const Color inkSecondary = Color(0xFF434655);
   static const Color inkMuted = Color(0xFF747686);
+  static const Color inkSubtle = Color(0xFF8E8E93);
+  static const Color inkDark = Color(0xFF0D0D0D);
+  static const Color inkPureBlack = Color(0xFF000000);
+  static const Color inkMuted50 = Color(0x803B3B3B);
+  static const Color inkMuted30 = Color(0x4D3B3B3B);
   static const Color inkFaint = Color(0xFFC4C5D7);
   static const Color onPrimary = Color(0xFFFFFFFF);
   static const Color onPrimaryMuted = Color(0xFFDBEAFE);
@@ -60,7 +86,7 @@ abstract final class AppColors {
   static const Color accentFoilBottom = Color(0xFFC99518);
 
   static const Color error = Color(0xFFBA1A1A);
-  static const Color errorTint = Color(0x66FFDAD6); // 40% #FFDAD6
+  static const Color errorTint = Color(0x66FFDAD6);
   static const Color borderLight = Color(0xFFE2E8F0);
   static const Color overlayWhite20 = Color(0x33FFFFFF);
   static const Color overlayWhite15 = Color(0x26FFFFFF);

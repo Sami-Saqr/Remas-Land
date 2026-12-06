@@ -194,4 +194,11 @@ abstract final class AppTypography {
     height: 22.5 / 15,
     color: AppColors.onPrimary,
   );
+
+  static const TextStyle primaryButton = TextStyle(
+    fontFamily: fontPrimary,
+    fontSize: 15,
+    fontWeight: FontWeight.w700,
+    color: AppColors.onPrimary,
+  );
 }

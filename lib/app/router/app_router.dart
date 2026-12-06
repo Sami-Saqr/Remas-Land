@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:remas_land/core/constants/app_constants.dart';
@@ -22,7 +22,7 @@ import 'package:remas_land/features/auth/presentation/otp_verification_screen.da
 import 'package:remas_land/features/auth/presentation/register_screen.dart';
 import 'package:remas_land/features/auth/presentation/reset_password_screen.dart';
 import 'package:remas_land/features/auth/presentation/splash_screen.dart';
-import 'package:remas_land/features/cart/presentation/cart_provider.dart';
+import 'package:remas_land/features/cart/presentation/bloc/cart_bloc.dart';
 import 'package:remas_land/features/cart/presentation/cart_screen.dart';
 import 'package:remas_land/features/cart/presentation/checkout_screen.dart';
 import 'package:remas_land/features/catalog/presentation/categories_screen.dart';
@@ -35,18 +35,8 @@ final GlobalKey<NavigatorState> _rootNavigatorKey = GlobalKey<NavigatorState>(
   debugLabel: 'root',
 );
 
-/// Line-count badge (distinct SKUs) so it matches badge and "My Cart (N items)".
-final cartLineCountProvider = Provider<int>((ref) {
-  return ref.watch(cartSummaryProvider).value?.distinctItemCount ?? 0;
-});
-
-/// Live cart badge count provider — uses distinct SKU line count.
-final cartBadgeCountProvider = Provider<int>((ref) {
-  return ref.watch(cartLineCountProvider);
-});
-
 /// Declarative GoRouter configuration with 5-tab shell (Home, Category, Cart, Chatbot, Profile).
-final appRouterProvider = Provider<GoRouter>((ref) {
+GoRouter createAppRouter() {
   return GoRouter(
     navigatorKey: _rootNavigatorKey,
     initialLocation: AppConstants.routeSplash,
@@ -240,18 +230,18 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       ),
     ],
   );
-});
+}
 
-class _AppShellScaffold extends ConsumerStatefulWidget {
+class _AppShellScaffold extends StatefulWidget {
   const _AppShellScaffold({required this.navigationShell});
 
   final StatefulNavigationShell navigationShell;
 
   @override
-  ConsumerState<_AppShellScaffold> createState() => _AppShellScaffoldState();
+  State<_AppShellScaffold> createState() => _AppShellScaffoldState();
 }
 
-class _AppShellScaffoldState extends ConsumerState<_AppShellScaffold> {
+class _AppShellScaffoldState extends State<_AppShellScaffold> {
   DateTime? _lastBackPressed;
 
   void _handleBackPress() {
@@ -268,7 +258,8 @@ class _AppShellScaffoldState extends ConsumerState<_AppShellScaffold> {
 
     final now = DateTime.now();
     if (_lastBackPressed != null &&
-        now.difference(_lastBackPressed!) <= const Duration(seconds: 2)) {
+        now.difference(_lastBackPressed!) <=
+            AppConstants.exitPromptDuration) {
       SystemNavigator.pop();
       return;
     }
@@ -279,14 +270,16 @@ class _AppShellScaffoldState extends ConsumerState<_AppShellScaffold> {
       ..showSnackBar(
         const SnackBar(
           content: Text(AppStrings.pressBackAgainToExit),
-          duration: Duration(seconds: 2),
+          duration: AppConstants.exitPromptDuration,
         ),
       );
   }
 
   @override
   Widget build(BuildContext context) {
-    final cartCount = ref.watch(cartBadgeCountProvider);
+    final cartCount = context.select(
+      (CartBloc bloc) => bloc.state.distinctItemCount,
+    );
 
     return PopScope(
       canPop: false,
