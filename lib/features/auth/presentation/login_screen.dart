@@ -9,6 +9,8 @@ import 'package:remas_land/core/constants/app_constants.dart';
 import 'package:remas_land/core/storage/prefs_service.dart';
 import 'package:remas_land/features/auth/presentation/widgets/auth_brand_header_widget.dart';
 
+import '../../../core/constants/app_strings.dart';
+
 /// Login screen matching screenshots/4 - Login.png.
 class LoginScreen extends ConsumerStatefulWidget {
   const LoginScreen({super.key});
@@ -50,90 +52,90 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.symmetric(
-            horizontal: AppSpacing.xxl,
-            vertical: AppSpacing.lg,
+            horizontal: AppSpacing.double24,
+            vertical: AppSpacing.double16,
           ),
           child: Form(
             key: _formKey,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                const SizedBox(height: AppSpacing.sm),
+                const SizedBox(height: AppSpacing.double8),
                 const AuthBrandHeader(mascotSize: 140, logoHeight: 88),
                 const SizedBox(height: AppSpacing.md),
                 Text(
-                  'Welcome Back',
+                  AppStrings.welcomeBack,
                   textAlign: TextAlign.center,
                   style: AppTypography.pageTitle.copyWith(
                     color: AppColors.primary,
-                    fontSize: 20,
+                    fontSize: AppSpacing.double24,
                   ),
                 ),
                 const SizedBox(height: AppSpacing.xs),
                 Text(
-                  'Hello, sign in to continue!',
+                  AppStrings.greetingSignIn,
                   textAlign: TextAlign.center,
                   style: AppTypography.bodyMedium.copyWith(
                     color: AppColors.inkMuted,
-                    fontSize: 13,
+                    fontSize: AppSpacing.double12,
                   ),
                 ),
-                const SizedBox(height: 2),
+                const SizedBox(height: AppSpacing.double2),
                 Wrap(
                   alignment: WrapAlignment.center,
                   children: [
                     Text(
-                      'Or ',
+                      AppStrings.Or,
                       style: AppTypography.bodyMedium.copyWith(
                         color: AppColors.inkMuted,
-                        fontSize: 13,
+                        fontSize: AppSpacing.double12,
                       ),
                     ),
                     GestureDetector(
                       onTap: () => context.go(AppConstants.routeRegister),
                       child: Text(
-                        'Create new account',
+                        AppStrings.createNewAccount,
                         style: AppTypography.bodySemiBold.copyWith(
                           color: AppColors.primary,
-                          fontSize: 13,
+                          fontSize: AppSpacing.double12,
                         ),
                       ),
                     ),
                   ],
                 ),
-                const SizedBox(height: AppSpacing.xl),
+                const SizedBox(height: AppSpacing.double20),
                 TextFormField(
                   controller: _emailController,
                   keyboardType: TextInputType.emailAddress,
                   decoration: InputDecoration(
-                    hintText: 'Username or Email',
+                    hintText: AppStrings.usernameOrEmail,
                     hintStyle: AppTypography.bodyMedium.copyWith(
                       color: AppColors.inkMuted,
                     ),
                     border: InputBorder.none,
                     contentPadding: const EdgeInsets.symmetric(
-                      horizontal: AppSpacing.md,
-                      vertical: AppSpacing.md,
+                      horizontal: AppSpacing.double12,
+                      vertical: AppSpacing.double12,
                     ),
                   ),
                   validator: (v) => (v == null || v.trim().isEmpty)
-                      ? 'Please enter username or email'
+                      ? AppStrings.pleaseEnterUsernameOrEmail
                       : null,
                 ),
                 const Divider(height: 1, color: AppColors.borderLight),
-                const SizedBox(height: AppSpacing.sm),
+                const SizedBox(height: AppSpacing.double8),
                 TextFormField(
                   controller: _passwordController,
                   obscureText: _obscurePassword,
                   decoration: InputDecoration(
-                    hintText: 'Password',
+                    hintText: AppStrings.password,
                     hintStyle: AppTypography.bodyMedium.copyWith(
                       color: AppColors.inkMuted,
                     ),
                     border: InputBorder.none,
                     contentPadding: const EdgeInsets.symmetric(
-                      horizontal: AppSpacing.md,
-                      vertical: AppSpacing.md,
+                      horizontal: AppSpacing.double12,
+                      vertical: AppSpacing.double12,
                     ),
                     suffixIcon: IconButton(
                       onPressed: () =>
@@ -143,60 +145,64 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                             ? Icons.visibility_off_outlined
                             : Icons.visibility_outlined,
                         color: AppColors.inkMuted,
-                        size: 20,
+                        size: AppSpacing.double22,
                       ),
                     ),
                   ),
                   validator: (v) => (v == null || v.isEmpty)
-                      ? 'Please enter your password'
+                      ? AppStrings.pleaseEnterYourPassword
                       : null,
                 ),
                 const Divider(height: 1, color: AppColors.borderLight),
-                const SizedBox(height: AppSpacing.xl),
+                const SizedBox(height: AppSpacing.double20),
                 SizedBox(
-                  height: 52,
+                  height: AppSpacing.double52,
                   child: ElevatedButton(
                     onPressed: _signIn,
                     style: ElevatedButton.styleFrom(
                       backgroundColor: AppColors.navNavy,
                       foregroundColor: AppColors.onPrimary,
                       shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(14),
+                        borderRadius: BorderRadius.circular(
+                          AppSpacing.double14,
+                        ),
                       ),
-                      elevation: 0,
+                      elevation: AppSpacing.zero,
                     ),
                     child: Text(
-                      'SIGN IN',
+                      AppStrings.signIn,
                       style: AppTypography.bodySemiBold.copyWith(
                         color: AppColors.onPrimary,
-                        fontSize: 16,
+                        fontSize: AppSpacing.double16,
                         fontWeight: FontWeight.w700,
                       ),
                     ),
                   ),
                 ),
-                const SizedBox(height: AppSpacing.md),
+                const SizedBox(height: AppSpacing.double12),
                 Center(
                   child: GestureDetector(
                     onTap: () => context.push(AppConstants.routeForgotPassword),
                     child: Text(
-                      'Forgot Password?',
+                      AppStrings.forgotPassword,
                       style: AppTypography.bodyMedium.copyWith(
                         color: AppColors.primary,
                       ),
                     ),
                   ),
                 ),
-                const SizedBox(height: AppSpacing.lg),
+                const SizedBox(height: AppSpacing.double16),
                 Center(
                   child: Text(
-                    'OR',
+                    AppStrings.Or,
                     style: AppTypography.caption.copyWith(
                       color: AppColors.inkMuted,
                       fontWeight: FontWeight.w600,
                     ),
                   ),
                 ),
+
+                /// todo this section need to refactor as a design
                 const SizedBox(height: AppSpacing.lg),
                 _SocialFullButton(
                   iconAsset: AppAssets.authFacebook,
@@ -233,17 +239,21 @@ class _SocialFullButton extends StatelessWidget {
   Widget build(BuildContext context) {
     return InkWell(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(12),
+      borderRadius: BorderRadius.circular(AppSpacing.double12),
       child: Container(
         height: 50,
-        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.double16),
         decoration: BoxDecoration(
           color: AppColors.surfaceTint,
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(AppSpacing.double12),
         ),
         child: Row(
           children: [
-            SvgPicture.asset(iconAsset, width: 22, height: 22),
+            SvgPicture.asset(
+              iconAsset,
+              width: AppSpacing.double22,
+              height: AppSpacing.double22,
+            ),
             Expanded(
               child: Text(
                 label,
@@ -254,7 +264,7 @@ class _SocialFullButton extends StatelessWidget {
                 ),
               ),
             ),
-            const SizedBox(width: 22),
+            const SizedBox(width: AppSpacing.double22),
           ],
         ),
       ),

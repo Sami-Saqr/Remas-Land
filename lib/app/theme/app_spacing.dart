@@ -14,6 +14,42 @@ abstract final class AppSpacing {
   static const double sectionGap = 24;
   static const double sectionGapLg = 28;
 
+  // Integers Values
+
+
+  static const int splashMilliseconds=1000;
+  static const int int2=2;
+  static const int int4=4;
+  static const int int6=6;
+  static const int int8=8;
+  static const int int10=10;
+  static const int int12=12;
+  static const int int14=14;
+  static const int int16=16;
+  static const int int18=18;
+  static const int int20=20;
+
+
+  // Double Values
+
+  static const double zero=0;
+  static const double double2=2.0;
+  static const double double4=4.0;
+  static const double double6=6.0;
+  static const double double8=8.0;
+  static const double double10=10.0;
+  static const double double12=12.0;
+  static const double double14=14.0;
+  static const double double16=16.0;
+  static const double double18=18.0;
+  static const double double20=20.0;
+  static const double double22=22.0;
+  static const double double24=24.0;
+  static const double double32=32.0;
+  static const double double52=52.0;
+
+
+
   // Screen layout padding
   static const EdgeInsets screenHorizontal =
       EdgeInsets.symmetric(horizontal: lg);

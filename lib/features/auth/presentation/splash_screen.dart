@@ -9,6 +9,7 @@ import 'package:remas_land/core/constants/app_assets.dart';
 import 'package:remas_land/core/constants/app_constants.dart';
 import 'package:remas_land/core/storage/prefs_service.dart';
 
+
 /// Animated Splash screen: logo descends from top while mascot rises from bottom.
 class SplashScreen extends ConsumerStatefulWidget {
   const SplashScreen({super.key});
@@ -31,11 +32,11 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
     super.initState();
     _controller = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 1100),
+      duration: const Duration(milliseconds: AppSpacing.splashMilliseconds),
     );
     _fadeAnimation = CurvedAnimation(
       parent: _controller,
-      curve: const Interval(0.0, 0.75, curve: Curves.easeOutCubic),
+      curve: const Interval(AppSpacing.zero, 0.75, curve: Curves.easeOutCubic),
     );
     _logoSlideAnimation = Tween<Offset>(
       begin: const Offset(0, -0.85),

@@ -3,6 +3,23 @@
 /// Unifies all in-app branding under [brandName] so brand copy can be changed
 /// in one place.
 abstract final class AppStrings {
+
+  // Logins Strings
+  static const String welcomeBack = 'Welcome Back';
+  static const String  greetingSignIn = 'Hello, sign in to continue!';
+  static const String  Or  = 'Or' ;
+  static const String  createNewAccount = 'Create new account';
+  static const String  usernameOrEmail = 'Username or Email';
+  static const String  pleaseEnterUsernameOrEmail = 'Please enter username or email';
+  static const String  password = 'Password';
+  static const String  pleaseEnterYourPassword = 'Please enter your password';
+  static const String  signIn = 'SIGN IN';
+  static const String  forgotPassword = 'Forgot Password?';
+
+
+
+
+
   // Brand identity
   static const String brandName = 'Remas Land';
   static const String brandShortName = 'REMAS';

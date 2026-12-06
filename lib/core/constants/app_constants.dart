@@ -35,6 +35,7 @@ abstract final class AppConstants {
   static const int standardDeliveryFeePiasters = 2500;
   static const int coldPackagingFeePiasters = 1000;
 
+
   // Local database
   static const String databaseFileName = 'remas_land.sqlite';
   static const int currentSeedVersion = 2;
