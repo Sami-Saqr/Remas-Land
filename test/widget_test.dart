@@ -39,22 +39,22 @@ void main() {
     await tester.pump(const Duration(milliseconds: 800));
     await tester.pump(const Duration(milliseconds: 300));
 
-    expect(find.text(AppStrings.deliverToLabel), findsOneWidget);
-    expect(find.text(AppStrings.navHome), findsOneWidget);
-    expect(find.text(AppStrings.navCategory), findsOneWidget);
-    expect(find.text(AppStrings.navCart), findsOneWidget);
-    expect(find.text(AppStrings.navChatbot), findsOneWidget);
-    expect(find.text(AppStrings.navProfile), findsOneWidget);
+    expect(find.text(AppStrings.en.deliverToLabel), findsOneWidget);
+    expect(find.text(AppStrings.en.navHome), findsOneWidget);
+    expect(find.text(AppStrings.en.navCategory), findsOneWidget);
+    expect(find.text(AppStrings.en.navCart), findsOneWidget);
+    expect(find.text(AppStrings.en.navChatbot), findsOneWidget);
+    expect(find.text(AppStrings.en.navProfile), findsOneWidget);
 
-    await tester.tap(find.text(AppStrings.navProfile));
+    await tester.tap(find.text(AppStrings.en.navProfile));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 100));
-    expect(find.text(AppStrings.navProfile), findsAtLeastNWidgets(1));
+    expect(find.text(AppStrings.en.navProfile), findsAtLeastNWidgets(1));
 
-    await tester.tap(find.text(AppStrings.navCart));
+    await tester.tap(find.text(AppStrings.en.navCart));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 100));
-    expect(find.text(AppStrings.myCartTitle), findsOneWidget);
+    expect(find.text(AppStrings.en.myCartTitle), findsOneWidget);
 
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pump(const Duration(seconds: 4));
@@ -88,7 +88,7 @@ void main() {
     );
 
     expect(find.text('1'), findsOneWidget);
-    expect(find.text(AppStrings.emptyListTitle), findsOneWidget);
+    expect(find.text(AppStrings.en.emptyListTitle), findsOneWidget);
   });
 
   testWidgets('Auto-login goes directly to Home when logged in and double-back prompts exit', (
@@ -114,13 +114,13 @@ void main() {
     await tester.pumpAndSettle();
 
     // Skipped Login and landed directly on Home
-    expect(find.text(AppStrings.deliverToLabel), findsOneWidget);
+    expect(find.text(AppStrings.en.deliverToLabel), findsOneWidget);
     expect(find.text('SIGN IN'), findsNothing);
 
     // Pressing back once on Home shows double-tap exit prompt
     await tester.binding.handlePopRoute();
     await tester.pump();
-    expect(find.text(AppStrings.pressBackAgainToExit), findsOneWidget);
+    expect(find.text(AppStrings.en.pressBackAgainToExit), findsOneWidget);
 
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pump(const Duration(seconds: 4));

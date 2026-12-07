@@ -9,25 +9,29 @@ class AppPriceText extends StatelessWidget {
   const AppPriceText({
     required this.pricePiasters,
     this.originalPricePiasters,
-    this.priceColor = AppColors.primary,
+    this.priceColor,
     this.fontSize = 16,
     super.key,
   });
 
   final int pricePiasters;
   final int? originalPricePiasters;
-  final Color priceColor;
+  final Color? priceColor;
   final double fontSize;
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.colors;
+    final strings = context.strings;
+    final isArabic = context.isArabic;
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
       children: [
         FittedBox(
           fit: BoxFit.scaleDown,
-          alignment: Alignment.centerLeft,
+          alignment: AlignmentDirectional.centerStart,
           child: Row(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.baseline,
@@ -37,15 +41,15 @@ class AppPriceText extends StatelessWidget {
                 AppFormatters.formatPiasters(pricePiasters),
                 style: AppTypography.priceBold.copyWith(
                   fontSize: fontSize,
-                  color: priceColor,
+                  color: priceColor ?? colors.accentPrimary,
                 ),
               ),
               const SizedBox(width: AppSpacing.xs),
               Text(
-                AppStrings.currencyCode,
+                strings.currencyCode,
                 style: AppTypography.overline.copyWith(
                   fontWeight: FontWeight.w600,
-                  color: AppColors.inkMuted,
+                  color: colors.inkMuted,
                 ),
               ),
             ],
@@ -54,10 +58,13 @@ class AppPriceText extends StatelessWidget {
         if (originalPricePiasters != null &&
             originalPricePiasters! > pricePiasters)
           Text(
-            AppFormatters.formatPricePiasters(originalPricePiasters!),
+            AppFormatters.formatPricePiasters(
+              originalPricePiasters!,
+              isArabic: isArabic,
+            ),
             style: AppTypography.overline.copyWith(
               fontWeight: FontWeight.w400,
-              color: AppColors.inkMuted,
+              color: colors.inkMuted,
               decoration: TextDecoration.lineThrough,
             ),
           ),

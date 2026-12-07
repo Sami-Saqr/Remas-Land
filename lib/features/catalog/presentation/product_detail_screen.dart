@@ -36,12 +36,7 @@ class _ProductDetailView extends StatelessWidget {
 
   final String productId;
 
-  static const List<({String label, double factor})> _weights = [
-    (label: '250g', factor: 0.5),
-    (label: '500g', factor: 1.0),
-    (label: '1kg', factor: 1.85),
-    (label: '2kg', factor: 3.5),
-  ];
+  static const List<double> _weightFactors = [0.5, 1.0, 1.85, 3.5];
 
   void _addToCart(
     BuildContext context,
@@ -49,40 +44,52 @@ class _ProductDetailView extends StatelessWidget {
     int count,
     int selectedWeightIndex,
   ) {
+    final strings = context.strings;
+    final isArabic = context.isArabic;
     context.read<CartBloc>().add(CartItemAdded(product.id, quantity: count));
-    final weightLabel = _weights[selectedWeightIndex].label;
+    final weightLabel = strings.weightLabels[selectedWeightIndex];
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(
-          'Added $count × ${product.name} ($weightLabel) to cart',
+          strings.addedCountWeightToCartMessage(
+            count,
+            product.localizedName(isArabic),
+            weightLabel,
+          ),
         ),
       ),
     );
   }
 
   void _shareProduct(BuildContext context, ProductEntity product) {
+    final strings = context.strings;
+    final isArabic = context.isArabic;
+    final name = product.localizedName(isArabic);
     final priceEgp =
         (product.pricePiasters / AppConstants.piastersPerEgp).round();
     Clipboard.setData(
       ClipboardData(
-        text:
-            'Check out ${product.name} ($priceEgp ${AppStrings.currencyCode}) on ${AppStrings.brandName}!',
+        text: strings.shareProductMessage(
+          name,
+          '$priceEgp ${strings.currencyCode}',
+        ),
       ),
     );
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text('Link for ${product.name} copied to share!')),
+      SnackBar(content: Text(strings.shareProductCopied(name))),
     );
   }
 
   @override
   Widget build(BuildContext context) {
+    final strings = context.strings;
+    final colors = context.colors;
     final allProducts = context.select(
       (CatalogBloc bloc) => bloc.state.allProducts,
     );
     final favoriteIds = context.select(
       (CatalogBloc bloc) => bloc.state.favoriteIds,
     );
-    final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return BlocBuilder<ProductDetailBloc, ProductDetailState>(
       builder: (context, state) {
@@ -90,9 +97,9 @@ class _ProductDetailView extends StatelessWidget {
 
         return Scaffold(
           appBar: AppBar(
-            backgroundColor: AppColors.primary,
+            backgroundColor: colors.navBarBg,
             foregroundColor: AppColors.onPrimary,
-            title: const Text(AppStrings.productDetailsTitle),
+            title: Text(strings.productDetailsTitle),
             actions: [
               if (product != null) ...[
                 IconButton(
@@ -101,7 +108,7 @@ class _ProductDetailView extends StatelessWidget {
                         ? Icons.favorite
                         : Icons.favorite_border,
                     color: favoriteIds.contains(productId)
-                        ? AppColors.error
+                        ? colors.error
                         : AppColors.onPrimary,
                   ),
                   onPressed: () => context
@@ -124,16 +131,15 @@ class _ProductDetailView extends StatelessWidget {
                     .add(ProductDetailStarted(productId)),
               ),
             ProductDetailStatus.loaded => product == null
-                ? const AppEmptyView(
-                    title: AppStrings.productNotFoundTitle,
-                    message: AppStrings.productNotFoundMessage,
+                ? AppEmptyView(
+                    title: strings.productNotFoundTitle,
+                    message: strings.productNotFoundMessage,
                   )
                 : _buildProductContent(
                     context: context,
                     product: product,
                     state: state,
                     allProducts: allProducts,
-                    isDark: isDark,
                   ),
           },
         );
@@ -146,9 +152,13 @@ class _ProductDetailView extends StatelessWidget {
     required ProductEntity product,
     required ProductDetailState state,
     required List<ProductEntity> allProducts,
-    required bool isDark,
   }) {
-    final weightFactor = _weights[state.selectedWeightIndex].factor;
+    final strings = context.strings;
+    final colors = context.colors;
+    final isArabic = context.isArabic;
+    final weights = strings.weightLabels;
+
+    final weightFactor = _weightFactors[state.selectedWeightIndex];
     final unitPriceEgp =
         ((product.pricePiasters / AppConstants.piastersPerEgp) * weightFactor)
             .round();
@@ -167,6 +177,9 @@ class _ProductDetailView extends StatelessWidget {
             .take(6)
             .toList();
 
+    final description = product.localizedDescription(isArabic);
+    final subtitle = product.localizedSubtitle(isArabic);
+
     return Column(
       children: [
         Expanded(
@@ -178,9 +191,7 @@ class _ProductDetailView extends StatelessWidget {
                 child: Container(
                   height: AppSpacing.productDetailHeroHeight,
                   width: double.infinity,
-                  color: isDark
-                      ? AppColors.darkSurfaceTint
-                      : AppColors.surfaceTint,
+                  color: colors.surfaceTint,
                   child: AppProductImage(
                     imagePath: product.imageAsset,
                     fit: BoxFit.cover,
@@ -196,11 +207,18 @@ class _ProductDetailView extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(product.name, style: AppTypography.pageTitle),
+                        Text(
+                          product.localizedName(isArabic),
+                          style: AppTypography.pageTitle.copyWith(
+                            color: colors.inkPrimary,
+                          ),
+                        ),
                         const SizedBox(height: AppSpacing.xs),
                         Text(
-                          '${product.farmLabel} • ${product.unitLabel}',
-                          style: AppTypography.caption,
+                          '${product.localizedFarmLabel(isArabic)} • ${product.localizedUnitLabel(isArabic)}',
+                          style: AppTypography.caption.copyWith(
+                            color: colors.inkSecondary,
+                          ),
                         ),
                       ],
                     ),
@@ -209,11 +227,9 @@ class _ProductDetailView extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.end,
                     children: [
                       Text(
-                        '$unitPriceEgp ${AppStrings.currencyCode}',
+                        '$unitPriceEgp ${strings.currencyCode}',
                         style: AppTypography.pageTitle.copyWith(
-                          color: isDark
-                              ? AppColors.navTeal
-                              : AppColors.primary,
+                          color: colors.accentPrimary,
                         ),
                       ),
                       Row(
@@ -226,7 +242,9 @@ class _ProductDetailView extends StatelessWidget {
                           const SizedBox(width: AppSpacing.xxs),
                           Text(
                             '${product.rating.toStringAsFixed(1)} (${product.reviewCount})',
-                            style: AppTypography.caption,
+                            style: AppTypography.caption.copyWith(
+                              color: colors.inkSecondary,
+                            ),
                           ),
                         ],
                       ),
@@ -235,39 +253,43 @@ class _ProductDetailView extends StatelessWidget {
                 ],
               ),
               const SizedBox(height: AppSpacing.xl),
-              const Text(
-                AppStrings.descriptionLabel,
-                style: AppTypography.sectionTitle,
+              Text(
+                strings.descriptionLabel,
+                style: AppTypography.sectionTitle.copyWith(
+                  color: colors.inkPrimary,
+                ),
               ),
               const SizedBox(height: AppSpacing.sm),
               Text(
-                product.description.isNotEmpty
-                    ? product.description
-                    : product.subtitle,
+                description.isNotEmpty ? description : subtitle,
                 style: AppTypography.bodyMedium.copyWith(
-                  color: AppColors.inkSecondary,
+                  color: colors.inkSecondary,
                   height: 1.5,
                 ),
               ),
               const SizedBox(height: AppSpacing.sectionGap),
-              const Text(
-                AppStrings.selectWeightLabel,
-                style: AppTypography.sectionTitle,
+              Text(
+                strings.selectWeightLabel,
+                style: AppTypography.sectionTitle.copyWith(
+                  color: colors.inkPrimary,
+                ),
               ),
               const SizedBox(height: AppSpacing.sm),
               Wrap(
                 spacing: AppSpacing.sm,
                 runSpacing: AppSpacing.sm,
-                children: List.generate(_weights.length, (weightIndex) {
+                children: List.generate(weights.length, (weightIndex) {
                   final selected = weightIndex == state.selectedWeightIndex;
                   return ChoiceChip(
-                    label: Text(_weights[weightIndex].label),
+                    label: Text(weights[weightIndex]),
                     selected: selected,
-                    selectedColor: AppColors.primary,
+                    selectedColor: colors.brandPrimary,
+                    backgroundColor: colors.surface,
+                    side: BorderSide(
+                      color: selected ? AppColors.transparent : colors.border,
+                    ),
                     labelStyle: AppTypography.bodyCompact.copyWith(
-                      color: selected
-                          ? AppColors.onPrimary
-                          : AppColors.inkPrimary,
+                      color: selected ? AppColors.onPrimary : colors.inkPrimary,
                     ),
                     onSelected: (_) => context
                         .read<ProductDetailBloc>()
@@ -279,9 +301,11 @@ class _ProductDetailView extends StatelessWidget {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  const Text(
-                    AppStrings.quantityCountLabel,
-                    style: AppTypography.sectionTitle,
+                  Text(
+                    strings.quantityCountLabel,
+                    style: AppTypography.sectionTitle.copyWith(
+                      color: colors.inkPrimary,
+                    ),
                   ),
                   AppQuantityStepper(
                     quantity: state.count,
@@ -296,9 +320,11 @@ class _ProductDetailView extends StatelessWidget {
               ),
               const SizedBox(height: AppSpacing.sectionGap),
               if (fallbackPairings.isNotEmpty) ...[
-                const Text(
-                  AppStrings.frequentlyBoughtTogether,
-                  style: AppTypography.sectionTitle,
+                Text(
+                  strings.frequentlyBoughtTogether,
+                  style: AppTypography.sectionTitle.copyWith(
+                    color: colors.inkPrimary,
+                  ),
                 ),
                 const SizedBox(height: AppSpacing.md),
                 SizedBox(
@@ -310,6 +336,7 @@ class _ProductDetailView extends StatelessWidget {
                         const SizedBox(width: AppSpacing.md),
                     itemBuilder: (context, index) {
                       final item = fallbackPairings[index];
+                      final itemName = item.localizedName(isArabic);
                       final itemPriceEgp =
                           (item.pricePiasters / AppConstants.piastersPerEgp)
                               .round();
@@ -321,11 +348,12 @@ class _ProductDetailView extends StatelessWidget {
                           width: 136,
                           padding: AppSpacing.cardPaddingSm,
                           decoration: BoxDecoration(
-                            color: isDark
-                                ? AppColors.darkSurface
-                                : AppColors.surface,
+                            color: colors.surface,
                             borderRadius: AppRadii.radiusLg,
-                            boxShadow: AppShadows.shadowCard,
+                            border: context.isDarkMode
+                                ? Border.all(color: colors.border)
+                                : null,
+                            boxShadow: colors.cardShadow,
                           ),
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
@@ -341,9 +369,11 @@ class _ProductDetailView extends StatelessWidget {
                               ),
                               const SizedBox(height: AppSpacing.xs),
                               Text(
-                                item.name,
-                                style: AppTypography.bodySemiBold
-                                    .copyWith(fontSize: AppSpacing.md),
+                                itemName,
+                                style: AppTypography.bodySemiBold.copyWith(
+                                  fontSize: AppSpacing.md,
+                                  color: colors.inkPrimary,
+                                ),
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                               ),
@@ -353,9 +383,10 @@ class _ProductDetailView extends StatelessWidget {
                                     MainAxisAlignment.spaceBetween,
                                 children: [
                                   Text(
-                                    '$itemPriceEgp ${AppStrings.currencyCode}',
+                                    '$itemPriceEgp ${strings.currencyCode}',
                                     style: AppTypography.caption.copyWith(
                                       fontWeight: FontWeight.w700,
+                                      color: colors.accentPrimary,
                                     ),
                                   ),
                                   AddToCartButton(
@@ -368,7 +399,7 @@ class _ProductDetailView extends StatelessWidget {
                                           .showSnackBar(
                                         SnackBar(
                                           content: Text(
-                                            '${item.name} added to cart',
+                                            strings.addedToCartMessage(itemName),
                                           ),
                                           duration:
                                               AppConstants.snackbarShortDuration,
@@ -397,7 +428,10 @@ class _ProductDetailView extends StatelessWidget {
             MediaQuery.paddingOf(context).bottom + AppSpacing.md,
           ),
           decoration: BoxDecoration(
-            color: isDark ? AppColors.darkSurface : AppColors.surface,
+            color: colors.surface,
+            border: context.isDarkMode
+                ? Border(top: BorderSide(color: colors.border))
+                : null,
             boxShadow: AppShadows.shadowHeader,
           ),
           child: SizedBox(
@@ -411,14 +445,14 @@ class _ProductDetailView extends StatelessWidget {
                 state.selectedWeightIndex,
               ),
               style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.primary,
+                backgroundColor: colors.brandPrimary,
                 foregroundColor: AppColors.onPrimary,
                 shape: const RoundedRectangleBorder(
                   borderRadius: AppRadii.radiusButton,
                 ),
               ),
               child: Text(
-                'ADD TO CART • $totalEgp ${AppStrings.currencyCode}',
+                strings.addToCartWithPrice('$totalEgp ${strings.currencyCode}'),
                 style: AppTypography.primaryButton,
               ),
             ),

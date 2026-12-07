@@ -18,13 +18,15 @@ class ProfileScreen extends StatelessWidget {
     final avatarAsset = context.select(
       (AppSettingsCubit cubit) => cubit.state.avatarAsset,
     );
+    final strings = context.strings;
+    final colors = context.colors;
 
     return Scaffold(
-      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
+      backgroundColor: colors.scaffoldBg,
       appBar: AppBar(
-        backgroundColor: AppColors.primary,
+        backgroundColor: colors.navBarBg,
         foregroundColor: AppColors.onPrimary,
-        title: const Text(AppStrings.navProfile),
+        title: Text(strings.navProfile),
       ),
       body: BlocBuilder<AccountBloc, AccountState>(
         builder: (context, state) {
@@ -40,7 +42,7 @@ class ProfileScreen extends StatelessWidget {
           }
 
           final addressText =
-              state.defaultAddress?.shortDisplay ?? AppStrings.addDestination;
+              state.defaultAddress?.shortDisplay ?? strings.addDestination;
 
           return ListView(
             padding: const EdgeInsets.fromLTRB(
@@ -66,17 +68,23 @@ class ProfileScreen extends StatelessWidget {
                         children: [
                           Text(
                             profile.fullName,
-                            style: AppTypography.sectionTitle,
+                            style: AppTypography.sectionTitle.copyWith(
+                              color: colors.inkPrimary,
+                            ),
                           ),
                           const SizedBox(height: 2),
                           Text(
                             profile.phone,
-                            style: AppTypography.caption,
+                            style: AppTypography.caption.copyWith(
+                              color: colors.inkSecondary,
+                            ),
                           ),
                           const SizedBox(height: AppSpacing.xs),
                           AppBadge(
-                            label:
-                                '${profile.tierLabel} • ${profile.rewardsCount} pts',
+                            label: strings.profileTierPointsLabel(
+                              profile.tierLabel,
+                              profile.rewardsCount,
+                            ),
                             tone: AppBadgeTone.softBlue,
                             pill: true,
                           ),
@@ -94,25 +102,32 @@ class ProfileScreen extends StatelessWidget {
                 padding: AppSpacing.cardPaddingLg,
                 child: Row(
                   children: [
-                    const Icon(
+                    Icon(
                       Icons.location_on_outlined,
-                      color: AppColors.primaryBright,
+                      color: colors.accentPrimary,
                     ),
                     const SizedBox(width: AppSpacing.md),
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const Text(
-                            AppStrings.deliverToLabel,
-                            style: AppTypography.overline,
+                          Text(
+                            strings.deliverToLabel,
+                            style: AppTypography.overline.copyWith(
+                              color: colors.inkMuted,
+                            ),
                           ),
                           const SizedBox(height: 2),
-                          Text(addressText, style: AppTypography.bodySemiBold),
+                          Text(
+                            addressText,
+                            style: AppTypography.bodySemiBold.copyWith(
+                              color: colors.inkPrimary,
+                            ),
+                          ),
                         ],
                       ),
                     ),
-                    const Icon(Icons.chevron_right, color: AppColors.inkMuted),
+                    Icon(Icons.chevron_right, color: colors.inkMuted),
                   ],
                 ),
               ),
@@ -125,37 +140,37 @@ class ProfileScreen extends StatelessWidget {
                   children: [
                     _ProfileMenuRow(
                       icon: Icons.receipt_long_outlined,
-                      title: AppStrings.myOrdersTitle,
+                      title: strings.myOrdersTitle,
                       onTap: () => context.push(AppConstants.routeOrders),
                     ),
                     const Divider(height: 1),
                     _ProfileMenuRow(
                       icon: Icons.card_giftcard_outlined,
-                      title: AppStrings.rewardsTitle,
+                      title: strings.rewardsTitle,
                       onTap: () => context.push(AppConstants.routeRewards),
                     ),
                     const Divider(height: 1),
                     _ProfileMenuRow(
                       icon: Icons.favorite_border,
-                      title: AppStrings.favoritesTitle,
+                      title: strings.favoritesTitle,
                       onTap: () => context.push(AppConstants.routeFavorites),
                     ),
                     const Divider(height: 1),
                     _ProfileMenuRow(
                       icon: Icons.local_offer_outlined,
-                      title: AppStrings.promosTitle,
+                      title: strings.promosTitle,
                       onTap: () => context.push(AppConstants.routePromos),
                     ),
                     const Divider(height: 1),
                     _ProfileMenuRow(
                       icon: Icons.settings_outlined,
-                      title: AppStrings.settingsTitle,
+                      title: strings.settingsTitle,
                       onTap: () => context.push(AppConstants.routeSettings),
                     ),
                     const Divider(height: 1),
                     _ProfileMenuRow(
                       icon: Icons.help_outline,
-                      title: AppStrings.helpAndFaqsTitle,
+                      title: strings.helpAndFaqsTitle,
                       onTap: () => context.push(AppConstants.routeHelp),
                     ),
                   ],
@@ -182,10 +197,15 @@ class _ProfileMenuRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.colors;
+
     return ListTile(
-      leading: Icon(icon, color: AppColors.navNavy),
-      title: Text(title, style: AppTypography.bodyMedium),
-      trailing: const Icon(Icons.chevron_right, color: AppColors.inkMuted),
+      leading: Icon(icon, color: colors.accentPrimary),
+      title: Text(
+        title,
+        style: AppTypography.bodyMedium.copyWith(color: colors.inkPrimary),
+      ),
+      trailing: Icon(Icons.chevron_right, color: colors.inkMuted),
       onTap: onTap,
     );
   }

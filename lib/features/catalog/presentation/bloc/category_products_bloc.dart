@@ -105,7 +105,11 @@ class CategoryProductsBloc
   }) {
     final kw = query.trim().toLowerCase();
     return items.where((p) {
-      if (kw.isNotEmpty && !p.name.toLowerCase().contains(kw)) {
+      if (kw.isNotEmpty &&
+          !p.name.toLowerCase().contains(kw) &&
+          !p.nameAr.toLowerCase().contains(kw) &&
+          !p.subtitle.toLowerCase().contains(kw) &&
+          !p.subtitleAr.toLowerCase().contains(kw)) {
         return false;
       }
       if (filter == 'On Sale' && !p.isOnSale) {

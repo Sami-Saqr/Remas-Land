@@ -15,9 +15,9 @@ class CartScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.scaffoldBg,
+      backgroundColor: context.colors.scaffoldBg,
       appBar: AppBar(
-        title: const Text(AppStrings.myCartTitle),
+        title: Text(context.strings.myCartTitle),
       ),
       body: BlocBuilder<CartBloc, CartState>(
         builder: (context, state) {

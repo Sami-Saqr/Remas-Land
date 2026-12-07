@@ -8,52 +8,38 @@ import 'package:remas_land/core/widgets/widgets.dart';
 class HelpScreen extends StatelessWidget {
   const HelpScreen({super.key});
 
-  static const List<({String question, String answer})> _faqs = [
-    (
-      question: 'How fast is Remas Land morning delivery?',
-      answer:
-          'Orders placed before 11 PM are delivered fresh the next morning between 6 AM and 10 AM in chilled insulated vans.',
-    ),
-    (
-      question: 'How do you guarantee cold-chain freshness?',
-      answer:
-          'Every dairy order is packed with food-grade thermal liners and ice packs at 2°C–4°C from farm to doorstep.',
-    ),
-    (
-      question: 'Can I order products by weight or count?',
-      answer:
-          'Yes! On any product details page, you can select your preferred weight (250g, 500g, 1kg, 2kg) as well as item count.',
-    ),
-    (
-      question: 'How do I change my delivery destination?',
-      answer:
-          'Tap "Deliver to" in the Home header or visit Settings → Delivery Address to add or switch your destination anytime.',
-    ),
-  ];
-
   @override
   Widget build(BuildContext context) {
+    final strings = context.strings;
+    final colors = context.colors;
+    final faqs = strings.faqs;
+
     return Scaffold(
       appBar: AppBar(
-        backgroundColor: AppColors.primary,
+        backgroundColor: colors.navBarBg,
         foregroundColor: AppColors.onPrimary,
-        title: const Text(AppStrings.helpAndFaqsTitle),
+        title: Text(strings.helpAndFaqsTitle),
       ),
       body: ListView(
         padding: AppSpacing.cardPaddingLg,
         children: [
-          const Text(
-            AppStrings.faqHeading,
-            style: AppTypography.sectionTitle,
+          Text(
+            strings.faqHeading,
+            style: AppTypography.sectionTitle.copyWith(color: colors.inkPrimary),
           ),
           const SizedBox(height: AppSpacing.md),
-          ..._faqs.map(
+          ...faqs.map(
             (faq) => Padding(
               padding: const EdgeInsets.only(bottom: AppSpacing.md),
               child: AppCard(
                 padding: EdgeInsets.zero,
                 child: ExpansionTile(
-                  title: Text(faq.question, style: AppTypography.bodySemiBold),
+                  title: Text(
+                    faq.question,
+                    style: AppTypography.bodySemiBold.copyWith(
+                      color: colors.inkPrimary,
+                    ),
+                  ),
                   childrenPadding: const EdgeInsets.fromLTRB(
                     AppSpacing.lg,
                     AppSpacing.none,
@@ -64,7 +50,7 @@ class HelpScreen extends StatelessWidget {
                     Text(
                       faq.answer,
                       style: AppTypography.bodyMedium.copyWith(
-                        color: AppColors.inkSecondary,
+                        color: colors.inkSecondary,
                         height: 1.45,
                       ),
                     ),

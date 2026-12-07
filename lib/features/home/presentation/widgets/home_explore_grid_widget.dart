@@ -21,13 +21,14 @@ class HomeExploreGrid extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (categories.isEmpty) return const SizedBox.shrink();
+    final strings = context.strings;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         HomeSectionHeader(
-          overline: AppStrings.aislesOverline,
-          title: AppStrings.exploreBrandHeading,
+          overline: strings.aislesOverline,
+          title: strings.exploreBrandHeading,
           onViewAll: () => onCategoryTap(
             const CategoryEntity(
               id: 'all',
@@ -76,6 +77,8 @@ class _CategoryTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.colors;
+
     return AppCard(
       padding: EdgeInsets.zero,
       shadows: AppShadows.shadowGridCard,
@@ -89,8 +92,8 @@ class _CategoryTile extends StatelessWidget {
             Image.asset(
               category.imageAsset,
               fit: BoxFit.cover,
-              errorBuilder: (_, _, _) => const ColoredBox(
-                color: AppColors.surfaceTint,
+              errorBuilder: (_, _, _) => ColoredBox(
+                color: colors.surfaceTint,
               ),
             ),
             // Dark gradient overlay at bottom
@@ -118,7 +121,7 @@ class _CategoryTile extends StatelessWidget {
               right: AppSpacing.sm,
               bottom: AppSpacing.sm,
               child: Text(
-                category.name,
+                category.localizedName(context.isArabic),
                 style: AppTypography.gridCardTitle.copyWith(
                   color: AppColors.onPrimary,
                 ),

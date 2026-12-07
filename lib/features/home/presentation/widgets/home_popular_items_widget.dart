@@ -15,32 +15,40 @@ class HomePopularItemsSection extends StatelessWidget {
   final void Function(String query) onItemTap;
   final VoidCallback onSeeAll;
 
-  static const List<_PopularItemSpec> _items = [
-    _PopularItemSpec(
-      label: 'MoMo',
-      query: 'momo',
-      imageAsset: AppAssets.popMomo,
-      borderColor: AppColors.popularMomoBorder,
-      textColor: AppColors.popularMomoText,
-    ),
-    _PopularItemSpec(
-      label: 'Sheklata',
-      query: 'sheklata',
-      imageAsset: AppAssets.popSheklata,
-      borderColor: AppColors.popularSheklataAccent,
-      textColor: AppColors.popularSheklataAccent,
-    ),
-    _PopularItemSpec(
-      label: 'Yogurt',
-      query: 'yogurt',
-      imageAsset: AppAssets.popYogurt,
-      borderColor: AppColors.popularYogurtAccent,
-      textColor: AppColors.popularYogurtAccent,
-    ),
-  ];
-
   @override
   Widget build(BuildContext context) {
+    final strings = context.strings;
+    final colors = context.colors;
+    final isDark = context.isDarkMode;
+
+    final items = [
+      _PopularItemSpec(
+        label: strings.popMomoLabel,
+        query: 'momo',
+        imageAsset: AppAssets.popMomo,
+        borderColor: AppColors.popularMomoBorder,
+        textColor:
+            isDark ? AppColors.popularMomoBorder : AppColors.popularMomoText,
+      ),
+      _PopularItemSpec(
+        label: strings.popSheklataLabel,
+        query: 'sheklata',
+        imageAsset: AppAssets.popSheklata,
+        borderColor: AppColors.popularSheklataAccent,
+        textColor: isDark
+            ? AppColors.accentPeach
+            : AppColors.popularSheklataAccent,
+      ),
+      _PopularItemSpec(
+        label: strings.popYogurtLabel,
+        query: 'yogurt',
+        imageAsset: AppAssets.popYogurt,
+        borderColor:
+            isDark ? AppColors.navTeal : AppColors.popularYogurtAccent,
+        textColor: isDark ? AppColors.navTeal : AppColors.popularYogurtAccent,
+      ),
+    ];
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -60,19 +68,21 @@ class HomePopularItemsSection extends StatelessWidget {
                   text: TextSpan(
                     children: [
                       TextSpan(
-                        text: AppStrings.popularTitle,
+                        text: strings.popularTitle,
                         style: AppTypography.sectionTitle.copyWith(
                           fontSize: AppSpacing.xl,
                           fontWeight: FontWeight.w700,
-                          color: AppColors.inkPureBlack,
+                          color: colors.inkPrimary,
                         ),
                       ),
                       TextSpan(
-                        text: AppStrings.popularItemsSuffix,
+                        text: strings.popularItemsSuffix,
                         style: AppTypography.sectionTitle.copyWith(
                           fontSize: AppSpacing.lg,
                           fontWeight: FontWeight.w700,
-                          color: AppColors.popularSheklataAccent,
+                          color: isDark
+                              ? AppColors.accentPeach
+                              : AppColors.popularSheklataAccent,
                         ),
                       ),
                     ],
@@ -85,16 +95,16 @@ class HomePopularItemsSection extends StatelessWidget {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Text(
-                      AppStrings.seeAll,
+                      strings.seeAll,
                       style: AppTypography.caption.copyWith(
-                        color: AppColors.inkMuted50,
+                        color: colors.inkMuted,
                       ),
                     ),
                     const SizedBox(width: AppSpacing.xxs),
-                    const Icon(
+                    Icon(
                       Icons.chevron_right,
                       size: AppSpacing.iconSizeSm,
-                      color: AppColors.inkMuted50,
+                      color: colors.inkMuted,
                     ),
                   ],
                 ),
@@ -108,22 +118,22 @@ class HomePopularItemsSection extends StatelessWidget {
           child: ListView.separated(
             scrollDirection: Axis.horizontal,
             padding: AppSpacing.screenHorizontal,
-            itemCount: _items.length,
+            itemCount: items.length,
             separatorBuilder: (_, _) => const SizedBox(width: AppSpacing.md),
             itemBuilder: (context, index) {
-              final item = _items[index];
+              final item = items[index];
               return GestureDetector(
                 onTap: () => onItemTap(item.query),
                 child: Container(
                   height: 42,
-                  padding: const EdgeInsets.only(
-                    left: AppSpacing.sm,
-                    right: AppSpacing.xl,
+                  padding: const EdgeInsetsDirectional.only(
+                    start: AppSpacing.sm,
+                    end: AppSpacing.xl,
                     top: AppSpacing.tight,
                     bottom: AppSpacing.tight,
                   ),
                   decoration: BoxDecoration(
-                    color: AppColors.surface,
+                    color: colors.surface,
                     borderRadius: AppRadii.radiusCompact,
                     border: Border.all(color: item.borderColor, width: 0.9),
                   ),

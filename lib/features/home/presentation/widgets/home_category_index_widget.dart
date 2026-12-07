@@ -41,6 +41,8 @@ class HomeCategoryIndex extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (categories.isEmpty) return const SizedBox.shrink();
+    final strings = context.strings;
+    final colors = context.colors;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -50,35 +52,36 @@ class HomeCategoryIndex extends StatelessWidget {
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
+              Flexible(
+                child: Text(
+                  strings.categoriesTitle,
+                  style: AppTypography.sectionTitle.copyWith(
+                    fontWeight: FontWeight.w700,
+                    color: colors.inkPrimary,
+                  ),
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+              const SizedBox(width: AppSpacing.sm),
               GestureDetector(
                 onTap: onViewAll ?? () => onCategoryTap(categories.first),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Icon(
-                      Icons.arrow_back,
-                      size: 14,
-                      color: AppColors.primaryBright,
-                    ),
-                    const SizedBox(width: AppSpacing.xs),
                     Text(
-                      AppStrings.viewMoreAr,
+                      strings.viewMore,
                       style: AppTypography.bodySemiBold.copyWith(
-                        color: AppColors.primaryBright,
+                        color: colors.accentPrimary,
                         fontSize: 15,
                       ),
                     ),
+                    const SizedBox(width: AppSpacing.xs),
+                    Icon(
+                      Icons.arrow_forward,
+                      size: 14,
+                      color: colors.accentPrimary,
+                    ),
                   ],
-                ),
-              ),
-              const SizedBox(width: AppSpacing.sm),
-              Flexible(
-                child: Text(
-                  AppStrings.categoriesTitleAr,
-                  style: AppTypography.sectionTitle.copyWith(
-                    fontWeight: FontWeight.w700,
-                  ),
-                  overflow: TextOverflow.ellipsis,
                 ),
               ),
             ],
@@ -99,7 +102,7 @@ class HomeCategoryIndex extends StatelessWidget {
   }
 }
 
-/// Reusable 3-column category calligraphy grid shared between Home and Category screens.
+/// Reusable 3-column category grid shared between Home and Category screens.
 class HomeCategoryGrid extends StatelessWidget {
   const HomeCategoryGrid({
     required this.categories,
@@ -118,7 +121,9 @@ class HomeCategoryGrid extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isArabic = context.isArabic;
     final itemCount = showMoreTile ? 9 : 8;
+
     return GridView.builder(
       padding: EdgeInsets.zero,
       shrinkWrap: true,
@@ -139,9 +144,18 @@ class HomeCategoryGrid extends StatelessWidget {
         final asset = HomeCategoryIndex._gridAssets[assetIndex]!;
         final isLimitedOffers = assetIndex == 2;
         final category = categories[assetIndex % categories.length];
+        if (!isArabic && !isLimitedOffers) {
+          return _LocalizedCategoryTile(
+            category: category,
+            onTap: () => onCategoryTap(category),
+          );
+        }
         return _CategoryCalligraphyTile(
           imageAsset: asset,
           isPlainImage: isLimitedOffers,
+          label: isLimitedOffers && !isArabic
+              ? context.strings.limitedOffersTitle
+              : null,
           onTap: isLimitedOffers
               ? (onOffersTap ?? () => onCategoryTap(category))
               : () => onCategoryTap(category),
@@ -151,42 +165,129 @@ class HomeCategoryGrid extends StatelessWidget {
   }
 }
 
+class _LocalizedCategoryTile extends StatelessWidget {
+  const _LocalizedCategoryTile({
+    required this.category,
+    required this.onTap,
+  });
+
+  final CategoryEntity category;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.all(AppSpacing.sm),
+        decoration: BoxDecoration(
+          color: colors.surface,
+          borderRadius: AppRadii.radiusLg,
+          border: context.isDarkMode ? Border.all(color: colors.border) : null,
+          boxShadow: colors.xsShadow,
+        ),
+        child: Column(
+          children: [
+            Expanded(
+              child: Container(
+                width: double.infinity,
+                decoration: BoxDecoration(
+                  color: colors.surfaceTint,
+                  borderRadius: AppRadii.radiusMd,
+                ),
+                clipBehavior: Clip.antiAlias,
+                child: Image.asset(
+                  category.imageAsset,
+                  fit: BoxFit.cover,
+                  errorBuilder: (_, _, _) => Icon(
+                    Icons.category_outlined,
+                    color: colors.accentPrimary,
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(height: AppSpacing.xs),
+            Text(
+              category.localizedName(context.isArabic),
+              style: AppTypography.overline.copyWith(
+                color: colors.inkPrimary,
+                fontWeight: FontWeight.w700,
+                letterSpacing: AppSpacing.none,
+              ),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              textAlign: TextAlign.center,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
 class _CategoryCalligraphyTile extends StatelessWidget {
   const _CategoryCalligraphyTile({
     required this.imageAsset,
     required this.onTap,
     this.isPlainImage = false,
+    this.label,
   });
 
   final String imageAsset;
   final VoidCallback onTap;
   final bool isPlainImage;
+  final String? label;
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.colors;
+
     return GestureDetector(
       onTap: onTap,
       child: Container(
         padding: const EdgeInsets.all(AppSpacing.sm),
-        decoration: const BoxDecoration(
-          color: AppColors.surface,
+        decoration: BoxDecoration(
+          color: colors.surface,
           borderRadius: AppRadii.radiusLg,
-          boxShadow: AppShadows.shadowXs,
+          border: context.isDarkMode ? Border.all(color: colors.border) : null,
+          boxShadow: colors.xsShadow,
         ),
-        child: Container(
-          decoration: BoxDecoration(
-            color: isPlainImage ? AppColors.surface : AppColors.surfaceTint,
-            borderRadius: AppRadii.radiusMd,
-          ),
-          clipBehavior: Clip.antiAlias,
-          child: Image.asset(
-            imageAsset,
-            fit: BoxFit.contain,
-            errorBuilder: (_, _, _) => const Icon(
-              Icons.category_outlined,
-              color: AppColors.primary,
+        child: Column(
+          children: [
+            Expanded(
+              child: Container(
+                width: double.infinity,
+                decoration: BoxDecoration(
+                  color: isPlainImage ? AppColors.surface : colors.surfaceTint,
+                  borderRadius: AppRadii.radiusMd,
+                ),
+                clipBehavior: Clip.antiAlias,
+                child: Image.asset(
+                  imageAsset,
+                  fit: BoxFit.contain,
+                  errorBuilder: (_, _, _) => Icon(
+                    Icons.category_outlined,
+                    color: colors.accentPrimary,
+                  ),
+                ),
+              ),
             ),
-          ),
+            if (label != null) ...[
+              const SizedBox(height: AppSpacing.xs),
+              Text(
+                label!,
+                style: AppTypography.overline.copyWith(
+                  color: colors.inkPrimary,
+                  fontWeight: FontWeight.w700,
+                  letterSpacing: AppSpacing.none,
+                ),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ],
+          ],
         ),
       ),
     );
@@ -200,22 +301,24 @@ class _ExploreAllTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.colors;
+
     return GestureDetector(
       onTap: onTap,
       child: Container(
         padding: const EdgeInsets.all(AppSpacing.sm),
-        decoration: const BoxDecoration(
-          color: AppColors.surfaceTintStrong,
+        decoration: BoxDecoration(
+          color: colors.surfaceTintStrong,
           borderRadius: AppRadii.radiusLg,
-          boxShadow: AppShadows.shadowXs,
+          boxShadow: colors.xsShadow,
         ),
         child: Column(
           children: [
             Expanded(
               child: Container(
                 width: double.infinity,
-                decoration: const BoxDecoration(
-                  color: AppColors.surface,
+                decoration: BoxDecoration(
+                  color: colors.surface,
                   borderRadius: AppRadii.radiusMd,
                 ),
                 alignment: Alignment.center,
@@ -223,14 +326,17 @@ class _ExploreAllTile extends StatelessWidget {
                   AppAssets.exploreGridDots,
                   width: 19,
                   height: 19,
+                  colorFilter: context.isDarkMode
+                      ? ColorFilter.mode(colors.accentPrimary, BlendMode.srcIn)
+                      : null,
                 ),
               ),
             ),
             const SizedBox(height: AppSpacing.xs),
             Text(
-              AppStrings.viewMoreAr,
+              context.strings.viewMore,
               style: AppTypography.overline.copyWith(
-                color: AppColors.primaryBright,
+                color: colors.accentPrimary,
                 fontWeight: FontWeight.w700,
                 letterSpacing: AppSpacing.none,
               ),

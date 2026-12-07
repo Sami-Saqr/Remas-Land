@@ -31,8 +31,8 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
   void _submit() {
     if (!(_formKey.currentState?.validate() ?? false)) return;
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text(AppStrings.passwordUpdatedNotice),
+      SnackBar(
+        content: Text(context.strings.passwordUpdatedNotice),
       ),
     );
     context.go(AppConstants.routeLogin);
@@ -40,9 +40,12 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final strings = context.strings;
+    final colors = context.colors;
+
     return Scaffold(
       appBar: AppBar(
-        title: const Text(AppStrings.newPasswordTitle),
+        title: Text(strings.newPasswordTitle),
       ),
       body: SafeArea(
         child: SingleChildScrollView(
@@ -54,27 +57,30 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
               children: [
                 const AuthBrandHeader(mascotSize: 108, logoHeight: 70),
                 const SizedBox(height: AppSpacing.lg),
-                const Text(
-                  AppStrings.createNewPasswordHeading,
+                Text(
+                  strings.createNewPasswordHeading,
                   textAlign: TextAlign.center,
                   style: AppTypography.pageTitle,
                 ),
                 const SizedBox(height: AppSpacing.sm),
                 Text(
-                  AppStrings.createNewPasswordInstruction,
+                  strings.createNewPasswordInstruction,
                   textAlign: TextAlign.center,
                   style: AppTypography.bodyMedium.copyWith(
-                    color: AppColors.inkMuted,
+                    color: colors.inkMuted,
                   ),
                 ),
                 const SizedBox(height: AppSpacing.xxl),
                 TextFormField(
                   controller: _newPasswordController,
                   obscureText: _obscureNew,
+                  style: AppTypography.bodyMedium.copyWith(
+                    color: colors.inkPrimary,
+                  ),
                   decoration: InputDecoration(
-                    hintText: AppStrings.newPasswordHint,
+                    hintText: strings.newPasswordHint,
                     filled: true,
-                    fillColor: AppColors.surfaceTint,
+                    fillColor: colors.surfaceTint,
                     border: const OutlineInputBorder(
                       borderRadius: AppRadii.radiusMd,
                       borderSide: BorderSide.none,
@@ -92,17 +98,20 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
                   validator: (value) =>
                       (value == null ||
                               value.length < AppConstants.minPasswordLength)
-                          ? AppStrings.passwordMinLengthError
+                          ? strings.passwordMinLengthError
                           : null,
                 ),
                 const SizedBox(height: AppSpacing.md),
                 TextFormField(
                   controller: _confirmPasswordController,
                   obscureText: _obscureConfirm,
+                  style: AppTypography.bodyMedium.copyWith(
+                    color: colors.inkPrimary,
+                  ),
                   decoration: InputDecoration(
-                    hintText: AppStrings.confirmNewPasswordHint,
+                    hintText: strings.confirmNewPasswordHint,
                     filled: true,
-                    fillColor: AppColors.surfaceTint,
+                    fillColor: colors.surfaceTint,
                     border: const OutlineInputBorder(
                       borderRadius: AppRadii.radiusMd,
                       borderSide: BorderSide.none,
@@ -119,7 +128,7 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
                   ),
                   validator: (value) {
                     if (value != _newPasswordController.text) {
-                      return AppStrings.passwordsDoNotMatch;
+                      return strings.passwordsDoNotMatch;
                     }
                     return null;
                   },
@@ -130,14 +139,14 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
                   child: ElevatedButton(
                     onPressed: _submit,
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: AppColors.primary,
+                      backgroundColor: colors.brandPrimary,
                       foregroundColor: AppColors.onPrimary,
                       shape: const RoundedRectangleBorder(
                         borderRadius: AppRadii.radiusButton,
                       ),
                     ),
-                    child: const Text(
-                      AppStrings.updatePasswordButton,
+                    child: Text(
+                      strings.updatePasswordButton,
                       style: AppTypography.primaryButton,
                     ),
                   ),

@@ -27,6 +27,9 @@ class SettingsScreen extends StatelessWidget {
   Future<void> _pickAvatar(BuildContext context) async {
     final cubit = context.read<AppSettingsCubit>();
     final current = cubit.state.avatarAsset;
+    final strings = context.strings;
+    final colors = context.colors;
+
     await showModalBottomSheet<void>(
       context: context,
       builder: (sheetContext) => Padding(
@@ -35,9 +38,11 @@ class SettingsScreen extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
-              AppStrings.chooseProfilePictureTitle,
-              style: AppTypography.sectionTitle,
+            Text(
+              strings.chooseProfilePictureTitle,
+              style: AppTypography.sectionTitle.copyWith(
+                color: colors.inkPrimary,
+              ),
             ),
             const SizedBox(height: AppSpacing.lg),
             Row(
@@ -55,7 +60,7 @@ class SettingsScreen extends StatelessWidget {
                       shape: BoxShape.circle,
                       border: Border.all(
                         color: selected
-                            ? AppColors.primary
+                            ? colors.accentPrimary
                             : AppColors.transparent,
                         width: 3,
                       ),
@@ -80,23 +85,24 @@ class SettingsScreen extends StatelessWidget {
     String currentName,
     String currentPhone,
   ) async {
+    final strings = context.strings;
     final nameController = TextEditingController(text: currentName);
     final saved = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: const Text(AppStrings.changeUsernameTitle),
+        title: Text(strings.changeUsernameTitle),
         content: TextField(
           controller: nameController,
-          decoration: const InputDecoration(labelText: AppStrings.fullNameLabel),
+          decoration: InputDecoration(labelText: strings.fullNameLabel),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogContext, false),
-            child: const Text(AppStrings.cancel),
+            child: Text(strings.cancel),
           ),
           ElevatedButton(
             onPressed: () => Navigator.pop(dialogContext, true),
-            child: const Text(AppStrings.save),
+            child: Text(strings.save),
           ),
         ],
       ),
@@ -112,7 +118,7 @@ class SettingsScreen extends StatelessWidget {
             ),
           );
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text(AppStrings.usernameUpdatedNotice)),
+        SnackBar(content: Text(strings.usernameUpdatedNotice)),
       );
     }
   }
@@ -122,26 +128,27 @@ class SettingsScreen extends StatelessWidget {
     String currentName,
     String currentPhone,
   ) async {
+    final strings = context.strings;
     final phoneController = TextEditingController(text: currentPhone);
     final proceed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: const Text(AppStrings.changePhoneNumberTitle),
+        title: Text(strings.changePhoneNumberTitle),
         content: TextField(
           controller: phoneController,
           keyboardType: TextInputType.phone,
-          decoration: const InputDecoration(
-            labelText: AppStrings.newPhoneNumberLabel,
+          decoration: InputDecoration(
+            labelText: strings.newPhoneNumberLabel,
           ),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogContext, false),
-            child: const Text(AppStrings.cancel),
+            child: Text(strings.cancel),
           ),
           ElevatedButton(
             onPressed: () => Navigator.pop(dialogContext, true),
-            child: const Text(AppStrings.sendOtpButton),
+            child: Text(strings.sendOtpButton),
           ),
         ],
       ),
@@ -169,7 +176,7 @@ class SettingsScreen extends StatelessWidget {
             ),
           );
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Phone number verified and updated to $newPhone')),
+        SnackBar(content: Text(strings.phoneUpdatedNotice(newPhone))),
       );
     }
   }
@@ -180,15 +187,17 @@ class SettingsScreen extends StatelessWidget {
     final accountState = context.watch<AccountBloc>().state;
     final profile = accountState.profile;
     final address = accountState.defaultAddress;
+    final strings = context.strings;
+    final colors = context.colors;
 
-    final currentName = profile?.fullName ?? AppStrings.guestDisplayName;
+    final currentName = profile?.fullName ?? strings.guestDisplayName;
     final currentPhone = profile?.phone ?? AppStrings.defaultSamplePhone;
 
     return Scaffold(
       appBar: AppBar(
-        backgroundColor: AppColors.primary,
+        backgroundColor: colors.navBarBg,
         foregroundColor: AppColors.onPrimary,
-        title: const Text(AppStrings.settingsTitle),
+        title: Text(strings.settingsTitle),
       ),
       body: ListView(
         padding: AppSpacing.cardPaddingLg,
@@ -203,15 +212,15 @@ class SettingsScreen extends StatelessWidget {
                     radius: AppSpacing.avatarRadiusSm,
                     backgroundImage: AssetImage(settings.avatarAsset),
                   ),
-                  title: const Text(AppStrings.profilePictureTitle),
-                  subtitle: const Text(AppStrings.tapToChangeAvatarSubtitle),
+                  title: Text(strings.profilePictureTitle),
+                  subtitle: Text(strings.tapToChangeAvatarSubtitle),
                   trailing: const Icon(Icons.chevron_right),
                   onTap: () => _pickAvatar(context),
                 ),
                 const Divider(height: 1),
                 ListTile(
                   leading: const Icon(Icons.person_outline),
-                  title: const Text(AppStrings.usernameTitle),
+                  title: Text(strings.usernameTitle),
                   subtitle: Text(currentName),
                   trailing: const Icon(Icons.edit_outlined),
                   onTap: () =>
@@ -220,7 +229,7 @@ class SettingsScreen extends StatelessWidget {
                 const Divider(height: 1),
                 ListTile(
                   leading: const Icon(Icons.phone_outlined),
-                  title: const Text(AppStrings.phoneNumberLabel),
+                  title: Text(strings.phoneNumberLabel),
                   subtitle: Text(currentPhone),
                   trailing: const Icon(Icons.verified_user_outlined),
                   onTap: () => _editPhoneWithVerify(
@@ -232,9 +241,9 @@ class SettingsScreen extends StatelessWidget {
                 const Divider(height: 1),
                 ListTile(
                   leading: const Icon(Icons.location_on_outlined),
-                  title: const Text(AppStrings.deliveryAddressTitle),
+                  title: Text(strings.deliveryAddressTitle),
                   subtitle: Text(
-                    address?.shortDisplay ?? AppStrings.addDestination,
+                    address?.shortDisplay ?? strings.addDestination,
                   ),
                   trailing: const Icon(Icons.chevron_right),
                   onTap: () => context.push(AppConstants.routeAddresses),
@@ -251,11 +260,11 @@ class SettingsScreen extends StatelessWidget {
               children: [
                 SwitchListTile(
                   secondary: const Icon(Icons.dark_mode_outlined),
-                  title: const Text(AppStrings.darkThemeTitle),
+                  title: Text(strings.darkThemeTitle),
                   subtitle: Text(
                     settings.themeMode == ThemeMode.dark
-                        ? AppStrings.darkModeActive
-                        : AppStrings.lightModeActive,
+                        ? strings.darkModeActive
+                        : strings.lightModeActive,
                   ),
                   value: settings.themeMode == ThemeMode.dark,
                   onChanged: (isDark) => context
@@ -265,7 +274,7 @@ class SettingsScreen extends StatelessWidget {
                 const Divider(height: 1),
                 ListTile(
                   leading: const Icon(Icons.language_outlined),
-                  title: const Text(AppStrings.languageTitle),
+                  title: Text(strings.languageTitle),
                   subtitle: Text(
                     settings.locale.languageCode == AppStrings.languageCodeAr
                         ? AppStrings.languageArabicLabel
@@ -306,15 +315,15 @@ class SettingsScreen extends StatelessWidget {
                 }
               },
               style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.error,
+                backgroundColor: colors.error,
                 foregroundColor: AppColors.onPrimary,
                 shape: const RoundedRectangleBorder(
                   borderRadius: AppRadii.radiusButton,
                 ),
               ),
               icon: const Icon(Icons.logout),
-              label: const Text(
-                AppStrings.logOutUppercase,
+              label: Text(
+                strings.logOutUppercase,
                 style: AppTypography.primaryButton,
               ),
             ),

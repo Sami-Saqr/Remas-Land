@@ -102,7 +102,8 @@ class _HomeFeedBody extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final strings = context.strings;
+    final colors = context.colors;
 
     void navigateToCategory(String slug) =>
         context.push(AppConstants.categoryPath(slug));
@@ -135,9 +136,7 @@ class _HomeFeedBody extends StatelessWidget {
         // 2. Discover Our New Products (tinted — warm cheese cream)
         SliverToBoxAdapter(
           child: _HomeSectionBand(
-            backgroundColor: isDark
-                ? AppColors.darkHomeSectionDiscoverBg
-                : AppColors.homeSectionDiscoverBg,
+            backgroundColor: colors.homeDiscoverBg,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -150,23 +149,19 @@ class _HomeFeedBody extends StatelessWidget {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              AppStrings.discoverNewProductsTitle,
+                              strings.discoverNewProductsTitle,
                               style: AppTypography.sectionTitle.copyWith(
                                 fontSize: AppSpacing.lg,
                                 fontWeight: FontWeight.w700,
-                                color: isDark
-                                    ? AppColors.darkInkPrimary
-                                    : AppColors.primary,
+                                color: colors.inkPrimary,
                               ),
                             ),
                             const SizedBox(height: AppSpacing.xxs),
                             Text(
-                              AppStrings.discoverTagline,
+                              strings.discoverTagline,
                               style: AppTypography.micro.copyWith(
-                                fontSize: 9,
-                                color: isDark
-                                    ? AppColors.darkInkSecondary
-                                    : AppColors.primary,
+                                fontSize: 10,
+                                color: colors.inkSecondary,
                               ),
                             ),
                           ],
@@ -180,14 +175,14 @@ class _HomeFeedBody extends StatelessWidget {
                             horizontal: AppSpacing.md,
                             vertical: AppSpacing.tight,
                           ),
-                          decoration: const BoxDecoration(
-                            color: AppColors.primary,
+                          decoration: BoxDecoration(
+                            color: colors.brandPrimary,
                             borderRadius: AppRadii.radiusBadgePill,
                           ),
                           child: Text(
-                            AppStrings.buyNow,
+                            strings.buyNow,
                             style: AppTypography.microBold.copyWith(
-                              fontSize: 9,
+                              fontSize: 10,
                               color: AppColors.onPrimary,
                             ),
                           ),
@@ -221,11 +216,9 @@ class _HomeFeedBody extends StatelessWidget {
         if (supabaseProducts.isNotEmpty)
           SliverToBoxAdapter(
             child: _HomeSectionBand(
-              backgroundColor: isDark
-                  ? AppColors.darkHomeSectionTopRatedBg
-                  : AppColors.homeSectionTopRatedBg,
+              backgroundColor: colors.homeTopRatedBg,
               child: HomeProductRailSection(
-                title: AppStrings.newFromStoreTitle,
+                title: strings.newFromStoreTitle,
                 products: supabaseProducts,
                 showRating: true,
                 onProductTap: navigateToProduct,
@@ -238,9 +231,7 @@ class _HomeFeedBody extends StatelessWidget {
         // 4. New Offers (tinted — warm promo peach)
         SliverToBoxAdapter(
           child: _HomeSectionBand(
-            backgroundColor: isDark
-                ? AppColors.darkHomeSectionOffersBg
-                : AppColors.homeSectionOffersBg,
+            backgroundColor: colors.homeOffersBg,
             child: HomeNewOffersSection(
               onOfferTap: () =>
                   navigateToCategory(AppConstants.categorySlugOffers),
@@ -269,11 +260,9 @@ class _HomeFeedBody extends StatelessWidget {
         if (topRatedItems.isNotEmpty)
           SliverToBoxAdapter(
             child: _HomeSectionBand(
-              backgroundColor: isDark
-                  ? AppColors.darkHomeSectionTopRatedBg
-                  : AppColors.homeSectionTopRatedBg,
+              backgroundColor: colors.homeTopRatedBg,
               child: HomeProductRailSection(
-                title: AppStrings.topRatedItemsTitle,
+                title: strings.topRatedItemsTitle,
                 products: topRatedItems.take(8).toList(),
                 showRating: true,
                 onProductTap: navigateToProduct,

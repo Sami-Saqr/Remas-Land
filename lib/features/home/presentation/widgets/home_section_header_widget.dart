@@ -20,20 +20,27 @@ class HomeSectionHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.colors;
+
     return Padding(
       padding: AppSpacing.screenHorizontal,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           if (overline != null)
-            Text(overline!, style: AppTypography.overline),
+            Text(
+              overline!,
+              style: AppTypography.overline.copyWith(color: colors.inkMuted),
+            ),
           if (overline != null) const SizedBox(height: AppSpacing.xxs),
           Row(
             children: [
               Expanded(
                 child: Text(
                   title,
-                  style: AppTypography.sectionTitle,
+                  style: AppTypography.sectionTitle.copyWith(
+                    color: colors.inkPrimary,
+                  ),
                   overflow: TextOverflow.ellipsis,
                 ),
               ),
@@ -41,9 +48,9 @@ class HomeSectionHeader extends StatelessWidget {
                 GestureDetector(
                   onTap: onViewAll,
                   child: Text(
-                    AppStrings.viewAll,
+                    context.strings.viewAll,
                     style: AppTypography.bodySemiBold.copyWith(
-                      color: AppColors.primary,
+                      color: colors.accentPrimary,
                     ),
                   ),
                 ),

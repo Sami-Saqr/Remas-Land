@@ -17,6 +17,9 @@ class CartEmptyViewWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final catalogState = context.watch<CatalogBloc>().state;
+    final strings = context.strings;
+    final colors = context.colors;
+    final isArabic = context.isArabic;
 
     return ListView(
       padding: const EdgeInsets.fromLTRB(
@@ -49,23 +52,23 @@ class CartEmptyViewWidget extends StatelessWidget {
           ),
         ),
         const SizedBox(height: AppSpacing.lg),
-        const Text(
-          AppStrings.emptyCartTitle,
-          style: AppTypography.pageTitle,
+        Text(
+          strings.emptyCartTitle,
+          style: AppTypography.pageTitle.copyWith(color: colors.inkPrimary),
           textAlign: TextAlign.center,
         ),
         const SizedBox(height: AppSpacing.sm),
         Text(
-          AppStrings.emptyCartMessage,
+          strings.emptyCartMessage,
           style: AppTypography.bodyMedium.copyWith(
-            color: AppColors.inkSecondary,
+            color: colors.inkSecondary,
           ),
           textAlign: TextAlign.center,
         ),
         const SizedBox(height: AppSpacing.xl),
         Center(
           child: AppPrimaryButton(
-            label: AppStrings.exploreProductsCta,
+            label: strings.exploreProductsCta,
             expanded: false,
             onPressed: () => context.go(AppConstants.routeHome),
           ),
@@ -76,18 +79,20 @@ class CartEmptyViewWidget extends StatelessWidget {
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            const Expanded(
+            Expanded(
               child: Text(
-                AppStrings.trendingCategoriesTitle,
-                style: AppTypography.sectionTitle,
+                strings.trendingCategoriesTitle,
+                style: AppTypography.sectionTitle.copyWith(
+                  color: colors.inkPrimary,
+                ),
                 overflow: TextOverflow.ellipsis,
               ),
             ),
             const SizedBox(width: AppSpacing.sm),
             Text(
-              AppStrings.freshFromFarms,
+              strings.freshFromFarms,
               style: AppTypography.caption.copyWith(
-                color: AppColors.primary,
+                color: colors.accentPrimary,
                 fontWeight: FontWeight.w600,
               ),
             ),
@@ -132,25 +137,27 @@ class CartEmptyViewWidget extends StatelessWidget {
                       Expanded(
                         child: Container(
                           width: double.infinity,
-                          decoration: const BoxDecoration(
-                            color: AppColors.surfaceTint,
+                          decoration: BoxDecoration(
+                            color: colors.surfaceTint,
                             borderRadius: AppRadii.radiusMd,
                           ),
                           padding: const EdgeInsets.all(AppSpacing.xs),
                           child: Image.asset(
                             category.imageAsset,
                             fit: BoxFit.contain,
-                            errorBuilder: (_, _, _) => const Icon(
+                            errorBuilder: (_, _, _) => Icon(
                               Icons.category_outlined,
-                              color: AppColors.primary,
+                              color: colors.accentPrimary,
                             ),
                           ),
                         ),
                       ),
                       const SizedBox(height: AppSpacing.xs),
                       Text(
-                        category.name,
-                        style: AppTypography.microBold,
+                        category.localizedName(isArabic),
+                        style: AppTypography.microBold.copyWith(
+                          color: colors.inkPrimary,
+                        ),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         textAlign: TextAlign.center,

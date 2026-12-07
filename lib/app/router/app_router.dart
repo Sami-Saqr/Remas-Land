@@ -268,8 +268,8 @@ class _AppShellScaffoldState extends State<_AppShellScaffold> {
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(
-        const SnackBar(
-          content: Text(AppStrings.pressBackAgainToExit),
+        SnackBar(
+          content: Text(context.strings.pressBackAgainToExit),
           duration: AppConstants.exitPromptDuration,
         ),
       );

@@ -15,11 +15,15 @@ class PromosScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final strings = context.strings;
+    final colors = context.colors;
+    final isArabic = context.isArabic;
+
     return Scaffold(
       appBar: AppBar(
-        backgroundColor: AppColors.primary,
+        backgroundColor: colors.navBarBg,
         foregroundColor: AppColors.onPrimary,
-        title: const Text(AppStrings.promosTitle),
+        title: Text(strings.promosTitle),
       ),
       body: BlocBuilder<CartBloc, CartState>(
         builder: (context, state) {
@@ -38,9 +42,9 @@ class PromosScreen extends StatelessWidget {
 
           final promos = state.availablePromos;
           if (promos.isEmpty) {
-            return const AppEmptyView(
-              title: AppStrings.noPromosTitle,
-              message: AppStrings.noPromosMessage,
+            return AppEmptyView(
+              title: strings.noPromosTitle,
+              message: strings.noPromosMessage,
             );
           }
 
@@ -51,19 +55,22 @@ class PromosScreen extends StatelessWidget {
             itemBuilder: (context, index) {
               final promo = promos[index];
               final discountText = promo.discountType == 'percent'
-                  ? '${promo.discountValue}% OFF'
-                  : '${(promo.discountValue / AppConstants.piastersPerEgp).round()} ${AppStrings.currencyCode} OFF';
+                  ? strings.percentOffBadge(promo.discountValue)
+                  : strings.amountOffBadge(
+                      (promo.discountValue / AppConstants.piastersPerEgp)
+                          .round(),
+                    );
 
               return AppCard(
                 padding: AppSpacing.cardPaddingLg,
                 child: Row(
                   children: [
-                    const CircleAvatar(
+                    CircleAvatar(
                       radius: AppSpacing.avatarRadiusMd,
-                      backgroundColor: AppColors.surfaceTint,
+                      backgroundColor: colors.surfaceTint,
                       child: Icon(
                         Icons.local_offer_outlined,
-                        color: AppColors.primary,
+                        color: colors.accentPrimary,
                       ),
                     ),
                     const SizedBox(width: AppSpacing.md),
@@ -71,9 +78,19 @@ class PromosScreen extends StatelessWidget {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(promo.code, style: AppTypography.sectionTitle),
+                          Text(
+                            promo.code,
+                            style: AppTypography.sectionTitle.copyWith(
+                              color: colors.inkPrimary,
+                            ),
+                          ),
                           const SizedBox(height: AppSpacing.xxs),
-                          Text(promo.description, style: AppTypography.caption),
+                          Text(
+                            promo.localizedDescription(isArabic),
+                            style: AppTypography.caption.copyWith(
+                              color: colors.inkSecondary,
+                            ),
+                          ),
                           const SizedBox(height: AppSpacing.xs),
                           AppBadge(
                             label: discountText,
@@ -89,10 +106,14 @@ class PromosScreen extends StatelessWidget {
                           onPressed: () {
                             Clipboard.setData(ClipboardData(text: promo.code));
                             ScaffoldMessenger.of(context).showSnackBar(
-                              SnackBar(content: Text('Copied ${promo.code}')),
+                              SnackBar(
+                                content: Text(
+                                  strings.copiedCodeNotice(promo.code),
+                                ),
+                              ),
                             );
                           },
-                          child: const Text(AppStrings.copy),
+                          child: Text(strings.copy),
                         ),
                         ElevatedButton(
                           onPressed: () {
@@ -101,17 +122,18 @@ class PromosScreen extends StatelessWidget {
                                 .add(CartPromoApplied(promo.code));
                             ScaffoldMessenger.of(context).showSnackBar(
                               SnackBar(
-                                content:
-                                    Text('Applied ${promo.code} to your cart'),
+                                content: Text(
+                                  strings.appliedPromoNotice(promo.code),
+                                ),
                               ),
                             );
                             context.go(AppConstants.routeCart);
                           },
                           style: ElevatedButton.styleFrom(
-                            backgroundColor: AppColors.primary,
+                            backgroundColor: colors.brandPrimary,
                             foregroundColor: AppColors.onPrimary,
                           ),
-                          child: const Text(AppStrings.apply),
+                          child: Text(strings.apply),
                         ),
                       ],
                     ),

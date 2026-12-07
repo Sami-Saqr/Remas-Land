@@ -52,16 +52,18 @@ class _HomeSpecialOffersState extends State<HomeSpecialOffers> {
     super.dispose();
   }
 
-  String get _countdownLabel {
+  String _countdownLabel(AppStrings strings) {
     final minutes = (_remainingSeconds ~/ 60).toString().padLeft(2, '0');
     final seconds = (_remainingSeconds % 60).toString().padLeft(2, '0');
-    return 'Ends in $minutes:${seconds}m';
+    return strings.endsInLabel(minutes, seconds);
   }
 
   @override
   Widget build(BuildContext context) {
     if (widget.products.isEmpty) return const SizedBox.shrink();
 
+    final strings = context.strings;
+    final colors = context.colors;
     final shown = widget.products.take(2).toList();
 
     return Column(
@@ -72,10 +74,12 @@ class _HomeSpecialOffersState extends State<HomeSpecialOffers> {
           padding: AppSpacing.screenHorizontal,
           child: Row(
             children: [
-              const Flexible(
+              Flexible(
                 child: Text(
-                  AppStrings.specialOffersTitle,
-                  style: AppTypography.sectionTitle,
+                  strings.specialOffersTitle,
+                  style: AppTypography.sectionTitle.copyWith(
+                    color: colors.inkPrimary,
+                  ),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),
@@ -87,23 +91,23 @@ class _HomeSpecialOffersState extends State<HomeSpecialOffers> {
                   horizontal: AppSpacing.sm,
                   vertical: 2,
                 ),
-                decoration: const BoxDecoration(
-                  color: AppColors.surfaceTintStrong50,
+                decoration: BoxDecoration(
+                  color: colors.surfaceTintStrong,
                   borderRadius: AppRadii.radiusPill,
                 ),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Icon(
+                    Icon(
                       Icons.schedule,
                       size: 12,
-                      color: AppColors.primaryBright,
+                      color: colors.accentPrimary,
                     ),
                     const SizedBox(width: 4),
                     Text(
-                      _countdownLabel,
+                      _countdownLabel(strings),
                       style: AppTypography.overline.copyWith(
-                        color: AppColors.primaryBright,
+                        color: colors.accentPrimary,
                         letterSpacing: 0.4,
                       ),
                     ),
@@ -117,16 +121,16 @@ class _HomeSpecialOffersState extends State<HomeSpecialOffers> {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Text(
-                      AppStrings.viewAll,
+                      strings.viewAll,
                       style: AppTypography.bodySemiBold.copyWith(
-                        color: AppColors.primaryBright,
+                        color: colors.accentPrimary,
                       ),
                     ),
                     const SizedBox(width: 2),
-                    const Icon(
+                    Icon(
                       Icons.arrow_forward,
                       size: 13,
-                      color: AppColors.primaryBright,
+                      color: colors.accentPrimary,
                     ),
                   ],
                 ),
@@ -171,13 +175,18 @@ class _SpecialOfferCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.colors;
+    final isArabic = context.isArabic;
+    final badgeText = product.localizedBadgeText(isArabic);
+
     return GestureDetector(
       onTap: onTap,
       child: Container(
-        decoration: const BoxDecoration(
-          color: AppColors.surface,
+        decoration: BoxDecoration(
+          color: colors.surface,
           borderRadius: AppRadii.radiusLg,
-          boxShadow: AppShadows.shadowCard,
+          border: context.isDarkMode ? Border.all(color: colors.border) : null,
+          boxShadow: colors.cardShadow,
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -195,19 +204,19 @@ class _SpecialOfferCard extends StatelessWidget {
                     child: Image.asset(
                       product.imageAsset,
                       fit: BoxFit.cover,
-                      errorBuilder: (_, _, _) => const ColoredBox(
-                        color: AppColors.surfaceTint,
-                        child: SizedBox(height: 110),
+                      errorBuilder: (_, _, _) => ColoredBox(
+                        color: colors.surfaceTint,
+                        child: const SizedBox(height: 110),
                       ),
                     ),
                   ),
                 ),
-                if (product.badgeText != null)
-                  Positioned(
+                if (badgeText != null)
+                  PositionedDirectional(
                     top: AppSpacing.sm,
-                    left: AppSpacing.sm,
+                    start: AppSpacing.sm,
                     child: AppBadge(
-                      label: product.badgeText!,
+                      label: badgeText,
                       tone: AppBadgeTone.amber,
                       pill: true,
                     ),
@@ -225,8 +234,10 @@ class _SpecialOfferCard extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    product.name,
-                    style: AppTypography.bodyCompact,
+                    product.localizedName(isArabic),
+                    style: AppTypography.bodyCompact.copyWith(
+                      color: colors.inkPrimary,
+                    ),
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                   ),

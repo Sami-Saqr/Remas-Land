@@ -25,60 +25,66 @@ class AppBottomNavBar extends StatelessWidget {
   static const double _fabTopOffset = 28;
   static const double _horizontalPadding = AppSpacing.md;
 
-  static const List<_NavTabConfig> _tabs = [
-    _NavTabConfig(
-      branchIndex: 0,
-      label: AppStrings.navHome,
-      iconAsset: AppAssets.navHomeLine,
-    ),
-    _NavTabConfig(
-      branchIndex: 1,
-      label: AppStrings.navCategory,
-      iconAsset: AppAssets.navShop,
-    ),
-    _NavTabConfig(
-      branchIndex: 2,
-      label: AppStrings.navCart,
-      iconAsset: AppAssets.navCartLine,
-      isCart: true,
-    ),
-    _NavTabConfig(
-      branchIndex: 3,
-      label: AppStrings.navChatbot,
-      iconData: Icons.smart_toy_outlined,
-    ),
-    _NavTabConfig(
-      branchIndex: 4,
-      label: AppStrings.navProfile,
-      iconAsset: AppAssets.navProfileBold,
-    ),
-  ];
+  static List<_NavTabConfig> _buildTabs(AppStrings strings) => [
+        _NavTabConfig(
+          branchIndex: 0,
+          label: strings.navHome,
+          iconAsset: AppAssets.navHomeLine,
+        ),
+        _NavTabConfig(
+          branchIndex: 1,
+          label: strings.navCategory,
+          iconAsset: AppAssets.navShop,
+        ),
+        _NavTabConfig(
+          branchIndex: 2,
+          label: strings.navCart,
+          iconAsset: AppAssets.navCartLine,
+          isCart: true,
+        ),
+        _NavTabConfig(
+          branchIndex: 3,
+          label: strings.navChatbot,
+          iconData: Icons.smart_toy_outlined,
+        ),
+        _NavTabConfig(
+          branchIndex: 4,
+          label: strings.navProfile,
+          iconAsset: AppAssets.navProfileBold,
+        ),
+      ];
 
-  int _visualIndexForBranch(int branchIndex) {
-    final tabIndex = _tabs.indexWhere((tab) => tab.branchIndex == branchIndex);
+  int _visualIndexForBranch(List<_NavTabConfig> tabs, int branchIndex) {
+    final tabIndex = tabs.indexWhere((tab) => tab.branchIndex == branchIndex);
     return tabIndex >= 0 ? tabIndex : 0;
   }
 
   @override
   Widget build(BuildContext context) {
+    final strings = context.strings;
+    final colors = context.colors;
+    final tabs = _buildTabs(strings);
     final bottomPadding = MediaQuery.paddingOf(context).bottom;
     final totalHeight = _fabTopOffset + _barHeight + bottomPadding;
-    final activeVisualIndex = _visualIndexForBranch(currentIndex);
+    final activeVisualIndex = _visualIndexForBranch(tabs, currentIndex);
+    final isRtl = Directionality.of(context) == TextDirection.rtl;
+    final targetSlotIndex =
+        isRtl ? (tabs.length - 1 - activeVisualIndex) : activeVisualIndex;
 
     return LayoutBuilder(
       builder: (context, constraints) {
         final width = constraints.maxWidth;
         final contentWidth = width - (_horizontalPadding * 2);
-        final slotWidth = contentWidth / _tabs.length;
+        final slotWidth = contentWidth / tabs.length;
 
         return TweenAnimationBuilder<double>(
-          tween: Tween<double>(end: activeVisualIndex.toDouble()),
+          tween: Tween<double>(end: targetSlotIndex.toDouble()),
           duration: AppConstants.indicatorAnimationDuration,
           curve: Curves.easeOutCubic,
           builder: (context, animatedPosition, _) {
             final notchCenterX =
                 _horizontalPadding + slotWidth * (animatedPosition + 0.5);
-            final activeTab = _tabs[activeVisualIndex];
+            final activeTab = tabs[activeVisualIndex];
 
             return SizedBox(
               height: totalHeight,
@@ -93,7 +99,7 @@ class AppBottomNavBar extends StatelessWidget {
                     height: _barHeight + bottomPadding,
                     child: CustomPaint(
                       painter: _CurvedNavBarPainter(
-                        color: AppColors.primary,
+                        color: colors.navBarBg,
                         notchCenterX: notchCenterX,
                       ),
                     ),
@@ -104,8 +110,8 @@ class AppBottomNavBar extends StatelessWidget {
                     bottom: bottomPadding,
                     height: _barHeight,
                     child: Row(
-                      children: List.generate(_tabs.length, (tabIndex) {
-                        final tab = _tabs[tabIndex];
+                      children: List.generate(tabs.length, (tabIndex) {
+                        final tab = tabs[tabIndex];
                         final isSelected = tabIndex == activeVisualIndex;
                         return Expanded(
                           child: _NavTabItem(
@@ -128,8 +134,8 @@ class AppBottomNavBar extends StatelessWidget {
                       child: Container(
                         width: _fabSize,
                         height: _fabSize,
-                        decoration: const BoxDecoration(
-                          color: AppColors.primary,
+                        decoration: BoxDecoration(
+                          color: colors.navBarBg,
                           shape: BoxShape.circle,
                           boxShadow: AppShadows.shadowNav,
                         ),
@@ -304,8 +310,8 @@ class _IconWithBadge extends StatelessWidget {
         else
           Icon(iconData ?? Icons.circle, size: 24, color: color),
         if (badgeCount > 0)
-          Positioned(
-            right: -8,
+          PositionedDirectional(
+            end: -8,
             top: -4,
             child: Container(
               constraints: const BoxConstraints(

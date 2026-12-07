@@ -20,6 +20,8 @@ class AddToCartButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final bgColor = context.colors.brandPrimary;
+
     return GestureDetector(
       onTap: () {
         onTap();
@@ -38,10 +40,10 @@ class AddToCartButton extends StatelessWidget {
       child: Container(
         width: size,
         height: size,
-        decoration: const BoxDecoration(
-          color: AppColors.primary,
+        decoration: BoxDecoration(
+          color: bgColor,
           shape: BoxShape.circle,
-          boxShadow: AppShadows.shadowXs,
+          boxShadow: context.colors.xsShadow,
         ),
         child: Center(
           child: SvgPicture.asset(

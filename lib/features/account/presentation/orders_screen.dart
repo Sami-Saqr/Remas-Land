@@ -15,18 +15,18 @@ import 'package:remas_land/features/cart/presentation/bloc/orders_bloc.dart';
 class OrdersScreen extends StatelessWidget {
   const OrdersScreen({super.key});
 
-  static const List<String> _filters = [
-    AppStrings.filterAll,
-    AppStrings.statusDelivered,
-    'In Progress',
-  ];
-
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final strings = context.strings;
+    final colors = context.colors;
+    final filters = [
+      strings.filterAll,
+      strings.statusDelivered,
+      strings.filterInProgress,
+    ];
 
     return Scaffold(
-      appBar: AppBar(title: const Text(AppStrings.myOrdersTitle)),
+      appBar: AppBar(title: Text(strings.myOrdersTitle)),
       body: BlocConsumer<OrdersBloc, OrdersState>(
         listenWhen: (previous, current) =>
             previous.actionStatus != current.actionStatus,
@@ -34,7 +34,7 @@ class OrdersScreen extends StatelessWidget {
           if (state.actionStatus == OrdersActionStatus.reordered) {
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(
-                content: Text(state.actionMessage ?? 'Items added to cart'),
+                content: Text(strings.itemsAddedToCartNotice),
               ),
             );
             context.read<OrdersBloc>().add(const OrdersActionReset());
@@ -57,9 +57,9 @@ class OrdersScreen extends StatelessWidget {
           final orders = state.orders;
           if (orders.isEmpty) {
             return AppEmptyView(
-              title: AppStrings.noOrdersTitle,
-              message: AppStrings.noOrdersMessage,
-              actionLabel: AppStrings.startShoppingCta,
+              title: strings.noOrdersTitle,
+              message: strings.noOrdersMessage,
+              actionLabel: strings.startShoppingCta,
               onAction: () => context.go(AppConstants.routeHome),
             );
           }
@@ -89,7 +89,7 @@ class OrdersScreen extends StatelessWidget {
                     horizontal: AppSpacing.lg,
                     vertical: AppSpacing.sm,
                   ),
-                  itemCount: _filters.length,
+                  itemCount: filters.length,
                   separatorBuilder: (_, _) =>
                       const SizedBox(width: AppSpacing.sm),
                   itemBuilder: (context, index) {
@@ -105,33 +105,25 @@ class OrdersScreen extends StatelessWidget {
                         ),
                         decoration: BoxDecoration(
                           color: selected
-                              ? (isDark
-                                  ? AppColors.navTeal
-                                  : AppColors.primary)
-                              : (isDark
-                                  ? AppColors.darkSurface
-                                  : AppColors.surface),
+                              ? colors.accentPrimary
+                              : colors.surface,
                           borderRadius: AppRadii.radiusPill,
                           border: Border.all(
                             color: selected
                                 ? AppColors.transparent
-                                : (isDark
-                                    ? AppColors.darkBorder
-                                    : AppColors.borderLight),
+                                : colors.border,
                           ),
                         ),
                         alignment: Alignment.center,
                         child: Text(
-                          _filters[index],
+                          filters[index],
                           style: AppTypography.bodySemiBold.copyWith(
                             fontSize: 13,
                             color: selected
-                                ? (isDark
+                                ? (context.isDarkMode
                                     ? AppColors.primaryDeep
                                     : AppColors.onPrimary)
-                                : (isDark
-                                    ? AppColors.darkInkPrimary
-                                    : AppColors.inkPrimary),
+                                : colors.inkPrimary,
                           ),
                         ),
                       ),
@@ -144,9 +136,9 @@ class OrdersScreen extends StatelessWidget {
               Expanded(
                 child: filteredOrders.isEmpty
                     ? AppEmptyView(
-                        title: AppStrings.noMatchingOrdersTitle,
-                        message: AppStrings.tryAnotherFilterMessage,
-                        actionLabel: AppStrings.showAllCta,
+                        title: strings.noMatchingOrdersTitle,
+                        message: strings.tryAnotherFilterMessage,
+                        actionLabel: strings.showAllCta,
                         onAction: () => context
                             .read<OrdersBloc>()
                             .add(const OrdersFilterChanged(0)),
@@ -175,7 +167,10 @@ class OrdersScreen extends StatelessWidget {
                               ScaffoldMessenger.of(context).showSnackBar(
                                 SnackBar(
                                   content: Text(
-                                    'Rated ${order.orderNumber} $stars/5 stars',
+                                    strings.ratedOrderNotice(
+                                      order.orderNumber,
+                                      stars,
+                                    ),
                                   ),
                                   duration: AppConstants.snackbarShortDuration,
                                 ),

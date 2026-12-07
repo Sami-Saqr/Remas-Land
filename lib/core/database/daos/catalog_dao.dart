@@ -85,8 +85,12 @@ class CatalogDao extends DatabaseAccessor<AppDatabase> with _$CatalogDaoMixin {
         final pattern = '%$trimmed%';
         condition = condition &
             (t.name.lower().like(pattern) |
+                t.nameAr.lower().like(pattern) |
                 t.subtitle.lower().like(pattern) |
-                t.farmLabel.lower().like(pattern));
+                t.subtitleAr.lower().like(pattern) |
+                t.descriptionAr.lower().like(pattern) |
+                t.farmLabel.lower().like(pattern) |
+                t.farmLabelAr.lower().like(pattern));
       }
       return condition;
     });

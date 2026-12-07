@@ -57,7 +57,8 @@ class _RemasLandRouterAppState extends State<_RemasLandRouterApp> {
           prev.themeMode != curr.themeMode || prev.locale != curr.locale,
       builder: (context, settings) {
         return MaterialApp.router(
-          title: AppStrings.brandName,
+          title: AppStrings.forLanguageCode(settings.locale.languageCode)
+              .brandName,
           debugShowCheckedModeBanner: false,
           theme: AppTheme.light,
           darkTheme: AppTheme.dark,
@@ -67,9 +68,12 @@ class _RemasLandRouterAppState extends State<_RemasLandRouterApp> {
             final direction = settings.locale.languageCode == 'ar'
                 ? TextDirection.rtl
                 : TextDirection.ltr;
-            return Directionality(
-              textDirection: direction,
-              child: child ?? const SizedBox.shrink(),
+            return AppStringsScope(
+              locale: settings.locale,
+              child: Directionality(
+                textDirection: direction,
+                child: child ?? const SizedBox.shrink(),
+              ),
             );
           },
           routerConfig: _router,

@@ -10,11 +10,21 @@ abstract class OrderItemEntity with _$OrderItemEntity {
     required String orderId,
     required String productId,
     required String productName,
+    @Default('') String productNameAr,
     required String unitLabel,
+    @Default('') String unitLabelAr,
     required String imageAsset,
     required int unitPricePiasters,
     required int quantity,
   }) = _OrderItemEntity;
+
+  const OrderItemEntity._();
+
+  String localizedProductName(bool isArabic) =>
+      isArabic && productNameAr.isNotEmpty ? productNameAr : productName;
+
+  String localizedUnitLabel(bool isArabic) =>
+      isArabic && unitLabelAr.isNotEmpty ? unitLabelAr : unitLabel;
 }
 
 /// Placed order entity (monetary amounts in integer piasters).

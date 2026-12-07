@@ -8,8 +8,8 @@ class AppCard extends StatelessWidget {
     required this.child,
     this.padding = AppSpacing.cardPaddingMd,
     this.borderRadius = AppRadii.radiusLg,
-    this.color = AppColors.surface,
-    this.shadows = AppShadows.shadowCard,
+    this.color,
+    this.shadows,
     this.border,
     this.onTap,
     super.key,
@@ -18,33 +18,48 @@ class AppCard extends StatelessWidget {
   final Widget child;
   final EdgeInsetsGeometry padding;
   final BorderRadius borderRadius;
-  final Color color;
-  final List<BoxShadow> shadows;
+  final Color? color;
+  final List<BoxShadow>? shadows;
   final BoxBorder? border;
   final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.colors;
     final content = Padding(padding: padding, child: child);
+    final effectiveBorder = border ??
+        (context.isDarkMode ? Border.all(color: colors.border) : null);
+
+    Widget surface = Material(
+      color: color ?? colors.surface,
+      borderRadius: borderRadius,
+      clipBehavior: Clip.antiAlias,
+      child: onTap == null
+          ? content
+          : InkWell(
+              onTap: onTap,
+              borderRadius: borderRadius,
+              child: content,
+            ),
+    );
+
+    if (effectiveBorder != null) {
+      surface = DecoratedBox(
+        position: DecorationPosition.foreground,
+        decoration: BoxDecoration(
+          borderRadius: borderRadius,
+          border: effectiveBorder,
+        ),
+        child: surface,
+      );
+    }
 
     return DecoratedBox(
       decoration: BoxDecoration(
-        color: color,
         borderRadius: borderRadius,
-        border: border,
-        boxShadow: shadows,
+        boxShadow: shadows ?? colors.cardShadow,
       ),
-      child: onTap == null
-          ? content
-          : Material(
-              color: AppColors.transparent,
-              borderRadius: borderRadius,
-              child: InkWell(
-                onTap: onTap,
-                borderRadius: borderRadius,
-                child: content,
-              ),
-            ),
+      child: surface,
     );
   }
 }

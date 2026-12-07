@@ -22,7 +22,9 @@ class HomeRecommendedGridSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (products.isEmpty) return const SizedBox.shrink();
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final strings = context.strings;
+    final colors = context.colors;
+    final isArabic = context.isArabic;
     final items = products.take(4).toList();
 
     return Column(
@@ -34,13 +36,11 @@ class HomeRecommendedGridSection extends StatelessWidget {
             children: [
               Expanded(
                 child: Text(
-                  AppStrings.recommendedForYouTitle,
+                  strings.recommendedForYouTitle,
                   style: AppTypography.sectionTitle.copyWith(
                     fontSize: AppSpacing.lg,
                     fontWeight: FontWeight.w700,
-                    color: isDark
-                        ? AppColors.darkInkPrimary
-                        : AppColors.inkPureBlack,
+                    color: colors.inkPrimary,
                   ),
                 ),
               ),
@@ -50,16 +50,16 @@ class HomeRecommendedGridSection extends StatelessWidget {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Text(
-                      AppStrings.seeAll,
+                      strings.seeAll,
                       style: AppTypography.caption.copyWith(
-                        color: AppColors.inkMuted50,
+                        color: colors.inkMuted,
                       ),
                     ),
                     const SizedBox(width: AppSpacing.xxs),
-                    const Icon(
+                    Icon(
                       Icons.chevron_right,
                       size: AppSpacing.iconSizeSm,
-                      color: AppColors.inkMuted50,
+                      color: colors.inkMuted,
                     ),
                   ],
                 ),
@@ -85,9 +85,14 @@ class HomeRecommendedGridSection extends StatelessWidget {
                 height: AppSpacing.recommendedCardHeight,
                 padding: const EdgeInsets.all(AppSpacing.compact),
                 decoration: BoxDecoration(
-                  color: isDark ? AppColors.darkSurface : AppColors.surface,
+                  color: colors.surface,
                   borderRadius: AppRadii.radiusCompact,
-                  boxShadow: AppShadows.shadowRecommended,
+                  border: context.isDarkMode
+                      ? Border.all(color: colors.border)
+                      : null,
+                  boxShadow: context.isDarkMode
+                      ? colors.cardShadow
+                      : AppShadows.shadowRecommended,
                 ),
                 child: Row(
                   children: [
@@ -96,7 +101,7 @@ class HomeRecommendedGridSection extends StatelessWidget {
                       child: Container(
                         width: AppSpacing.productThumbLg,
                         height: AppSpacing.productThumbLg,
-                        color: AppColors.surfaceTint,
+                        color: colors.surfaceTint,
                         child: AppProductImage(
                           imagePath: product.imageAsset,
                           width: AppSpacing.productThumbLg,
@@ -112,22 +117,18 @@ class HomeRecommendedGridSection extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            product.name,
+                            product.localizedName(isArabic),
                             style: AppTypography.cardTitle.copyWith(
-                              color: isDark
-                                  ? AppColors.darkInkPrimary
-                                  : AppColors.inkPureBlack,
+                              color: colors.inkPrimary,
                             ),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                           ),
                           const SizedBox(height: AppSpacing.xxs),
                           Text(
-                            product.unitLabel,
+                            product.localizedUnitLabel(isArabic),
                             style: AppTypography.caption.copyWith(
-                              color: isDark
-                                  ? AppColors.darkInkSecondary
-                                  : AppColors.inkMuted30,
+                              color: colors.inkMuted,
                             ),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
@@ -142,26 +143,20 @@ class HomeRecommendedGridSection extends StatelessWidget {
                           TextSpan(
                             text: '$priceEgp.',
                             style: AppTypography.pageTitle.copyWith(
-                              color: isDark
-                                  ? AppColors.navTeal
-                                  : AppColors.primary,
+                              color: colors.accentPrimary,
                             ),
                           ),
                           TextSpan(
                             text: AppStrings.decimalZeroZero,
                             style: AppTypography.caption.copyWith(
                               fontWeight: FontWeight.w700,
-                              color: isDark
-                                  ? AppColors.navTeal
-                                  : AppColors.primary,
+                              color: colors.accentPrimary,
                             ),
                           ),
                           TextSpan(
-                            text: AppStrings.shortCurrencySuffix,
+                            text: strings.shortCurrencySuffix,
                             style: AppTypography.pageTitle.copyWith(
-                              color: isDark
-                                  ? AppColors.navTeal
-                                  : AppColors.primary,
+                              color: colors.accentPrimary,
                             ),
                           ),
                         ],

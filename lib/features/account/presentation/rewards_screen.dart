@@ -17,50 +17,27 @@ class RewardsScreen extends StatefulWidget {
 class _RewardsScreenState extends State<RewardsScreen> {
   final Set<String> _redeemedIds = {};
 
-  static const List<
-      ({String id, String title, String description, int points, IconData icon})>
-      _rewards = [
-    (
-      id: 'reward_free_delivery',
-      title: 'Free Morning Delivery',
-      description: 'Valid on your next farm-fresh order before 10 AM.',
-      points: 150,
-      icon: Icons.local_shipping_outlined,
-    ),
-    (
-      id: 'reward_dairy_discount',
-      title: '25 EGP Off Fresh Dairy',
-      description: 'Instant discount on milk, laban rayeb & yogurt.',
-      points: 250,
-      icon: Icons.discount_outlined,
-    ),
-    (
-      id: 'reward_free_qashtouta',
-      title: 'Free Qashtouta Lotus Cup',
-      description: 'Claim a complimentary dessert cup with any order.',
-      points: 350,
-      icon: Icons.cake_outlined,
-    ),
-    (
-      id: 'reward_cheese_discount',
-      title: '15% Off Artisan Cheese',
-      description: 'Save on aged Rumi, Domty Feta & Baladi Qishta.',
-      points: 500,
-      icon: Icons.card_giftcard_outlined,
-    ),
-  ];
+  static const Map<String, IconData> _rewardIcons = {
+    'reward_free_delivery': Icons.local_shipping_outlined,
+    'reward_dairy_discount': Icons.discount_outlined,
+    'reward_free_qashtouta': Icons.cake_outlined,
+    'reward_cheese_discount': Icons.card_giftcard_outlined,
+  };
 
   @override
   Widget build(BuildContext context) {
+    final strings = context.strings;
+    final colors = context.colors;
     final profile = context.select((AccountBloc bloc) => bloc.state.profile);
     final points = profile?.rewardsCount ?? 420;
-    final tier = profile?.tierLabel ?? AppStrings.goldMemberTier;
+    final tier = profile?.tierLabel ?? strings.goldMemberTier;
+    final rewards = strings.rewardsList;
 
     return Scaffold(
       appBar: AppBar(
-        backgroundColor: AppColors.primary,
+        backgroundColor: colors.navBarBg,
         foregroundColor: AppColors.onPrimary,
-        title: const Text(AppStrings.rewardsTitle),
+        title: Text(strings.rewardsTitle),
       ),
       body: ListView(
         padding: AppSpacing.cardPaddingLg,
@@ -99,7 +76,7 @@ class _RewardsScreenState extends State<RewardsScreen> {
                       ),
                       const SizedBox(height: AppSpacing.xs),
                       Text(
-                        '$points Points',
+                        strings.rewardPointsHero(points),
                         style: AppTypography.pageTitle.copyWith(
                           color: AppColors.onPrimary,
                           fontSize: 26,
@@ -112,13 +89,14 @@ class _RewardsScreenState extends State<RewardsScreen> {
             ),
           ),
           const SizedBox(height: AppSpacing.sectionGap),
-          const Text(
-            AppStrings.availableRewardsTitle,
-            style: AppTypography.sectionTitle,
+          Text(
+            strings.availableRewardsTitle,
+            style: AppTypography.sectionTitle.copyWith(color: colors.inkPrimary),
           ),
           const SizedBox(height: AppSpacing.md),
-          ..._rewards.map((reward) {
+          ...rewards.map((reward) {
             final redeemed = _redeemedIds.contains(reward.id);
+            final icon = _rewardIcons[reward.id] ?? Icons.card_giftcard_outlined;
             return Padding(
               padding: const EdgeInsets.only(bottom: AppSpacing.md),
               child: AppCard(
@@ -127,22 +105,32 @@ class _RewardsScreenState extends State<RewardsScreen> {
                   children: [
                     CircleAvatar(
                       radius: AppSpacing.avatarRadiusMd,
-                      backgroundColor: AppColors.surfaceTint,
-                      child: Icon(reward.icon, color: AppColors.primary),
+                      backgroundColor: colors.surfaceTint,
+                      child: Icon(icon, color: colors.accentPrimary),
                     ),
                     const SizedBox(width: AppSpacing.md),
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(reward.title, style: AppTypography.bodySemiBold),
+                          Text(
+                            reward.title,
+                            style: AppTypography.bodySemiBold.copyWith(
+                              color: colors.inkPrimary,
+                            ),
+                          ),
                           const SizedBox(height: AppSpacing.xxs),
-                          Text(reward.description, style: AppTypography.caption),
+                          Text(
+                            reward.description,
+                            style: AppTypography.caption.copyWith(
+                              color: colors.inkSecondary,
+                            ),
+                          ),
                           const SizedBox(height: AppSpacing.xs),
                           Text(
-                            '${reward.points} pts',
+                            strings.rewardPointsTag(reward.points),
                             style: AppTypography.overline.copyWith(
-                              color: AppColors.accentAmber,
+                              color: colors.amberAccent,
                             ),
                           ),
                         ],
@@ -157,19 +145,17 @@ class _RewardsScreenState extends State<RewardsScreen> {
                               ScaffoldMessenger.of(context).showSnackBar(
                                 SnackBar(
                                   content: Text(
-                                    'Redeemed "${reward.title}" successfully!',
+                                    strings.rewardRedeemedNotice(reward.title),
                                   ),
                                 ),
                               );
                             },
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: AppColors.primary,
+                        backgroundColor: colors.brandPrimary,
                         foregroundColor: AppColors.onPrimary,
                       ),
                       child: Text(
-                        redeemed
-                            ? AppStrings.claimedLabel
-                            : AppStrings.redeemLabel,
+                        redeemed ? strings.claimedLabel : strings.redeemLabel,
                       ),
                     ),
                   ],

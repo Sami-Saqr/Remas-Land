@@ -31,7 +31,7 @@ class HomeSpotlightRail extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         HomeSectionHeader(
-          title: AppStrings.spotlightTitle,
+          title: context.strings.spotlightTitle,
           onViewAll: onViewAll,
         ),
         const SizedBox(height: AppSpacing.md),
@@ -43,8 +43,8 @@ class HomeSpotlightRail extends StatelessWidget {
             itemCount: products.length,
             itemBuilder: (context, index) {
               return Padding(
-                padding: EdgeInsets.only(
-                  right: index < products.length - 1 ? AppSpacing.sm : 0,
+                padding: EdgeInsetsDirectional.only(
+                  end: index < products.length - 1 ? AppSpacing.sm : 0,
                 ),
                 child: _SpotlightCard(
                   product: products[index],
@@ -73,14 +73,18 @@ class _SpotlightCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.colors;
+    final isArabic = context.isArabic;
+
     return GestureDetector(
       onTap: onTap,
       child: Container(
         width: AppSpacing.spotlightCardWidth,
-        decoration: const BoxDecoration(
-          color: AppColors.surface,
+        decoration: BoxDecoration(
+          color: colors.surface,
           borderRadius: AppRadii.radiusLg,
-          boxShadow: AppShadows.shadowCard,
+          border: context.isDarkMode ? Border.all(color: colors.border) : null,
+          boxShadow: colors.cardShadow,
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -97,7 +101,7 @@ class _SpotlightCard extends StatelessWidget {
                   product.imageAsset,
                   fit: BoxFit.cover,
                   errorBuilder: (_, _, _) => Container(
-                    color: AppColors.surfaceTint,
+                    color: colors.surfaceTint,
                   ),
                 ),
               ),
@@ -109,15 +113,19 @@ class _SpotlightCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      product.farmLabel,
-                      style: AppTypography.overline,
+                      product.localizedFarmLabel(isArabic),
+                      style: AppTypography.overline.copyWith(
+                        color: colors.inkMuted,
+                      ),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
                     const SizedBox(height: AppSpacing.xxs),
                     Text(
-                      product.name,
-                      style: AppTypography.bodyCompact,
+                      product.localizedName(isArabic),
+                      style: AppTypography.bodyCompact.copyWith(
+                        color: colors.inkPrimary,
+                      ),
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                     ),

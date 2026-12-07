@@ -95,9 +95,13 @@ class HomeRepositoryImpl implements HomeRepository {
     return BannerEntity(
       id: row.id,
       badgeText: row.badgeText,
+      badgeTextAr: row.badgeTextAr,
       title: row.title,
+      titleAr: row.titleAr,
       subtitle: row.subtitle,
+      subtitleAr: row.subtitleAr,
       ctaLabel: row.ctaLabel,
+      ctaLabelAr: row.ctaLabelAr,
       targetCategoryId: row.targetCategoryId,
       imageAsset: row.imageAsset,
       gradientStartHex: row.gradientStartHex,

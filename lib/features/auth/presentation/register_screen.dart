@@ -49,6 +49,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final strings = context.strings;
+    final colors = context.colors;
+
     return Scaffold(
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       body: SafeArea(
@@ -66,10 +69,10 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 const AuthBrandHeader(),
                 const SizedBox(height: AppSpacing.md),
                 Text(
-                  AppStrings.createAccountHeading,
+                  strings.createAccountHeading,
                   textAlign: TextAlign.center,
                   style: AppTypography.pageTitle.copyWith(
-                    color: AppColors.primary,
+                    color: colors.accentPrimary,
                     fontSize: AppSpacing.xl,
                   ),
                 ),
@@ -78,18 +81,18 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   alignment: WrapAlignment.center,
                   children: [
                     Text(
-                      AppStrings.alreadyHaveAccountPrompt,
+                      strings.alreadyHaveAccountPrompt,
                       style: AppTypography.bodyMedium.copyWith(
-                        color: AppColors.inkMuted,
+                        color: colors.inkMuted,
                         fontSize: AppSpacing.md,
                       ),
                     ),
                     GestureDetector(
                       onTap: () => context.go(AppConstants.routeLogin),
                       child: Text(
-                        AppStrings.signInShort,
+                        strings.signInShort,
                         style: AppTypography.bodySemiBold.copyWith(
-                          color: AppColors.accentAmber,
+                          color: colors.amberAccent,
                           fontSize: AppSpacing.md,
                         ),
                       ),
@@ -99,15 +102,15 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 const SizedBox(height: AppSpacing.lg),
                 Container(
                   padding: const EdgeInsets.all(AppSpacing.xs),
-                  decoration: const BoxDecoration(
-                    color: AppColors.surfaceTint,
+                  decoration: BoxDecoration(
+                    color: colors.surfaceTint,
                     borderRadius: AppRadii.radiusMd,
                   ),
                   child: Row(
                     children: [
                       Expanded(
                         child: _ModeTab(
-                          label: AppStrings.withEmail,
+                          label: strings.withEmail,
                           selected: !_registerWithPhone,
                           onTap: () => setState(() {
                             _registerWithPhone = false;
@@ -117,7 +120,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                       ),
                       Expanded(
                         child: _ModeTab(
-                          label: AppStrings.withPhone,
+                          label: strings.withPhone,
                           selected: _registerWithPhone,
                           onTap: () => setState(() {
                             _registerWithPhone = true;
@@ -130,38 +133,41 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 ),
                 const SizedBox(height: AppSpacing.md),
                 _filledInput(
+                  context: context,
                   controller: _nameController,
-                  hint: AppStrings.yourNameHint,
+                  hint: strings.yourNameHint,
                   validator: (value) => (value == null || value.trim().isEmpty)
-                      ? AppStrings.pleaseEnterYourName
+                      ? strings.pleaseEnterYourName
                       : null,
                 ),
                 const SizedBox(height: AppSpacing.md),
                 _filledInput(
+                  context: context,
                   controller: _contactController,
                   hint: _registerWithPhone
-                      ? AppStrings.phoneNumberLabel
-                      : AppStrings.emailAddressLabel,
+                      ? strings.phoneNumberLabel
+                      : strings.emailAddressLabel,
                   keyboardType: _registerWithPhone
                       ? TextInputType.phone
                       : TextInputType.emailAddress,
                   validator: (value) {
                     if (value == null || value.trim().isEmpty) {
                       return _registerWithPhone
-                          ? AppStrings.pleaseEnterPhoneNumber
-                          : AppStrings.pleaseEnterEmail;
+                          ? strings.pleaseEnterPhoneNumber
+                          : strings.pleaseEnterEmail;
                     }
                     return null;
                   },
                 ),
                 const SizedBox(height: AppSpacing.md),
                 _filledInput(
+                  context: context,
                   controller: _passwordController,
-                  hint: AppStrings.password,
+                  hint: strings.password,
                   obscureText: true,
                   validator: (value) =>
                       (value == null || value.length < AppConstants.minPasswordLength)
-                          ? AppStrings.passwordMinLengthError
+                          ? strings.passwordMinLengthError
                           : null,
                 ),
                 const SizedBox(height: AppSpacing.xl),
@@ -170,7 +176,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   child: ElevatedButton(
                     onPressed: _signUp,
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: AppColors.primary,
+                      backgroundColor: colors.brandPrimary,
                       foregroundColor: AppColors.onPrimary,
                       shape: const RoundedRectangleBorder(
                         borderRadius: AppRadii.radiusButton,
@@ -178,7 +184,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                       elevation: AppSpacing.none,
                     ),
                     child: Text(
-                      AppStrings.signUpButton,
+                      strings.signUpButton,
                       style: AppTypography.primaryButton.copyWith(
                         fontSize: AppSpacing.lg,
                       ),
@@ -188,32 +194,32 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 const SizedBox(height: AppSpacing.lg),
                 Row(
                   children: [
-                    const Expanded(child: Divider(color: AppColors.borderLight)),
+                    Expanded(child: Divider(color: colors.border)),
                     Padding(
                       padding: const EdgeInsets.symmetric(
                         horizontal: AppSpacing.md,
                       ),
                       child: Text(
-                        AppStrings.orUppercase,
+                        strings.orUppercase,
                         style: AppTypography.caption.copyWith(
-                          color: AppColors.inkMuted,
+                          color: colors.inkMuted,
                           fontWeight: FontWeight.w600,
                         ),
                       ),
                     ),
-                    const Expanded(child: Divider(color: AppColors.borderLight)),
+                    Expanded(child: Divider(color: colors.border)),
                   ],
                 ),
                 const SizedBox(height: AppSpacing.lg),
                 _SocialRegisterButton(
                   iconAsset: AppAssets.authFacebook,
-                  label: AppStrings.connectWithFacebook,
+                  label: strings.connectWithFacebook,
                   onTap: () => context.go(AppConstants.routeHome),
                 ),
                 const SizedBox(height: AppSpacing.md),
                 _SocialRegisterButton(
                   iconAsset: AppAssets.authGoogle,
-                  label: AppStrings.connectWithGoogle,
+                  label: strings.connectWithGoogle,
                   onTap: () => context.go(AppConstants.routeHome),
                 ),
               ],
@@ -225,22 +231,25 @@ class _RegisterScreenState extends State<RegisterScreen> {
   }
 
   Widget _filledInput({
+    required BuildContext context,
     required TextEditingController controller,
     required String hint,
     bool obscureText = false,
     TextInputType? keyboardType,
     String? Function(String?)? validator,
   }) {
+    final colors = context.colors;
     return TextFormField(
       controller: controller,
       obscureText: obscureText,
       keyboardType: keyboardType,
       validator: validator,
+      style: AppTypography.bodyMedium.copyWith(color: colors.inkPrimary),
       decoration: InputDecoration(
         hintText: hint,
-        hintStyle: AppTypography.bodyMedium.copyWith(color: AppColors.inkMuted),
+        hintStyle: AppTypography.bodyMedium.copyWith(color: colors.inkMuted),
         filled: true,
-        fillColor: AppColors.inputSurface,
+        fillColor: colors.inputSurface,
         border: const OutlineInputBorder(
           borderRadius: AppRadii.radiusLg,
           borderSide: BorderSide.none,
@@ -267,20 +276,21 @@ class _ModeTab extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.colors;
     return GestureDetector(
       onTap: onTap,
       child: AnimatedContainer(
         duration: AppConstants.chipAnimationDuration,
         padding: const EdgeInsets.symmetric(vertical: AppSpacing.compact),
         decoration: BoxDecoration(
-          color: selected ? AppColors.primary : AppColors.transparent,
+          color: selected ? colors.brandPrimary : AppColors.transparent,
           borderRadius: AppRadii.radiusSm,
         ),
         alignment: Alignment.center,
         child: Text(
           label,
           style: AppTypography.bodySemiBold.copyWith(
-            color: selected ? AppColors.onPrimary : AppColors.inkSecondary,
+            color: selected ? AppColors.onPrimary : colors.inkSecondary,
           ),
         ),
       ),
@@ -301,14 +311,15 @@ class _SocialRegisterButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.colors;
     return InkWell(
       onTap: onTap,
       borderRadius: AppRadii.radiusLg,
       child: Container(
         height: AppSpacing.buttonHeightLg,
         padding: AppSpacing.screenHorizontal,
-        decoration: const BoxDecoration(
-          color: AppColors.surfaceTint,
+        decoration: BoxDecoration(
+          color: colors.surfaceTint,
           borderRadius: AppRadii.radiusLg,
         ),
         child: Row(
@@ -323,7 +334,7 @@ class _SocialRegisterButton extends StatelessWidget {
                 label,
                 textAlign: TextAlign.center,
                 style: AppTypography.bodyMedium.copyWith(
-                  color: AppColors.primary,
+                  color: colors.inkPrimary,
                   fontWeight: FontWeight.w500,
                 ),
               ),

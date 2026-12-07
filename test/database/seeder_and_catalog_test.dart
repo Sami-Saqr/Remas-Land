@@ -76,6 +76,12 @@ void main() {
       );
       expect(milkResults.length, 2);
 
+      final arabicMilkResults = await searchRepo.searchProducts(
+        const SearchQueryEntity(keyword: 'لبن رايب'),
+      );
+      expect(arabicMilkResults.length, 2);
+      expect(arabicMilkResults.first.localizedName(true), contains('لبن رايب'));
+
       final saleResults = await searchRepo.searchProducts(
         const SearchQueryEntity(onSaleOnly: true),
       );

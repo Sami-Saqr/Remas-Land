@@ -94,8 +94,8 @@ class _HomeBannerCarouselState extends State<HomeBannerCarousel> {
               height: AppSpacing.tight,
               decoration: BoxDecoration(
                 color: index == _page
-                    ? AppColors.primaryBright
-                    : AppColors.dotInactive,
+                    ? context.colors.accentPrimary
+                    : context.colors.dotInactive,
                 borderRadius: AppRadii.radiusPill,
               ),
             ),
@@ -119,6 +119,9 @@ class _BannerCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final strings = context.strings;
+    final isArabic = context.isArabic;
+
     final gradientStart = isPrimaryBanner
         ? AppColors.zMixBannerStart
         : Color(banner.gradientStartHex);
@@ -126,9 +129,12 @@ class _BannerCard extends StatelessWidget {
         ? AppColors.zMixBannerEnd
         : Color(banner.gradientEndHex);
     final imageAsset = isPrimaryBanner ? AppAssets.zMixBottle : banner.imageAsset;
-    final title = isPrimaryBanner ? AppStrings.zMixBannerTitle : banner.title;
-    final subtitle =
-        isPrimaryBanner ? AppStrings.zMixBannerSubtitle : banner.subtitle;
+    final title = isPrimaryBanner
+        ? strings.zMixBannerTitle
+        : banner.localizedTitle(isArabic);
+    final subtitle = isPrimaryBanner
+        ? strings.zMixBannerSubtitle
+        : banner.localizedSubtitle(isArabic);
     final ctaColor = isPrimaryBanner
         ? AppColors.zMixBannerEnd
         : Color(banner.ctaTextColorHex);
@@ -146,9 +152,9 @@ class _BannerCard extends StatelessWidget {
               ),
             ),
           ),
-          // Product image card (right side, 96x96 rounded)
-          Positioned(
-            right: AppSpacing.md,
+          // Product image card (trailing side, 96x96 rounded)
+          PositionedDirectional(
+            end: AppSpacing.md,
             top: 0,
             bottom: 0,
             child: Center(
@@ -168,11 +174,13 @@ class _BannerCard extends StatelessWidget {
               ),
             ),
           ),
-          // Text content (left side)
+          // Text content (leading side)
           Padding(
-            padding: const EdgeInsets.symmetric(
-              horizontal: AppSpacing.lg,
-              vertical: AppSpacing.md,
+            padding: const EdgeInsetsDirectional.fromSTEB(
+              AppSpacing.lg,
+              AppSpacing.md,
+              120,
+              AppSpacing.md,
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -189,7 +197,7 @@ class _BannerCard extends StatelessWidget {
                     borderRadius: AppRadii.radiusPill,
                   ),
                   child: Text(
-                    banner.badgeText,
+                    banner.localizedBadgeText(isArabic),
                     style: AppTypography.overline.copyWith(
                       color: AppColors.onPrimary,
                       letterSpacing: 0.5,
@@ -223,7 +231,7 @@ class _BannerCard extends StatelessWidget {
                 const SizedBox(height: AppSpacing.md),
                 // CTA button
                 AppPrimaryButton(
-                  label: banner.ctaLabel,
+                  label: banner.localizedCtaLabel(isArabic),
                   onPressed: onCtaTap,
                   height: AppSpacing.buttonHeightBanner,
                   expanded: false,

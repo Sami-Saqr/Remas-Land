@@ -20,10 +20,13 @@ class AppBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = context.isDarkMode;
     final (backgroundColor, foregroundColor) = switch (tone) {
-      AppBadgeTone.primary => (AppColors.primary, AppColors.onPrimary),
+      AppBadgeTone.primary => (context.colors.brandPrimary, AppColors.onPrimary),
       AppBadgeTone.amber => (AppColors.accentAmber, AppColors.accentAmberInk),
-      AppBadgeTone.softBlue => (AppColors.dotInactive, AppColors.primaryDark),
+      AppBadgeTone.softBlue => isDark
+          ? (context.colors.surfaceTint, AppColors.navTeal)
+          : (AppColors.dotInactive, AppColors.primaryDark),
     };
 
     return Container(
@@ -34,7 +37,7 @@ class AppBadge extends StatelessWidget {
       decoration: BoxDecoration(
         color: backgroundColor,
         borderRadius: pill ? AppRadii.radiusPill : AppRadii.radiusSm,
-        boxShadow: AppShadows.shadowXs,
+        boxShadow: context.colors.xsShadow,
       ),
       child: Text(
         label,
@@ -65,17 +68,19 @@ class AppPillChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.colors;
+
     return DecoratedBox(
       decoration: BoxDecoration(
         borderRadius: AppRadii.radiusPill,
-        boxShadow: selected ? AppShadows.shadowXs : null,
+        boxShadow: selected ? colors.xsShadow : null,
       ),
       child: Material(
-        color: selected ? AppColors.primary : AppColors.surface,
+        color: selected ? colors.brandPrimary : colors.surface,
         shape: StadiumBorder(
           side: selected
               ? BorderSide.none
-              : const BorderSide(color: AppColors.borderLight),
+              : BorderSide(color: colors.border),
         ),
         child: InkWell(
           onTap: onTap,
@@ -97,7 +102,7 @@ class AppPillChip extends StatelessWidget {
                   style: AppTypography.chipLabel.copyWith(
                     color: selected
                         ? AppColors.onPrimary
-                        : AppColors.inkSecondary,
+                        : colors.inkSecondary,
                   ),
                 ),
               ],

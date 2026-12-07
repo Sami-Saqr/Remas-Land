@@ -134,7 +134,7 @@ void main() {
 
       await tester.pump();
       await tester.pump();
-      expect(find.text(AppStrings.genericErrorTitle), findsOneWidget);
+      expect(find.text(AppStrings.en.genericErrorTitle), findsOneWidget);
       await disposeAndClose(tester, db);
     });
 
@@ -150,16 +150,16 @@ void main() {
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 200));
 
-      expect(find.text(AppStrings.discoverNewProductsTitle), findsOneWidget);
-      expect(find.text(AppStrings.newOffersTitle), findsOneWidget);
+      expect(find.text(AppStrings.en.discoverNewProductsTitle), findsOneWidget);
+      expect(find.text(AppStrings.en.newOffersTitle), findsOneWidget);
 
       await tester.drag(find.byType(CustomScrollView), const Offset(0, -500));
       await tester.pump();
-      expect(find.text(AppStrings.categoriesTitleAr), findsOneWidget);
+      expect(find.text(AppStrings.en.categoriesTitle), findsOneWidget);
 
       await tester.drag(find.byType(CustomScrollView), const Offset(0, -500));
       await tester.pump();
-      expect(find.text(AppStrings.topRatedItemsTitle), findsOneWidget);
+      expect(find.text(AppStrings.en.topRatedItemsTitle), findsOneWidget);
 
       await disposeAndClose(tester, db);
     });
@@ -199,7 +199,7 @@ void main() {
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 200));
 
-      final seeAllFinder = find.text(AppStrings.seeAll);
+      final seeAllFinder = find.text(AppStrings.en.seeAll);
       expect(seeAllFinder, findsWidgets);
       await tester.tap(seeAllFinder.first);
       await tester.pump();

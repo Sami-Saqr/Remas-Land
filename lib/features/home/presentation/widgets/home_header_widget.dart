@@ -48,18 +48,20 @@ class _HomeHeaderWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final accountState = context.watch<AccountBloc>().state;
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final strings = context.strings;
+    final colors = context.colors;
+    final isDark = context.isDarkMode;
 
     final String destinationText = switch (accountState.status) {
       AccountStatus.initial || AccountStatus.loading
           when accountState.defaultAddress == null =>
         AppStrings.placeholderDash,
       _ =>
-        accountState.defaultAddress?.shortDisplay ?? AppStrings.addDestination,
+        accountState.defaultAddress?.shortDisplay ?? strings.addDestination,
     };
 
     return Material(
-      color: isDark ? AppColors.darkSurface : AppColors.surface,
+      color: colors.surface,
       elevation: 4,
       shadowColor: Theme.of(context).colorScheme.shadow,
       shape: const AppHeaderWaveBorder(waveHeight: 14),
@@ -67,12 +69,12 @@ class _HomeHeaderWidget extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          // Top primary (#173146) delivery bar with wave bottom edge
+          // Top primary delivery bar with wave bottom edge
           ClipPath(
             clipper: const AppHeaderWaveClipper(),
             child: Container(
               height: topPadding + HomeHeaderDelegate._topRowHeight,
-              color: AppColors.primary,
+              color: colors.navBarBg,
               padding: EdgeInsets.only(
                 top: topPadding,
                 bottom: 10,
@@ -100,6 +102,7 @@ class _HomeHeaderWidget extends StatelessWidget {
                   AppAssets.remasLogoAr,
                   height: 62,
                   fit: BoxFit.contain,
+                  color: isDark ? AppColors.darkInkPrimary : null,
                 ),
               ),
             ),
@@ -123,7 +126,7 @@ class _LocationPill extends StatelessWidget {
         SvgPicture.asset(AppAssets.headerNavArrow, width: 11, height: 11),
         const SizedBox(width: 5),
         Text(
-          AppStrings.deliverToLabel,
+          context.strings.deliverToLabel,
           style: AppTypography.overline.copyWith(
             color: AppColors.onPrimary,
             fontSize: 10,

@@ -10,7 +10,7 @@ class AppPrimaryButton extends StatelessWidget {
     this.leading,
     this.trailing,
     this.height = AppSpacing.buttonHeightMd,
-    this.backgroundColor = AppColors.primary,
+    this.backgroundColor,
     this.foregroundColor = AppColors.onPrimary,
     this.borderRadius = AppRadii.radiusLg,
     this.isLoading = false,
@@ -23,7 +23,7 @@ class AppPrimaryButton extends StatelessWidget {
   final Widget? leading;
   final Widget? trailing;
   final double height;
-  final Color backgroundColor;
+  final Color? backgroundColor;
   final Color foregroundColor;
   final BorderRadius borderRadius;
   final bool isLoading;
@@ -31,10 +31,9 @@ class AppPrimaryButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final bgColor = backgroundColor ?? context.colors.brandPrimary;
     final child = Material(
-      color: onPressed == null
-          ? backgroundColor.withValues(alpha: 0.5)
-          : backgroundColor,
+      color: onPressed == null ? bgColor.withValues(alpha: 0.5) : bgColor,
       borderRadius: borderRadius,
       child: InkWell(
         onTap: isLoading ? null : onPressed,
@@ -44,12 +43,12 @@ class AppPrimaryButton extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
           alignment: Alignment.center,
           child: isLoading
-              ? const SizedBox(
+              ? SizedBox(
                   width: 20,
                   height: 20,
                   child: CircularProgressIndicator(
                     strokeWidth: 2,
-                    color: AppColors.onPrimary,
+                    color: foregroundColor,
                   ),
                 )
               : Row(
@@ -97,8 +96,8 @@ class AppSecondaryButton extends StatelessWidget {
     required this.onPressed,
     this.leading,
     this.height = AppSpacing.buttonHeightMd,
-    this.backgroundColor = AppColors.surface,
-    this.foregroundColor = AppColors.inkPrimary,
+    this.backgroundColor,
+    this.foregroundColor,
     this.borderRadius = AppRadii.radiusMd,
     super.key,
   });
@@ -107,19 +106,23 @@ class AppSecondaryButton extends StatelessWidget {
   final VoidCallback? onPressed;
   final Widget? leading;
   final double height;
-  final Color backgroundColor;
-  final Color foregroundColor;
+  final Color? backgroundColor;
+  final Color? foregroundColor;
   final BorderRadius borderRadius;
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.colors;
+    final bg = backgroundColor ?? colors.surface;
+    final fg = foregroundColor ?? colors.inkPrimary;
+
     return DecoratedBox(
       decoration: BoxDecoration(
         borderRadius: borderRadius,
-        boxShadow: AppShadows.shadowXs,
+        boxShadow: colors.xsShadow,
       ),
       child: Material(
-        color: backgroundColor,
+        color: bg,
         borderRadius: borderRadius,
         child: InkWell(
           onTap: onPressed,
@@ -141,9 +144,7 @@ class AppSecondaryButton extends StatelessWidget {
                     label,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: AppTypography.cardTitle.copyWith(
-                      color: foregroundColor,
-                    ),
+                    style: AppTypography.cardTitle.copyWith(color: fg),
                   ),
                 ),
               ],
@@ -161,26 +162,28 @@ class AppIconCircleButton extends StatelessWidget {
     required this.icon,
     required this.onPressed,
     this.size = AppSpacing.iconCircleSm,
-    this.backgroundColor = AppColors.primary,
-    this.shadows = AppShadows.shadowXs,
+    this.backgroundColor,
+    this.shadows,
     super.key,
   });
 
   final Widget icon;
   final VoidCallback? onPressed;
   final double size;
-  final Color backgroundColor;
-  final List<BoxShadow> shadows;
+  final Color? backgroundColor;
+  final List<BoxShadow>? shadows;
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.colors;
+
     return DecoratedBox(
       decoration: BoxDecoration(
         shape: BoxShape.circle,
-        boxShadow: shadows,
+        boxShadow: shadows ?? colors.xsShadow,
       ),
       child: Material(
-        color: backgroundColor,
+        color: backgroundColor ?? colors.brandPrimary,
         shape: const CircleBorder(),
         child: InkWell(
           onTap: onPressed,

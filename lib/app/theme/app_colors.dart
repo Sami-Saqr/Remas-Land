@@ -16,9 +16,15 @@ abstract final class AppColors {
   static const Color darkScaffoldBg = Color(0xFF0B131E);
   static const Color darkSurface = Color(0xFF132234);
   static const Color darkSurfaceTint = Color(0xFF1B2E44);
+  static const Color darkNavBg = Color(0xFF0F2133);
   static const Color darkBorder = Color(0xFF283C54);
   static const Color darkInkPrimary = Color(0xFFF1F5F9);
   static const Color darkInkSecondary = Color(0xFFCBD5E1);
+  static const Color darkInkMuted = Color(0xFF94A3B8);
+  static const Color darkError = Color(0xFFF87171);
+  static const Color darkErrorTint = Color(0x33F87171);
+  static const Color darkCoverCardGradientStart = Color(0xFF17283B);
+  static const Color darkCoverCardGradientEnd = Color(0xFF20364F);
 
   // Backgrounds & surfaces
   static const Color scaffoldBg = Color(0xFFF9F9FF);

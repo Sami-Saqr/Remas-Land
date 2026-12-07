@@ -61,8 +61,8 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
     final code = _controllers.map((controller) => controller.text.trim()).join();
     if (code.length < AppConstants.otpDigitCount) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text(AppStrings.enterFourDigitCodeError),
+        SnackBar(
+          content: Text(context.strings.enterFourDigitCodeError),
         ),
       );
       return;
@@ -87,6 +87,8 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final strings = context.strings;
+    final colors = context.colors;
     final args = widget.args;
     final isPhone = args?.channel == OtpChannel.phone;
     final target = args?.target ??
@@ -95,7 +97,7 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
             : AppStrings.defaultSampleEmail);
 
     return Scaffold(
-      appBar: AppBar(title: const Text(AppStrings.verificationTitle)),
+      appBar: AppBar(title: Text(strings.verificationTitle)),
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(AppSpacing.xxl),
@@ -106,72 +108,75 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
               const SizedBox(height: AppSpacing.lg),
               CircleAvatar(
                 radius: AppSpacing.avatarRadiusHero,
-                backgroundColor: AppColors.surfaceTintStrong,
+                backgroundColor: colors.surfaceTintStrong,
                 child: Icon(
                   isPhone ? Icons.sms_outlined : Icons.mark_email_read_outlined,
                   size: AppSpacing.avatarRadiusHero,
-                  color: AppColors.primary,
+                  color: colors.accentPrimary,
                 ),
               ),
               const SizedBox(height: AppSpacing.xl),
               Text(
-                isPhone
-                    ? AppStrings.verifyPhoneTitle
-                    : AppStrings.verifyEmailTitle,
+                isPhone ? strings.verifyPhoneTitle : strings.verifyEmailTitle,
                 textAlign: TextAlign.center,
                 style: AppTypography.pageTitle,
               ),
               const SizedBox(height: AppSpacing.sm),
               Text(
                 isPhone
-                    ? 'We sent a 4-digit SMS verification code to $target'
-                    : 'We sent a 4-digit verification code to your email $target',
+                    ? strings.otpSentSms(target)
+                    : strings.otpSentEmail(target),
                 textAlign: TextAlign.center,
                 style: AppTypography.bodyMedium.copyWith(
-                  color: AppColors.inkMuted,
+                  color: colors.inkMuted,
                 ),
               ),
               const SizedBox(height: AppSpacing.xxl),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                children: List.generate(AppConstants.otpDigitCount, (index) {
-                  return SizedBox(
-                    width: AppSpacing.otpBoxWidth,
-                    height: AppSpacing.otpBoxHeight,
-                    child: TextField(
-                      controller: _controllers[index],
-                      focusNode: _focusNodes[index],
-                      keyboardType: TextInputType.number,
-                      textAlign: TextAlign.center,
-                      maxLength: 1,
-                      style: AppTypography.pageTitle,
-                      decoration: const InputDecoration(
-                        counterText: '',
-                        filled: true,
-                        fillColor: AppColors.surfaceTint,
-                        border: OutlineInputBorder(
-                          borderRadius: AppRadii.radiusMd,
-                          borderSide: BorderSide.none,
+              Directionality(
+                textDirection: TextDirection.ltr,
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                  children: List.generate(AppConstants.otpDigitCount, (index) {
+                    return SizedBox(
+                      width: AppSpacing.otpBoxWidth,
+                      height: AppSpacing.otpBoxHeight,
+                      child: TextField(
+                        controller: _controllers[index],
+                        focusNode: _focusNodes[index],
+                        keyboardType: TextInputType.number,
+                        textAlign: TextAlign.center,
+                        maxLength: 1,
+                        style: AppTypography.pageTitle.copyWith(
+                          color: colors.inkPrimary,
                         ),
-                        focusedBorder: OutlineInputBorder(
-                          borderRadius: AppRadii.radiusMd,
-                          borderSide: BorderSide(
-                            color: AppColors.primary,
-                            width: AppSpacing.xxs,
+                        decoration: InputDecoration(
+                          counterText: '',
+                          filled: true,
+                          fillColor: colors.surfaceTint,
+                          border: const OutlineInputBorder(
+                            borderRadius: AppRadii.radiusMd,
+                            borderSide: BorderSide.none,
+                          ),
+                          focusedBorder: OutlineInputBorder(
+                            borderRadius: AppRadii.radiusMd,
+                            borderSide: BorderSide(
+                              color: colors.accentPrimary,
+                              width: AppSpacing.xxs,
+                            ),
                           ),
                         ),
+                        onChanged: (value) {
+                          if (value.isNotEmpty &&
+                              index < AppConstants.otpDigitCount - 1) {
+                            _focusNodes[index + 1].requestFocus();
+                          } else if (value.isEmpty && index > 0) {
+                            _focusNodes[index - 1].requestFocus();
+                          }
+                        },
                       ),
-                      onChanged: (value) {
-                        if (value.isNotEmpty &&
-                            index < AppConstants.otpDigitCount - 1) {
-                          _focusNodes[index + 1].requestFocus();
-                        } else if (value.isEmpty && index > 0) {
-                          _focusNodes[index - 1].requestFocus();
-                        }
-                      },
-                    ),
-                  );
-                }),
+                    );
+                  }),
+                ),
               ),
               const SizedBox(height: AppSpacing.xxl),
               SizedBox(
@@ -179,14 +184,14 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
                 child: ElevatedButton(
                   onPressed: _verify,
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColors.primary,
+                    backgroundColor: colors.brandPrimary,
                     foregroundColor: AppColors.onPrimary,
                     shape: const RoundedRectangleBorder(
                       borderRadius: AppRadii.radiusButton,
                     ),
                   ),
-                  child: const Text(
-                    AppStrings.verifyCodeButton,
+                  child: Text(
+                    strings.verifyCodeButton,
                     style: AppTypography.primaryButton,
                   ),
                 ),
@@ -198,16 +203,16 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
                     SnackBar(
                       content: Text(
                         isPhone
-                            ? 'Verification SMS resent to $target'
-                            : 'Verification email resent to $target',
+                            ? strings.otpResentSms(target)
+                            : strings.otpResentEmail(target),
                       ),
                     ),
                   );
                 },
                 child: Text(
-                  AppStrings.resendCodeButton,
+                  strings.resendCodeButton,
                   style: AppTypography.bodySemiBold.copyWith(
-                    color: AppColors.primary,
+                    color: colors.accentPrimary,
                   ),
                 ),
               ),

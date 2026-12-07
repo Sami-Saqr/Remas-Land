@@ -15,14 +15,15 @@ class CategoriesScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final colors = context.colors;
+    final strings = context.strings;
 
     return Scaffold(
-      backgroundColor: isDark ? AppColors.darkScaffoldBg : AppColors.scaffoldBg,
+      backgroundColor: colors.scaffoldBg,
       appBar: AppBar(
-        backgroundColor: AppColors.navNavy,
+        backgroundColor: colors.navBarBg,
         foregroundColor: AppColors.onPrimary,
-        title: const Text(AppStrings.categoriesTitleAr),
+        title: Text(strings.categoriesTitle),
       ),
       body: BlocBuilder<CatalogBloc, CatalogState>(
         builder: (context, state) {
@@ -53,11 +54,9 @@ class CategoriesScreen extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Text(
-                  AppStrings.shopByCategorySubtitle,
+                  strings.shopByCategorySubtitle,
                   style: AppTypography.bodyMedium.copyWith(
-                    color: isDark
-                        ? AppColors.darkInkSecondary
-                        : AppColors.inkSecondary,
+                    color: colors.inkSecondary,
                   ),
                 ),
                 const SizedBox(height: AppSpacing.md),

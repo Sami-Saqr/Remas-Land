@@ -8,15 +8,21 @@ abstract class ProductEntity with _$ProductEntity {
   const factory ProductEntity({
     required String id,
     required String name,
+    @Default('') String nameAr,
     required String subtitle,
+    @Default('') String subtitleAr,
     required String description,
+    @Default('') String descriptionAr,
     required String categoryId,
     required String brandId,
     required String farmLabel,
+    @Default('') String farmLabelAr,
     required String unitLabel,
+    @Default('') String unitLabelAr,
     required int pricePiasters,
     int? originalPricePiasters,
     String? badgeText,
+    String? badgeTextAr,
     @Default('primary') String badgeTone,
     required String imageAsset,
     required double rating,
@@ -30,6 +36,26 @@ abstract class ProductEntity with _$ProductEntity {
   }) = _ProductEntity;
 
   const ProductEntity._();
+
+  String localizedName(bool isArabic) =>
+      isArabic && nameAr.isNotEmpty ? nameAr : name;
+
+  String localizedSubtitle(bool isArabic) =>
+      isArabic && subtitleAr.isNotEmpty ? subtitleAr : subtitle;
+
+  String localizedDescription(bool isArabic) =>
+      isArabic && descriptionAr.isNotEmpty ? descriptionAr : description;
+
+  String localizedFarmLabel(bool isArabic) =>
+      isArabic && farmLabelAr.isNotEmpty ? farmLabelAr : farmLabel;
+
+  String localizedUnitLabel(bool isArabic) =>
+      isArabic && unitLabelAr.isNotEmpty ? unitLabelAr : unitLabel;
+
+  String? localizedBadgeText(bool isArabic) =>
+      isArabic && badgeTextAr != null && badgeTextAr!.isNotEmpty
+          ? badgeTextAr
+          : badgeText;
 
   int get savingsPiasters => originalPricePiasters != null &&
           originalPricePiasters! > pricePiasters

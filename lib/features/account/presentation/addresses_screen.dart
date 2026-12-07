@@ -12,16 +12,19 @@ class AddressesScreen extends StatelessWidget {
   const AddressesScreen({super.key});
 
   Future<void> _showAddAddressDialog(BuildContext context) async {
-    final labelController = TextEditingController(text: 'Home');
+    final strings = context.strings;
+    final labelController =
+        TextEditingController(text: strings.addressDefaultLabel);
     final streetController = TextEditingController();
     final areaController = TextEditingController();
-    final cityController = TextEditingController(text: 'Cairo');
+    final cityController =
+        TextEditingController(text: strings.addressDefaultCity);
     final formKey = GlobalKey<FormState>();
 
     final saved = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: const Text(AppStrings.addDestinationDialogTitle),
+        title: Text(strings.addDestinationDialogTitle),
         content: Form(
           key: formKey,
           child: SingleChildScrollView(
@@ -30,36 +33,36 @@ class AddressesScreen extends StatelessWidget {
               children: [
                 TextFormField(
                   controller: labelController,
-                  decoration: const InputDecoration(
-                    labelText: 'Label (Home/Work)',
+                  decoration: InputDecoration(
+                    labelText: strings.addressLabelHint,
                   ),
                   validator: (value) => (value == null || value.trim().isEmpty)
-                      ? AppStrings.requiredField
+                      ? strings.requiredField
                       : null,
                 ),
                 TextFormField(
                   controller: areaController,
-                  decoration: const InputDecoration(
-                    labelText: 'Area (e.g. Maadi)',
+                  decoration: InputDecoration(
+                    labelText: strings.addressAreaHint,
                   ),
                   validator: (value) => (value == null || value.trim().isEmpty)
-                      ? AppStrings.requiredField
+                      ? strings.requiredField
                       : null,
                 ),
                 TextFormField(
                   controller: streetController,
-                  decoration: const InputDecoration(
-                    labelText: 'Street / Building',
+                  decoration: InputDecoration(
+                    labelText: strings.addressStreetHint,
                   ),
                   validator: (value) => (value == null || value.trim().isEmpty)
-                      ? AppStrings.requiredField
+                      ? strings.requiredField
                       : null,
                 ),
                 TextFormField(
                   controller: cityController,
-                  decoration: const InputDecoration(labelText: 'City'),
+                  decoration: InputDecoration(labelText: strings.addressCityHint),
                   validator: (value) => (value == null || value.trim().isEmpty)
-                      ? AppStrings.requiredField
+                      ? strings.requiredField
                       : null,
                 ),
               ],
@@ -69,7 +72,7 @@ class AddressesScreen extends StatelessWidget {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogContext, false),
-            child: const Text(AppStrings.cancel),
+            child: Text(strings.cancel),
           ),
           ElevatedButton(
             onPressed: () {
@@ -77,7 +80,7 @@ class AddressesScreen extends StatelessWidget {
                 Navigator.pop(dialogContext, true);
               }
             },
-            child: const Text(AppStrings.save),
+            child: Text(strings.save),
           ),
         ],
       ),
@@ -90,13 +93,15 @@ class AddressesScreen extends StatelessWidget {
         street: streetController.text.trim(),
         area: areaController.text.trim(),
         city: cityController.text.trim(),
-        etaText: '25-35 mins',
+        etaText: strings.addressDefaultEta,
         isDefault: true,
       );
       if (context.mounted) {
         context.read<AccountBloc>().add(AccountAddressSaved(newAddress));
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Destination updated to ${newAddress.area}')),
+          SnackBar(
+            content: Text(strings.destinationUpdatedNotice(newAddress.area)),
+          ),
         );
       }
     }
@@ -104,18 +109,21 @@ class AddressesScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final strings = context.strings;
+    final colors = context.colors;
+
     return Scaffold(
       appBar: AppBar(
-        backgroundColor: AppColors.primary,
+        backgroundColor: colors.navBarBg,
         foregroundColor: AppColors.onPrimary,
-        title: const Text(AppStrings.deliveryAddressesTitle),
+        title: Text(strings.deliveryAddressesTitle),
       ),
       floatingActionButton: FloatingActionButton.extended(
-        backgroundColor: AppColors.primary,
+        backgroundColor: colors.brandPrimary,
         foregroundColor: AppColors.onPrimary,
         onPressed: () => _showAddAddressDialog(context),
         icon: const Icon(Icons.add_location_alt_outlined),
-        label: const Text(AppStrings.addDestinationButton),
+        label: Text(strings.addDestinationButton),
       ),
       body: BlocBuilder<AccountBloc, AccountState>(
         builder: (context, state) {
@@ -134,9 +142,9 @@ class AddressesScreen extends StatelessWidget {
           final addresses = state.addresses;
           if (addresses.isEmpty) {
             return AppEmptyView(
-              title: AppStrings.noDestinationTitle,
-              message: AppStrings.noDestinationMessage,
-              actionLabel: AppStrings.addDestinationButton,
+              title: strings.noDestinationTitle,
+              message: strings.noDestinationMessage,
+              actionLabel: strings.addDestinationButton,
               onAction: () => _showAddAddressDialog(context),
             );
           }
@@ -159,7 +167,9 @@ class AddressesScreen extends StatelessWidget {
                       .add(AccountDefaultAddressSet(address.id));
                   ScaffoldMessenger.of(context).showSnackBar(
                     SnackBar(
-                      content: Text('Delivering to ${address.shortDisplay}'),
+                      content: Text(
+                        strings.deliveringToNotice(address.shortDisplay),
+                      ),
                     ),
                   );
                 },
@@ -171,8 +181,8 @@ class AddressesScreen extends StatelessWidget {
                           ? Icons.radio_button_checked
                           : Icons.radio_button_off,
                       color: address.isDefault
-                          ? AppColors.primary
-                          : AppColors.inkMuted,
+                          ? colors.accentPrimary
+                          : colors.inkMuted,
                     ),
                     const SizedBox(width: AppSpacing.md),
                     Expanded(
@@ -183,12 +193,14 @@ class AddressesScreen extends StatelessWidget {
                             children: [
                               Text(
                                 address.label,
-                                style: AppTypography.bodySemiBold,
+                                style: AppTypography.bodySemiBold.copyWith(
+                                  color: colors.inkPrimary,
+                                ),
                               ),
                               if (address.isDefault) ...[
                                 const SizedBox(width: AppSpacing.sm),
-                                const AppBadge(
-                                  label: AppStrings.defaultBadgeLabel,
+                                AppBadge(
+                                  label: strings.defaultBadgeLabel,
                                   tone: AppBadgeTone.softBlue,
                                   pill: true,
                                 ),
@@ -198,16 +210,23 @@ class AddressesScreen extends StatelessWidget {
                           const SizedBox(height: AppSpacing.xs),
                           Text(
                             address.shortDisplay,
-                            style: AppTypography.bodyMedium,
+                            style: AppTypography.bodyMedium.copyWith(
+                              color: colors.inkSecondary,
+                            ),
                           ),
-                          Text(address.city, style: AppTypography.caption),
+                          Text(
+                            address.city,
+                            style: AppTypography.caption.copyWith(
+                              color: colors.inkMuted,
+                            ),
+                          ),
                         ],
                       ),
                     ),
                     IconButton(
-                      icon: const Icon(
+                      icon: Icon(
                         Icons.delete_outline,
-                        color: AppColors.error,
+                        color: colors.error,
                       ),
                       onPressed: () => context
                           .read<AccountBloc>()

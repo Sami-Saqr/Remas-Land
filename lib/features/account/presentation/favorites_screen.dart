@@ -15,13 +15,15 @@ class FavoritesScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final strings = context.strings;
+    final colors = context.colors;
+    final isArabic = context.isArabic;
 
     return Scaffold(
       appBar: AppBar(
-        backgroundColor: AppColors.primary,
+        backgroundColor: colors.navBarBg,
         foregroundColor: AppColors.onPrimary,
-        title: const Text(AppStrings.favoritesTitle),
+        title: Text(strings.favoritesTitle),
       ),
       body: BlocBuilder<CatalogBloc, CatalogState>(
         builder: (context, state) {
@@ -41,9 +43,9 @@ class FavoritesScreen extends StatelessWidget {
           final products = state.favoriteProducts;
           if (products.isEmpty) {
             return AppEmptyView(
-              title: AppStrings.noFavoritesTitle,
-              message: AppStrings.noFavoritesMessage,
-              actionLabel: AppStrings.browseProductsCta,
+              title: strings.noFavoritesTitle,
+              message: strings.noFavoritesMessage,
+              actionLabel: strings.browseProductsCta,
               onAction: () => context.go(AppConstants.routeHome),
             );
           }
@@ -54,6 +56,7 @@ class FavoritesScreen extends StatelessWidget {
             separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.md),
             itemBuilder: (context, index) {
               final product = products[index];
+              final name = product.localizedName(isArabic);
               final priceEgp =
                   (product.pricePiasters / AppConstants.piastersPerEgp).round();
 
@@ -66,9 +69,7 @@ class FavoritesScreen extends StatelessWidget {
                       child: Container(
                         width: AppSpacing.productThumbXl,
                         height: AppSpacing.productThumbXl,
-                        color: isDark
-                            ? AppColors.darkSurfaceTint
-                            : AppColors.surfaceTint,
+                        color: colors.surfaceTint,
                         child: AppProductImage(
                           imagePath: product.imageAsset,
                           width: AppSpacing.productThumbXl,
@@ -83,23 +84,25 @@ class FavoritesScreen extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            product.name,
-                            style: AppTypography.bodySemiBold,
+                            name,
+                            style: AppTypography.bodySemiBold.copyWith(
+                              color: colors.inkPrimary,
+                            ),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                           ),
                           const SizedBox(height: AppSpacing.xxs),
                           Text(
-                            '${product.farmLabel} • ${product.unitLabel}',
-                            style: AppTypography.caption,
+                            '${product.localizedFarmLabel(isArabic)} • ${product.localizedUnitLabel(isArabic)}',
+                            style: AppTypography.caption.copyWith(
+                              color: colors.inkSecondary,
+                            ),
                           ),
                           const SizedBox(height: AppSpacing.xs),
                           Text(
-                            '$priceEgp ${AppStrings.currencyCode}',
+                            '$priceEgp ${strings.currencyCode}',
                             style: AppTypography.bodySemiBold.copyWith(
-                              color: isDark
-                                  ? AppColors.navTeal
-                                  : AppColors.primary,
+                              color: colors.accentPrimary,
                             ),
                           ),
                         ],
@@ -108,9 +111,9 @@ class FavoritesScreen extends StatelessWidget {
                     Column(
                       children: [
                         IconButton(
-                          icon: const Icon(
+                          icon: Icon(
                             Icons.favorite,
-                            color: AppColors.error,
+                            color: colors.error,
                           ),
                           onPressed: () => context
                               .read<CatalogBloc>()
@@ -124,7 +127,7 @@ class FavoritesScreen extends StatelessWidget {
                                 .add(CartItemAdded(product.id));
                             ScaffoldMessenger.of(context).showSnackBar(
                               SnackBar(
-                                content: Text('${product.name} added to cart'),
+                                content: Text(strings.addedToCartMessage(name)),
                                 duration: AppConstants.snackbarShortDuration,
                               ),
                             );

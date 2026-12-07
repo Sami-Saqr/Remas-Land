@@ -23,11 +23,13 @@ class MoreScreen extends StatelessWidget {
     final avatarAsset = context.select(
       (AppSettingsCubit cubit) => cubit.state.avatarAsset,
     );
+    final strings = context.strings;
+    final colors = context.colors;
 
     return Scaffold(
-      backgroundColor: AppColors.scaffoldBg,
+      backgroundColor: colors.scaffoldBg,
       appBar: AppBar(
-        title: const Text(AppStrings.navSettings),
+        title: Text(strings.navSettings),
         automaticallyImplyLeading: false,
       ),
       body: BlocBuilder<AccountBloc, AccountState>(
@@ -65,11 +67,11 @@ class MoreScreen extends StatelessWidget {
                   Expanded(
                     child: _BentoCard(
                       iconData: Icons.receipt_long_outlined,
-                      iconBgColor: AppColors.bentoOrdersIconBg,
-                      iconColor: AppColors.primary,
-                      badgeLabel: '2 active',
-                      title: AppStrings.ordersBentoTitle,
-                      subtitle: AppStrings.ordersBentoSubtitle,
+                      iconBgColor: colors.badgeTint,
+                      iconColor: colors.accentPrimary,
+                      badgeLabel: strings.activeCountBadge(2),
+                      title: strings.ordersBentoTitle,
+                      subtitle: strings.ordersBentoSubtitle,
                       accentGlowColor: AppColors.bentoOrdersGlow,
                       onTap: () => context.push(AppConstants.routeOrders),
                     ),
@@ -78,11 +80,11 @@ class MoreScreen extends StatelessWidget {
                   Expanded(
                     child: _BentoCard(
                       iconData: Icons.card_giftcard_outlined,
-                      iconBgColor: AppColors.badgeTint,
-                      iconColor: AppColors.primary,
-                      badgeLabel: '2 active',
-                      title: AppStrings.rewardsBentoTitle,
-                      subtitle: AppStrings.rewardsBentoSubtitle,
+                      iconBgColor: colors.surfaceTint,
+                      iconColor: colors.accentPrimary,
+                      badgeLabel: strings.activeCountBadge(2),
+                      title: strings.rewardsBentoTitle,
+                      subtitle: strings.rewardsBentoSubtitle,
                       accentGlowColor: AppColors.bentoRewardsGlow,
                       onTap: () => context.push(AppConstants.routeRewards),
                     ),
@@ -104,57 +106,57 @@ class MoreScreen extends StatelessWidget {
                   children: [
                     _MenuRow(
                       iconData: Icons.favorite_border,
-                      iconBgColor: AppColors.surfaceSoft,
-                      iconColor: AppColors.primary,
-                      title: AppStrings.favoritesTitle,
+                      iconBgColor: colors.surfaceTint,
+                      iconColor: colors.accentPrimary,
+                      title: strings.favoritesTitle,
                       onTap: () => context.push(AppConstants.routeFavorites),
                     ),
                     const Divider(height: 1, indent: 60),
                     _MenuRow(
                       iconData: Icons.person_add_outlined,
-                      iconBgColor: AppColors.badgeTint,
-                      iconColor: AppColors.primary,
-                      title: AppStrings.inviteAFriendTitle,
+                      iconBgColor: colors.badgeTint,
+                      iconColor: colors.accentPrimary,
+                      title: strings.inviteAFriendTitle,
                       onTap: () {},
                     ),
                     const Divider(height: 1, indent: 60),
                     _MenuRow(
                       iconData: Icons.local_offer_outlined,
-                      iconBgColor: AppColors.surfaceSoft,
-                      iconColor: AppColors.primary,
-                      title: AppStrings.promosTitle,
+                      iconBgColor: colors.surfaceTint,
+                      iconColor: colors.accentPrimary,
+                      title: strings.promosTitle,
                       onTap: () => context.push(AppConstants.routePromos),
                     ),
                     const Divider(height: 1, indent: 60),
                     _MenuRow(
                       iconData: Icons.location_on_outlined,
-                      iconBgColor: AppColors.badgeTint,
-                      iconColor: AppColors.primary,
-                      title: AppStrings.deliveryAddressesTitle,
+                      iconBgColor: colors.badgeTint,
+                      iconColor: colors.accentPrimary,
+                      title: strings.deliveryAddressesTitle,
                       onTap: () => context.push(AppConstants.routeAddresses),
                     ),
                     const Divider(height: 1, indent: 60),
                     _MenuRow(
                       iconData: Icons.chat_bubble_outline,
-                      iconBgColor: AppColors.surfaceSoft,
-                      iconColor: AppColors.primary,
-                      title: AppStrings.chatWithUsTitle,
+                      iconBgColor: colors.surfaceTint,
+                      iconColor: colors.accentPrimary,
+                      title: strings.chatWithUsTitle,
                       onTap: () => context.push(AppConstants.routeChatbot),
                     ),
                     const Divider(height: 1, indent: 60),
                     _MenuRow(
                       iconData: Icons.settings_outlined,
-                      iconBgColor: AppColors.badgeTint,
-                      iconColor: AppColors.primary,
-                      title: AppStrings.settingsTitle,
+                      iconBgColor: colors.badgeTint,
+                      iconColor: colors.accentPrimary,
+                      title: strings.settingsTitle,
                       onTap: () => context.push(AppConstants.routeSettings),
                     ),
                     const Divider(height: 1, indent: 60),
                     _MenuRow(
                       iconData: Icons.help_outline,
-                      iconBgColor: AppColors.badgeTint,
-                      iconColor: AppColors.primary,
-                      title: AppStrings.helpAndFaqsTitle,
+                      iconBgColor: colors.badgeTint,
+                      iconColor: colors.accentPrimary,
+                      title: strings.helpAndFaqsTitle,
                       onTap: () => context.push(AppConstants.routeHelp),
                     ),
                   ],
@@ -173,24 +175,24 @@ class MoreScreen extends StatelessWidget {
                 borderRadius: AppRadii.radiusMd,
                 child: Container(
                   height: AppSpacing.buttonHeightMd,
-                  decoration: const BoxDecoration(
-                    color: AppColors.errorTint,
+                  decoration: BoxDecoration(
+                    color: colors.errorTint,
                     borderRadius: AppRadii.radiusMd,
                   ),
                   alignment: Alignment.center,
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      const Icon(
+                      Icon(
                         Icons.logout,
                         size: AppSpacing.iconSizeMd,
-                        color: AppColors.error,
+                        color: colors.error,
                       ),
                       const SizedBox(width: AppSpacing.sm),
                       Text(
-                        AppStrings.logOut,
+                        strings.logOut,
                         style: AppTypography.bodySemiBold.copyWith(
-                          color: AppColors.error,
+                          color: colors.error,
                         ),
                       ),
                     ],
@@ -200,9 +202,9 @@ class MoreScreen extends StatelessWidget {
               const SizedBox(height: AppSpacing.sm),
               Center(
                 child: Text(
-                  AppStrings.brandVersionFooter,
+                  strings.brandVersionFooter,
                   style: AppTypography.caption.copyWith(
-                    color: AppColors.inkFaint,
+                    color: colors.inkFaint,
                     fontSize: 11,
                   ),
                 ),
@@ -230,6 +232,9 @@ class _ProfileCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.colors;
+    final strings = context.strings;
+
     return AppCard(
       child: Row(
         children: [
@@ -241,16 +246,16 @@ class _ProfileCard extends StatelessWidget {
                 radius: 28,
                 backgroundImage: AssetImage(avatarAsset),
               ),
-              Positioned(
+              PositionedDirectional(
                 bottom: 0,
-                right: 0,
+                end: 0,
                 child: Container(
                   width: 18,
                   height: 18,
-                  decoration: const BoxDecoration(
-                    color: AppColors.primary,
+                  decoration: BoxDecoration(
+                    color: colors.brandPrimary,
                     shape: BoxShape.circle,
-                    boxShadow: AppShadows.shadowCard,
+                    boxShadow: colors.cardShadow,
                   ),
                   alignment: Alignment.center,
                   child: const Icon(
@@ -270,21 +275,24 @@ class _ProfileCard extends StatelessWidget {
               children: [
                 Text(
                   profile.fullName,
-                  style: AppTypography.bodySemiBold.copyWith(fontSize: 16),
+                  style: AppTypography.bodySemiBold.copyWith(
+                    fontSize: 16,
+                    color: colors.inkPrimary,
+                  ),
                 ),
                 const SizedBox(height: 2),
                 Text(
                   profile.phone,
                   style: AppTypography.caption.copyWith(
-                    color: AppColors.inkSecondary,
+                    color: colors.inkSecondary,
                     fontSize: 12,
                   ),
                 ),
                 const SizedBox(height: 2),
                 Text(
-                  'Baladi Milk Club • ${profile.tierLabel}',
+                  strings.clubTierLabel(profile.tierLabel),
                   style: AppTypography.overline.copyWith(
-                    color: AppColors.primary,
+                    color: colors.accentPrimary,
                     fontSize: 10,
                     letterSpacing: 0.4,
                   ),
@@ -298,15 +306,15 @@ class _ProfileCard extends StatelessWidget {
             child: Container(
               width: 36,
               height: 36,
-              decoration: const BoxDecoration(
-                color: AppColors.badgeTint,
+              decoration: BoxDecoration(
+                color: colors.badgeTint,
                 shape: BoxShape.circle,
               ),
               alignment: Alignment.center,
-              child: const Icon(
+              child: Icon(
                 Icons.chevron_right,
                 size: 18,
-                color: AppColors.primary,
+                color: colors.accentPrimary,
               ),
             ),
           ),
@@ -339,23 +347,26 @@ class _BentoCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.colors;
+
     return GestureDetector(
       onTap: onTap,
       child: Container(
         height: 144,
         padding: const EdgeInsets.all(AppSpacing.md),
-        decoration: const BoxDecoration(
-          color: AppColors.surface,
+        decoration: BoxDecoration(
+          color: colors.surface,
           borderRadius: AppRadii.radiusMd,
-          boxShadow: AppShadows.shadowCard,
+          border: context.isDarkMode ? Border.all(color: colors.border) : null,
+          boxShadow: colors.cardShadow,
         ),
         child: Stack(
           clipBehavior: Clip.none,
           children: [
             // Glow accent
-            Positioned(
+            PositionedDirectional(
               bottom: -16,
-              right: -16,
+              end: -16,
               child: Container(
                 width: 64,
                 height: 64,
@@ -388,8 +399,8 @@ class _BentoCard extends StatelessWidget {
                         horizontal: 8,
                         vertical: 2,
                       ),
-                      decoration: const BoxDecoration(
-                        color: AppColors.primary,
+                      decoration: BoxDecoration(
+                        color: colors.brandPrimary,
                         borderRadius: AppRadii.radiusPill,
                       ),
                       child: Text(
@@ -406,13 +417,16 @@ class _BentoCard extends StatelessWidget {
                 const Spacer(),
                 Text(
                   title,
-                  style: AppTypography.bodySemiBold.copyWith(fontSize: 16),
+                  style: AppTypography.bodySemiBold.copyWith(
+                    fontSize: 16,
+                    color: colors.inkPrimary,
+                  ),
                 ),
                 const SizedBox(height: 2),
                 Text(
                   subtitle,
                   style: AppTypography.caption.copyWith(
-                    color: AppColors.inkSecondary,
+                    color: colors.inkSecondary,
                     fontSize: 12,
                   ),
                 ),
@@ -428,6 +442,9 @@ class _BentoCard extends StatelessWidget {
 class _MorningPassBanner extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
+    final strings = context.strings;
+    final colors = context.colors;
+
     return Container(
       padding: AppSpacing.cardPaddingMd,
       decoration: const BoxDecoration(
@@ -464,14 +481,14 @@ class _MorningPassBanner extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  AppStrings.morningMilkingPassTitle,
+                  strings.morningMilkingPassTitle,
                   style: AppTypography.bodySemiBold.copyWith(
                     color: AppColors.onPrimary,
                     fontSize: AppSpacing.lg,
                   ),
                 ),
                 Text(
-                  AppStrings.morningMilkingPassSubtitle,
+                  strings.morningMilkingPassSubtitle,
                   style: AppTypography.caption.copyWith(
                     color: AppColors.onPrimaryMuted,
                   ),
@@ -484,15 +501,15 @@ class _MorningPassBanner extends StatelessWidget {
               horizontal: AppSpacing.compact,
               vertical: AppSpacing.xs,
             ),
-            decoration: const BoxDecoration(
-              color: AppColors.surface,
+            decoration: BoxDecoration(
+              color: colors.surface,
               borderRadius: AppRadii.radiusPill,
-              boxShadow: AppShadows.shadowCard,
+              boxShadow: colors.cardShadow,
             ),
             child: Text(
-              AppStrings.activeBadgeLabel,
+              strings.activeBadgeLabel,
               style: AppTypography.overline.copyWith(
-                color: AppColors.primary,
+                color: colors.accentPrimary,
                 fontWeight: FontWeight.w700,
                 fontSize: AppSpacing.compact,
                 letterSpacing: 0.4,
@@ -522,6 +539,8 @@ class _MenuRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.colors;
+
     return InkWell(
       onTap: onTap,
       child: Padding(
@@ -542,14 +561,17 @@ class _MenuRow extends StatelessWidget {
             Expanded(
               child: Text(
                 title,
-                style: AppTypography.bodySemiBold.copyWith(fontSize: 16),
+                style: AppTypography.bodySemiBold.copyWith(
+                  fontSize: 16,
+                  color: colors.inkPrimary,
+                ),
                 overflow: TextOverflow.ellipsis,
               ),
             ),
-            const Icon(
+            Icon(
               Icons.chevron_right,
               size: 20,
-              color: AppColors.inkMuted,
+              color: colors.inkMuted,
             ),
           ],
         ),

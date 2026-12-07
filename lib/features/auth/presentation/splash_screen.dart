@@ -83,8 +83,11 @@ class _SplashScreenState extends State<SplashScreen>
 
   @override
   Widget build(BuildContext context) {
+    final isDark = context.isDarkMode;
+
     return Scaffold(
-      backgroundColor: AppColors.surfaceTintStrong,
+      backgroundColor:
+          isDark ? AppColors.darkScaffoldBg : AppColors.surfaceTintStrong,
       body: Center(
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xxl),
@@ -99,6 +102,7 @@ class _SplashScreenState extends State<SplashScreen>
                     AppAssets.remasLogoAr,
                     width: 280,
                     fit: BoxFit.contain,
+                    color: isDark ? AppColors.darkInkPrimary : null,
                   ),
                 ),
               ),

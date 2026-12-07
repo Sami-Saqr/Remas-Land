@@ -42,8 +42,11 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final strings = context.strings;
+    final colors = context.colors;
+
     return Scaffold(
-      appBar: AppBar(title: const Text(AppStrings.forgotPasswordTitle)),
+      appBar: AppBar(title: Text(strings.forgotPasswordTitle)),
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(AppSpacing.xxl),
@@ -54,45 +57,48 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
               children: [
                 const AuthBrandHeader(mascotSize: 112, logoHeight: 72),
                 const SizedBox(height: AppSpacing.lg),
-                const CircleAvatar(
+                CircleAvatar(
                   radius: AppSpacing.avatarRadiusHero,
-                  backgroundColor: AppColors.surfaceTintStrong,
+                  backgroundColor: colors.surfaceTintStrong,
                   child: Icon(
                     Icons.lock_reset_rounded,
                     size: AppSpacing.avatarRadiusHero,
-                    color: AppColors.primary,
+                    color: colors.accentPrimary,
                   ),
                 ),
                 const SizedBox(height: AppSpacing.xl),
-                const Text(
-                  AppStrings.resetYourPasswordTitle,
+                Text(
+                  strings.resetYourPasswordTitle,
                   textAlign: TextAlign.center,
                   style: AppTypography.pageTitle,
                 ),
                 const SizedBox(height: AppSpacing.sm),
                 Text(
-                  AppStrings.forgotPasswordInstruction,
+                  strings.forgotPasswordInstruction,
                   textAlign: TextAlign.center,
                   style: AppTypography.bodyMedium.copyWith(
-                    color: AppColors.inkMuted,
+                    color: colors.inkMuted,
                   ),
                 ),
                 const SizedBox(height: AppSpacing.xxl),
                 TextFormField(
                   controller: _contactController,
                   keyboardType: TextInputType.emailAddress,
-                  decoration: const InputDecoration(
-                    hintText: AppStrings.emailOrPhoneHint,
+                  style: AppTypography.bodyMedium.copyWith(
+                    color: colors.inkPrimary,
+                  ),
+                  decoration: InputDecoration(
+                    hintText: strings.emailOrPhoneHint,
                     filled: true,
-                    fillColor: AppColors.surfaceTint,
-                    border: OutlineInputBorder(
+                    fillColor: colors.surfaceTint,
+                    border: const OutlineInputBorder(
                       borderRadius: AppRadii.radiusMd,
                       borderSide: BorderSide.none,
                     ),
-                    prefixIcon: Icon(Icons.contact_mail_outlined),
+                    prefixIcon: const Icon(Icons.contact_mail_outlined),
                   ),
                   validator: (value) => (value == null || value.trim().isEmpty)
-                      ? AppStrings.pleaseEnterEmailOrPhone
+                      ? strings.pleaseEnterEmailOrPhone
                       : null,
                 ),
                 const SizedBox(height: AppSpacing.xl),
@@ -101,14 +107,14 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                   child: ElevatedButton(
                     onPressed: _sendCode,
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: AppColors.primary,
+                      backgroundColor: colors.brandPrimary,
                       foregroundColor: AppColors.onPrimary,
                       shape: const RoundedRectangleBorder(
                         borderRadius: AppRadii.radiusButton,
                       ),
                     ),
-                    child: const Text(
-                      AppStrings.sendCodeButton,
+                    child: Text(
+                      strings.sendCodeButton,
                       style: AppTypography.primaryButton,
                     ),
                   ),

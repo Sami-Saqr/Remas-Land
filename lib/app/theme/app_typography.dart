@@ -3,6 +3,9 @@ import 'package:flutter/material.dart';
 import 'package:remas_land/app/theme/app_colors.dart';
 
 /// Typography tokens for Remas Land using bundled `Cairo` font family.
+///
+/// Neutral text styles omit hardcoded ink colors so they inherit the active
+/// [ThemeData.textTheme] color across both Light and Dark themes.
 abstract final class AppTypography {
   static const String fontPrimary = 'Cairo';
   static const String fontDisplaySerif = 'Cairo';
@@ -14,7 +17,6 @@ abstract final class AppTypography {
     fontWeight: FontWeight.w800,
     height: 42 / 34,
     letterSpacing: -0.85,
-    color: AppColors.inkPrimary,
   );
 
   static const TextStyle totalHero = TextStyle(
@@ -22,7 +24,6 @@ abstract final class AppTypography {
     fontSize: 26,
     fontWeight: FontWeight.w700,
     height: 39 / 26,
-    color: AppColors.primary,
   );
 
   static const TextStyle pageTitle = TextStyle(
@@ -31,7 +32,6 @@ abstract final class AppTypography {
     fontWeight: FontWeight.w700,
     height: 28 / 22,
     letterSpacing: -0.22,
-    color: AppColors.inkPrimary,
   );
 
   static const TextStyle sectionTitle = TextStyle(
@@ -40,7 +40,6 @@ abstract final class AppTypography {
     fontWeight: FontWeight.w600,
     height: 25 / 19,
     letterSpacing: -0.19,
-    color: AppColors.inkPrimary,
   );
 
   static const TextStyle bannerTitle = TextStyle(
@@ -66,7 +65,6 @@ abstract final class AppTypography {
     fontSize: 16,
     fontWeight: FontWeight.w600,
     height: 22 / 16,
-    color: AppColors.inkPrimary,
   );
 
   static const TextStyle priceBold = TextStyle(
@@ -74,7 +72,6 @@ abstract final class AppTypography {
     fontSize: 16,
     fontWeight: FontWeight.w700,
     height: 22 / 16,
-    color: AppColors.primary,
   );
 
   static const TextStyle bodyMedium = TextStyle(
@@ -82,7 +79,6 @@ abstract final class AppTypography {
     fontSize: 14,
     fontWeight: FontWeight.w400,
     height: 20 / 14,
-    color: AppColors.inkSecondary,
   );
 
   static const TextStyle bodySemiBold = TextStyle(
@@ -90,7 +86,6 @@ abstract final class AppTypography {
     fontSize: 14,
     fontWeight: FontWeight.w600,
     height: 20 / 14,
-    color: AppColors.inkPrimary,
   );
 
   static const TextStyle categoryBannerSerif = TextStyle(
@@ -107,7 +102,6 @@ abstract final class AppTypography {
     fontWeight: FontWeight.w600,
     height: 18 / 13,
     letterSpacing: 0.13,
-    color: AppColors.inkPrimary,
   );
 
   static const TextStyle gridCardTitle = TextStyle(
@@ -115,7 +109,6 @@ abstract final class AppTypography {
     fontSize: 13,
     fontWeight: FontWeight.w700,
     height: 17.88 / 13,
-    color: AppColors.inkPrimary,
   );
 
   static const TextStyle caption = TextStyle(
@@ -123,7 +116,6 @@ abstract final class AppTypography {
     fontSize: 12,
     fontWeight: FontWeight.w400,
     height: 16 / 12,
-    color: AppColors.inkSecondary,
   );
 
   static const TextStyle chipLabel = TextStyle(
@@ -131,7 +123,6 @@ abstract final class AppTypography {
     fontSize: 12,
     fontWeight: FontWeight.w600,
     height: 16 / 12,
-    color: AppColors.inkSecondary,
   );
 
   static const TextStyle micro = TextStyle(
@@ -139,7 +130,6 @@ abstract final class AppTypography {
     fontSize: 11,
     fontWeight: FontWeight.w500,
     height: 16.5 / 11,
-    color: AppColors.inkMuted,
   );
 
   static const TextStyle microBold = TextStyle(
@@ -148,7 +138,6 @@ abstract final class AppTypography {
     fontWeight: FontWeight.w700,
     height: 14 / 11,
     letterSpacing: 0.22,
-    color: AppColors.inkPrimary,
   );
 
   static const TextStyle overline = TextStyle(
@@ -157,7 +146,6 @@ abstract final class AppTypography {
     fontWeight: FontWeight.w700,
     height: 12 / 10,
     letterSpacing: 0.45,
-    color: AppColors.inkMuted,
   );
 
   static const TextStyle navLabel = TextStyle(
@@ -166,7 +154,6 @@ abstract final class AppTypography {
     fontWeight: FontWeight.w700,
     height: 12 / 10,
     letterSpacing: 0.4,
-    color: AppColors.inkSecondary,
   );
 
   static const TextStyle cardMicro = TextStyle(

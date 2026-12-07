@@ -43,12 +43,15 @@ class _SearchViewState extends State<_SearchView> {
 
   @override
   Widget build(BuildContext context) {
+    final strings = context.strings;
+    final colors = context.colors;
+
     return Scaffold(
-      backgroundColor: AppColors.scaffoldBg,
+      backgroundColor: colors.scaffoldBg,
       appBar: AppBar(
-        backgroundColor: AppColors.navNavy,
+        backgroundColor: colors.navBarBg,
         foregroundColor: AppColors.onPrimary,
-        title: const Text(AppStrings.navSearch),
+        title: Text(strings.navSearch),
       ),
       body: BlocBuilder<SearchBloc, SearchState>(
         builder: (context, state) {
@@ -64,14 +67,16 @@ class _SearchViewState extends State<_SearchView> {
                 ),
                 child: AppSearchField(
                   controller: _controller,
-                  hintText: AppStrings.searchPlaceholder,
-                  animatedHints: AppStrings.searchAnimatedHints,
+                  hintText: strings.searchPlaceholder,
+                  animatedHints: strings.searchAnimatedHints,
                   onChanged: (value) => context
                       .read<SearchBloc>()
                       .add(SearchKeywordChanged(value)),
                   onClear: () {
                     _controller.clear();
-                    context.read<SearchBloc>().add(const SearchKeywordChanged(''));
+                    context
+                        .read<SearchBloc>()
+                        .add(const SearchKeywordChanged(''));
                   },
                 ),
               ),
@@ -79,15 +84,30 @@ class _SearchViewState extends State<_SearchView> {
                 padding: AppSpacing.screenHorizontal,
                 child: Row(
                   children: [
-                    const Text(
-                      AppStrings.popularSearchesOverline,
-                      style: AppTypography.overline,
+                    Text(
+                      strings.popularSearchesOverline,
+                      style: AppTypography.overline.copyWith(
+                        color: colors.inkMuted,
+                      ),
                     ),
                     const Spacer(),
                     FilterChip(
-                      label: const Text(AppStrings.filterOnSale),
+                      label: Text(
+                        strings.filterOnSale,
+                        style: AppTypography.chipLabel.copyWith(
+                          color: state.query.onSaleOnly
+                              ? (context.isDarkMode
+                                  ? AppColors.primaryDeep
+                                  : colors.inkPrimary)
+                              : colors.inkSecondary,
+                        ),
+                      ),
                       selected: state.query.onSaleOnly,
-                      selectedColor: AppColors.surfaceTintStrong,
+                      selectedColor: context.isDarkMode
+                          ? AppColors.navTeal
+                          : colors.surfaceTintStrong,
+                      backgroundColor: colors.surface,
+                      side: BorderSide(color: colors.border),
                       onSelected: (selected) => context
                           .read<SearchBloc>()
                           .add(SearchOnSaleToggled(selected)),
@@ -100,14 +120,20 @@ class _SearchViewState extends State<_SearchView> {
                 child: ListView.separated(
                   scrollDirection: Axis.horizontal,
                   padding: AppSpacing.screenHorizontal,
-                  itemCount: AppStrings.popularSearchTags.length,
+                  itemCount: strings.popularSearchTags.length,
                   separatorBuilder: (_, _) =>
                       const SizedBox(width: AppSpacing.sm),
                   itemBuilder: (context, index) {
-                    final tag = AppStrings.popularSearchTags[index];
+                    final tag = strings.popularSearchTags[index];
                     return ActionChip(
-                      label: Text(tag),
-                      backgroundColor: AppColors.surface,
+                      label: Text(
+                        tag,
+                        style: AppTypography.chipLabel.copyWith(
+                          color: colors.inkPrimary,
+                        ),
+                      ),
+                      backgroundColor: colors.surface,
+                      side: BorderSide(color: colors.border),
                       onPressed: () {
                         _controller.text = tag;
                         context
@@ -130,7 +156,7 @@ class _SearchViewState extends State<_SearchView> {
                     ),
                   SearchStatus.loaded => state.results.isEmpty
                       ? AppEmptyView(
-                          actionLabel: AppStrings.clear,
+                          actionLabel: strings.clear,
                           onAction: () {
                             _controller.clear();
                             context
@@ -184,6 +210,10 @@ class _SearchResultTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.colors;
+    final strings = context.strings;
+    final name = product.localizedName(context.isArabic);
+
     return AppCard(
       onTap: onTap,
       child: Row(
@@ -193,7 +223,7 @@ class _SearchResultTile extends StatelessWidget {
             child: Container(
               width: AppSpacing.productThumbLg,
               height: AppSpacing.productThumbLg,
-              color: AppColors.surfaceTint,
+              color: colors.surfaceTint,
               child: AppProductImage(
                 imagePath: product.imageAsset,
                 width: AppSpacing.productThumbLg,
@@ -208,8 +238,10 @@ class _SearchResultTile extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  product.name,
-                  style: AppTypography.bodySemiBold,
+                  name,
+                  style: AppTypography.bodySemiBold.copyWith(
+                    color: colors.inkPrimary,
+                  ),
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                 ),
@@ -225,7 +257,7 @@ class _SearchResultTile extends StatelessWidget {
           const SizedBox(width: AppSpacing.sm),
           AddToCartButton(
             onTap: onAddToCart,
-            feedbackLabel: 'Added ${product.name} to cart',
+            feedbackLabel: strings.addedToCartMessage(name),
           ),
         ],
       ),

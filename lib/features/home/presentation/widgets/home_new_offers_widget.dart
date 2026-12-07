@@ -24,7 +24,8 @@ class HomeNewOffersSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final strings = context.strings;
+    final colors = context.colors;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -35,11 +36,11 @@ class HomeNewOffersSection extends StatelessWidget {
             children: [
               Expanded(
                 child: Text(
-                  AppStrings.newOffersTitle,
+                  strings.newOffersTitle,
                   style: AppTypography.sectionTitle.copyWith(
                     fontSize: AppSpacing.lg,
                     fontWeight: FontWeight.w700,
-                    color: isDark ? AppColors.darkInkPrimary : AppColors.primary,
+                    color: colors.inkPrimary,
                   ),
                 ),
               ),
@@ -49,16 +50,16 @@ class HomeNewOffersSection extends StatelessWidget {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Text(
-                      AppStrings.seeAll,
+                      strings.seeAll,
                       style: AppTypography.caption.copyWith(
-                        color: AppColors.inkMuted50,
+                        color: colors.inkMuted,
                       ),
                     ),
                     const SizedBox(width: AppSpacing.xxs),
-                    const Icon(
+                    Icon(
                       Icons.chevron_right,
                       size: AppSpacing.iconSizeSm,
-                      color: AppColors.inkMuted50,
+                      color: colors.inkMuted,
                     ),
                   ],
                 ),
@@ -85,9 +86,9 @@ class HomeNewOffersSection extends StatelessWidget {
                     vertical: AppSpacing.sm,
                   ),
                   decoration: BoxDecoration(
-                    color: isDark ? AppColors.darkSurface : AppColors.surface,
+                    color: colors.surface,
                     borderRadius: AppRadii.radiusCard,
-                    boxShadow: AppShadows.shadowSoftCard,
+                    boxShadow: colors.softShadow,
                   ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -103,9 +104,7 @@ class HomeNewOffersSection extends StatelessWidget {
                           Text(
                             offer.rating,
                             style: AppTypography.caption.copyWith(
-                              color: isDark
-                                  ? AppColors.darkInkPrimary
-                                  : AppColors.inkDark,
+                              color: colors.inkPrimary,
                             ),
                           ),
                         ],
