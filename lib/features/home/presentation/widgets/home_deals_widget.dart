@@ -21,22 +21,23 @@ class HomeDealsSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (deals.isEmpty) return const SizedBox.shrink();
+    final strings = context.strings;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const HomeSectionHeader(
-          overline: AppStrings.curatedOverline,
-          title: AppStrings.shopDealsTitle,
+        HomeSectionHeader(
+          overline: strings.curatedOverline,
+          title: strings.shopDealsTitle,
         ),
         const SizedBox(height: AppSpacing.md),
-        for (int i = 0; i < deals.length; i++) ...[
-          if (i > 0) const SizedBox(height: AppSpacing.sm),
+        for (int index = 0; index < deals.length; index++) ...[
+          if (index > 0) const SizedBox(height: AppSpacing.sm),
           Padding(
             padding: AppSpacing.screenHorizontal,
             child: _DealCard(
-              deal: deals[i],
-              onTap: () => onDealTap(deals[i]),
+              deal: deals[index],
+              onTap: () => onDealTap(deals[index]),
             ),
           ),
         ],
@@ -53,8 +54,17 @@ class _DealCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final gradStart = Color(deal.gradientStartHex);
-    final gradEnd = Color(deal.gradientEndHex);
+    final isArabic = context.isArabic;
+    final colors = context.colors;
+    final isWhiteGradient =
+        deal.gradientStartHex == 0xFFFFFFFF && deal.gradientEndHex == 0xFFFFFFFF;
+    final gradientStart = isWhiteGradient
+        ? colors.brandPrimary
+        : Color(deal.gradientStartHex);
+    final gradientEnd = isWhiteGradient
+        ? AppColors.categoryBannerGradientEnd
+        : Color(deal.gradientEndHex);
+    final subtitle = deal.localizedSubtitle(isArabic);
 
     return ClipRRect(
       borderRadius: AppRadii.radiusXl,
@@ -69,26 +79,31 @@ class _DealCard extends StatelessWidget {
               DecoratedBox(
                 decoration: BoxDecoration(
                   gradient: LinearGradient(
-                    colors: [gradStart, gradEnd],
+                    colors: [gradientStart, gradientEnd],
                   ),
                 ),
               ),
-              // Product image (right)
-              Positioned(
-                right: 0,
+              // Product image (trailing)
+              PositionedDirectional(
+                end: 0,
                 top: 0,
                 bottom: 0,
                 width: 140,
                 child: Image.asset(
                   deal.imageAsset,
                   fit: BoxFit.contain,
-                  alignment: Alignment.centerRight,
+                  alignment: AlignmentDirectional.centerEnd,
                   errorBuilder: (_, _, _) => const SizedBox.shrink(),
                 ),
               ),
-              // Text (left)
+              // Text (leading)
               Padding(
-                padding: const EdgeInsets.all(AppSpacing.lg),
+                padding: const EdgeInsetsDirectional.fromSTEB(
+                  AppSpacing.lg,
+                  AppSpacing.lg,
+                  148,
+                  AppSpacing.lg,
+                ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   mainAxisAlignment: MainAxisAlignment.center,
@@ -104,7 +119,7 @@ class _DealCard extends StatelessWidget {
                         borderRadius: AppRadii.radiusPill,
                       ),
                       child: Text(
-                        deal.badgeText,
+                        deal.localizedBadgeText(isArabic),
                         style: AppTypography.overline.copyWith(
                           color: AppColors.onPrimary,
                           letterSpacing: 0.4,
@@ -115,7 +130,7 @@ class _DealCard extends StatelessWidget {
                     SizedBox(
                       width: 170,
                       child: Text(
-                        deal.title,
+                        deal.localizedTitle(isArabic),
                         style: AppTypography.cardTitle.copyWith(
                           color: AppColors.onPrimary,
                         ),
@@ -123,12 +138,12 @@ class _DealCard extends StatelessWidget {
                         overflow: TextOverflow.ellipsis,
                       ),
                     ),
-                    if (deal.subtitle != null) ...[
+                    if (subtitle != null) ...[
                       const SizedBox(height: AppSpacing.xxs),
                       SizedBox(
                         width: 160,
                         child: Text(
-                          deal.subtitle!,
+                          subtitle,
                           style: AppTypography.caption.copyWith(
                             color: AppColors.onPrimaryMuted,
                           ),
@@ -139,9 +154,9 @@ class _DealCard extends StatelessWidget {
                     ],
                     const SizedBox(height: AppSpacing.sm),
                     AppPrimaryButton(
-                      label: deal.ctaLabel,
+                      label: deal.localizedCtaLabel(isArabic),
                       onPressed: onTap,
-                      height: 32,
+                      height: AppSpacing.buttonHeightSm,
                       expanded: false,
                       backgroundColor: AppColors.onPrimary,
                       foregroundColor: Color(deal.ctaTextColorHex),

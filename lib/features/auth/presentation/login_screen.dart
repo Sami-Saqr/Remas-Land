@@ -1,23 +1,24 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:remas_land/app/theme/app_theme.dart';
 import 'package:remas_land/core/constants/app_assets.dart';
 import 'package:remas_land/core/constants/app_constants.dart';
-import 'package:remas_land/core/storage/prefs_service.dart';
+import 'package:remas_land/core/constants/app_strings.dart';
+import 'package:remas_land/features/auth/presentation/cubit/auth_cubit.dart';
 import 'package:remas_land/features/auth/presentation/widgets/auth_brand_header_widget.dart';
 
-/// Login screen matching screenshots/4 - Login.png.
-class LoginScreen extends ConsumerStatefulWidget {
+/// Login screen matching Figma authentication layout.
+class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
 
   @override
-  ConsumerState<LoginScreen> createState() => _LoginScreenState();
+  State<LoginScreen> createState() => _LoginScreenState();
 }
 
-class _LoginScreenState extends ConsumerState<LoginScreen> {
+class _LoginScreenState extends State<LoginScreen> {
   final _formKey = GlobalKey<FormState>();
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
@@ -31,7 +32,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   }
 
   Future<void> _completeSignIn() async {
-    await ref.read(prefsServiceProvider).setLoggedIn(true);
+    await context.read<AuthCubit>().signIn();
     if (mounted) {
       context.go(AppConstants.routeHome);
     }
@@ -45,8 +46,11 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final strings = context.strings;
+    final colors = context.colors;
+
     return Scaffold(
-      backgroundColor: AppColors.surface,
+      backgroundColor: colors.surface,
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.symmetric(
@@ -62,40 +66,41 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                 const AuthBrandHeader(mascotSize: 140, logoHeight: 88),
                 const SizedBox(height: AppSpacing.md),
                 Text(
-                  'Welcome Back',
+                  strings.welcomeBack,
                   textAlign: TextAlign.center,
                   style: AppTypography.pageTitle.copyWith(
-                    color: AppColors.primary,
-                    fontSize: 20,
+                    color: colors.accentPrimary,
+                    fontSize: AppSpacing.xxl,
                   ),
                 ),
                 const SizedBox(height: AppSpacing.xs),
                 Text(
-                  'Hello, sign in to continue!',
+                  strings.greetingSignIn,
                   textAlign: TextAlign.center,
                   style: AppTypography.bodyMedium.copyWith(
-                    color: AppColors.inkMuted,
-                    fontSize: 13,
+                    color: colors.inkMuted,
+                    fontSize: AppSpacing.md,
                   ),
                 ),
-                const SizedBox(height: 2),
+                const SizedBox(height: AppSpacing.xxs),
                 Wrap(
                   alignment: WrapAlignment.center,
                   children: [
                     Text(
-                      'Or ',
+                      strings.orLabel,
                       style: AppTypography.bodyMedium.copyWith(
-                        color: AppColors.inkMuted,
-                        fontSize: 13,
+                        color: colors.inkMuted,
+                        fontSize: AppSpacing.md,
                       ),
                     ),
+                    const SizedBox(width: AppSpacing.xs),
                     GestureDetector(
                       onTap: () => context.go(AppConstants.routeRegister),
                       child: Text(
-                        'Create new account',
+                        strings.createNewAccount,
                         style: AppTypography.bodySemiBold.copyWith(
-                          color: AppColors.primary,
-                          fontSize: 13,
+                          color: colors.accentPrimary,
+                          fontSize: AppSpacing.md,
                         ),
                       ),
                     ),
@@ -105,36 +110,36 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                 TextFormField(
                   controller: _emailController,
                   keyboardType: TextInputType.emailAddress,
+                  style: AppTypography.bodyMedium.copyWith(
+                    color: colors.inkPrimary,
+                  ),
                   decoration: InputDecoration(
-                    hintText: 'Username or Email',
+                    hintText: strings.usernameOrEmail,
                     hintStyle: AppTypography.bodyMedium.copyWith(
-                      color: AppColors.inkMuted,
+                      color: colors.inkMuted,
                     ),
                     border: InputBorder.none,
-                    contentPadding: const EdgeInsets.symmetric(
-                      horizontal: AppSpacing.md,
-                      vertical: AppSpacing.md,
-                    ),
+                    contentPadding: AppSpacing.cardPaddingMd,
                   ),
-                  validator: (v) => (v == null || v.trim().isEmpty)
-                      ? 'Please enter username or email'
+                  validator: (value) => (value == null || value.trim().isEmpty)
+                      ? strings.pleaseEnterUsernameOrEmail
                       : null,
                 ),
-                const Divider(height: 1, color: AppColors.borderLight),
+                Divider(height: 1, color: colors.border),
                 const SizedBox(height: AppSpacing.sm),
                 TextFormField(
                   controller: _passwordController,
                   obscureText: _obscurePassword,
+                  style: AppTypography.bodyMedium.copyWith(
+                    color: colors.inkPrimary,
+                  ),
                   decoration: InputDecoration(
-                    hintText: 'Password',
+                    hintText: strings.password,
                     hintStyle: AppTypography.bodyMedium.copyWith(
-                      color: AppColors.inkMuted,
+                      color: colors.inkMuted,
                     ),
                     border: InputBorder.none,
-                    contentPadding: const EdgeInsets.symmetric(
-                      horizontal: AppSpacing.md,
-                      vertical: AppSpacing.md,
-                    ),
+                    contentPadding: AppSpacing.cardPaddingMd,
                     suffixIcon: IconButton(
                       onPressed: () =>
                           setState(() => _obscurePassword = !_obscurePassword),
@@ -142,35 +147,33 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                         _obscurePassword
                             ? Icons.visibility_off_outlined
                             : Icons.visibility_outlined,
-                        color: AppColors.inkMuted,
-                        size: 20,
+                        color: colors.inkMuted,
+                        size: AppSpacing.iconSizeXl,
                       ),
                     ),
                   ),
-                  validator: (v) => (v == null || v.isEmpty)
-                      ? 'Please enter your password'
+                  validator: (value) => (value == null || value.isEmpty)
+                      ? strings.pleaseEnterYourPassword
                       : null,
                 ),
-                const Divider(height: 1, color: AppColors.borderLight),
+                Divider(height: 1, color: colors.border),
                 const SizedBox(height: AppSpacing.xl),
                 SizedBox(
-                  height: 52,
+                  height: AppSpacing.buttonHeightPrimary,
                   child: ElevatedButton(
                     onPressed: _signIn,
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: AppColors.navNavy,
+                      backgroundColor: colors.brandPrimary,
                       foregroundColor: AppColors.onPrimary,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(14),
+                      shape: const RoundedRectangleBorder(
+                        borderRadius: AppRadii.radiusButton,
                       ),
-                      elevation: 0,
+                      elevation: AppSpacing.none,
                     ),
                     child: Text(
-                      'SIGN IN',
-                      style: AppTypography.bodySemiBold.copyWith(
-                        color: AppColors.onPrimary,
-                        fontSize: 16,
-                        fontWeight: FontWeight.w700,
+                      strings.signIn,
+                      style: AppTypography.primaryButton.copyWith(
+                        fontSize: AppSpacing.lg,
                       ),
                     ),
                   ),
@@ -180,9 +183,9 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                   child: GestureDetector(
                     onTap: () => context.push(AppConstants.routeForgotPassword),
                     child: Text(
-                      'Forgot Password?',
+                      strings.forgotPassword,
                       style: AppTypography.bodyMedium.copyWith(
-                        color: AppColors.primary,
+                        color: colors.accentPrimary,
                       ),
                     ),
                   ),
@@ -190,9 +193,9 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                 const SizedBox(height: AppSpacing.lg),
                 Center(
                   child: Text(
-                    'OR',
+                    strings.orLabel,
                     style: AppTypography.caption.copyWith(
-                      color: AppColors.inkMuted,
+                      color: colors.inkMuted,
                       fontWeight: FontWeight.w600,
                     ),
                   ),
@@ -200,13 +203,13 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                 const SizedBox(height: AppSpacing.lg),
                 _SocialFullButton(
                   iconAsset: AppAssets.authFacebook,
-                  label: 'Connect with Facebook',
+                  label: strings.connectWithFacebook,
                   onTap: _completeSignIn,
                 ),
                 const SizedBox(height: AppSpacing.md),
                 _SocialFullButton(
                   iconAsset: AppAssets.authGoogle,
-                  label: 'Connect with Google',
+                  label: strings.connectWithGoogle,
                   onTap: _completeSignIn,
                 ),
               ],
@@ -231,30 +234,36 @@ class _SocialFullButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.colors;
+
     return InkWell(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(12),
+      borderRadius: AppRadii.radiusLg,
       child: Container(
-        height: 50,
-        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+        height: AppSpacing.buttonHeightLg,
+        padding: AppSpacing.screenHorizontal,
         decoration: BoxDecoration(
-          color: AppColors.surfaceTint,
-          borderRadius: BorderRadius.circular(12),
+          color: colors.surfaceTint,
+          borderRadius: AppRadii.radiusLg,
         ),
         child: Row(
           children: [
-            SvgPicture.asset(iconAsset, width: 22, height: 22),
+            SvgPicture.asset(
+              iconAsset,
+              width: AppSpacing.iconSizeXl,
+              height: AppSpacing.iconSizeXl,
+            ),
             Expanded(
               child: Text(
                 label,
                 textAlign: TextAlign.center,
                 style: AppTypography.bodyMedium.copyWith(
-                  color: AppColors.navNavy,
+                  color: colors.inkPrimary,
                   fontWeight: FontWeight.w500,
                 ),
               ),
             ),
-            const SizedBox(width: 22),
+            const SizedBox(width: AppSpacing.iconSizeXl),
           ],
         ),
       ),

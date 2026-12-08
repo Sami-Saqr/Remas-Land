@@ -27,8 +27,10 @@ class AppProductImage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final accent = context.colors.accentPrimary;
+
     if (imagePath.isEmpty) {
-      return _buildFallback();
+      return _buildFallback(accent);
     }
 
     if (_isNetworkUrl) {
@@ -45,12 +47,12 @@ class AppProductImage extends StatelessWidget {
               height: 18,
               child: CircularProgressIndicator(
                 strokeWidth: 2,
-                color: AppColors.primary.withValues(alpha: 0.5),
+                color: accent.withValues(alpha: 0.5),
               ),
             ),
           );
         },
-        errorBuilder: (_, _, _) => _buildFallback(),
+        errorBuilder: (_, _, _) => _buildFallback(accent),
       );
     }
 
@@ -59,16 +61,16 @@ class AppProductImage extends StatelessWidget {
       width: width,
       height: height,
       fit: fit,
-      errorBuilder: (_, _, _) => _buildFallback(),
+      errorBuilder: (_, _, _) => _buildFallback(accent),
     );
   }
 
-  Widget _buildFallback() {
+  Widget _buildFallback(Color accent) {
     return Center(
       child: Icon(
         fallbackIcon,
         size: fallbackIconSize,
-        color: AppColors.primary,
+        color: accent,
       ),
     );
   }

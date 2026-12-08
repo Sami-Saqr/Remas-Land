@@ -22,13 +22,14 @@ class HomeBrandsRail extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (brands.isEmpty) return const SizedBox.shrink();
+    final strings = context.strings;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const HomeSectionHeader(
-          overline: AppStrings.topPartnersOverline,
-          title: AppStrings.shopByBrandsTitle,
+        HomeSectionHeader(
+          overline: strings.topPartnersOverline,
+          title: strings.shopByBrandsTitle,
         ),
         const SizedBox(height: AppSpacing.sm),
         SizedBox(
@@ -39,8 +40,8 @@ class HomeBrandsRail extends StatelessWidget {
             itemCount: brands.length,
             itemBuilder: (context, index) {
               return Padding(
-                padding: EdgeInsets.only(
-                  right: index < brands.length - 1 ? AppSpacing.lg : 0,
+                padding: EdgeInsetsDirectional.only(
+                  end: index < brands.length - 1 ? AppSpacing.lg : 0,
                 ),
                 child: _BrandCircle(
                   brand: brands[index],
@@ -65,8 +66,10 @@ class _BrandCircle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final bg = Color(brand.bgColorHex);
-    final fg = Color(brand.textColorHex);
+    final colors = context.colors;
+    final backgroundColor = Color(brand.bgColorHex);
+    final foregroundColor = Color(brand.textColorHex);
+    final brandName = brand.localizedName(context.isArabic);
 
     return GestureDetector(
       onTap: onTap,
@@ -76,38 +79,38 @@ class _BrandCircle extends StatelessWidget {
           Container(
             width: _circleDiameter,
             height: _circleDiameter,
-            padding: const EdgeInsets.all(4),
-            decoration: const BoxDecoration(
-              color: AppColors.surface,
+            padding: const EdgeInsets.all(AppSpacing.xs),
+            decoration: BoxDecoration(
+              color: colors.surface,
               shape: BoxShape.circle,
               boxShadow: AppShadows.shadowSm,
             ),
             child: Container(
               decoration: BoxDecoration(
-                color: bg,
+                color: backgroundColor,
                 shape: BoxShape.circle,
               ),
-              padding: const EdgeInsets.symmetric(horizontal: 4),
+              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs),
               alignment: Alignment.center,
               child: FittedBox(
                 fit: BoxFit.scaleDown,
                 child: Text(
-                  brand.name,
+                  brandName,
                   style: AppTypography.appBarTitle.copyWith(
-                    fontSize: 12,
-                    color: fg,
+                    fontSize: AppSpacing.md,
+                    color: foregroundColor,
                   ),
                 ),
               ),
             ),
           ),
-          const SizedBox(height: 6),
+          const SizedBox(height: AppSpacing.tight),
           SizedBox(
-            width: _circleDiameter + 8,
+            width: _circleDiameter + AppSpacing.sm,
             child: Text(
-              brand.name,
+              brandName,
               style: AppTypography.overline.copyWith(
-                color: AppColors.inkPrimary,
+                color: colors.inkPrimary,
                 fontSize: 11,
                 fontWeight: FontWeight.w700,
                 letterSpacing: 0.22,

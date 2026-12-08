@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:remas_land/app/theme/app_theme.dart';
@@ -7,18 +7,23 @@ import 'package:remas_land/core/constants/app_constants.dart';
 import 'package:remas_land/core/constants/app_strings.dart';
 import 'package:remas_land/core/widgets/widgets.dart';
 import 'package:remas_land/features/cart/domain/cart_item_entity.dart';
-import 'package:remas_land/features/cart/presentation/cart_provider.dart';
+import 'package:remas_land/features/cart/presentation/bloc/cart_bloc.dart';
 
 /// Filled cart view with items, pairing suggestions, and order summary.
-class CartFilledViewWidget extends ConsumerWidget {
+class CartFilledViewWidget extends StatelessWidget {
   const CartFilledViewWidget({required this.summary, super.key});
 
   final CartSummaryEntity summary;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final cartRepo = ref.read(cartRepositoryProvider);
-    final pairingsAsync = ref.watch(pairingSuggestionsProvider);
+  Widget build(BuildContext context) {
+    final cartBloc = context.read<CartBloc>();
+    final pairings = context.select(
+      (CartBloc bloc) => bloc.state.pairingSuggestions,
+    );
+    final strings = context.strings;
+    final colors = context.colors;
+    final isArabic = context.isArabic;
 
     return Column(
       children: [
@@ -32,31 +37,31 @@ class CartFilledViewWidget extends ConsumerWidget {
                   horizontal: AppSpacing.md,
                   vertical: AppSpacing.sm,
                 ),
-                decoration: const BoxDecoration(
-                  color: AppColors.badgeTint,
+                decoration: BoxDecoration(
+                  color: colors.badgeTint,
                   borderRadius: AppRadii.radiusMd,
                 ),
                 child: Row(
                   children: [
-                    const Icon(
+                    Icon(
                       Icons.wb_sunny_outlined,
                       size: 18,
-                      color: AppColors.primary,
+                      color: colors.accentPrimary,
                     ),
                     const SizedBox(width: AppSpacing.sm),
                     Expanded(
                       child: Text(
-                        AppStrings.morningDeliveryActive,
+                        strings.morningDeliveryActive,
                         style: AppTypography.overline.copyWith(
-                          color: AppColors.primary,
+                          color: colors.accentPrimary,
                           fontSize: 11,
                         ),
                       ),
                     ),
                     Text(
-                      '${summary.totalUnits} items',
+                      strings.itemsCountLabel(summary.totalUnits),
                       style: AppTypography.microBold.copyWith(
-                        color: AppColors.primary,
+                        color: colors.accentPrimary,
                       ),
                     ),
                   ],
@@ -71,111 +76,116 @@ class CartFilledViewWidget extends ConsumerWidget {
                   padding: const EdgeInsets.only(bottom: AppSpacing.md),
                   child: _CartItemTile(
                     item: item,
-                    onIncrement: () => cartRepo.addOrIncrement(item.product.id),
-                    onDecrement: () => cartRepo.setQuantity(
-                      item.product.id,
-                      item.quantity - 1,
+                    onIncrement: () =>
+                        cartBloc.add(CartItemAdded(item.product.id)),
+                    onDecrement: () => cartBloc.add(
+                      CartItemQuantityUpdated(
+                        item.product.id,
+                        item.quantity - 1,
+                      ),
                     ),
-                    onRemove: () => cartRepo.removeItem(item.product.id),
+                    onRemove: () =>
+                        cartBloc.add(CartItemRemoved(item.product.id)),
                   ),
                 );
               }),
 
               // Goes Great With (Pair & Save)
-              pairingsAsync.when(
-                loading: () => const SizedBox.shrink(),
-                error: (_, _) => const SizedBox.shrink(),
-                data: (pairings) {
-                  if (pairings.isEmpty) return const SizedBox.shrink();
-                  return Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const SizedBox(height: AppSpacing.sm),
-                      const Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Text(
-                            AppStrings.goesGreatWithTitle,
-                            style: AppTypography.sectionTitle,
+              if (pairings.isNotEmpty)
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const SizedBox(height: AppSpacing.sm),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Text(
+                          strings.goesGreatWithTitle,
+                          style: AppTypography.sectionTitle.copyWith(
+                            color: colors.inkPrimary,
                           ),
-                          AppBadge(
-                            label: AppStrings.pairAndSave,
-                            tone: AppBadgeTone.primar,
-                            pill: true,
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: AppSpacing.md),
-                      SizedBox(
-                        height: 176,
-                        child: ListView.separated(
-                          scrollDirection: Axis.horizontal,
-                          itemCount: pairings.length,
-                          separatorBuilder: (_, _) =>
-                              const SizedBox(width: AppSpacing.md),
-                          itemBuilder: (context, idx) {
-                            final prod = pairings[idx];
-                            return SizedBox(
-                              width: 142,
-                              child: AppCard(
-                                onTap: () => context.push(
-                                  AppConstants.productPath(prod.id),
-                                ),
-                                padding: const EdgeInsets.all(AppSpacing.sm),
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Expanded(
-                                      child: Container(
-                                        width: double.infinity,
-                                        decoration: const BoxDecoration(
-                                          color: AppColors.surfaceTint,
-                                          borderRadius: AppRadii.radiusMd,
-                                        ),
-                                        child: AppProductImage(
-                                          imagePath: prod.imageAsset,
-                                          fallbackIcon:
-                                              Icons.shopping_bag_outlined,
-                                        ),
+                        ),
+                        AppBadge(
+                          label: strings.pairAndSave,
+                          pill: true,
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: AppSpacing.md),
+                    SizedBox(
+                      height: 176,
+                      child: ListView.separated(
+                        scrollDirection: Axis.horizontal,
+                        itemCount: pairings.length,
+                        separatorBuilder: (_, _) =>
+                            const SizedBox(width: AppSpacing.md),
+                        itemBuilder: (context, index) {
+                          final pairingProduct = pairings[index];
+                          final pairingName =
+                              pairingProduct.localizedName(isArabic);
+                          return SizedBox(
+                            width: 142,
+                            child: AppCard(
+                              onTap: () => context.push(
+                                AppConstants.productPath(pairingProduct.id),
+                              ),
+                              padding: AppSpacing.cardPaddingSm,
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Expanded(
+                                    child: Container(
+                                      width: double.infinity,
+                                      decoration: BoxDecoration(
+                                        color: colors.surfaceTint,
+                                        borderRadius: AppRadii.radiusMd,
+                                      ),
+                                      child: AppProductImage(
+                                        imagePath: pairingProduct.imageAsset,
+                                        fallbackIcon:
+                                            Icons.shopping_bag_outlined,
                                       ),
                                     ),
-                                    const SizedBox(height: AppSpacing.xs),
-                                    Text(
-                                      prod.name,
-                                      style: AppTypography.microBold,
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
+                                  ),
+                                  const SizedBox(height: AppSpacing.xs),
+                                  Text(
+                                    pairingName,
+                                    style: AppTypography.microBold.copyWith(
+                                      color: colors.inkPrimary,
                                     ),
-                                    const SizedBox(height: 2),
-                                    Row(
-                                      mainAxisAlignment:
-                                          MainAxisAlignment.spaceBetween,
-                                      children: [
-                                        AppPriceText(
-                                          pricePiasters: prod.pricePiasters,
-                                          fontSize: 13,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                  const SizedBox(height: AppSpacing.xxs),
+                                  Row(
+                                    mainAxisAlignment:
+                                        MainAxisAlignment.spaceBetween,
+                                    children: [
+                                      AppPriceText(
+                                        pricePiasters:
+                                            pairingProduct.pricePiasters,
+                                        fontSize: 13,
+                                      ),
+                                      AddToCartButton(
+                                        size: AppSpacing.stepperButtonMd,
+                                        feedbackLabel: strings
+                                            .addedToCartMessage(pairingName),
+                                        onTap: () => cartBloc.add(
+                                          CartItemAdded(pairingProduct.id),
                                         ),
-                                        AddToCartButton(
-                                          size: 28,
-                                          feedbackLabel:
-                                              'Added ${prod.name} to cart',
-                                          onTap: () =>
-                                              cartRepo.addOrIncrement(prod.id),
-                                        ),
-                                      ],
-                                    ),
-                                  ],
-                                ),
+                                      ),
+                                    ],
+                                  ),
+                                ],
                               ),
-                            );
-                          },
-                        ),
+                            ),
+                          );
+                        },
                       ),
-                      const SizedBox(height: AppSpacing.lg),
-                    ],
-                  );
-                },
-              ),
+                    ),
+                    const SizedBox(height: AppSpacing.lg),
+                  ],
+                ),
 
               // Order summary card
               AppCard(
@@ -183,29 +193,33 @@ class CartFilledViewWidget extends ConsumerWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text(
-                      AppStrings.orderSummaryTitle,
-                      style: AppTypography.sectionTitle,
+                    Text(
+                      strings.orderSummaryTitle,
+                      style: AppTypography.sectionTitle.copyWith(
+                        color: colors.inkPrimary,
+                      ),
                     ),
                     const SizedBox(height: AppSpacing.md),
                     _SummaryRow(
-                      label: 'Subtotal',
+                      label: strings.subtotalLabel,
                       pricePiasters: summary.subtotalPiasters,
                     ),
                     const SizedBox(height: AppSpacing.xs),
                     _SummaryRow(
-                      label: 'Delivery Fee',
+                      label: strings.deliveryFeeLabel,
                       pricePiasters: summary.deliveryFeePiasters,
                     ),
                     const SizedBox(height: AppSpacing.xs),
                     _SummaryRow(
-                      label: 'Cold Packaging',
+                      label: strings.coldPackagingLabel,
                       pricePiasters: summary.packagingFeePiasters,
                     ),
                     if (summary.promoDiscountPiasters > 0) ...[
                       const SizedBox(height: AppSpacing.xs),
                       _SummaryRow(
-                        label: 'Promo (${summary.appliedPromo?.code ?? ''})',
+                        label: strings.promoLabel(
+                          summary.appliedPromo?.code ?? '',
+                        ),
                         pricePiasters: -summary.promoDiscountPiasters,
                         isDiscount: true,
                       ),
@@ -214,7 +228,12 @@ class CartFilledViewWidget extends ConsumerWidget {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        const Text('Total', style: AppTypography.cardTitle),
+                        Text(
+                          strings.totalLabel,
+                          style: AppTypography.cardTitle.copyWith(
+                            color: colors.inkPrimary,
+                          ),
+                        ),
                         AppPriceText(
                           pricePiasters: summary.totalPiasters,
                           fontSize: 18,
@@ -251,6 +270,9 @@ class _CartItemTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.colors;
+    final isArabic = context.isArabic;
+
     return AppCard(
       child: Row(
         children: [
@@ -259,7 +281,7 @@ class _CartItemTile extends StatelessWidget {
             child: Container(
               width: 68,
               height: 68,
-              color: AppColors.surfaceTint,
+              color: colors.surfaceTint,
               child: AppProductImage(
                 imagePath: item.product.imageAsset,
                 width: 68,
@@ -275,13 +297,20 @@ class _CartItemTile extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  item.product.name,
-                  style: AppTypography.bodySemiBold,
+                  item.product.localizedName(isArabic),
+                  style: AppTypography.bodySemiBold.copyWith(
+                    color: colors.inkPrimary,
+                  ),
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                 ),
                 const SizedBox(height: 2),
-                Text(item.product.unitLabel, style: AppTypography.caption),
+                Text(
+                  item.product.localizedUnitLabel(isArabic),
+                  style: AppTypography.caption.copyWith(
+                    color: colors.inkSecondary,
+                  ),
+                ),
                 const SizedBox(height: AppSpacing.xs),
                 AppPriceText(
                   pricePiasters: item.lineTotalPiasters,
@@ -297,7 +326,7 @@ class _CartItemTile extends StatelessWidget {
               IconButton(
                 onPressed: onRemove,
                 icon: const Icon(Icons.delete_outline, size: 18),
-                color: AppColors.inkMuted,
+                color: colors.inkMuted,
                 visualDensity: VisualDensity.compact,
               ),
               AppQuantityStepper(
@@ -326,16 +355,19 @@ class _SummaryRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.colors;
+
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        Text(label, style: AppTypography.bodyMedium),
+        Text(
+          label,
+          style: AppTypography.bodyMedium.copyWith(color: colors.inkSecondary),
+        ),
         AppPriceText(
           pricePiasters: pricePiasters,
           fontSize: 14,
-          priceColor: isDiscount
-              ? AppColors.accentAmberDark
-              : AppColors.inkPrimary,
+          priceColor: isDiscount ? colors.amberText : colors.inkPrimary,
         ),
       ],
     );
@@ -349,15 +381,21 @@ class _CartCheckoutFooter extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.colors;
+    final strings = context.strings;
+
     return Container(
       padding: const EdgeInsets.fromLTRB(
         AppSpacing.lg,
         AppSpacing.md,
         AppSpacing.lg,
-        112,
+        AppSpacing.navBarClearanceLg,
       ),
-      decoration: const BoxDecoration(
-        color: AppColors.surface,
+      decoration: BoxDecoration(
+        color: colors.surface,
+        border: context.isDarkMode
+            ? Border(top: BorderSide(color: colors.border))
+            : null,
         boxShadow: AppShadows.shadowNav,
       ),
       child: Row(
@@ -366,14 +404,19 @@ class _CartCheckoutFooter extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Text('Total', style: AppTypography.caption),
+              Text(
+                strings.totalLabel,
+                style: AppTypography.caption.copyWith(
+                  color: colors.inkSecondary,
+                ),
+              ),
               AppPriceText(pricePiasters: summary.totalPiasters, fontSize: 18),
             ],
           ),
           const SizedBox(width: AppSpacing.lg),
           Expanded(
             child: AppPrimaryButton(
-              label: AppStrings.goToCheckout,
+              label: strings.goToCheckout,
               onPressed: () => context.push(AppConstants.routeCheckout),
             ),
           ),
@@ -383,21 +426,21 @@ class _CartCheckoutFooter extends StatelessWidget {
   }
 }
 
-class _DeliveryNoteCard extends ConsumerStatefulWidget {
+class _DeliveryNoteCard extends StatefulWidget {
   const _DeliveryNoteCard();
 
   @override
-  ConsumerState<_DeliveryNoteCard> createState() => _DeliveryNoteCardState();
+  State<_DeliveryNoteCard> createState() => _DeliveryNoteCardState();
 }
 
-class _DeliveryNoteCardState extends ConsumerState<_DeliveryNoteCard> {
+class _DeliveryNoteCardState extends State<_DeliveryNoteCard> {
   late final TextEditingController _controller;
 
   @override
   void initState() {
     super.initState();
     _controller = TextEditingController(
-      text: ref.read(cartDeliveryNoteProvider),
+      text: context.read<CartBloc>().state.deliveryNote,
     );
   }
 
@@ -409,10 +452,8 @@ class _DeliveryNoteCardState extends ConsumerState<_DeliveryNoteCard> {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final primaryInk = isDark ? AppColors.darkInkPrimary : AppColors.inkPrimary;
-    final mutedInk = isDark ? AppColors.darkInkSecondary : AppColors.inkMuted;
-    final borderColor = isDark ? AppColors.darkBorder : AppColors.borderLight;
+    final colors = context.colors;
+    final strings = context.strings;
 
     return AppCard(
       padding: AppSpacing.cardPaddingLg,
@@ -421,21 +462,23 @@ class _DeliveryNoteCardState extends ConsumerState<_DeliveryNoteCard> {
         children: [
           Row(
             children: [
-              const Icon(
+              Icon(
                 Icons.edit_note_rounded,
                 size: 20,
-                color: AppColors.primary,
+                color: colors.accentPrimary,
               ),
               const SizedBox(width: AppSpacing.xs),
               Expanded(
                 child: Text(
-                  AppStrings.orderNoteTitle,
-                  style: AppTypography.cardTitle.copyWith(color: primaryInk),
+                  strings.orderNoteTitle,
+                  style: AppTypography.cardTitle.copyWith(
+                    color: colors.inkPrimary,
+                  ),
                 ),
               ),
               Text(
-                AppStrings.orderNoteOptional,
-                style: AppTypography.caption.copyWith(color: mutedInk),
+                strings.orderNoteOptional,
+                style: AppTypography.caption.copyWith(color: colors.inkMuted),
               ),
             ],
           ),
@@ -444,27 +487,26 @@ class _DeliveryNoteCardState extends ConsumerState<_DeliveryNoteCard> {
             controller: _controller,
             maxLines: 3,
             minLines: 2,
-            maxLength: 200,
+            maxLength: AppConstants.maxOrderNoteLength,
             textInputAction: TextInputAction.done,
             onChanged: (value) {
-              ref.read(cartDeliveryNoteProvider.notifier).setNote(value);
+              context.read<CartBloc>().add(CartDeliveryNoteChanged(value));
             },
-            style: AppTypography.bodyMedium.copyWith(color: primaryInk),
+            style: AppTypography.bodyMedium.copyWith(color: colors.inkPrimary),
             decoration: InputDecoration(
-              hintText: AppStrings.orderNoteHint,
-              hintStyle: AppTypography.caption.copyWith(color: mutedInk),
+              hintText: strings.orderNoteHint,
+              hintStyle: AppTypography.caption.copyWith(color: colors.inkMuted),
               filled: true,
-              fillColor:
-                  isDark ? AppColors.darkSurfaceTint : AppColors.surfaceTint,
+              fillColor: colors.surfaceTint,
               contentPadding: const EdgeInsets.all(AppSpacing.md),
-              counterStyle: AppTypography.micro.copyWith(color: mutedInk),
+              counterStyle: AppTypography.micro.copyWith(color: colors.inkMuted),
               enabledBorder: OutlineInputBorder(
                 borderRadius: AppRadii.radiusMd,
-                borderSide: BorderSide(color: borderColor),
+                borderSide: BorderSide(color: colors.border),
               ),
-              focusedBorder: const OutlineInputBorder(
+              focusedBorder: OutlineInputBorder(
                 borderRadius: AppRadii.radiusMd,
-                borderSide: BorderSide(color: AppColors.primary, width: 1.2),
+                borderSide: BorderSide(color: colors.accentPrimary, width: 1.2),
               ),
             ),
           ),

@@ -1,14 +1,15 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
 import 'package:remas_land/app/theme/app_theme.dart';
+import 'package:remas_land/core/constants/app_constants.dart';
 import 'package:remas_land/core/constants/app_strings.dart';
 import 'package:remas_land/core/widgets/widgets.dart';
-import 'package:remas_land/features/cart/presentation/cart_provider.dart';
+import 'package:remas_land/features/cart/presentation/bloc/cart_bloc.dart';
 import 'package:remas_land/features/catalog/domain/product_entity.dart';
 
 /// Horizontal product rail for "Top Rated Items" matching Figma node 2:706.
-class HomeProductRailSection extends ConsumerWidget {
+class HomeProductRailSection extends StatelessWidget {
   const HomeProductRailSection({
     required this.title,
     required this.products,
@@ -27,9 +28,11 @@ class HomeProductRailSection extends ConsumerWidget {
   final bool showRating;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     if (products.isEmpty) return const SizedBox.shrink();
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final strings = context.strings;
+    final colors = context.colors;
+    final isArabic = context.isArabic;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -42,9 +45,9 @@ class HomeProductRailSection extends ConsumerWidget {
                 child: Text(
                   title,
                   style: AppTypography.sectionTitle.copyWith(
-                    fontSize: 16,
+                    fontSize: AppSpacing.lg,
                     fontWeight: FontWeight.w700,
-                    color: isDark ? AppColors.darkInkPrimary : AppColors.primary,
+                    color: colors.inkPrimary,
                   ),
                 ),
               ),
@@ -54,17 +57,16 @@ class HomeProductRailSection extends ConsumerWidget {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Text(
-                      AppStrings.seeAll,
+                      strings.seeAll,
                       style: AppTypography.caption.copyWith(
-                        fontSize: 12,
-                        color: const Color(0x803B3B3B),
+                        color: colors.inkMuted,
                       ),
                     ),
-                    const SizedBox(width: 2),
-                    const Icon(
+                    const SizedBox(width: AppSpacing.xxs),
+                    Icon(
                       Icons.chevron_right,
-                      size: 16,
-                      color: Color(0x803B3B3B),
+                      size: AppSpacing.iconSizeSm,
+                      color: colors.inkMuted,
                     ),
                   ],
                 ),
@@ -74,7 +76,7 @@ class HomeProductRailSection extends ConsumerWidget {
         ),
         const SizedBox(height: AppSpacing.sm),
         SizedBox(
-          height: 206,
+          height: AppSpacing.productRailHeight,
           child: ListView.separated(
             scrollDirection: Axis.horizontal,
             padding: AppSpacing.screenHorizontal,
@@ -85,18 +87,18 @@ class HomeProductRailSection extends ConsumerWidget {
               return _RailProductCard(
                 product: product,
                 onTap: () => onProductTap(product),
-                onAddToCart: () async {
-                  await ref
-                      .read(cartRepositoryProvider)
-                      .addOrIncrement(product.id);
-                  if (context.mounted) {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(
-                        content: Text('${product.name} added to cart'),
-                        duration: const Duration(seconds: 1),
+                onAddToCart: () {
+                  context.read<CartBloc>().add(CartItemAdded(product.id));
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(
+                      content: Text(
+                        strings.addedToCartMessage(
+                          product.localizedName(isArabic),
+                        ),
                       ),
-                    );
-                  }
+                      duration: AppConstants.snackbarShortDuration,
+                    ),
+                  );
                 },
               );
             },
@@ -120,24 +122,28 @@ class _RailProductCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final egp = (product.pricePiasters / 100).round();
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final priceEgp =
+        (product.pricePiasters / AppConstants.piastersPerEgp).round();
+    final colors = context.colors;
+    final strings = context.strings;
+    final isArabic = context.isArabic;
+
+    final name = product.localizedName(isArabic);
+    final desc = product.localizedDescription(isArabic);
+    final unit = product.localizedUnitLabel(isArabic);
 
     return GestureDetector(
       onTap: onTap,
       child: Container(
-        width: 158,
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+        width: AppSpacing.productRailCardWidth,
+        padding: const EdgeInsets.symmetric(
+          horizontal: AppSpacing.md,
+          vertical: AppSpacing.sm,
+        ),
         decoration: BoxDecoration(
-          color: isDark ? AppColors.darkSurface : AppColors.surface,
-          borderRadius: BorderRadius.circular(10),
-          boxShadow: const [
-            BoxShadow(
-              color: Color(0x1F000000),
-              blurRadius: 4,
-              offset: Offset(0, 1),
-            ),
-          ],
+          color: colors.surface,
+          borderRadius: AppRadii.radiusCard,
+          boxShadow: colors.softShadow,
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -146,22 +152,19 @@ class _RailProductCard extends StatelessWidget {
               children: [
                 const Icon(
                   Icons.star_rounded,
-                  size: 16,
+                  size: AppSpacing.iconSizeSm,
                   color: AppColors.accentAmber,
                 ),
-                const SizedBox(width: 4),
+                const SizedBox(width: AppSpacing.xs),
                 Text(
                   product.rating.toStringAsFixed(1),
                   style: AppTypography.caption.copyWith(
-                    fontSize: 12,
-                    color: isDark
-                        ? AppColors.darkInkPrimary
-                        : const Color(0xFF0D0D0D),
+                    color: colors.inkPrimary,
                   ),
                 ),
               ],
             ),
-            const SizedBox(height: 4),
+            const SizedBox(height: AppSpacing.xs),
             Center(
               child: SizedBox(
                 height: 76,
@@ -171,17 +174,15 @@ class _RailProductCard extends StatelessWidget {
                 ),
               ),
             ),
-            const SizedBox(height: 6),
+            const SizedBox(height: AppSpacing.tight),
             Center(
               child: Text(
-                product.name,
+                name,
                 textAlign: TextAlign.center,
                 style: AppTypography.bodySemiBold.copyWith(
                   fontSize: 15,
                   fontWeight: FontWeight.w700,
-                  color: isDark
-                      ? AppColors.darkInkPrimary
-                      : const Color(0xFF0D0D0D),
+                  color: colors.inkPrimary,
                 ),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
@@ -189,13 +190,11 @@ class _RailProductCard extends StatelessWidget {
             ),
             Center(
               child: Text(
-                product.description.isNotEmpty
-                    ? product.description
-                    : product.unitLabel,
+                desc.isNotEmpty ? desc : unit,
                 textAlign: TextAlign.center,
                 style: AppTypography.micro.copyWith(
-                  fontSize: 10,
-                  color: const Color(0x803B3B3B),
+                  fontSize: AppSpacing.compact,
+                  color: colors.inkMuted,
                 ),
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
@@ -209,17 +208,17 @@ class _RailProductCard extends StatelessWidget {
                   text: TextSpan(
                     children: [
                       TextSpan(
-                        text: '$egp.',
+                        text: '$priceEgp.',
                         style: AppTypography.bodySemiBold.copyWith(
-                          fontSize: 14,
-                          fontWeight: FontWeight.w700,
                           color: AppColors.navTeal,
+                          fontWeight: FontWeight.w700,
                         ),
                       ),
                       TextSpan(
-                        text: '00 Eg',
+                        text:
+                            '${AppStrings.decimalZeroZero}${strings.shortCurrencySuffix}',
                         style: AppTypography.micro.copyWith(
-                          fontSize: 10,
+                          fontSize: AppSpacing.compact,
                           fontWeight: FontWeight.w600,
                           color: AppColors.navTeal,
                         ),

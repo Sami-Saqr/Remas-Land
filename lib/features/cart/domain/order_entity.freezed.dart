@@ -15,7 +15,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$OrderItemEntity {
 
- int get id; String get orderId; String get productId; String get productName; String get unitLabel; String get imageAsset; int get unitPricePiasters; int get quantity;
+ int get id; String get orderId; String get productId; String get productName; String get productNameAr; String get unitLabel; String get unitLabelAr; String get imageAsset; int get unitPricePiasters; int get quantity;
 /// Create a copy of OrderItemEntity
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -27,20 +27,20 @@ $OrderItemEntityCopyWith<OrderItemEntity> get copyWith => _$OrderItemEntityCopyW
 @override
 bool operator ==(Object other) {
   final _this = this as OrderItemEntity;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is OrderItemEntity&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.orderId, _this.orderId) || other.orderId == _this.orderId)&&(identical(other.productId, _this.productId) || other.productId == _this.productId)&&(identical(other.productName, _this.productName) || other.productName == _this.productName)&&(identical(other.unitLabel, _this.unitLabel) || other.unitLabel == _this.unitLabel)&&(identical(other.imageAsset, _this.imageAsset) || other.imageAsset == _this.imageAsset)&&(identical(other.unitPricePiasters, _this.unitPricePiasters) || other.unitPricePiasters == _this.unitPricePiasters)&&(identical(other.quantity, _this.quantity) || other.quantity == _this.quantity));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is OrderItemEntity&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.orderId, _this.orderId) || other.orderId == _this.orderId)&&(identical(other.productId, _this.productId) || other.productId == _this.productId)&&(identical(other.productName, _this.productName) || other.productName == _this.productName)&&(identical(other.productNameAr, _this.productNameAr) || other.productNameAr == _this.productNameAr)&&(identical(other.unitLabel, _this.unitLabel) || other.unitLabel == _this.unitLabel)&&(identical(other.unitLabelAr, _this.unitLabelAr) || other.unitLabelAr == _this.unitLabelAr)&&(identical(other.imageAsset, _this.imageAsset) || other.imageAsset == _this.imageAsset)&&(identical(other.unitPricePiasters, _this.unitPricePiasters) || other.unitPricePiasters == _this.unitPricePiasters)&&(identical(other.quantity, _this.quantity) || other.quantity == _this.quantity));
 }
 
 
 @override
 int get hashCode {
   final _this = this as OrderItemEntity;
-  return Object.hash(runtimeType,_this.id,_this.orderId,_this.productId,_this.productName,_this.unitLabel,_this.imageAsset,_this.unitPricePiasters,_this.quantity);
+  return Object.hash(runtimeType,_this.id,_this.orderId,_this.productId,_this.productName,_this.productNameAr,_this.unitLabel,_this.unitLabelAr,_this.imageAsset,_this.unitPricePiasters,_this.quantity);
 }
 
 @override
 String toString() {
   final _this = this as OrderItemEntity;
-  return 'OrderItemEntity(id: ${_this.id}, orderId: ${_this.orderId}, productId: ${_this.productId}, productName: ${_this.productName}, unitLabel: ${_this.unitLabel}, imageAsset: ${_this.imageAsset}, unitPricePiasters: ${_this.unitPricePiasters}, quantity: ${_this.quantity})';
+  return 'OrderItemEntity(id: ${_this.id}, orderId: ${_this.orderId}, productId: ${_this.productId}, productName: ${_this.productName}, productNameAr: ${_this.productNameAr}, unitLabel: ${_this.unitLabel}, unitLabelAr: ${_this.unitLabelAr}, imageAsset: ${_this.imageAsset}, unitPricePiasters: ${_this.unitPricePiasters}, quantity: ${_this.quantity})';
 }
 
 
@@ -51,7 +51,7 @@ abstract mixin class $OrderItemEntityCopyWith<$Res>  {
   factory $OrderItemEntityCopyWith(OrderItemEntity value, $Res Function(OrderItemEntity) _then) = _$OrderItemEntityCopyWithImpl;
 @useResult
 $Res call({
- int id, String orderId, String productId, String productName, String unitLabel, String imageAsset, int unitPricePiasters, int quantity
+ int id, String orderId, String productId, String productName, String productNameAr, String unitLabel, String unitLabelAr, String imageAsset, int unitPricePiasters, int quantity
 });
 
 
@@ -68,13 +68,15 @@ class _$OrderItemEntityCopyWithImpl<$Res>
 
 /// Create a copy of OrderItemEntity
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? orderId = null,Object? productId = null,Object? productName = null,Object? unitLabel = null,Object? imageAsset = null,Object? unitPricePiasters = null,Object? quantity = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? orderId = null,Object? productId = null,Object? productName = null,Object? productNameAr = null,Object? unitLabel = null,Object? unitLabelAr = null,Object? imageAsset = null,Object? unitPricePiasters = null,Object? quantity = null,}) {
   return _then(OrderItemEntity(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as int,orderId: null == orderId ? _self.orderId : orderId // ignore: cast_nullable_to_non_nullable
 as String,productId: null == productId ? _self.productId : productId // ignore: cast_nullable_to_non_nullable
 as String,productName: null == productName ? _self.productName : productName // ignore: cast_nullable_to_non_nullable
+as String,productNameAr: null == productNameAr ? _self.productNameAr : productNameAr // ignore: cast_nullable_to_non_nullable
 as String,unitLabel: null == unitLabel ? _self.unitLabel : unitLabel // ignore: cast_nullable_to_non_nullable
+as String,unitLabelAr: null == unitLabelAr ? _self.unitLabelAr : unitLabelAr // ignore: cast_nullable_to_non_nullable
 as String,imageAsset: null == imageAsset ? _self.imageAsset : imageAsset // ignore: cast_nullable_to_non_nullable
 as String,unitPricePiasters: null == unitPricePiasters ? _self.unitPricePiasters : unitPricePiasters // ignore: cast_nullable_to_non_nullable
 as int,quantity: null == quantity ? _self.quantity : quantity // ignore: cast_nullable_to_non_nullable
@@ -163,10 +165,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int id,  String orderId,  String productId,  String productName,  String unitLabel,  String imageAsset,  int unitPricePiasters,  int quantity)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int id,  String orderId,  String productId,  String productName,  String productNameAr,  String unitLabel,  String unitLabelAr,  String imageAsset,  int unitPricePiasters,  int quantity)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _OrderItemEntity() when $default != null:
-return $default(_that.id,_that.orderId,_that.productId,_that.productName,_that.unitLabel,_that.imageAsset,_that.unitPricePiasters,_that.quantity);case _:
+return $default(_that.id,_that.orderId,_that.productId,_that.productName,_that.productNameAr,_that.unitLabel,_that.unitLabelAr,_that.imageAsset,_that.unitPricePiasters,_that.quantity);case _:
   return orElse();
 
 }
@@ -184,10 +186,10 @@ return $default(_that.id,_that.orderId,_that.productId,_that.productName,_that.u
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int id,  String orderId,  String productId,  String productName,  String unitLabel,  String imageAsset,  int unitPricePiasters,  int quantity)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int id,  String orderId,  String productId,  String productName,  String productNameAr,  String unitLabel,  String unitLabelAr,  String imageAsset,  int unitPricePiasters,  int quantity)  $default,) {final _that = this;
 switch (_that) {
 case _OrderItemEntity():
-return $default(_that.id,_that.orderId,_that.productId,_that.productName,_that.unitLabel,_that.imageAsset,_that.unitPricePiasters,_that.quantity);case _:
+return $default(_that.id,_that.orderId,_that.productId,_that.productName,_that.productNameAr,_that.unitLabel,_that.unitLabelAr,_that.imageAsset,_that.unitPricePiasters,_that.quantity);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -204,10 +206,10 @@ return $default(_that.id,_that.orderId,_that.productId,_that.productName,_that.u
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int id,  String orderId,  String productId,  String productName,  String unitLabel,  String imageAsset,  int unitPricePiasters,  int quantity)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int id,  String orderId,  String productId,  String productName,  String productNameAr,  String unitLabel,  String unitLabelAr,  String imageAsset,  int unitPricePiasters,  int quantity)?  $default,) {final _that = this;
 switch (_that) {
 case _OrderItemEntity() when $default != null:
-return $default(_that.id,_that.orderId,_that.productId,_that.productName,_that.unitLabel,_that.imageAsset,_that.unitPricePiasters,_that.quantity);case _:
+return $default(_that.id,_that.orderId,_that.productId,_that.productName,_that.productNameAr,_that.unitLabel,_that.unitLabelAr,_that.imageAsset,_that.unitPricePiasters,_that.quantity);case _:
   return null;
 
 }
@@ -218,15 +220,17 @@ return $default(_that.id,_that.orderId,_that.productId,_that.productName,_that.u
 /// @nodoc
 
 
-class _OrderItemEntity implements OrderItemEntity {
-  const _OrderItemEntity({required this.id, required this.orderId, required this.productId, required this.productName, required this.unitLabel, required this.imageAsset, required this.unitPricePiasters, required this.quantity});
+class _OrderItemEntity extends OrderItemEntity {
+  const _OrderItemEntity({required this.id, required this.orderId, required this.productId, required this.productName, this.productNameAr = '', required this.unitLabel, this.unitLabelAr = '', required this.imageAsset, required this.unitPricePiasters, required this.quantity}): super._();
   
 
 @override final  int id;
 @override final  String orderId;
 @override final  String productId;
 @override final  String productName;
+@override@JsonKey() final  String productNameAr;
 @override final  String unitLabel;
+@override@JsonKey() final  String unitLabelAr;
 @override final  String imageAsset;
 @override final  int unitPricePiasters;
 @override final  int quantity;
@@ -241,18 +245,18 @@ _$OrderItemEntityCopyWith<_OrderItemEntity> get copyWith => __$OrderItemEntityCo
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _OrderItemEntity&&(identical(other.id, id) || other.id == id)&&(identical(other.orderId, orderId) || other.orderId == orderId)&&(identical(other.productId, productId) || other.productId == productId)&&(identical(other.productName, productName) || other.productName == productName)&&(identical(other.unitLabel, unitLabel) || other.unitLabel == unitLabel)&&(identical(other.imageAsset, imageAsset) || other.imageAsset == imageAsset)&&(identical(other.unitPricePiasters, unitPricePiasters) || other.unitPricePiasters == unitPricePiasters)&&(identical(other.quantity, quantity) || other.quantity == quantity));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _OrderItemEntity&&(identical(other.id, id) || other.id == id)&&(identical(other.orderId, orderId) || other.orderId == orderId)&&(identical(other.productId, productId) || other.productId == productId)&&(identical(other.productName, productName) || other.productName == productName)&&(identical(other.productNameAr, productNameAr) || other.productNameAr == productNameAr)&&(identical(other.unitLabel, unitLabel) || other.unitLabel == unitLabel)&&(identical(other.unitLabelAr, unitLabelAr) || other.unitLabelAr == unitLabelAr)&&(identical(other.imageAsset, imageAsset) || other.imageAsset == imageAsset)&&(identical(other.unitPricePiasters, unitPricePiasters) || other.unitPricePiasters == unitPricePiasters)&&(identical(other.quantity, quantity) || other.quantity == quantity));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,id,orderId,productId,productName,unitLabel,imageAsset,unitPricePiasters,quantity);
+    return Object.hash(runtimeType,id,orderId,productId,productName,productNameAr,unitLabel,unitLabelAr,imageAsset,unitPricePiasters,quantity);
 }
 
 @override
 String toString() {
-    return 'OrderItemEntity(id: $id, orderId: $orderId, productId: $productId, productName: $productName, unitLabel: $unitLabel, imageAsset: $imageAsset, unitPricePiasters: $unitPricePiasters, quantity: $quantity)';
+    return 'OrderItemEntity(id: $id, orderId: $orderId, productId: $productId, productName: $productName, productNameAr: $productNameAr, unitLabel: $unitLabel, unitLabelAr: $unitLabelAr, imageAsset: $imageAsset, unitPricePiasters: $unitPricePiasters, quantity: $quantity)';
 }
 
 
@@ -263,7 +267,7 @@ abstract mixin class _$OrderItemEntityCopyWith<$Res> implements $OrderItemEntity
   factory _$OrderItemEntityCopyWith(_OrderItemEntity value, $Res Function(_OrderItemEntity) _then) = __$OrderItemEntityCopyWithImpl;
 @override @useResult
 $Res call({
- int id, String orderId, String productId, String productName, String unitLabel, String imageAsset, int unitPricePiasters, int quantity
+ int id, String orderId, String productId, String productName, String productNameAr, String unitLabel, String unitLabelAr, String imageAsset, int unitPricePiasters, int quantity
 });
 
 
@@ -280,13 +284,15 @@ class __$OrderItemEntityCopyWithImpl<$Res>
 
 /// Create a copy of OrderItemEntity
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? orderId = null,Object? productId = null,Object? productName = null,Object? unitLabel = null,Object? imageAsset = null,Object? unitPricePiasters = null,Object? quantity = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? orderId = null,Object? productId = null,Object? productName = null,Object? productNameAr = null,Object? unitLabel = null,Object? unitLabelAr = null,Object? imageAsset = null,Object? unitPricePiasters = null,Object? quantity = null,}) {
   return _then(_OrderItemEntity(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as int,orderId: null == orderId ? _self.orderId : orderId // ignore: cast_nullable_to_non_nullable
 as String,productId: null == productId ? _self.productId : productId // ignore: cast_nullable_to_non_nullable
 as String,productName: null == productName ? _self.productName : productName // ignore: cast_nullable_to_non_nullable
+as String,productNameAr: null == productNameAr ? _self.productNameAr : productNameAr // ignore: cast_nullable_to_non_nullable
 as String,unitLabel: null == unitLabel ? _self.unitLabel : unitLabel // ignore: cast_nullable_to_non_nullable
+as String,unitLabelAr: null == unitLabelAr ? _self.unitLabelAr : unitLabelAr // ignore: cast_nullable_to_non_nullable
 as String,imageAsset: null == imageAsset ? _self.imageAsset : imageAsset // ignore: cast_nullable_to_non_nullable
 as String,unitPricePiasters: null == unitPricePiasters ? _self.unitPricePiasters : unitPricePiasters // ignore: cast_nullable_to_non_nullable
 as int,quantity: null == quantity ? _self.quantity : quantity // ignore: cast_nullable_to_non_nullable

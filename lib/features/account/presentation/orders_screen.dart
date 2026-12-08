@@ -1,58 +1,79 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:remas_land/app/theme/app_theme.dart';
 import 'package:remas_land/core/constants/app_constants.dart';
+import 'package:remas_land/core/constants/app_strings.dart';
 import 'package:remas_land/core/widgets/widgets.dart';
 import 'package:remas_land/features/account/presentation/order_details_screen.dart';
 import 'package:remas_land/features/account/presentation/widgets/order_card_widget.dart';
-import 'package:remas_land/features/cart/presentation/cart_provider.dart';
+import 'package:remas_land/features/cart/presentation/bloc/orders_bloc.dart';
 
 /// Displays placed orders with filter pills, expandable cards, inline rating,
 /// and a full Order Details view available for the latest 3 orders.
-class OrdersScreen extends ConsumerStatefulWidget {
+class OrdersScreen extends StatelessWidget {
   const OrdersScreen({super.key});
 
   @override
-  ConsumerState<OrdersScreen> createState() => _OrdersScreenState();
-}
-
-class _OrdersScreenState extends ConsumerState<OrdersScreen> {
-  static const List<String> _filters = ['All', 'Delivered', 'In Progress'];
-
-  int _selectedFilter = 0;
-  final Map<String, int> _ratings = {};
-
-  @override
   Widget build(BuildContext context) {
-    final ordersAsync = ref.watch(ordersListProvider);
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final strings = context.strings;
+    final colors = context.colors;
+    final filters = [
+      strings.filterAll,
+      strings.statusDelivered,
+      strings.filterInProgress,
+    ];
 
     return Scaffold(
-      appBar: AppBar(title: const Text('My Orders')),
-      body: ordersAsync.when(
-        loading: () => const AppLoadingView(),
-        error: (_, _) => AppErrorView(
-          onRetry: () => ref.invalidate(ordersListProvider),
-        ),
-        data: (orders) {
+      appBar: AppBar(title: Text(strings.myOrdersTitle)),
+      body: BlocConsumer<OrdersBloc, OrdersState>(
+        listenWhen: (previous, current) =>
+            previous.actionStatus != current.actionStatus,
+        listener: (context, state) {
+          if (state.actionStatus == OrdersActionStatus.reordered) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(
+                content: Text(strings.itemsAddedToCartNotice),
+              ),
+            );
+            context.read<OrdersBloc>().add(const OrdersActionReset());
+            context.go(AppConstants.routeCart);
+          }
+        },
+        builder: (context, state) {
+          if (state.status == OrdersStatus.error && state.orders.isEmpty) {
+            return AppErrorView(
+              onRetry: () =>
+                  context.read<OrdersBloc>().add(const OrdersStarted()),
+            );
+          }
+          if ((state.status == OrdersStatus.initial ||
+                  state.status == OrdersStatus.loading) &&
+              state.orders.isEmpty) {
+            return const AppLoadingView();
+          }
+
+          final orders = state.orders;
           if (orders.isEmpty) {
             return AppEmptyView(
-              title: 'No orders yet',
-              message: 'Your recently placed orders will appear here.',
-              actionLabel: 'Start Shopping',
+              title: strings.noOrdersTitle,
+              message: strings.noOrdersMessage,
+              actionLabel: strings.startShoppingCta,
               onAction: () => context.go(AppConstants.routeHome),
             );
           }
 
-          // Only the latest 3 orders (sorted newest-first) expose Order Details.
-          final recentOrderIds = orders.take(3).map((o) => o.id).toSet();
+          // Only the latest orders (sorted newest-first) expose Order Details.
+          final recentOrderIds = orders
+              .take(AppConstants.recentOrderDetailsLimit)
+              .map((order) => order.id)
+              .toSet();
 
-          final filteredOrders = orders.where((o) {
-            return switch (_selectedFilter) {
-              1 => o.status == 'delivered',
-              2 => o.status == 'preparing' || o.status == 'on_the_way',
+          final filteredOrders = orders.where((order) {
+            return switch (state.selectedFilter) {
+              1 => order.status == 'delivered',
+              2 => order.status == 'preparing' || order.status == 'on_the_way',
               _ => true,
             };
           }).toList();
@@ -68,13 +89,15 @@ class _OrdersScreenState extends ConsumerState<OrdersScreen> {
                     horizontal: AppSpacing.lg,
                     vertical: AppSpacing.sm,
                   ),
-                  itemCount: _filters.length,
+                  itemCount: filters.length,
                   separatorBuilder: (_, _) =>
                       const SizedBox(width: AppSpacing.sm),
                   itemBuilder: (context, index) {
-                    final selected = index == _selectedFilter;
+                    final selected = index == state.selectedFilter;
                     return GestureDetector(
-                      onTap: () => setState(() => _selectedFilter = index),
+                      onTap: () => context
+                          .read<OrdersBloc>()
+                          .add(OrdersFilterChanged(index)),
                       child: Container(
                         padding: const EdgeInsets.symmetric(
                           horizontal: AppSpacing.lg,
@@ -82,33 +105,25 @@ class _OrdersScreenState extends ConsumerState<OrdersScreen> {
                         ),
                         decoration: BoxDecoration(
                           color: selected
-                              ? (isDark
-                                  ? AppColors.navTeal
-                                  : AppColors.primary)
-                              : (isDark
-                                  ? AppColors.darkSurface
-                                  : AppColors.surface),
+                              ? colors.accentPrimary
+                              : colors.surface,
                           borderRadius: AppRadii.radiusPill,
                           border: Border.all(
                             color: selected
-                                ? Colors.transparent
-                                : (isDark
-                                    ? AppColors.darkBorder
-                                    : AppColors.borderLight),
+                                ? AppColors.transparent
+                                : colors.border,
                           ),
                         ),
                         alignment: Alignment.center,
                         child: Text(
-                          _filters[index],
+                          filters[index],
                           style: AppTypography.bodySemiBold.copyWith(
                             fontSize: 13,
                             color: selected
-                                ? (isDark
+                                ? (context.isDarkMode
                                     ? AppColors.primaryDeep
                                     : AppColors.onPrimary)
-                                : (isDark
-                                    ? AppColors.darkInkPrimary
-                                    : AppColors.inkPrimary),
+                                : colors.inkPrimary,
                           ),
                         ),
                       ),
@@ -121,10 +136,12 @@ class _OrdersScreenState extends ConsumerState<OrdersScreen> {
               Expanded(
                 child: filteredOrders.isEmpty
                     ? AppEmptyView(
-                        title: 'No matching orders',
-                        message: 'Try switching to another filter.',
-                        actionLabel: 'Show All',
-                        onAction: () => setState(() => _selectedFilter = 0),
+                        title: strings.noMatchingOrdersTitle,
+                        message: strings.tryAnotherFilterMessage,
+                        actionLabel: strings.showAllCta,
+                        onAction: () => context
+                            .read<OrdersBloc>()
+                            .add(const OrdersFilterChanged(0)),
                       )
                     : ListView.separated(
                         padding: const EdgeInsets.fromLTRB(
@@ -142,15 +159,20 @@ class _OrdersScreenState extends ConsumerState<OrdersScreen> {
                           return OrderCardWidget(
                             order: order,
                             showViewDetails: hasDetails,
-                            rating: _ratings[order.id] ?? 0,
+                            rating: state.ratings[order.id] ?? 0,
                             onRate: (stars) {
-                              setState(() => _ratings[order.id] = stars);
+                              context
+                                  .read<OrdersBloc>()
+                                  .add(OrderRated(order.id, stars));
                               ScaffoldMessenger.of(context).showSnackBar(
                                 SnackBar(
                                   content: Text(
-                                    'Rated ${order.orderNumber} $stars/5 stars',
+                                    strings.ratedOrderNotice(
+                                      order.orderNumber,
+                                      stars,
+                                    ),
                                   ),
-                                  duration: const Duration(seconds: 1),
+                                  duration: AppConstants.snackbarShortDuration,
                                 ),
                               );
                             },
@@ -162,21 +184,9 @@ class _OrdersScreenState extends ConsumerState<OrdersScreen> {
                                       ),
                                     )
                                 : null,
-                            onReorder: () async {
-                              await ref
-                                  .read(ordersRepositoryProvider)
-                                  .reorder(order);
-                              if (context.mounted) {
-                                ScaffoldMessenger.of(context).showSnackBar(
-                                  SnackBar(
-                                    content: Text(
-                                      'Items from ${order.orderNumber} added to cart',
-                                    ),
-                                  ),
-                                );
-                                context.go(AppConstants.routeCart);
-                              }
-                            },
+                            onReorder: () => context
+                                .read<OrdersBloc>()
+                                .add(OrderReordered(order)),
                           );
                         },
                       ),

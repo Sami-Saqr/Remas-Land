@@ -18,6 +18,30 @@ abstract final class AppShadows {
     ),
   ];
 
+  static const List<BoxShadow> shadowSoftCard = [
+    BoxShadow(
+      color: Color(0x1F000000),
+      blurRadius: 4,
+      offset: Offset(0, 1),
+    ),
+  ];
+
+  static const List<BoxShadow> shadowRecommended = [
+    BoxShadow(
+      color: Color(0x125A6CEA),
+      blurRadius: 30,
+      offset: Offset(0, 4),
+    ),
+  ];
+
+  static const List<BoxShadow> shadowBlueGlow = [
+    BoxShadow(
+      color: Color(0x1A3B82F6),
+      blurRadius: 4,
+      offset: Offset(0, 1),
+    ),
+  ];
+
   static const List<BoxShadow> shadowGridCard = [
     BoxShadow(
       color: Color(0x08000000),

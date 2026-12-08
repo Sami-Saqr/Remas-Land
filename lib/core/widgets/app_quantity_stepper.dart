@@ -23,36 +23,37 @@ class AppQuantityStepper extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.colors;
     final buttonSize =
         compact ? AppSpacing.stepperButtonSm : AppSpacing.stepperButtonMd;
-    final plusColor = compact ? AppColors.primary : AppColors.primaryBright;
-    final qtyStyle = compact
-        ? AppTypography.chipLabel.copyWith(
-            fontWeight: FontWeight.w700,
-            color: AppColors.inkPrimary,
-          )
-        : AppTypography.cardTitle;
+    final plusColor = colors.brandPrimary;
+    final quantityStyle = (compact
+            ? AppTypography.chipLabel.copyWith(fontWeight: FontWeight.w700)
+            : AppTypography.cardTitle)
+        .copyWith(color: colors.inkPrimary);
 
     return Container(
-      padding: EdgeInsets.all(compact ? 3 : 2),
+      padding: EdgeInsets.all(compact ? 3 : AppSpacing.xxs),
       decoration: BoxDecoration(
-        color: AppColors.surfaceTintStrong,
+        color: colors.surfaceTintStrong,
         borderRadius: AppRadii.radiusPill,
-        border: compact
-            ? Border.all(color: AppColors.borderLight)
-            : null,
+        border: compact ? Border.all(color: colors.border) : null,
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
           _StepperCircle(
             size: buttonSize,
-            backgroundColor: AppColors.surface,
+            backgroundColor: colors.surface,
             onTap: onDecrement,
             child: SvgPicture.asset(
               AppAssets.iconMinusSmall,
               width: compact ? 7 : 9,
               height: 1.5,
+              colorFilter: ColorFilter.mode(
+                colors.inkPrimary,
+                BlendMode.srcIn,
+              ),
             ),
           ),
           SizedBox(
@@ -60,7 +61,7 @@ class AppQuantityStepper extends StatelessWidget {
             child: Text(
               '$quantity',
               textAlign: TextAlign.center,
-              style: qtyStyle,
+              style: quantityStyle,
             ),
           ),
           _StepperCircle(

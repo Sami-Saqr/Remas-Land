@@ -1,27 +1,19 @@
 # Session Handover
 
 ## Current Milestone
-M3 — Feature: Home (`Food Home Page`) (Complete — awaiting user review for M4)
+Bilingual (Arabic & English) Localization + Dark & Light Theme Support (Complete)
 
 ## Done
-- Wired `cartLineCountProvider` (distinct SKUs) to `cartBadgeCountProvider` in `app_router.dart` and added `AppConstants.seedDemoCart = true`.
-- Built `HomeScreen` (`lib/features/home/presentation/home_screen.dart`) and 8 section widgets in `lib/features/home/presentation/widgets/` (sticky header, auto-sliding hero banners, 2-col Explore grid, Spotlight rail, Special Offers with live countdown, Brands rail, Deals section, 3-col Category Index).
-- Extracted reusable `AddToCartButton` (`lib/core/widgets/add_to_cart_button.dart`) and added `foregroundColor` to `AppPrimaryButton`.
-- Added widget tests (`test/features/home/home_screen_test.dart`) covering loading, error, data sections, navigation, and cart-add; updated `test/widget_test.dart`.
-- Verified `flutter analyze` (zero issues) and `flutter test` (13/13 passed).
+- **Database & Entities (v2 schema, seed v3)**: Added Arabic columns (`nameAr`, `subtitleAr`, `descriptionAr`, `farmLabelAr`, `unitLabelAr`, `badgeTextAr`, etc.) to `Categories`, `Brands`, `Products`, `Banners`, `PromoCodes`, `OrderItems` with `onUpgrade` migration and regenerated Drift/Freezed files.
+- **Seed & Supabase Sync**: Populated full Arabic translations for all 13 products, 9 categories, 7 brands, 5 banners, 2 promos, and seeded order items; updated `CatalogDao.searchProducts` & `CategoryProductsBloc` to search both EN and AR text.
+- **Reactive AR/EN Localization**: Replaced static `AppStrings` with `AppStringsScope`, `AppStringsEn`, `AppStringsAr`, `context.strings`/`context.isArabic`, and localized `AppFormatters`.
+- **Dark & Light Themes**: Added `AppThemeColors` (`ThemeExtension`), updated `AppTypography` to inherit active `TextTheme`, completed `AppTheme.light` & `AppTheme.dark`, and fixed RTL notch alignment in `AppBottomNavBar`.
+- **All Screens & Core Widgets**: Updated Auth, Home, Catalog, Search, Cart, Checkout, Orders, Account, Settings, Rewards, Help, Promos, Addresses, Favorites, Profile, and Chatbot screens to adapt seamlessly to EN/AR (LTR/RTL) and Light/Dark themes.
 
 ## In Progress
 - None.
 
-## Next
-- Start **M4** (`Category Products Page`) after user approval.
-
 ## Decisions
-- Kept only the sticky top header location picker on Home (omitted duplicate second `DELIVER TO` strip per user approval).
-- Do NOT modify `android/gradle.properties`.
-
-## Files Changed
-- `lib/features/home/presentation/home_screen.dart`, `lib/features/home/presentation/widgets/*`, `lib/features/home/data/home_repository_impl.dart`, `lib/core/widgets/{add_to_cart_button,app_buttons,app_price_text,widgets}.dart`, `lib/core/constants/app_constants.dart`, `lib/app/router/app_router.dart`, `test/features/home/home_screen_test.dart`, `test/widget_test.dart`, `docs/MILESTONES.md`, `handover.md`.
-
-## Known Issues
-- TODO (M9): Switch `AppConstants.seedDemoCart` to `false` and clear seeded cart items before release.
+- Kept `AppStringsScope` dependency-free without adding external localization packages to `pubspec.yaml`.
+- Stored stable internal keys for category filters and payment methods while rendering localized labels in UI.
+- Applied light-ink tinting on dark-navy Remas calligraphy PNG logos in dark mode for clear contrast.

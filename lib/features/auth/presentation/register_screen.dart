@@ -5,8 +5,9 @@ import 'package:go_router/go_router.dart';
 import 'package:remas_land/app/theme/app_theme.dart';
 import 'package:remas_land/core/constants/app_assets.dart';
 import 'package:remas_land/core/constants/app_constants.dart';
-import 'package:remas_land/features/auth/presentation/widgets/auth_brand_header_widget.dart';
+import 'package:remas_land/core/constants/app_strings.dart';
 import 'package:remas_land/features/auth/presentation/otp_verification_screen.dart';
+import 'package:remas_land/features/auth/presentation/widgets/auth_brand_header_widget.dart';
 
 /// Register screen supporting Email or Phone Number registration with automatic OTP flow.
 class RegisterScreen extends StatefulWidget {
@@ -41,7 +42,6 @@ class _RegisterScreenState extends State<RegisterScreen> {
       extra: OtpVerificationArgs(
         target: contact,
         channel: isPhone ? OtpChannel.phone : OtpChannel.email,
-        nextRoute: AppConstants.routeHome,
         replaceStackOnVerify: true,
       ),
     );
@@ -49,6 +49,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final strings = context.strings;
+    final colors = context.colors;
+
     return Scaffold(
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       body: SafeArea(
@@ -63,14 +66,14 @@ class _RegisterScreenState extends State<RegisterScreen> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 const SizedBox(height: AppSpacing.sm),
-                const AuthBrandHeader(mascotSize: 132, logoHeight: 84),
+                const AuthBrandHeader(),
                 const SizedBox(height: AppSpacing.md),
                 Text(
-                  'Hello! Create Account',
+                  strings.createAccountHeading,
                   textAlign: TextAlign.center,
                   style: AppTypography.pageTitle.copyWith(
-                    color: AppColors.primary,
-                    fontSize: 20,
+                    color: colors.accentPrimary,
+                    fontSize: AppSpacing.xl,
                   ),
                 ),
                 const SizedBox(height: AppSpacing.xs),
@@ -78,37 +81,36 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   alignment: WrapAlignment.center,
                   children: [
                     Text(
-                      'Already have an account? ',
+                      strings.alreadyHaveAccountPrompt,
                       style: AppTypography.bodyMedium.copyWith(
-                        color: AppColors.inkMuted,
-                        fontSize: 13,
+                        color: colors.inkMuted,
+                        fontSize: AppSpacing.md,
                       ),
                     ),
                     GestureDetector(
                       onTap: () => context.go(AppConstants.routeLogin),
                       child: Text(
-                        'Sign in',
+                        strings.signInShort,
                         style: AppTypography.bodySemiBold.copyWith(
-                          color: AppColors.accentAmber,
-                          fontSize: 13,
+                          color: colors.amberAccent,
+                          fontSize: AppSpacing.md,
                         ),
                       ),
                     ),
                   ],
                 ),
                 const SizedBox(height: AppSpacing.lg),
-                // Email vs Phone selector
                 Container(
-                  padding: const EdgeInsets.all(4),
+                  padding: const EdgeInsets.all(AppSpacing.xs),
                   decoration: BoxDecoration(
-                    color: AppColors.surfaceTint,
+                    color: colors.surfaceTint,
                     borderRadius: AppRadii.radiusMd,
                   ),
                   child: Row(
                     children: [
                       Expanded(
                         child: _ModeTab(
-                          label: 'With Email',
+                          label: strings.withEmail,
                           selected: !_registerWithPhone,
                           onTap: () => setState(() {
                             _registerWithPhone = false;
@@ -118,7 +120,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                       ),
                       Expanded(
                         child: _ModeTab(
-                          label: 'With Phone',
+                          label: strings.withPhone,
                           selected: _registerWithPhone,
                           onTap: () => setState(() {
                             _registerWithPhone = true;
@@ -131,56 +133,60 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 ),
                 const SizedBox(height: AppSpacing.md),
                 _filledInput(
+                  context: context,
                   controller: _nameController,
-                  hint: 'Your name',
-                  validator: (v) => (v == null || v.trim().isEmpty)
-                      ? 'Please enter your name'
+                  hint: strings.yourNameHint,
+                  validator: (value) => (value == null || value.trim().isEmpty)
+                      ? strings.pleaseEnterYourName
                       : null,
                 ),
                 const SizedBox(height: AppSpacing.md),
                 _filledInput(
+                  context: context,
                   controller: _contactController,
-                  hint: _registerWithPhone ? 'Phone Number' : 'Email Address',
+                  hint: _registerWithPhone
+                      ? strings.phoneNumberLabel
+                      : strings.emailAddressLabel,
                   keyboardType: _registerWithPhone
                       ? TextInputType.phone
                       : TextInputType.emailAddress,
-                  validator: (v) {
-                    if (v == null || v.trim().isEmpty) {
+                  validator: (value) {
+                    if (value == null || value.trim().isEmpty) {
                       return _registerWithPhone
-                          ? 'Please enter your phone number'
-                          : 'Please enter your email';
+                          ? strings.pleaseEnterPhoneNumber
+                          : strings.pleaseEnterEmail;
                     }
                     return null;
                   },
                 ),
                 const SizedBox(height: AppSpacing.md),
                 _filledInput(
+                  context: context,
                   controller: _passwordController,
-                  hint: 'Password',
+                  hint: strings.password,
                   obscureText: true,
-                  validator: (v) => (v == null || v.length < 6)
-                      ? 'Password must be at least 6 characters'
-                      : null,
+                  validator: (value) =>
+                      (value == null || value.length < AppConstants.minPasswordLength)
+                          ? strings.passwordMinLengthError
+                          : null,
                 ),
                 const SizedBox(height: AppSpacing.xl),
                 SizedBox(
-                  height: 52,
+                  height: AppSpacing.buttonHeightPrimary,
                   child: ElevatedButton(
                     onPressed: _signUp,
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: AppColors.primary,
+                      backgroundColor: colors.brandPrimary,
                       foregroundColor: AppColors.onPrimary,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(14),
+                      shape: const RoundedRectangleBorder(
+                        borderRadius: AppRadii.radiusButton,
                       ),
-                      elevation: 0,
+                      elevation: AppSpacing.none,
                     ),
                     child: Text(
-                      'SIGN UP',
-                      style: AppTypography.bodySemiBold.copyWith(
-                        color: AppColors.onPrimary,
-                        fontSize: 16,
-                        fontWeight: FontWeight.w700,
+                      strings.signUpButton,
+                      style: AppTypography.primaryButton.copyWith(
+                        fontSize: AppSpacing.lg,
                       ),
                     ),
                   ),
@@ -188,32 +194,32 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 const SizedBox(height: AppSpacing.lg),
                 Row(
                   children: [
-                    const Expanded(child: Divider(color: AppColors.borderLight)),
+                    Expanded(child: Divider(color: colors.border)),
                     Padding(
                       padding: const EdgeInsets.symmetric(
                         horizontal: AppSpacing.md,
                       ),
                       child: Text(
-                        'OR',
+                        strings.orUppercase,
                         style: AppTypography.caption.copyWith(
-                          color: AppColors.inkMuted,
+                          color: colors.inkMuted,
                           fontWeight: FontWeight.w600,
                         ),
                       ),
                     ),
-                    const Expanded(child: Divider(color: AppColors.borderLight)),
+                    Expanded(child: Divider(color: colors.border)),
                   ],
                 ),
                 const SizedBox(height: AppSpacing.lg),
                 _SocialRegisterButton(
                   iconAsset: AppAssets.authFacebook,
-                  label: 'Connect with Facebook',
+                  label: strings.connectWithFacebook,
                   onTap: () => context.go(AppConstants.routeHome),
                 ),
                 const SizedBox(height: AppSpacing.md),
                 _SocialRegisterButton(
                   iconAsset: AppAssets.authGoogle,
-                  label: 'Connect with Google',
+                  label: strings.connectWithGoogle,
                   onTap: () => context.go(AppConstants.routeHome),
                 ),
               ],
@@ -225,24 +231,27 @@ class _RegisterScreenState extends State<RegisterScreen> {
   }
 
   Widget _filledInput({
+    required BuildContext context,
     required TextEditingController controller,
     required String hint,
     bool obscureText = false,
     TextInputType? keyboardType,
     String? Function(String?)? validator,
   }) {
+    final colors = context.colors;
     return TextFormField(
       controller: controller,
       obscureText: obscureText,
       keyboardType: keyboardType,
       validator: validator,
+      style: AppTypography.bodyMedium.copyWith(color: colors.inkPrimary),
       decoration: InputDecoration(
         hintText: hint,
-        hintStyle: AppTypography.bodyMedium.copyWith(color: AppColors.inkMuted),
+        hintStyle: AppTypography.bodyMedium.copyWith(color: colors.inkMuted),
         filled: true,
-        fillColor: const Color(0xFFF5F7FA),
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
+        fillColor: colors.inputSurface,
+        border: const OutlineInputBorder(
+          borderRadius: AppRadii.radiusLg,
           borderSide: BorderSide.none,
         ),
         contentPadding: const EdgeInsets.symmetric(
@@ -267,21 +276,21 @@ class _ModeTab extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.colors;
     return GestureDetector(
       onTap: onTap,
       child: AnimatedContainer(
-        duration: const Duration(milliseconds: 180),
-        padding: const EdgeInsets.symmetric(vertical: 10),
+        duration: AppConstants.chipAnimationDuration,
+        padding: const EdgeInsets.symmetric(vertical: AppSpacing.compact),
         decoration: BoxDecoration(
-          color: selected ? AppColors.primary : Colors.transparent,
+          color: selected ? colors.brandPrimary : AppColors.transparent,
           borderRadius: AppRadii.radiusSm,
         ),
         alignment: Alignment.center,
         child: Text(
           label,
           style: AppTypography.bodySemiBold.copyWith(
-            color: selected ? AppColors.onPrimary : AppColors.inkSecondary,
-            fontSize: 13,
+            color: selected ? AppColors.onPrimary : colors.inkSecondary,
           ),
         ),
       ),
@@ -302,30 +311,35 @@ class _SocialRegisterButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.colors;
     return InkWell(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(12),
+      borderRadius: AppRadii.radiusLg,
       child: Container(
-        height: 50,
-        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+        height: AppSpacing.buttonHeightLg,
+        padding: AppSpacing.screenHorizontal,
         decoration: BoxDecoration(
-          color: AppColors.surfaceTint,
-          borderRadius: BorderRadius.circular(12),
+          color: colors.surfaceTint,
+          borderRadius: AppRadii.radiusLg,
         ),
         child: Row(
           children: [
-            SvgPicture.asset(iconAsset, width: 22, height: 22),
+            SvgPicture.asset(
+              iconAsset,
+              width: AppSpacing.iconSizeXl,
+              height: AppSpacing.iconSizeXl,
+            ),
             Expanded(
               child: Text(
                 label,
                 textAlign: TextAlign.center,
                 style: AppTypography.bodyMedium.copyWith(
-                  color: AppColors.primary,
+                  color: colors.inkPrimary,
                   fontWeight: FontWeight.w500,
                 ),
               ),
             ),
-            const SizedBox(width: 22),
+            const SizedBox(width: AppSpacing.iconSizeXl),
           ],
         ),
       ),

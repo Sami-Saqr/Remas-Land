@@ -10,12 +10,11 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 /// so they work across Home, Categories, Search, Detail, Cart, and Favorites.
 class SupabaseProductsService {
   const SupabaseProductsService({
-    required SupabaseClient client,
-    required AppDatabase db,
-  })  : _client = client,
-        _db = db;
+    required this._client,
+    required this._db,
+  });
 
-  final SupabaseClient _client;
+  final SupabaseClient? _client;
   final AppDatabase _db;
 
   static const String _tableName = 'products';
@@ -23,7 +22,10 @@ class SupabaseProductsService {
 
   /// Fetches active products directly from Supabase and maps them to entities.
   Future<List<ProductEntity>> fetchActiveProducts() async {
-    final response = await _client
+    final client = _client;
+    if (client == null) return const [];
+
+    final response = await client
         .from(_tableName)
         .select()
         .eq('is_active', true)
@@ -64,15 +66,21 @@ class SupabaseProductsService {
             (p) => ProductsCompanion(
               id: Value(p.id),
               name: Value(p.name),
+              nameAr: Value(p.nameAr),
               subtitle: Value(p.subtitle),
+              subtitleAr: Value(p.subtitleAr),
               description: Value(p.description),
+              descriptionAr: Value(p.descriptionAr),
               categoryId: Value(p.categoryId),
               brandId: Value(p.brandId),
               farmLabel: Value(p.farmLabel),
+              farmLabelAr: Value(p.farmLabelAr),
               unitLabel: Value(p.unitLabel),
+              unitLabelAr: Value(p.unitLabelAr),
               pricePiasters: Value(p.pricePiasters),
               originalPricePiasters: Value(p.originalPricePiasters),
               badgeText: Value(p.badgeText),
+              badgeTextAr: Value(p.badgeTextAr),
               badgeTone: Value(p.badgeTone),
               imageAsset: Value(p.imageAsset),
               rating: Value(p.rating),
@@ -107,7 +115,10 @@ class SupabaseProductsService {
   }) {
     final rawId = row['id']?.toString() ?? '';
     final name = (row['name'] ?? '').toString().trim();
+    final nameAr = (row['name_ar'] ?? '').toString().trim();
     final description = (row['description'] ?? '').toString().trim();
+    final descriptionAr = (row['description_ar'] ?? '').toString().trim();
+    final subtitleAr = (row['subtitle_ar'] ?? descriptionAr).toString().trim();
 
     final priceNum = (row['price'] as num?) ?? 0;
     final pricePiasters = (priceNum * 100).round();
@@ -132,16 +143,22 @@ class SupabaseProductsService {
 
     return ProductEntity(
       id: '$_idPrefix$rawId',
-      name: name.isNotEmpty ? name : AppStrings.brandName,
-      subtitle: description.isNotEmpty ? description : AppStrings.brandName,
+      name: name.isNotEmpty ? name : AppStrings.brandNameEn,
+      nameAr: nameAr.isNotEmpty ? nameAr : name,
+      subtitle: description.isNotEmpty ? description : AppStrings.brandNameEn,
+      subtitleAr: subtitleAr.isNotEmpty ? subtitleAr : AppStrings.brandNameAr,
       description: description,
+      descriptionAr: descriptionAr,
       categoryId: categoryId,
       brandId: defaultBrandId,
-      farmLabel: AppStrings.brandName,
+      farmLabel: AppStrings.brandNameEn,
+      farmLabelAr: AppStrings.brandNameAr,
       unitLabel: stock > 0 ? 'In stock ($stock)' : 'Available',
+      unitLabelAr: stock > 0 ? 'متوفر ($stock)' : 'متاح',
       pricePiasters: pricePiasters,
       originalPricePiasters: originalPricePiasters,
       badgeText: originalPricePiasters != null ? 'OFFER' : 'NEW',
+      badgeTextAr: originalPricePiasters != null ? 'عرض' : 'جديد',
       imageAsset: imagePath,
       rating: 4.9,
       reviewCount: 12,

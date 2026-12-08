@@ -300,7 +300,7 @@ $ProductEntityCopyWith<$Res> get product {
 /// @nodoc
 mixin _$PromoCodeEntity {
 
- String get code; String get title; String get description; String get discountType; int get discountValue; int get minOrderPiasters; bool get isActive;
+ String get code; String get title; String get titleAr; String get description; String get descriptionAr; String get discountType; int get discountValue; int get minOrderPiasters; bool get isActive;
 /// Create a copy of PromoCodeEntity
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -312,20 +312,20 @@ $PromoCodeEntityCopyWith<PromoCodeEntity> get copyWith => _$PromoCodeEntityCopyW
 @override
 bool operator ==(Object other) {
   final _this = this as PromoCodeEntity;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is PromoCodeEntity&&(identical(other.code, _this.code) || other.code == _this.code)&&(identical(other.title, _this.title) || other.title == _this.title)&&(identical(other.description, _this.description) || other.description == _this.description)&&(identical(other.discountType, _this.discountType) || other.discountType == _this.discountType)&&(identical(other.discountValue, _this.discountValue) || other.discountValue == _this.discountValue)&&(identical(other.minOrderPiasters, _this.minOrderPiasters) || other.minOrderPiasters == _this.minOrderPiasters)&&(identical(other.isActive, _this.isActive) || other.isActive == _this.isActive));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is PromoCodeEntity&&(identical(other.code, _this.code) || other.code == _this.code)&&(identical(other.title, _this.title) || other.title == _this.title)&&(identical(other.titleAr, _this.titleAr) || other.titleAr == _this.titleAr)&&(identical(other.description, _this.description) || other.description == _this.description)&&(identical(other.descriptionAr, _this.descriptionAr) || other.descriptionAr == _this.descriptionAr)&&(identical(other.discountType, _this.discountType) || other.discountType == _this.discountType)&&(identical(other.discountValue, _this.discountValue) || other.discountValue == _this.discountValue)&&(identical(other.minOrderPiasters, _this.minOrderPiasters) || other.minOrderPiasters == _this.minOrderPiasters)&&(identical(other.isActive, _this.isActive) || other.isActive == _this.isActive));
 }
 
 
 @override
 int get hashCode {
   final _this = this as PromoCodeEntity;
-  return Object.hash(runtimeType,_this.code,_this.title,_this.description,_this.discountType,_this.discountValue,_this.minOrderPiasters,_this.isActive);
+  return Object.hash(runtimeType,_this.code,_this.title,_this.titleAr,_this.description,_this.descriptionAr,_this.discountType,_this.discountValue,_this.minOrderPiasters,_this.isActive);
 }
 
 @override
 String toString() {
   final _this = this as PromoCodeEntity;
-  return 'PromoCodeEntity(code: ${_this.code}, title: ${_this.title}, description: ${_this.description}, discountType: ${_this.discountType}, discountValue: ${_this.discountValue}, minOrderPiasters: ${_this.minOrderPiasters}, isActive: ${_this.isActive})';
+  return 'PromoCodeEntity(code: ${_this.code}, title: ${_this.title}, titleAr: ${_this.titleAr}, description: ${_this.description}, descriptionAr: ${_this.descriptionAr}, discountType: ${_this.discountType}, discountValue: ${_this.discountValue}, minOrderPiasters: ${_this.minOrderPiasters}, isActive: ${_this.isActive})';
 }
 
 
@@ -336,7 +336,7 @@ abstract mixin class $PromoCodeEntityCopyWith<$Res>  {
   factory $PromoCodeEntityCopyWith(PromoCodeEntity value, $Res Function(PromoCodeEntity) _then) = _$PromoCodeEntityCopyWithImpl;
 @useResult
 $Res call({
- String code, String title, String description, String discountType, int discountValue, int minOrderPiasters, bool isActive
+ String code, String title, String titleAr, String description, String descriptionAr, String discountType, int discountValue, int minOrderPiasters, bool isActive
 });
 
 
@@ -353,11 +353,13 @@ class _$PromoCodeEntityCopyWithImpl<$Res>
 
 /// Create a copy of PromoCodeEntity
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? code = null,Object? title = null,Object? description = null,Object? discountType = null,Object? discountValue = null,Object? minOrderPiasters = null,Object? isActive = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? code = null,Object? title = null,Object? titleAr = null,Object? description = null,Object? descriptionAr = null,Object? discountType = null,Object? discountValue = null,Object? minOrderPiasters = null,Object? isActive = null,}) {
   return _then(PromoCodeEntity(
 code: null == code ? _self.code : code // ignore: cast_nullable_to_non_nullable
 as String,title: null == title ? _self.title : title // ignore: cast_nullable_to_non_nullable
+as String,titleAr: null == titleAr ? _self.titleAr : titleAr // ignore: cast_nullable_to_non_nullable
 as String,description: null == description ? _self.description : description // ignore: cast_nullable_to_non_nullable
+as String,descriptionAr: null == descriptionAr ? _self.descriptionAr : descriptionAr // ignore: cast_nullable_to_non_nullable
 as String,discountType: null == discountType ? _self.discountType : discountType // ignore: cast_nullable_to_non_nullable
 as String,discountValue: null == discountValue ? _self.discountValue : discountValue // ignore: cast_nullable_to_non_nullable
 as int,minOrderPiasters: null == minOrderPiasters ? _self.minOrderPiasters : minOrderPiasters // ignore: cast_nullable_to_non_nullable
@@ -447,10 +449,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String code,  String title,  String description,  String discountType,  int discountValue,  int minOrderPiasters,  bool isActive)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String code,  String title,  String titleAr,  String description,  String descriptionAr,  String discountType,  int discountValue,  int minOrderPiasters,  bool isActive)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _PromoCodeEntity() when $default != null:
-return $default(_that.code,_that.title,_that.description,_that.discountType,_that.discountValue,_that.minOrderPiasters,_that.isActive);case _:
+return $default(_that.code,_that.title,_that.titleAr,_that.description,_that.descriptionAr,_that.discountType,_that.discountValue,_that.minOrderPiasters,_that.isActive);case _:
   return orElse();
 
 }
@@ -468,10 +470,10 @@ return $default(_that.code,_that.title,_that.description,_that.discountType,_tha
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String code,  String title,  String description,  String discountType,  int discountValue,  int minOrderPiasters,  bool isActive)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String code,  String title,  String titleAr,  String description,  String descriptionAr,  String discountType,  int discountValue,  int minOrderPiasters,  bool isActive)  $default,) {final _that = this;
 switch (_that) {
 case _PromoCodeEntity():
-return $default(_that.code,_that.title,_that.description,_that.discountType,_that.discountValue,_that.minOrderPiasters,_that.isActive);case _:
+return $default(_that.code,_that.title,_that.titleAr,_that.description,_that.descriptionAr,_that.discountType,_that.discountValue,_that.minOrderPiasters,_that.isActive);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -488,10 +490,10 @@ return $default(_that.code,_that.title,_that.description,_that.discountType,_tha
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String code,  String title,  String description,  String discountType,  int discountValue,  int minOrderPiasters,  bool isActive)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String code,  String title,  String titleAr,  String description,  String descriptionAr,  String discountType,  int discountValue,  int minOrderPiasters,  bool isActive)?  $default,) {final _that = this;
 switch (_that) {
 case _PromoCodeEntity() when $default != null:
-return $default(_that.code,_that.title,_that.description,_that.discountType,_that.discountValue,_that.minOrderPiasters,_that.isActive);case _:
+return $default(_that.code,_that.title,_that.titleAr,_that.description,_that.descriptionAr,_that.discountType,_that.discountValue,_that.minOrderPiasters,_that.isActive);case _:
   return null;
 
 }
@@ -502,13 +504,15 @@ return $default(_that.code,_that.title,_that.description,_that.discountType,_tha
 /// @nodoc
 
 
-class _PromoCodeEntity implements PromoCodeEntity {
-  const _PromoCodeEntity({required this.code, required this.title, required this.description, required this.discountType, required this.discountValue, required this.minOrderPiasters, required this.isActive});
+class _PromoCodeEntity extends PromoCodeEntity {
+  const _PromoCodeEntity({required this.code, required this.title, this.titleAr = '', required this.description, this.descriptionAr = '', required this.discountType, required this.discountValue, required this.minOrderPiasters, required this.isActive}): super._();
   
 
 @override final  String code;
 @override final  String title;
+@override@JsonKey() final  String titleAr;
 @override final  String description;
+@override@JsonKey() final  String descriptionAr;
 @override final  String discountType;
 @override final  int discountValue;
 @override final  int minOrderPiasters;
@@ -524,18 +528,18 @@ _$PromoCodeEntityCopyWith<_PromoCodeEntity> get copyWith => __$PromoCodeEntityCo
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _PromoCodeEntity&&(identical(other.code, code) || other.code == code)&&(identical(other.title, title) || other.title == title)&&(identical(other.description, description) || other.description == description)&&(identical(other.discountType, discountType) || other.discountType == discountType)&&(identical(other.discountValue, discountValue) || other.discountValue == discountValue)&&(identical(other.minOrderPiasters, minOrderPiasters) || other.minOrderPiasters == minOrderPiasters)&&(identical(other.isActive, isActive) || other.isActive == isActive));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _PromoCodeEntity&&(identical(other.code, code) || other.code == code)&&(identical(other.title, title) || other.title == title)&&(identical(other.titleAr, titleAr) || other.titleAr == titleAr)&&(identical(other.description, description) || other.description == description)&&(identical(other.descriptionAr, descriptionAr) || other.descriptionAr == descriptionAr)&&(identical(other.discountType, discountType) || other.discountType == discountType)&&(identical(other.discountValue, discountValue) || other.discountValue == discountValue)&&(identical(other.minOrderPiasters, minOrderPiasters) || other.minOrderPiasters == minOrderPiasters)&&(identical(other.isActive, isActive) || other.isActive == isActive));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,code,title,description,discountType,discountValue,minOrderPiasters,isActive);
+    return Object.hash(runtimeType,code,title,titleAr,description,descriptionAr,discountType,discountValue,minOrderPiasters,isActive);
 }
 
 @override
 String toString() {
-    return 'PromoCodeEntity(code: $code, title: $title, description: $description, discountType: $discountType, discountValue: $discountValue, minOrderPiasters: $minOrderPiasters, isActive: $isActive)';
+    return 'PromoCodeEntity(code: $code, title: $title, titleAr: $titleAr, description: $description, descriptionAr: $descriptionAr, discountType: $discountType, discountValue: $discountValue, minOrderPiasters: $minOrderPiasters, isActive: $isActive)';
 }
 
 
@@ -546,7 +550,7 @@ abstract mixin class _$PromoCodeEntityCopyWith<$Res> implements $PromoCodeEntity
   factory _$PromoCodeEntityCopyWith(_PromoCodeEntity value, $Res Function(_PromoCodeEntity) _then) = __$PromoCodeEntityCopyWithImpl;
 @override @useResult
 $Res call({
- String code, String title, String description, String discountType, int discountValue, int minOrderPiasters, bool isActive
+ String code, String title, String titleAr, String description, String descriptionAr, String discountType, int discountValue, int minOrderPiasters, bool isActive
 });
 
 
@@ -563,11 +567,13 @@ class __$PromoCodeEntityCopyWithImpl<$Res>
 
 /// Create a copy of PromoCodeEntity
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? code = null,Object? title = null,Object? description = null,Object? discountType = null,Object? discountValue = null,Object? minOrderPiasters = null,Object? isActive = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? code = null,Object? title = null,Object? titleAr = null,Object? description = null,Object? descriptionAr = null,Object? discountType = null,Object? discountValue = null,Object? minOrderPiasters = null,Object? isActive = null,}) {
   return _then(_PromoCodeEntity(
 code: null == code ? _self.code : code // ignore: cast_nullable_to_non_nullable
 as String,title: null == title ? _self.title : title // ignore: cast_nullable_to_non_nullable
+as String,titleAr: null == titleAr ? _self.titleAr : titleAr // ignore: cast_nullable_to_non_nullable
 as String,description: null == description ? _self.description : description // ignore: cast_nullable_to_non_nullable
+as String,descriptionAr: null == descriptionAr ? _self.descriptionAr : descriptionAr // ignore: cast_nullable_to_non_nullable
 as String,discountType: null == discountType ? _self.discountType : discountType // ignore: cast_nullable_to_non_nullable
 as String,discountValue: null == discountValue ? _self.discountValue : discountValue // ignore: cast_nullable_to_non_nullable
 as int,minOrderPiasters: null == minOrderPiasters ? _self.minOrderPiasters : minOrderPiasters // ignore: cast_nullable_to_non_nullable

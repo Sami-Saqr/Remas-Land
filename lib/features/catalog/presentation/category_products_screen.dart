@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:remas_land/app/theme/app_theme.dart';
@@ -7,25 +7,41 @@ import 'package:remas_land/core/constants/app_assets.dart';
 import 'package:remas_land/core/constants/app_constants.dart';
 import 'package:remas_land/core/constants/app_strings.dart';
 import 'package:remas_land/core/widgets/widgets.dart';
-import 'package:remas_land/features/cart/presentation/cart_provider.dart';
+import 'package:remas_land/features/cart/presentation/bloc/cart_bloc.dart';
+import 'package:remas_land/features/catalog/domain/catalog_repository.dart';
 import 'package:remas_land/features/catalog/domain/product_entity.dart';
-import 'package:remas_land/features/catalog/presentation/catalog_provider.dart';
+import 'package:remas_land/features/catalog/presentation/bloc/catalog_bloc.dart';
+import 'package:remas_land/features/catalog/presentation/bloc/category_products_bloc.dart';
+import 'package:remas_land/features/home/presentation/bloc/home_bloc.dart';
 
 /// Category & Brand Products storefront screen (route `/category/:slug`).
-class CategoryProductsScreen extends ConsumerStatefulWidget {
+class CategoryProductsScreen extends StatelessWidget {
   const CategoryProductsScreen({required this.slug, super.key});
 
   final String slug;
 
   @override
-  ConsumerState<CategoryProductsScreen> createState() =>
-      _CategoryProductsScreenState();
+  Widget build(BuildContext context) {
+    return BlocProvider(
+      create: (ctx) =>
+          CategoryProductsBloc(ctx.read<CatalogRepository>())
+            ..add(CategoryProductsStarted(slug)),
+      child: _CategoryProductsView(slug: slug),
+    );
+  }
 }
 
-class _CategoryProductsScreenState
-    extends ConsumerState<CategoryProductsScreen> {
+class _CategoryProductsView extends StatefulWidget {
+  const _CategoryProductsView({required this.slug});
+
+  final String slug;
+
+  @override
+  State<_CategoryProductsView> createState() => _CategoryProductsViewState();
+}
+
+class _CategoryProductsViewState extends State<_CategoryProductsView> {
   final _searchController = TextEditingController();
-  String _filter = 'All';
 
   @override
   void dispose() {
@@ -33,50 +49,70 @@ class _CategoryProductsScreenState
     super.dispose();
   }
 
-  String _formatTitle(String slug) {
-    if (slug == 'all') return 'All Products';
-    if (slug == 'offers') return AppStrings.specialOffersTitle;
-    final clean = slug.replaceFirst('brand-', '').replaceAll('-', ' ');
-    if (clean.isEmpty) return 'Products';
-    return clean
-        .split(' ')
-        .map((w) => w.isEmpty ? '' : '${w[0].toUpperCase()}${w.substring(1)}')
-        .join(' ');
-  }
+  String _formatTitle(BuildContext context, String slug) {
+    final strings = context.strings;
+    final isArabic = context.isArabic;
 
-  List<ProductEntity> _applyFilters(List<ProductEntity> items) {
-    final kw = _searchController.text.trim().toLowerCase();
-    return items.where((p) {
-      if (kw.isNotEmpty && !p.name.toLowerCase().contains(kw)) {
-        return false;
+    if (slug == AppConstants.categorySlugAll) {
+      return strings.allProductsTitle;
+    }
+    if (slug == AppConstants.categorySlugOffers) {
+      return strings.specialOffersTitle;
+    }
+
+    final catalogState = context.read<CatalogBloc>().state;
+    if (slug.startsWith('brand-')) {
+      final brandId = slug.replaceFirst('brand-', '');
+      final brands = context.read<HomeBloc>().state.feed?.brands ?? const [];
+      for (final brand in brands) {
+        if (brand.id == brandId) {
+          return brand.localizedName(isArabic);
+        }
       }
-      if (_filter == 'On Sale' && !p.isOnSale) {
-        return false;
+    } else {
+      for (final category in catalogState.categories) {
+        if (category.id == slug) {
+          return category.localizedName(isArabic);
+        }
       }
-      if (_filter == 'Popular' && !p.isPopular) {
-        return false;
-      }
-      return true;
-    }).toList();
+    }
+
+    final cleanTitle = slug.replaceFirst('brand-', '').replaceAll('-', ' ');
+    if (cleanTitle.isEmpty) return strings.productsTitle;
+    return cleanTitle
+        .split(' ')
+        .map(
+          (word) => word.isEmpty
+              ? ''
+              : '${word[0].toUpperCase()}${word.substring(1)}',
+        )
+        .join(' ');
   }
 
   @override
   Widget build(BuildContext context) {
-    final productsAsync = ref.watch(categoryProductsProvider(widget.slug));
-    final favIds = ref.watch(favoriteIdsProvider).value ?? <String>{};
-    final cartItems = ref.watch(cartSummaryProvider).value?.items ?? const [];
+    final strings = context.strings;
+    final colors = context.colors;
+    final favIds = context.select((CatalogBloc bloc) => bloc.state.favoriteIds);
+    final cartItems = context.select(
+      (CartBloc bloc) => bloc.state.summary?.items ?? const [],
+    );
     final qtyById = {
       for (final item in cartItems) item.product.id: item.quantity,
     };
-    final cartRepo = ref.read(cartRepositoryProvider);
-    final catalogRepo = ref.read(catalogRepositoryProvider);
+
+    final filters = [
+      (id: 'All', label: strings.filterAll),
+      (id: 'On Sale', label: strings.filterOnSale),
+      (id: 'Popular', label: strings.filterPopular),
+    ];
 
     return Scaffold(
-      backgroundColor: AppColors.scaffoldBg,
+      backgroundColor: colors.scaffoldBg,
       appBar: AppBar(
-        backgroundColor: AppColors.navNavy,
+        backgroundColor: colors.navBarBg,
         foregroundColor: AppColors.onPrimary,
-        title: Text(_formatTitle(widget.slug)),
+        title: Text(_formatTitle(context, widget.slug)),
         actions: [
           IconButton(
             onPressed: () => context.go(AppConstants.routeCart),
@@ -84,13 +120,21 @@ class _CategoryProductsScreenState
           ),
         ],
       ),
-      body: productsAsync.when(
-        loading: () => const AppLoadingView(),
-        error: (_, _) => AppErrorView(
-          onRetry: () => ref.invalidate(categoryProductsProvider(widget.slug)),
-        ),
-        data: (products) {
-          final filtered = _applyFilters(products);
+      body: BlocBuilder<CategoryProductsBloc, CategoryProductsState>(
+        builder: (context, state) {
+          if (state.status == CategoryProductsStatus.error) {
+            return AppErrorView(
+              onRetry: () => context
+                  .read<CategoryProductsBloc>()
+                  .add(CategoryProductsStarted(widget.slug)),
+            );
+          }
+          if (state.status == CategoryProductsStatus.initial ||
+              state.status == CategoryProductsStatus.loading) {
+            return const AppLoadingView();
+          }
+
+          final filtered = state.filteredProducts;
           return Column(
             children: [
               const _RemasDairyInfoBanner(),
@@ -103,31 +147,48 @@ class _CategoryProductsScreenState
                 ),
                 child: AppSearchField(
                   controller: _searchController,
-                  hintText: AppStrings.searchInCategoryPlaceholder,
-                  onChanged: (_) => setState(() {}),
-                  onClear: () => setState(_searchController.clear),
+                  hintText: strings.searchInCategoryPlaceholder,
+                  onChanged: (value) => context
+                      .read<CategoryProductsBloc>()
+                      .add(CategoryProductsSearchChanged(value)),
+                  onClear: () {
+                    _searchController.clear();
+                    context
+                        .read<CategoryProductsBloc>()
+                        .add(const CategoryProductsSearchChanged(''));
+                  },
                 ),
               ),
               SizedBox(
-                height: 36,
+                height: AppSpacing.chipBarHeight,
                 child: ListView(
                   scrollDirection: Axis.horizontal,
                   padding: AppSpacing.screenHorizontal,
-                  children: ['All', 'On Sale', 'Popular'].map((chip) {
-                    final selected = _filter == chip;
+                  children: filters.map((chip) {
+                    final selected = state.selectedFilter == chip.id;
                     return Padding(
-                      padding: const EdgeInsets.only(right: AppSpacing.sm),
+                      padding: const EdgeInsetsDirectional.only(
+                        end: AppSpacing.sm,
+                      ),
                       child: ChoiceChip(
-                        label: Text(chip),
+                        label: Text(chip.label),
                         selected: selected,
-                        selectedColor: AppColors.navNavy,
+                        selectedColor: colors.brandPrimary,
+                        backgroundColor: colors.surface,
+                        side: BorderSide(
+                          color: selected
+                              ? AppColors.transparent
+                              : colors.border,
+                        ),
                         labelStyle: AppTypography.caption.copyWith(
                           color: selected
                               ? AppColors.onPrimary
-                              : AppColors.inkPrimary,
+                              : colors.inkPrimary,
                           fontWeight: FontWeight.w600,
                         ),
-                        onSelected: (_) => setState(() => _filter = chip),
+                        onSelected: (_) => context
+                            .read<CategoryProductsBloc>()
+                            .add(CategoryProductsFilterChanged(chip.id)),
                       ),
                     );
                   }).toList(),
@@ -137,18 +198,20 @@ class _CategoryProductsScreenState
               Expanded(
                 child: filtered.isEmpty
                     ? AppEmptyView(
-                        actionLabel: AppStrings.clear,
-                        onAction: () => setState(() {
+                        actionLabel: strings.clear,
+                        onAction: () {
                           _searchController.clear();
-                          _filter = 'All';
-                        }),
+                          context
+                              .read<CategoryProductsBloc>()
+                              .add(const CategoryProductsFiltersCleared());
+                        },
                       )
                     : GridView.builder(
                         padding: const EdgeInsets.fromLTRB(
                           AppSpacing.lg,
                           AppSpacing.sm,
                           AppSpacing.lg,
-                          108,
+                          AppSpacing.navBarClearance,
                         ),
                         itemCount: filtered.length,
                         gridDelegate:
@@ -160,21 +223,27 @@ class _CategoryProductsScreenState
                             ),
                         itemBuilder: (context, index) {
                           final product = filtered[index];
-                          final isFav = favIds.contains(product.id);
-                          final qty = qtyById[product.id] ?? 0;
+                          final isFavorite = favIds.contains(product.id);
+                          final cartQuantity = qtyById[product.id] ?? 0;
                           return _ProductGridCard(
                             product: product,
-                            isFavorite: isFav,
-                            cartQuantity: qty,
+                            isFavorite: isFavorite,
+                            cartQuantity: cartQuantity,
                             onTap: () => context.push(
                               AppConstants.productPath(product.id),
                             ),
-                            onToggleFav: () =>
-                                catalogRepo.toggleFavorite(product.id),
-                            onAddToCart: () =>
-                                cartRepo.addOrIncrement(product.id),
-                            onDecrement: () =>
-                                cartRepo.setQuantity(product.id, qty - 1),
+                            onToggleFav: () => context
+                                .read<CatalogBloc>()
+                                .add(CatalogFavoriteToggled(product.id)),
+                            onAddToCart: () => context
+                                .read<CartBloc>()
+                                .add(CartItemAdded(product.id)),
+                            onDecrement: () => context.read<CartBloc>().add(
+                                  CartItemQuantityUpdated(
+                                    product.id,
+                                    cartQuantity - 1,
+                                  ),
+                                ),
                           );
                         },
                       ),
@@ -192,6 +261,9 @@ class _RemasDairyInfoBanner extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final strings = context.strings;
+    final colors = context.colors;
+
     return Container(
       width: double.infinity,
       margin: const EdgeInsets.fromLTRB(
@@ -201,21 +273,21 @@ class _RemasDairyInfoBanner extends StatelessWidget {
         0,
       ),
       padding: const EdgeInsets.all(AppSpacing.md),
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         borderRadius: AppRadii.radiusLg,
-        gradient: LinearGradient(
+        gradient: const LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [AppColors.primary, Color(0xFF275B86)],
+          colors: [AppColors.primary, AppColors.categoryBannerGradientEnd],
         ),
-        boxShadow: AppShadows.shadowCard,
+        boxShadow: colors.cardShadow,
       ),
       child: Row(
         children: [
           Container(
-            width: 52,
-            height: 52,
-            padding: const EdgeInsets.all(6),
+            width: AppSpacing.productThumbMd,
+            height: AppSpacing.productThumbMd,
+            padding: const EdgeInsets.all(AppSpacing.tight),
             decoration: const BoxDecoration(
               color: AppColors.overlayWhite15,
               borderRadius: AppRadii.radiusMd,
@@ -228,16 +300,16 @@ class _RemasDairyInfoBanner extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Remas Land Dairy',
+                  strings.dairyTagline,
                   style: AppTypography.bodySemiBold.copyWith(
                     fontSize: 15,
                     fontWeight: FontWeight.w700,
                     color: AppColors.onPrimary,
                   ),
                 ),
-                const SizedBox(height: 3),
+                const SizedBox(height: AppSpacing.xxs),
                 Text(
-                  '100% pure Egyptian farm-fresh milk, artisanal cheeses & yogurt delivered cold-chain daily.',
+                  strings.dairyDescriptionBanner,
                   style: AppTypography.caption.copyWith(
                     fontSize: 11,
                     color: AppColors.onPrimaryMuted,
@@ -276,14 +348,21 @@ class _ProductGridCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final strings = context.strings;
+    final colors = context.colors;
+    final isArabic = context.isArabic;
+    final name = product.localizedName(isArabic);
+    final badgeText = product.localizedBadgeText(isArabic);
+
     return GestureDetector(
       onTap: onTap,
       child: Container(
         padding: const EdgeInsets.all(AppSpacing.sm),
-        decoration: const BoxDecoration(
-          color: AppColors.surface,
+        decoration: BoxDecoration(
+          color: colors.surface,
           borderRadius: AppRadii.radiusLg,
-          boxShadow: AppShadows.shadowCard,
+          border: context.isDarkMode ? Border.all(color: colors.border) : null,
+          boxShadow: colors.cardShadow,
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -295,33 +374,31 @@ class _ProductGridCard extends StatelessWidget {
                     borderRadius: AppRadii.radiusMd,
                     child: Container(
                       width: double.infinity,
-                      color: AppColors.surfaceTint,
+                      color: colors.surfaceTint,
                       child: AppProductImage(
                         imagePath: product.imageAsset,
                         fit: BoxFit.cover,
                       ),
                     ),
                   ),
-                  if (product.badgeText != null)
-                    Positioned(
+                  if (badgeText != null)
+                    PositionedDirectional(
                       top: 6,
-                      left: 6,
-                      child: AppBadge(label: product.badgeText!, pill: true),
+                      start: 6,
+                      child: AppBadge(label: badgeText, pill: true),
                     ),
-                  Positioned(
+                  PositionedDirectional(
                     top: 4,
-                    right: 4,
+                    end: 4,
                     child: GestureDetector(
                       onTap: onToggleFav,
                       child: CircleAvatar(
                         radius: 14,
-                        backgroundColor: AppColors.surface,
+                        backgroundColor: colors.surface,
                         child: Icon(
                           isFavorite ? Icons.favorite : Icons.favorite_border,
                           size: 16,
-                          color: isFavorite
-                              ? AppColors.error
-                              : AppColors.inkMuted,
+                          color: isFavorite ? colors.error : colors.inkMuted,
                         ),
                       ),
                     ),
@@ -331,8 +408,8 @@ class _ProductGridCard extends StatelessWidget {
             ),
             const SizedBox(height: AppSpacing.xs),
             Text(
-              product.name,
-              style: AppTypography.bodyCompact,
+              name,
+              style: AppTypography.bodyCompact.copyWith(color: colors.inkPrimary),
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
             ),
@@ -356,7 +433,7 @@ class _ProductGridCard extends StatelessWidget {
                 else
                   AddToCartButton(
                     onTap: onAddToCart,
-                    feedbackLabel: 'Added ${product.name} to cart',
+                    feedbackLabel: strings.addedToCartMessage(name),
                   ),
               ],
             ),

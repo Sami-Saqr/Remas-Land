@@ -42,11 +42,12 @@ class DatabaseSeeder {
       for (final banner in SeedCatalogMeta.banners()) {
         await db.into(db.banners).insertOnConflictUpdate(banner);
       }
+      await _seedPromoCodes();
 
       if (isFirstInstall) {
         await _seedUserAndAddresses();
         await _seedWalletAndCards();
-        await _seedPromoCodesAndFavorites();
+        await _seedFavorites();
         await _seedInitialCartAndOrders();
       }
     });
@@ -174,12 +175,14 @@ class DatabaseSeeder {
         );
   }
 
-  Future<void> _seedPromoCodesAndFavorites() async {
+  Future<void> _seedPromoCodes() async {
     await db.into(db.promoCodes).insertOnConflictUpdate(
           const PromoCodesCompanion(
             code: Value('FRESH15'),
             title: Value('15% Off Morning Dairy'),
+            titleAr: Value('خصم ١٥٪ على ألبان الصباح'),
             description: Value('Save 15% on orders above 150 EGP'),
+            descriptionAr: Value('وفر ١٥٪ على الطلبات فوق ١٥٠ ج.م'),
             discountType: Value('percent'),
             discountValue: Value(15),
             minOrderPiasters: Value(15000),
@@ -189,13 +192,17 @@ class DatabaseSeeder {
           const PromoCodesCompanion(
             code: Value('FARM53'),
             title: Value('53 EGP Farmhouse Credit'),
+            titleAr: Value('خصم ٥٣ ج.م رصيد المزرعة'),
             description: Value('Instant 53.00 EGP off your fresh dairy basket'),
+            descriptionAr: Value('خصم فوري ٥٣.٠٠ ج.م على سلة الألبان الطازجة'),
             discountType: Value('fixed'),
             discountValue: Value(5300),
             minOrderPiasters: Value(20000),
           ),
         );
+  }
 
+  Future<void> _seedFavorites() async {
     for (final favId in const [
       'prod_buffalo_milk_1500',
       'prod_qashtouta_lotus',
@@ -250,8 +257,10 @@ class DatabaseSeeder {
           OrderItemsCompanion.insert(
             orderId: 'ord_4821',
             productId: 'prod_buffalo_milk_1500',
-            productName: 'Fresh Baladi Buffalo Milk (1.5L)',
-            unitLabel: '1.5L Eco Bottle',
+            productName: 'Remas Land Laban Rayeb Full Cream (1L)',
+            productNameAr: const Value('لبن رايب كامل الدسم ريماس لاند (١ لتر)'),
+            unitLabel: '1L · Full Cream',
+            unitLabelAr: const Value('١ لتر · كامل الدسم'),
             imageAsset: AppAssets.prodBuffaloMilk,
             unitPricePiasters: 4800,
             quantity: 3,
@@ -261,8 +270,10 @@ class DatabaseSeeder {
           OrderItemsCompanion.insert(
             orderId: 'ord_4821',
             productId: 'prod_baladi_qishta',
-            productName: 'Authentic Baladi Qishta (250g)',
-            unitLabel: '250g Artisanal Clay Tub',
+            productName: 'Remas Land Pasteurized Qishta (Plain & Honey)',
+            productNameAr: const Value('قشطة ريماس لاند مبسترة (سادة وعسل)'),
+            unitLabel: '250g Tub',
+            unitLabelAr: const Value('عبوة ٢٥٠ جم'),
             imageAsset: AppAssets.prodBaladiQishta,
             unitPricePiasters: 6500,
             quantity: 1,
@@ -289,8 +300,10 @@ class DatabaseSeeder {
           OrderItemsCompanion.insert(
             orderId: 'ord_4819',
             productId: 'prod_aged_rumi',
-            productName: 'Aged Egyptian Rumi Cheese',
-            unitLabel: '350g Hand Cut Wedge',
+            productName: 'Remas Land Cheddar Cheese (Smoked & Olive)',
+            productNameAr: const Value('جبنة شيدر ريماس لاند (مدخنة وزيتون)'),
+            unitLabel: '400g Cheddar Roll',
+            unitLabelAr: const Value('رول شيدر ٤٠٠ جم'),
             imageAsset: AppAssets.prodRumiCheese,
             unitPricePiasters: 14500,
             quantity: 1,

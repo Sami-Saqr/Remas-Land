@@ -1,69 +1,79 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:remas_land/app/theme/app_theme.dart';
 import 'package:remas_land/core/constants/app_constants.dart';
+import 'package:remas_land/core/constants/app_strings.dart';
 import 'package:remas_land/core/widgets/widgets.dart';
-import 'package:remas_land/features/cart/presentation/cart_provider.dart';
-import 'package:remas_land/features/catalog/presentation/catalog_provider.dart';
+import 'package:remas_land/features/cart/presentation/bloc/cart_bloc.dart';
+import 'package:remas_land/features/catalog/presentation/bloc/catalog_bloc.dart';
 
 /// Displays all products the user has marked as favorite.
-class FavoritesScreen extends ConsumerWidget {
+class FavoritesScreen extends StatelessWidget {
   const FavoritesScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final favoritesAsync = ref.watch(favoriteProductsProvider);
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+  Widget build(BuildContext context) {
+    final strings = context.strings;
+    final colors = context.colors;
+    final isArabic = context.isArabic;
 
     return Scaffold(
       appBar: AppBar(
-        backgroundColor: AppColors.primary,
+        backgroundColor: colors.navBarBg,
         foregroundColor: AppColors.onPrimary,
-        title: const Text('Favorites & Saved Lists'),
+        title: Text(strings.favoritesTitle),
       ),
-      body: favoritesAsync.when(
-        loading: () => const AppLoadingView(),
-        error: (_, _) => AppErrorView(
-          onRetry: () => ref.invalidate(favoriteProductsProvider),
-        ),
-        data: (products) {
+      body: BlocBuilder<CatalogBloc, CatalogState>(
+        builder: (context, state) {
+          if (state.status == CatalogStatus.error &&
+              state.favoriteProducts.isEmpty) {
+            return AppErrorView(
+              onRetry: () =>
+                  context.read<CatalogBloc>().add(const CatalogStarted()),
+            );
+          }
+          if ((state.status == CatalogStatus.initial ||
+                  state.status == CatalogStatus.loading) &&
+              state.favoriteProducts.isEmpty) {
+            return const AppLoadingView();
+          }
+
+          final products = state.favoriteProducts;
           if (products.isEmpty) {
             return AppEmptyView(
-              title: 'No favorites yet',
-              message:
-                  'Tap the heart icon on any product to save it here for quick access.',
-              actionLabel: 'Browse Products',
+              title: strings.noFavoritesTitle,
+              message: strings.noFavoritesMessage,
+              actionLabel: strings.browseProductsCta,
               onAction: () => context.go(AppConstants.routeHome),
             );
           }
 
           return ListView.separated(
-            padding: const EdgeInsets.all(AppSpacing.lg),
+            padding: AppSpacing.cardPaddingLg,
             itemCount: products.length,
             separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.md),
             itemBuilder: (context, index) {
               final product = products[index];
-              final egp = (product.pricePiasters / 100).round();
+              final name = product.localizedName(isArabic);
+              final priceEgp =
+                  (product.pricePiasters / AppConstants.piastersPerEgp).round();
 
               return AppCard(
                 onTap: () => context.push(AppConstants.productPath(product.id)),
-                padding: AppSpacing.cardPaddingMd,
                 child: Row(
                   children: [
                     ClipRRect(
                       borderRadius: AppRadii.radiusMd,
                       child: Container(
-                        width: 72,
-                        height: 72,
-                        color: isDark
-                            ? AppColors.darkSurfaceTint
-                            : AppColors.surfaceTint,
+                        width: AppSpacing.productThumbXl,
+                        height: AppSpacing.productThumbXl,
+                        color: colors.surfaceTint,
                         child: AppProductImage(
                           imagePath: product.imageAsset,
-                          width: 72,
-                          height: 72,
+                          width: AppSpacing.productThumbXl,
+                          height: AppSpacing.productThumbXl,
                           fit: BoxFit.cover,
                         ),
                       ),
@@ -74,23 +84,25 @@ class FavoritesScreen extends ConsumerWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            product.name,
-                            style: AppTypography.bodySemiBold,
+                            name,
+                            style: AppTypography.bodySemiBold.copyWith(
+                              color: colors.inkPrimary,
+                            ),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                           ),
-                          const SizedBox(height: 2),
+                          const SizedBox(height: AppSpacing.xxs),
                           Text(
-                            '${product.farmLabel} • ${product.unitLabel}',
-                            style: AppTypography.caption,
+                            '${product.localizedFarmLabel(isArabic)} • ${product.localizedUnitLabel(isArabic)}',
+                            style: AppTypography.caption.copyWith(
+                              color: colors.inkSecondary,
+                            ),
                           ),
                           const SizedBox(height: AppSpacing.xs),
                           Text(
-                            '$egp EGP',
+                            '$priceEgp ${strings.currencyCode}',
                             style: AppTypography.bodySemiBold.copyWith(
-                              color: isDark
-                                  ? AppColors.navTeal
-                                  : AppColors.primary,
+                              color: colors.accentPrimary,
                             ),
                           ),
                         ],
@@ -99,28 +111,26 @@ class FavoritesScreen extends ConsumerWidget {
                     Column(
                       children: [
                         IconButton(
-                          icon: const Icon(
+                          icon: Icon(
                             Icons.favorite,
-                            color: AppColors.error,
+                            color: colors.error,
                           ),
-                          onPressed: () => ref
-                              .read(catalogRepositoryProvider)
-                              .toggleFavorite(product.id),
+                          onPressed: () => context
+                              .read<CatalogBloc>()
+                              .add(CatalogFavoriteToggled(product.id)),
                         ),
                         AddToCartButton(
                           size: 30,
-                          onTap: () async {
-                            await ref
-                                .read(cartRepositoryProvider)
-                                .addOrIncrement(product.id);
-                            if (context.mounted) {
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                SnackBar(
-                                  content: Text('${product.name} added to cart'),
-                                  duration: const Duration(seconds: 1),
-                                ),
-                              );
-                            }
+                          onTap: () {
+                            context
+                                .read<CartBloc>()
+                                .add(CartItemAdded(product.id));
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(
+                                content: Text(strings.addedToCartMessage(name)),
+                                duration: AppConstants.snackbarShortDuration,
+                              ),
+                            );
                           },
                         ),
                       ],

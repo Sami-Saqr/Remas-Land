@@ -14,7 +14,8 @@ class HomeSearchBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final colors = context.colors;
+    final isDark = context.isDarkMode;
 
     return Padding(
       padding: AppSpacing.screenHorizontal,
@@ -25,8 +26,9 @@ class HomeSearchBar extends StatelessWidget {
           height: AppSpacing.searchBarHeight,
           padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
           decoration: BoxDecoration(
-            color: isDark ? AppColors.darkSurfaceTint : AppColors.surfaceTint,
+            color: colors.surfaceTint,
             borderRadius: AppRadii.radiusPill,
+            border: isDark ? Border.all(color: colors.border) : null,
           ),
           child: Row(
             children: [
@@ -34,21 +36,17 @@ class HomeSearchBar extends StatelessWidget {
                 AppAssets.iconSearchInput,
                 width: 16,
                 height: 16,
-                colorFilter: isDark
-                    ? const ColorFilter.mode(
-                        AppColors.darkInkSecondary,
-                        BlendMode.srcIn,
-                      )
-                    : null,
+                colorFilter: ColorFilter.mode(
+                  colors.inkMuted,
+                  BlendMode.srcIn,
+                ),
               ),
               const SizedBox(width: AppSpacing.sm),
               Expanded(
                 child: TypewriterHintText(
-                  phrases: AppStrings.searchAnimatedHints,
+                  phrases: context.strings.searchAnimatedHints,
                   style: AppTypography.bodyMedium.copyWith(
-                    color: isDark
-                        ? AppColors.darkInkSecondary
-                        : AppColors.inkMuted,
+                    color: colors.inkMuted,
                   ),
                 ),
               ),

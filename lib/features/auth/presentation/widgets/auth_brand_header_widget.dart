@@ -16,6 +16,8 @@ class AuthBrandHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = context.isDarkMode;
+
     return Center(
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -23,11 +25,11 @@ class AuthBrandHeader extends StatelessWidget {
           Container(
             width: mascotSize,
             height: mascotSize,
-            decoration: const BoxDecoration(
-              color: AppColors.primary,
+            decoration: BoxDecoration(
+              color: isDark ? AppColors.darkSurfaceTint : AppColors.primary,
               shape: BoxShape.circle,
             ),
-            padding: const EdgeInsets.all(10),
+            padding: const EdgeInsets.all(AppSpacing.compact),
             child: Image.asset(
               AppAssets.cowMascot,
               fit: BoxFit.contain,
@@ -38,6 +40,7 @@ class AuthBrandHeader extends StatelessWidget {
             AppAssets.remasLogoStacked,
             height: logoHeight,
             fit: BoxFit.contain,
+            color: isDark ? AppColors.darkInkPrimary : null,
           ),
         ],
       ),

@@ -1,46 +1,55 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
-import 'package:remas_land/app/theme/app_settings_provider.dart';
+import 'package:remas_land/app/theme/app_settings_cubit.dart';
 import 'package:remas_land/app/theme/app_theme.dart';
 import 'package:remas_land/core/constants/app_constants.dart';
 import 'package:remas_land/core/constants/app_strings.dart';
 import 'package:remas_land/core/widgets/widgets.dart';
-import 'package:remas_land/features/account/presentation/account_provider.dart';
+import 'package:remas_land/features/account/presentation/bloc/account_bloc.dart';
 
 /// User profile screen accessed from the Home avatar or Profile bottom tab.
-class ProfileScreen extends ConsumerWidget {
+class ProfileScreen extends StatelessWidget {
   const ProfileScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final profileAsync = ref.watch(userProfileProvider);
-    final addressAsync = ref.watch(defaultAddressProvider);
-    final avatarAsset = ref.watch(avatarAssetProvider);
+  Widget build(BuildContext context) {
+    final avatarAsset = context.select(
+      (AppSettingsCubit cubit) => cubit.state.avatarAsset,
+    );
+    final strings = context.strings;
+    final colors = context.colors;
 
     return Scaffold(
-      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
+      backgroundColor: colors.scaffoldBg,
       appBar: AppBar(
-        backgroundColor: AppColors.primary,
+        backgroundColor: colors.navBarBg,
         foregroundColor: AppColors.onPrimary,
-        title: const Text(AppStrings.navProfile),
+        title: Text(strings.navProfile),
       ),
-      body: profileAsync.when(
-        loading: () => const AppLoadingView(),
-        error: (_, _) => AppErrorView(
-          onRetry: () => ref.invalidate(userProfileProvider),
-        ),
-        data: (profile) {
+      body: BlocBuilder<AccountBloc, AccountState>(
+        builder: (context, state) {
+          if (state.status == AccountStatus.error && state.profile == null) {
+            return AppErrorView(
+              onRetry: () =>
+                  context.read<AccountBloc>().add(const AccountStarted()),
+            );
+          }
+          final profile = state.profile;
+          if (profile == null) {
+            return const AppLoadingView();
+          }
+
           final addressText =
-              addressAsync.value?.shortDisplay ?? AppStrings.addDestination;
+              state.defaultAddress?.shortDisplay ?? strings.addDestination;
 
           return ListView(
             padding: const EdgeInsets.fromLTRB(
               AppSpacing.lg,
               AppSpacing.lg,
               AppSpacing.lg,
-              116,
+              AppSpacing.navBarClearanceLg,
             ),
             children: [
               // User identity card
@@ -49,7 +58,7 @@ class ProfileScreen extends ConsumerWidget {
                 child: Row(
                   children: [
                     CircleAvatar(
-                      radius: 30,
+                      radius: AppSpacing.avatarRadiusXl,
                       backgroundImage: AssetImage(avatarAsset),
                     ),
                     const SizedBox(width: AppSpacing.md),
@@ -59,17 +68,23 @@ class ProfileScreen extends ConsumerWidget {
                         children: [
                           Text(
                             profile.fullName,
-                            style: AppTypography.sectionTitle,
+                            style: AppTypography.sectionTitle.copyWith(
+                              color: colors.inkPrimary,
+                            ),
                           ),
                           const SizedBox(height: 2),
                           Text(
                             profile.phone,
-                            style: AppTypography.caption,
+                            style: AppTypography.caption.copyWith(
+                              color: colors.inkSecondary,
+                            ),
                           ),
                           const SizedBox(height: AppSpacing.xs),
                           AppBadge(
-                            label:
-                                '${profile.tierLabel} • ${profile.rewardsCount} pts',
+                            label: strings.profileTierPointsLabel(
+                              profile.tierLabel,
+                              profile.rewardsCount,
+                            ),
                             tone: AppBadgeTone.softBlue,
                             pill: true,
                           ),
@@ -87,25 +102,32 @@ class ProfileScreen extends ConsumerWidget {
                 padding: AppSpacing.cardPaddingLg,
                 child: Row(
                   children: [
-                    const Icon(
+                    Icon(
                       Icons.location_on_outlined,
-                      color: AppColors.primaryBright,
+                      color: colors.accentPrimary,
                     ),
                     const SizedBox(width: AppSpacing.md),
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const Text(
-                            AppStrings.deliverToLabel,
-                            style: AppTypography.overline,
+                          Text(
+                            strings.deliverToLabel,
+                            style: AppTypography.overline.copyWith(
+                              color: colors.inkMuted,
+                            ),
                           ),
                           const SizedBox(height: 2),
-                          Text(addressText, style: AppTypography.bodySemiBold),
+                          Text(
+                            addressText,
+                            style: AppTypography.bodySemiBold.copyWith(
+                              color: colors.inkPrimary,
+                            ),
+                          ),
                         ],
                       ),
                     ),
-                    const Icon(Icons.chevron_right, color: AppColors.inkMuted),
+                    Icon(Icons.chevron_right, color: colors.inkMuted),
                   ],
                 ),
               ),
@@ -118,37 +140,37 @@ class ProfileScreen extends ConsumerWidget {
                   children: [
                     _ProfileMenuRow(
                       icon: Icons.receipt_long_outlined,
-                      title: 'My Orders',
+                      title: strings.myOrdersTitle,
                       onTap: () => context.push(AppConstants.routeOrders),
                     ),
                     const Divider(height: 1),
                     _ProfileMenuRow(
                       icon: Icons.card_giftcard_outlined,
-                      title: 'Rewards',
+                      title: strings.rewardsTitle,
                       onTap: () => context.push(AppConstants.routeRewards),
                     ),
                     const Divider(height: 1),
                     _ProfileMenuRow(
                       icon: Icons.favorite_border,
-                      title: 'Favorites & Saved Lists',
+                      title: strings.favoritesTitle,
                       onTap: () => context.push(AppConstants.routeFavorites),
                     ),
                     const Divider(height: 1),
                     _ProfileMenuRow(
                       icon: Icons.local_offer_outlined,
-                      title: 'Promo Codes & Vouchers',
+                      title: strings.promosTitle,
                       onTap: () => context.push(AppConstants.routePromos),
                     ),
                     const Divider(height: 1),
                     _ProfileMenuRow(
                       icon: Icons.settings_outlined,
-                      title: 'Settings & Preferences',
+                      title: strings.settingsTitle,
                       onTap: () => context.push(AppConstants.routeSettings),
                     ),
                     const Divider(height: 1),
                     _ProfileMenuRow(
                       icon: Icons.help_outline,
-                      title: 'Help & FAQs',
+                      title: strings.helpAndFaqsTitle,
                       onTap: () => context.push(AppConstants.routeHelp),
                     ),
                   ],
@@ -175,10 +197,15 @@ class _ProfileMenuRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.colors;
+
     return ListTile(
-      leading: Icon(icon, color: AppColors.navNavy),
-      title: Text(title, style: AppTypography.bodyMedium),
-      trailing: const Icon(Icons.chevron_right, color: AppColors.inkMuted),
+      leading: Icon(icon, color: colors.accentPrimary),
+      title: Text(
+        title,
+        style: AppTypography.bodyMedium.copyWith(color: colors.inkPrimary),
+      ),
+      trailing: Icon(Icons.chevron_right, color: colors.inkMuted),
       onTap: onTap,
     );
   }

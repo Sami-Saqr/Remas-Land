@@ -24,12 +24,22 @@ abstract class PromoCodeEntity with _$PromoCodeEntity {
   const factory PromoCodeEntity({
     required String code,
     required String title,
+    @Default('') String titleAr,
     required String description,
+    @Default('') String descriptionAr,
     required String discountType,
     required int discountValue,
     required int minOrderPiasters,
     required bool isActive,
   }) = _PromoCodeEntity;
+
+  const PromoCodeEntity._();
+
+  String localizedTitle(bool isArabic) =>
+      isArabic && titleAr.isNotEmpty ? titleAr : title;
+
+  String localizedDescription(bool isArabic) =>
+      isArabic && descriptionAr.isNotEmpty ? descriptionAr : description;
 }
 
 /// Computed cart totals in integer piasters.

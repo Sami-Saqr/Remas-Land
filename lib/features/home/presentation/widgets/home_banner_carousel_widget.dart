@@ -6,6 +6,8 @@ import 'package:flutter/material.dart';
 
 import 'package:remas_land/app/theme/app_theme.dart';
 import 'package:remas_land/core/constants/app_assets.dart';
+import 'package:remas_land/core/constants/app_constants.dart';
+import 'package:remas_land/core/constants/app_strings.dart';
 import 'package:remas_land/core/widgets/app_buttons.dart';
 import 'package:remas_land/features/home/domain/banner_entity.dart';
 
@@ -34,12 +36,12 @@ class _HomeBannerCarouselState extends State<HomeBannerCarousel> {
   void initState() {
     super.initState();
     _controller = PageController();
-    _timer = Timer.periodic(const Duration(seconds: 3), (_) {
+    _timer = Timer.periodic(AppConstants.bannerAutoSlideDuration, (_) {
       if (!mounted || widget.banners.isEmpty) return;
-      final next = (_page + 1) % widget.banners.length;
+      final nextPage = (_page + 1) % widget.banners.length;
       _controller.animateToPage(
-        next,
-        duration: const Duration(milliseconds: 420),
+        nextPage,
+        duration: AppConstants.bannerTransitionDuration,
         curve: Curves.easeInOut,
       );
     });
@@ -63,7 +65,7 @@ class _HomeBannerCarouselState extends State<HomeBannerCarousel> {
           child: PageView.builder(
             controller: _controller,
             itemCount: widget.banners.length,
-            onPageChanged: (i) => setState(() => _page = i),
+            onPageChanged: (pageIndex) => setState(() => _page = pageIndex),
             itemBuilder: (context, index) {
               return Padding(
                 padding: const EdgeInsets.symmetric(
@@ -85,15 +87,15 @@ class _HomeBannerCarouselState extends State<HomeBannerCarousel> {
           mainAxisAlignment: MainAxisAlignment.center,
           children: List.generate(
             widget.banners.length,
-            (i) => AnimatedContainer(
-              duration: const Duration(milliseconds: 280),
+            (index) => AnimatedContainer(
+              duration: AppConstants.indicatorAnimationDuration,
               margin: const EdgeInsets.symmetric(horizontal: 3),
-              width: i == _page ? 24 : 6,
-              height: 6,
+              width: index == _page ? AppSpacing.xxl : AppSpacing.tight,
+              height: AppSpacing.tight,
               decoration: BoxDecoration(
-                color: i == _page
-                    ? AppColors.primaryBright
-                    : AppColors.dotInactive,
+                color: index == _page
+                    ? context.colors.accentPrimary
+                    : context.colors.dotInactive,
                 borderRadius: AppRadii.radiusPill,
               ),
             ),
@@ -117,17 +119,24 @@ class _BannerCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final gradStart = isPrimaryBanner
-        ? const Color(0xFF262432)
+    final strings = context.strings;
+    final isArabic = context.isArabic;
+
+    final gradientStart = isPrimaryBanner
+        ? AppColors.zMixBannerStart
         : Color(banner.gradientStartHex);
-    final gradEnd = isPrimaryBanner
-        ? const Color(0xFFDC2626)
+    final gradientEnd = isPrimaryBanner
+        ? AppColors.zMixBannerEnd
         : Color(banner.gradientEndHex);
     final imageAsset = isPrimaryBanner ? AppAssets.zMixBottle : banner.imageAsset;
-    final title = isPrimaryBanner ? 'The All New Z-mix' : banner.title;
-    final subtitle = isPrimaryBanner ? 'With 3 different Flavors' : banner.subtitle;
+    final title = isPrimaryBanner
+        ? strings.zMixBannerTitle
+        : banner.localizedTitle(isArabic);
+    final subtitle = isPrimaryBanner
+        ? strings.zMixBannerSubtitle
+        : banner.localizedSubtitle(isArabic);
     final ctaColor = isPrimaryBanner
-        ? const Color(0xFFDC2626)
+        ? AppColors.zMixBannerEnd
         : Color(banner.ctaTextColorHex);
     return ClipRRect(
       borderRadius: AppRadii.radiusLg,
@@ -138,14 +147,14 @@ class _BannerCard extends StatelessWidget {
             child: DecoratedBox(
               decoration: BoxDecoration(
                 gradient: LinearGradient(
-                  colors: [gradStart, gradEnd],
+                  colors: [gradientStart, gradientEnd],
                 ),
               ),
             ),
           ),
-          // Product image card (right side, 96x96 rounded)
-          Positioned(
-            right: AppSpacing.md,
+          // Product image card (trailing side, 96x96 rounded)
+          PositionedDirectional(
+            end: AppSpacing.md,
             top: 0,
             bottom: 0,
             child: Center(
@@ -165,11 +174,13 @@ class _BannerCard extends StatelessWidget {
               ),
             ),
           ),
-          // Text content (left side)
+          // Text content (leading side)
           Padding(
-            padding: const EdgeInsets.symmetric(
-              horizontal: AppSpacing.lg,
-              vertical: AppSpacing.md,
+            padding: const EdgeInsetsDirectional.fromSTEB(
+              AppSpacing.lg,
+              AppSpacing.md,
+              120,
+              AppSpacing.md,
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -186,7 +197,7 @@ class _BannerCard extends StatelessWidget {
                     borderRadius: AppRadii.radiusPill,
                   ),
                   child: Text(
-                    banner.badgeText,
+                    banner.localizedBadgeText(isArabic),
                     style: AppTypography.overline.copyWith(
                       color: AppColors.onPrimary,
                       letterSpacing: 0.5,
@@ -220,9 +231,9 @@ class _BannerCard extends StatelessWidget {
                 const SizedBox(height: AppSpacing.md),
                 // CTA button
                 AppPrimaryButton(
-                  label: banner.ctaLabel,
+                  label: banner.localizedCtaLabel(isArabic),
                   onPressed: onCtaTap,
-                  height: 36,
+                  height: AppSpacing.buttonHeightBanner,
                   expanded: false,
                   backgroundColor: AppColors.onPrimary,
                   foregroundColor: ctaColor,

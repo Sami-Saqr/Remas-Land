@@ -122,17 +122,19 @@ class AppSearchField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final colors = context.colors;
+    final isDark = context.isDarkMode;
     final useAnimatedHint = animatedHints != null && animatedHints!.isNotEmpty;
     final hintStyle = AppTypography.bodyMedium.copyWith(
-      color: isDark ? AppColors.darkInkSecondary : AppColors.inkMuted,
+      color: colors.inkMuted,
     );
 
     return Container(
       height: height,
       decoration: BoxDecoration(
-        color: isDark ? AppColors.darkSurfaceTint : AppColors.surfaceTint,
+        color: colors.surfaceTint,
         borderRadius: AppRadii.radiusPill,
+        border: isDark ? Border.all(color: colors.border) : null,
       ),
       padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
       child: Row(
@@ -141,12 +143,10 @@ class AppSearchField extends StatelessWidget {
             AppAssets.iconSearchInput,
             width: 16,
             height: 16,
-            colorFilter: isDark
-                ? const ColorFilter.mode(
-                    AppColors.darkInkSecondary,
-                    BlendMode.srcIn,
-                  )
-                : null,
+            colorFilter: ColorFilter.mode(
+              colors.inkMuted,
+              BlendMode.srcIn,
+            ),
           ),
           const SizedBox(width: AppSpacing.sm),
           Expanded(
@@ -174,7 +174,7 @@ class AppSearchField extends StatelessWidget {
                   onChanged: onChanged,
                   onSubmitted: onSubmitted,
                   style: AppTypography.bodyMedium.copyWith(
-                    color: AppColors.inkPrimary,
+                    color: colors.inkPrimary,
                   ),
                   decoration: InputDecoration(
                     isDense: true,

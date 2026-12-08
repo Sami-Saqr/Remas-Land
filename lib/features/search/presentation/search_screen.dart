@@ -1,36 +1,39 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:remas_land/app/theme/app_theme.dart';
 import 'package:remas_land/core/constants/app_constants.dart';
 import 'package:remas_land/core/constants/app_strings.dart';
 import 'package:remas_land/core/widgets/widgets.dart';
-import 'package:remas_land/features/cart/presentation/cart_provider.dart';
+import 'package:remas_land/features/cart/presentation/bloc/cart_bloc.dart';
 import 'package:remas_land/features/catalog/domain/product_entity.dart';
-import 'package:remas_land/features/search/domain/search_query_entity.dart';
-import 'package:remas_land/features/search/presentation/search_provider.dart';
+import 'package:remas_land/features/search/domain/search_repository.dart';
+import 'package:remas_land/features/search/presentation/bloc/search_bloc.dart';
 
 /// Search & Discover tab screen (route `/search`).
-class SearchScreen extends ConsumerStatefulWidget {
+class SearchScreen extends StatelessWidget {
   const SearchScreen({super.key});
 
   @override
-  ConsumerState<SearchScreen> createState() => _SearchScreenState();
+  Widget build(BuildContext context) {
+    return BlocProvider(
+      create: (ctx) =>
+          SearchBloc(ctx.read<SearchRepository>())..add(const SearchStarted()),
+      child: const _SearchView(),
+    );
+  }
 }
 
-class _SearchScreenState extends ConsumerState<SearchScreen> {
-  final _controller = TextEditingController();
-  bool _onSaleOnly = false;
+class _SearchView extends StatefulWidget {
+  const _SearchView();
 
-  static const List<String> _popularTags = [
-    'Milk',
-    'Cheese',
-    'Yogurt',
-    'Butter',
-    'Qashtouta',
-    'Honey',
-  ];
+  @override
+  State<_SearchView> createState() => _SearchViewState();
+}
+
+class _SearchViewState extends State<_SearchView> {
+  final _controller = TextEditingController();
 
   @override
   void dispose() {
@@ -40,117 +43,155 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final query = SearchQueryEntity(
-      keyword: _controller.text.trim(),
-      onSaleOnly: _onSaleOnly,
-    );
-    final resultsAsync = ref.watch(searchResultsProvider(query));
-    final cartRepo = ref.read(cartRepositoryProvider);
+    final strings = context.strings;
+    final colors = context.colors;
 
     return Scaffold(
-      backgroundColor: AppColors.scaffoldBg,
+      backgroundColor: colors.scaffoldBg,
       appBar: AppBar(
-        backgroundColor: AppColors.navNavy,
+        backgroundColor: colors.navBarBg,
         foregroundColor: AppColors.onPrimary,
-        title: const Text(AppStrings.navSearch),
+        title: Text(strings.navSearch),
       ),
-      body: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(
-              AppSpacing.lg,
-              AppSpacing.md,
-              AppSpacing.lg,
-              AppSpacing.sm,
-            ),
-            child: AppSearchField(
-              controller: _controller,
-              hintText: AppStrings.searchPlaceholder,
-              animatedHints: AppStrings.searchAnimatedHints,
-              onChanged: (_) => setState(() {}),
-              onClear: () => setState(_controller.clear),
-            ),
-          ),
-          Padding(
-            padding: AppSpacing.screenHorizontal,
-            child: Row(
-              children: [
-                const Text(
-                  AppStrings.popularSearchesOverline,
-                  style: AppTypography.overline,
+      body: BlocBuilder<SearchBloc, SearchState>(
+        builder: (context, state) {
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(
+                  AppSpacing.lg,
+                  AppSpacing.md,
+                  AppSpacing.lg,
+                  AppSpacing.sm,
                 ),
-                const Spacer(),
-                FilterChip(
-                  label: const Text('On Sale'),
-                  selected: _onSaleOnly,
-                  selectedColor: AppColors.surfaceTintStrong,
-                  onSelected: (v) => setState(() => _onSaleOnly = v),
-                ),
-              ],
-            ),
-          ),
-          SizedBox(
-            height: 38,
-            child: ListView.separated(
-              scrollDirection: Axis.horizontal,
-              padding: AppSpacing.screenHorizontal,
-              itemCount: _popularTags.length,
-              separatorBuilder: (_, _) => const SizedBox(width: AppSpacing.sm),
-              itemBuilder: (context, index) {
-                final tag = _popularTags[index];
-                return ActionChip(
-                  label: Text(tag),
-                  backgroundColor: AppColors.surface,
-                  onPressed: () {
-                    _controller.text = tag;
-                    setState(() {});
+                child: AppSearchField(
+                  controller: _controller,
+                  hintText: strings.searchPlaceholder,
+                  animatedHints: strings.searchAnimatedHints,
+                  onChanged: (value) => context
+                      .read<SearchBloc>()
+                      .add(SearchKeywordChanged(value)),
+                  onClear: () {
+                    _controller.clear();
+                    context
+                        .read<SearchBloc>()
+                        .add(const SearchKeywordChanged(''));
                   },
-                );
-              },
-            ),
-          ),
-          const SizedBox(height: AppSpacing.sm),
-          Expanded(
-            child: resultsAsync.when(
-              loading: () => const AppLoadingView(),
-              error: (_, _) => AppErrorView(
-                onRetry: () => ref.invalidate(searchResultsProvider(query)),
+                ),
               ),
-              data: (products) {
-                if (products.isEmpty) {
-                  return AppEmptyView(
-                    actionLabel: AppStrings.clear,
-                    onAction: () => setState(() {
-                      _controller.clear();
-                      _onSaleOnly = false;
-                    }),
-                  );
-                }
-                return ListView.separated(
-                  padding: const EdgeInsets.fromLTRB(
-                    AppSpacing.lg,
-                    AppSpacing.sm,
-                    AppSpacing.lg,
-                    108,
-                  ),
-                  itemCount: products.length,
+              Padding(
+                padding: AppSpacing.screenHorizontal,
+                child: Row(
+                  children: [
+                    Text(
+                      strings.popularSearchesOverline,
+                      style: AppTypography.overline.copyWith(
+                        color: colors.inkMuted,
+                      ),
+                    ),
+                    const Spacer(),
+                    FilterChip(
+                      label: Text(
+                        strings.filterOnSale,
+                        style: AppTypography.chipLabel.copyWith(
+                          color: state.query.onSaleOnly
+                              ? (context.isDarkMode
+                                  ? AppColors.primaryDeep
+                                  : colors.inkPrimary)
+                              : colors.inkSecondary,
+                        ),
+                      ),
+                      selected: state.query.onSaleOnly,
+                      selectedColor: context.isDarkMode
+                          ? AppColors.navTeal
+                          : colors.surfaceTintStrong,
+                      backgroundColor: colors.surface,
+                      side: BorderSide(color: colors.border),
+                      onSelected: (selected) => context
+                          .read<SearchBloc>()
+                          .add(SearchOnSaleToggled(selected)),
+                    ),
+                  ],
+                ),
+              ),
+              SizedBox(
+                height: AppSpacing.categorySearchHeight,
+                child: ListView.separated(
+                  scrollDirection: Axis.horizontal,
+                  padding: AppSpacing.screenHorizontal,
+                  itemCount: strings.popularSearchTags.length,
                   separatorBuilder: (_, _) =>
-                      const SizedBox(height: AppSpacing.sm),
+                      const SizedBox(width: AppSpacing.sm),
                   itemBuilder: (context, index) {
-                    final product = products[index];
-                    return _SearchResultTile(
-                      product: product,
-                      onTap: () =>
-                          context.push(AppConstants.productPath(product.id)),
-                      onAddToCart: () => cartRepo.addOrIncrement(product.id),
+                    final tag = strings.popularSearchTags[index];
+                    return ActionChip(
+                      label: Text(
+                        tag,
+                        style: AppTypography.chipLabel.copyWith(
+                          color: colors.inkPrimary,
+                        ),
+                      ),
+                      backgroundColor: colors.surface,
+                      side: BorderSide(color: colors.border),
+                      onPressed: () {
+                        _controller.text = tag;
+                        context
+                            .read<SearchBloc>()
+                            .add(SearchKeywordChanged(tag));
+                      },
                     );
                   },
-                );
-              },
-            ),
-          ),
-        ],
+                ),
+              ),
+              const SizedBox(height: AppSpacing.sm),
+              Expanded(
+                child: switch (state.status) {
+                  SearchStatus.initial || SearchStatus.loading =>
+                    const AppLoadingView(),
+                  SearchStatus.error => AppErrorView(
+                      onRetry: () => context
+                          .read<SearchBloc>()
+                          .add(const SearchStarted()),
+                    ),
+                  SearchStatus.loaded => state.results.isEmpty
+                      ? AppEmptyView(
+                          actionLabel: strings.clear,
+                          onAction: () {
+                            _controller.clear();
+                            context
+                                .read<SearchBloc>()
+                                .add(const SearchCleared());
+                          },
+                        )
+                      : ListView.separated(
+                          padding: const EdgeInsets.fromLTRB(
+                            AppSpacing.lg,
+                            AppSpacing.sm,
+                            AppSpacing.lg,
+                            AppSpacing.navBarClearance,
+                          ),
+                          itemCount: state.results.length,
+                          separatorBuilder: (_, _) =>
+                              const SizedBox(height: AppSpacing.sm),
+                          itemBuilder: (context, index) {
+                            final product = state.results[index];
+                            return _SearchResultTile(
+                              product: product,
+                              onTap: () => context.push(
+                                AppConstants.productPath(product.id),
+                              ),
+                              onAddToCart: () => context
+                                  .read<CartBloc>()
+                                  .add(CartItemAdded(product.id)),
+                            );
+                          },
+                        ),
+                },
+              ),
+            ],
+          );
+        },
       ),
     );
   }
@@ -169,6 +210,10 @@ class _SearchResultTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.colors;
+    final strings = context.strings;
+    final name = product.localizedName(context.isArabic);
+
     return AppCard(
       onTap: onTap,
       child: Row(
@@ -176,13 +221,13 @@ class _SearchResultTile extends StatelessWidget {
           ClipRRect(
             borderRadius: AppRadii.radiusMd,
             child: Container(
-              width: 64,
-              height: 64,
-              color: AppColors.surfaceTint,
+              width: AppSpacing.productThumbLg,
+              height: AppSpacing.productThumbLg,
+              color: colors.surfaceTint,
               child: AppProductImage(
                 imagePath: product.imageAsset,
-                width: 64,
-                height: 64,
+                width: AppSpacing.productThumbLg,
+                height: AppSpacing.productThumbLg,
                 fit: BoxFit.cover,
               ),
             ),
@@ -193,8 +238,10 @@ class _SearchResultTile extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  product.name,
-                  style: AppTypography.bodySemiBold,
+                  name,
+                  style: AppTypography.bodySemiBold.copyWith(
+                    color: colors.inkPrimary,
+                  ),
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                 ),
@@ -210,7 +257,7 @@ class _SearchResultTile extends StatelessWidget {
           const SizedBox(width: AppSpacing.sm),
           AddToCartButton(
             onTap: onAddToCart,
-            feedbackLabel: 'Added ${product.name} to cart',
+            feedbackLabel: strings.addedToCartMessage(name),
           ),
         ],
       ),

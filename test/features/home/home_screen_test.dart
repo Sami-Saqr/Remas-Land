@@ -1,24 +1,41 @@
 // Widget tests for HomeScreen main states.
 // Uses an in-memory AppDatabase and SharedPreferences mock.
 
+import 'dart:async';
+
 import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:remas_land/app/di/app_dependencies.dart';
 import 'package:remas_land/core/constants/app_strings.dart';
 import 'package:remas_land/core/database/app_database.dart';
-import 'package:remas_land/core/database/database_provider.dart';
 import 'package:remas_land/core/database/seed/database_seeder.dart';
 import 'package:remas_land/core/storage/prefs_service.dart';
+import 'package:remas_land/core/supabase/supabase_sync_service.dart';
+import 'package:remas_land/features/catalog/data/supabase_products_service.dart';
 import 'package:remas_land/features/home/domain/home_feed_entity.dart';
-import 'package:remas_land/features/home/presentation/home_provider.dart';
+import 'package:remas_land/features/home/domain/home_repository.dart';
+import 'package:remas_land/features/home/presentation/bloc/home_bloc.dart';
 import 'package:remas_land/features/home/presentation/home_screen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 // ---------------------------------------------------------------------------
 // Helpers
 // ---------------------------------------------------------------------------
+
+class _NeverEndingHomeRepository implements HomeRepository {
+  @override
+  Stream<HomeFeedEntity> watchHomeFeed() =>
+      const Stream<HomeFeedEntity>.empty();
+}
+
+class _ErrorHomeRepository implements HomeRepository {
+  @override
+  Stream<HomeFeedEntity> watchHomeFeed() =>
+      Stream<HomeFeedEntity>.error(Exception('DB error'));
+}
 
 AppDatabase buildInMemoryDb() =>
     AppDatabase.forTesting(NativeDatabase.memory());
@@ -44,20 +61,28 @@ Widget makeWidget({
   required AppDatabase db,
   required SharedPreferences sharedPrefs,
   GoRouter? router,
-  List<dynamic> extraOverrides = const [],
+  HomeRepository? homeRepositoryOverride,
 }) {
-  return ProviderScope(
-    overrides: [
-      appDatabaseProvider.overrideWithValue(db),
-      sharedPreferencesProvider.overrideWithValue(sharedPrefs),
-      ...extraOverrides.cast(),
-    ],
-    child: MediaQuery(
-      data: const MediaQueryData(size: Size(390, 844)),
-      child: MaterialApp.router(
-        routerConfig: router ?? testRouter(const HomeScreen()),
-      ),
+  final app = MediaQuery(
+    data: const MediaQueryData(size: Size(390, 844)),
+    child: MaterialApp.router(
+      routerConfig: router ?? testRouter(const HomeScreen()),
     ),
+  );
+
+  return AppDependencies(
+    database: db,
+    sharedPreferences: sharedPrefs,
+    child: homeRepositoryOverride == null
+        ? app
+        : BlocProvider<HomeBloc>(
+            create: (ctx) => HomeBloc(
+              homeRepository: homeRepositoryOverride,
+              supabaseProductsService: ctx.read<SupabaseProductsService>(),
+              supabaseSyncService: ctx.read<SupabaseSyncService>(),
+            )..add(const HomeStarted()),
+            child: app,
+          ),
   );
 }
 
@@ -89,11 +114,7 @@ void main() {
         makeWidget(
           db: db,
           sharedPrefs: sharedPrefs,
-          extraOverrides: [
-            homeFeedProvider.overrideWithValue(
-              const AsyncValue<HomeFeedEntity>.loading(),
-            ),
-          ],
+          homeRepositoryOverride: _NeverEndingHomeRepository(),
         ),
       );
 
@@ -107,19 +128,13 @@ void main() {
         makeWidget(
           db: db,
           sharedPrefs: sharedPrefs,
-          extraOverrides: [
-            homeFeedProvider.overrideWithValue(
-              AsyncValue<HomeFeedEntity>.error(
-                Exception('DB error'),
-                StackTrace.empty,
-              ),
-            ),
-          ],
+          homeRepositoryOverride: _ErrorHomeRepository(),
         ),
       );
 
       await tester.pump();
-      expect(find.text(AppStrings.genericErrorTitle), findsOneWidget);
+      await tester.pump();
+      expect(find.text(AppStrings.en.genericErrorTitle), findsOneWidget);
       await disposeAndClose(tester, db);
     });
 
@@ -135,16 +150,16 @@ void main() {
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 200));
 
-      expect(find.text(AppStrings.discoverNewProductsTitle), findsOneWidget);
-      expect(find.text(AppStrings.newOffersTitle), findsOneWidget);
+      expect(find.text(AppStrings.en.discoverNewProductsTitle), findsOneWidget);
+      expect(find.text(AppStrings.en.newOffersTitle), findsOneWidget);
 
       await tester.drag(find.byType(CustomScrollView), const Offset(0, -500));
       await tester.pump();
-      expect(find.text(AppStrings.categoriesTitleAr), findsOneWidget);
+      expect(find.text(AppStrings.en.categoriesTitle), findsOneWidget);
 
       await tester.drag(find.byType(CustomScrollView), const Offset(0, -500));
       await tester.pump();
-      expect(find.text(AppStrings.topRatedItemsTitle), findsOneWidget);
+      expect(find.text(AppStrings.en.topRatedItemsTitle), findsOneWidget);
 
       await disposeAndClose(tester, db);
     });
@@ -184,7 +199,7 @@ void main() {
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 200));
 
-      final seeAllFinder = find.text(AppStrings.seeAll);
+      final seeAllFinder = find.text(AppStrings.en.seeAll);
       expect(seeAllFinder, findsWidgets);
       await tester.tap(seeAllFinder.first);
       await tester.pump();

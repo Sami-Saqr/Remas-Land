@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'package:remas_land/app/theme/app_theme.dart';
+import 'package:remas_land/core/constants/app_constants.dart';
 import 'package:remas_land/core/constants/app_strings.dart';
 import 'package:remas_land/core/widgets/widgets.dart';
 import 'package:remas_land/features/catalog/domain/product_entity.dart';
@@ -21,7 +22,9 @@ class HomeRecommendedGridSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (products.isEmpty) return const SizedBox.shrink();
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final strings = context.strings;
+    final colors = context.colors;
+    final isArabic = context.isArabic;
     final items = products.take(4).toList();
 
     return Column(
@@ -33,11 +36,11 @@ class HomeRecommendedGridSection extends StatelessWidget {
             children: [
               Expanded(
                 child: Text(
-                  AppStrings.recommendedForYouTitle,
+                  strings.recommendedForYouTitle,
                   style: AppTypography.sectionTitle.copyWith(
-                    fontSize: 16,
+                    fontSize: AppSpacing.lg,
                     fontWeight: FontWeight.w700,
-                    color: isDark ? AppColors.darkInkPrimary : Colors.black,
+                    color: colors.inkPrimary,
                   ),
                 ),
               ),
@@ -47,17 +50,16 @@ class HomeRecommendedGridSection extends StatelessWidget {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Text(
-                      AppStrings.seeAll,
+                      strings.seeAll,
                       style: AppTypography.caption.copyWith(
-                        fontSize: 12,
-                        color: const Color(0x803B3B3B),
+                        color: colors.inkMuted,
                       ),
                     ),
-                    const SizedBox(width: 2),
-                    const Icon(
+                    const SizedBox(width: AppSpacing.xxs),
+                    Icon(
                       Icons.chevron_right,
-                      size: 16,
-                      color: Color(0x803B3B3B),
+                      size: AppSpacing.iconSizeSm,
+                      color: colors.inkMuted,
                     ),
                   ],
                 ),
@@ -74,39 +76,36 @@ class HomeRecommendedGridSection extends StatelessWidget {
           separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.md),
           itemBuilder: (context, index) {
             final product = items[index];
-            final egp = (product.pricePiasters / 100).round();
+            final priceEgp =
+                (product.pricePiasters / AppConstants.piastersPerEgp).round();
 
             return GestureDetector(
               onTap: () => onProductTap(product),
               child: Container(
-                height: 87,
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 10,
-                  vertical: 10,
-                ),
+                height: AppSpacing.recommendedCardHeight,
+                padding: const EdgeInsets.all(AppSpacing.compact),
                 decoration: BoxDecoration(
-                  color: isDark ? AppColors.darkSurface : AppColors.surface,
-                  borderRadius: BorderRadius.circular(7),
-                  boxShadow: const [
-                    BoxShadow(
-                      color: Color(0x125A6CEA),
-                      blurRadius: 30,
-                      offset: Offset(0, 4),
-                    ),
-                  ],
+                  color: colors.surface,
+                  borderRadius: AppRadii.radiusCompact,
+                  border: context.isDarkMode
+                      ? Border.all(color: colors.border)
+                      : null,
+                  boxShadow: context.isDarkMode
+                      ? colors.cardShadow
+                      : AppShadows.shadowRecommended,
                 ),
                 child: Row(
                   children: [
                     ClipRRect(
-                      borderRadius: BorderRadius.circular(7),
+                      borderRadius: AppRadii.radiusCompact,
                       child: Container(
-                        width: 64,
-                        height: 64,
-                        color: AppColors.surfaceTint,
+                        width: AppSpacing.productThumbLg,
+                        height: AppSpacing.productThumbLg,
+                        color: colors.surfaceTint,
                         child: AppProductImage(
                           imagePath: product.imageAsset,
-                          width: 64,
-                          height: 64,
+                          width: AppSpacing.productThumbLg,
+                          height: AppSpacing.productThumbLg,
                           fit: BoxFit.cover,
                         ),
                       ),
@@ -118,25 +117,18 @@ class HomeRecommendedGridSection extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            product.name,
+                            product.localizedName(isArabic),
                             style: AppTypography.cardTitle.copyWith(
-                              fontSize: 16,
-                              fontWeight: FontWeight.w600,
-                              color: isDark
-                                  ? AppColors.darkInkPrimary
-                                  : Colors.black,
+                              color: colors.inkPrimary,
                             ),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                           ),
-                          const SizedBox(height: 2),
+                          const SizedBox(height: AppSpacing.xxs),
                           Text(
-                            product.unitLabel,
+                            product.localizedUnitLabel(isArabic),
                             style: AppTypography.caption.copyWith(
-                              fontSize: 12,
-                              color: isDark
-                                  ? AppColors.darkInkSecondary
-                                  : const Color(0x4D3B3B3B),
+                              color: colors.inkMuted,
                             ),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
@@ -149,33 +141,22 @@ class HomeRecommendedGridSection extends StatelessWidget {
                       text: TextSpan(
                         children: [
                           TextSpan(
-                            text: '$egp.',
-                            style: AppTypography.sectionTitle.copyWith(
-                              fontSize: 22,
-                              fontWeight: FontWeight.w700,
-                              color: isDark
-                                  ? AppColors.navTeal
-                                  : AppColors.primary,
+                            text: '$priceEgp.',
+                            style: AppTypography.pageTitle.copyWith(
+                              color: colors.accentPrimary,
                             ),
                           ),
                           TextSpan(
-                            text: '00',
+                            text: AppStrings.decimalZeroZero,
                             style: AppTypography.caption.copyWith(
-                              fontSize: 12,
                               fontWeight: FontWeight.w700,
-                              color: isDark
-                                  ? AppColors.navTeal
-                                  : AppColors.primary,
+                              color: colors.accentPrimary,
                             ),
                           ),
                           TextSpan(
-                            text: ' Eg',
-                            style: AppTypography.sectionTitle.copyWith(
-                              fontSize: 22,
-                              fontWeight: FontWeight.w700,
-                              color: isDark
-                                  ? AppColors.navTeal
-                                  : AppColors.primary,
+                            text: strings.shortCurrencySuffix,
+                            style: AppTypography.pageTitle.copyWith(
+                              color: colors.accentPrimary,
                             ),
                           ),
                         ],

@@ -1,48 +1,49 @@
 import 'package:flutter/material.dart';
+import 'package:remas_land/app/theme/app_spacing.dart';
 
 /// Builds a smooth, C1-continuous organic wave path along the bottom edge of
 /// [rect], strictly bounded within `[rect.bottom - waveHeight, rect.bottom]`.
-Path buildHeaderWavePath(Rect rect, {double waveHeight = 16}) {
-  final w = rect.width;
-  final h = waveHeight.clamp(0.0, rect.height);
+Path buildHeaderWavePath(Rect rect, {double waveHeight = AppSpacing.lg}) {
+  final width = rect.width;
+  final clampedHeight = waveHeight.clamp(0.0, rect.height);
   final left = rect.left;
   final top = rect.top;
   final right = rect.right;
   final bottom = rect.bottom;
 
-  if (h <= 0 || w <= 0) {
+  if (clampedHeight <= 0 || width <= 0) {
     return Path()..addRect(rect);
   }
 
   return Path()
     ..moveTo(left, top)
-    ..lineTo(left, bottom - h * 0.35)
+    ..lineTo(left, bottom - clampedHeight * 0.35)
     // Segment 1: left edge -> smooth crest at 25% width (horizontal tangent).
     ..cubicTo(
-      left + w * 0.08,
-      bottom - h * 0.15,
-      left + w * 0.15,
+      left + width * 0.08,
+      bottom - clampedHeight * 0.15,
+      left + width * 0.15,
       bottom,
-      left + w * 0.25,
+      left + width * 0.25,
       bottom,
     )
     // Segment 2: crest at 25% -> graceful trough at 68% width (horizontal tangents).
     ..cubicTo(
-      left + w * 0.42,
+      left + width * 0.42,
       bottom,
-      left + w * 0.52,
-      bottom - h,
-      left + w * 0.68,
-      bottom - h,
+      left + width * 0.52,
+      bottom - clampedHeight,
+      left + width * 0.68,
+      bottom - clampedHeight,
     )
     // Segment 3: trough at 68% -> soft downward finish at right edge.
     ..cubicTo(
-      left + w * 0.82,
-      bottom - h,
-      left + w * 0.90,
-      bottom - h * 0.22,
+      left + width * 0.82,
+      bottom - clampedHeight,
+      left + width * 0.90,
+      bottom - clampedHeight * 0.22,
       right,
-      bottom - h * 0.22,
+      bottom - clampedHeight * 0.22,
     )
     ..lineTo(right, top)
     ..close();
@@ -71,8 +72,8 @@ class AppHeaderWaveBorder extends ShapeBorder {
   void paint(Canvas canvas, Rect rect, {TextDirection? textDirection}) {}
 
   @override
-  ShapeBorder scale(double t) =>
-      AppHeaderWaveBorder(waveHeight: waveHeight * t);
+  ShapeBorder scale(double scaleFactor) =>
+      AppHeaderWaveBorder(waveHeight: waveHeight * scaleFactor);
 
   @override
   bool operator ==(Object other) =>

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'package:remas_land/app/theme/app_theme.dart';
+import 'package:remas_land/core/constants/app_constants.dart';
 import 'package:remas_land/core/constants/app_strings.dart';
 import 'package:remas_land/features/catalog/domain/product_entity.dart';
 
@@ -20,6 +21,8 @@ class HomeMostSoldSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (products.isEmpty) return const SizedBox.shrink();
+    final strings = context.strings;
+    final colors = context.colors;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -28,10 +31,12 @@ class HomeMostSoldSection extends StatelessWidget {
           padding: AppSpacing.screenHorizontal,
           child: Row(
             children: [
-              const Expanded(
+              Expanded(
                 child: Text(
-                  AppStrings.mostSoldTitle,
-                  style: AppTypography.sectionTitle,
+                  strings.mostSoldTitle,
+                  style: AppTypography.sectionTitle.copyWith(
+                    color: colors.inkPrimary,
+                  ),
                 ),
               ),
               GestureDetector(
@@ -40,16 +45,16 @@ class HomeMostSoldSection extends StatelessWidget {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Text(
-                      AppStrings.seeAll,
+                      strings.seeAll,
                       style: AppTypography.bodyMedium.copyWith(
-                        color: AppColors.inkSecondary,
+                        color: colors.inkSecondary,
                       ),
                     ),
                     const SizedBox(width: 2),
-                    const Icon(
+                    Icon(
                       Icons.chevron_right,
                       size: 16,
-                      color: AppColors.inkSecondary,
+                      color: colors.inkSecondary,
                     ),
                   ],
                 ),
@@ -87,17 +92,22 @@ class _MostSoldCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final egp = (product.pricePiasters / 100).round();
+    final priceEgp =
+        (product.pricePiasters / AppConstants.piastersPerEgp).round();
+    final strings = context.strings;
+    final colors = context.colors;
+    final isArabic = context.isArabic;
 
     return GestureDetector(
       onTap: onTap,
       child: Container(
         width: 132,
         padding: const EdgeInsets.all(AppSpacing.sm),
-        decoration: const BoxDecoration(
-          color: AppColors.surface,
+        decoration: BoxDecoration(
+          color: colors.surface,
           borderRadius: AppRadii.radiusLg,
-          boxShadow: AppShadows.shadowCard,
+          border: context.isDarkMode ? Border.all(color: colors.border) : null,
+          boxShadow: colors.cardShadow,
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -107,21 +117,24 @@ class _MostSoldCard extends StatelessWidget {
               child: Container(
                 height: 98,
                 width: double.infinity,
-                color: AppColors.surfaceTint,
+                color: colors.surfaceTint,
                 child: Image.asset(
                   product.imageAsset,
                   fit: BoxFit.cover,
-                  errorBuilder: (_, _, _) => const Icon(
+                  errorBuilder: (_, _, _) => Icon(
                     Icons.local_grocery_store_outlined,
-                    color: AppColors.primary,
+                    color: colors.accentPrimary,
                   ),
                 ),
               ),
             ),
             const SizedBox(height: AppSpacing.sm),
             Text(
-              product.name,
-              style: AppTypography.bodySemiBold.copyWith(fontSize: 13),
+              product.localizedName(isArabic),
+              style: AppTypography.bodySemiBold.copyWith(
+                fontSize: 13,
+                color: colors.inkPrimary,
+              ),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
             ),
@@ -131,16 +144,22 @@ class _MostSoldCard extends StatelessWidget {
               children: [
                 Flexible(
                   child: Text(
-                    AppStrings.startingLabel,
-                    style: AppTypography.caption.copyWith(fontSize: 11),
+                    strings.startingLabel,
+                    style: AppTypography.caption.copyWith(
+                      fontSize: 11,
+                      color: colors.inkSecondary,
+                    ),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
                 ),
-                const SizedBox(width: 4),
+                const SizedBox(width: AppSpacing.xs),
                 Text(
-                  '$egp EGP',
-                  style: AppTypography.bodySemiBold.copyWith(fontSize: 12),
+                  '$priceEgp ${strings.currencyCode}',
+                  style: AppTypography.bodySemiBold.copyWith(
+                    fontSize: AppSpacing.md,
+                    color: colors.accentPrimary,
+                  ),
                 ),
               ],
             ),

@@ -4,9 +4,13 @@ import 'package:drift/drift.dart';
 class Banners extends Table {
   TextColumn get id => text()();
   TextColumn get badgeText => text()();
+  TextColumn get badgeTextAr => text().withDefault(const Constant(''))();
   TextColumn get title => text()();
+  TextColumn get titleAr => text().withDefault(const Constant(''))();
   TextColumn get subtitle => text().nullable()();
+  TextColumn get subtitleAr => text().nullable()();
   TextColumn get ctaLabel => text()();
+  TextColumn get ctaLabelAr => text().withDefault(const Constant(''))();
   TextColumn get targetCategoryId => text()();
   TextColumn get imageAsset => text()();
   IntColumn get gradientStartHex => integer()();

@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
 
@@ -8,7 +8,7 @@ import 'package:remas_land/core/constants/app_assets.dart';
 import 'package:remas_land/core/constants/app_constants.dart';
 import 'package:remas_land/core/constants/app_strings.dart';
 import 'package:remas_land/core/widgets/app_header_shape.dart';
-import 'package:remas_land/features/account/presentation/account_provider.dart';
+import 'package:remas_land/features/account/presentation/bloc/account_bloc.dart';
 
 /// Sticky two-row header rendered as a [SliverPersistentHeader] delegate.
 class HomeHeaderDelegate extends SliverPersistentHeaderDelegate {
@@ -40,24 +40,28 @@ class HomeHeaderDelegate extends SliverPersistentHeaderDelegate {
   }
 }
 
-class _HomeHeaderWidget extends ConsumerWidget {
+class _HomeHeaderWidget extends StatelessWidget {
   const _HomeHeaderWidget({required this.topPadding});
 
   final double topPadding;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final addressAsync = ref.watch(defaultAddressProvider);
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+  Widget build(BuildContext context) {
+    final accountState = context.watch<AccountBloc>().state;
+    final strings = context.strings;
+    final colors = context.colors;
+    final isDark = context.isDarkMode;
 
-    final String destinationText = addressAsync.when(
-      data: (address) => address?.shortDisplay ?? AppStrings.addDestination,
-      loading: () => '—',
-      error: (_, _) => AppStrings.addDestination,
-    );
+    final String destinationText = switch (accountState.status) {
+      AccountStatus.initial || AccountStatus.loading
+          when accountState.defaultAddress == null =>
+        AppStrings.placeholderDash,
+      _ =>
+        accountState.defaultAddress?.shortDisplay ?? strings.addDestination,
+    };
 
     return Material(
-      color: isDark ? AppColors.darkSurface : AppColors.surface,
+      color: colors.surface,
       elevation: 4,
       shadowColor: Theme.of(context).colorScheme.shadow,
       shape: const AppHeaderWaveBorder(waveHeight: 14),
@@ -65,12 +69,12 @@ class _HomeHeaderWidget extends ConsumerWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          // Top primary (#173146) delivery bar with wave bottom edge
+          // Top primary delivery bar with wave bottom edge
           ClipPath(
             clipper: const AppHeaderWaveClipper(),
             child: Container(
               height: topPadding + HomeHeaderDelegate._topRowHeight,
-              color: AppColors.primary,
+              color: colors.navBarBg,
               padding: EdgeInsets.only(
                 top: topPadding,
                 bottom: 10,
@@ -98,6 +102,7 @@ class _HomeHeaderWidget extends ConsumerWidget {
                   AppAssets.remasLogoAr,
                   height: 62,
                   fit: BoxFit.contain,
+                  color: isDark ? AppColors.darkInkPrimary : null,
                 ),
               ),
             ),
@@ -121,7 +126,7 @@ class _LocationPill extends StatelessWidget {
         SvgPicture.asset(AppAssets.headerNavArrow, width: 11, height: 11),
         const SizedBox(width: 5),
         Text(
-          AppStrings.deliverToLabel,
+          context.strings.deliverToLabel,
           style: AppTypography.overline.copyWith(
             color: AppColors.onPrimary,
             fontSize: 10,

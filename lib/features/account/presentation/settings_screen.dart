@@ -1,18 +1,20 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
-import 'package:remas_land/app/theme/app_settings_provider.dart';
+import 'package:remas_land/app/theme/app_settings_cubit.dart';
 import 'package:remas_land/app/theme/app_theme.dart';
 import 'package:remas_land/core/constants/app_assets.dart';
 import 'package:remas_land/core/constants/app_constants.dart';
+import 'package:remas_land/core/constants/app_strings.dart';
 import 'package:remas_land/core/widgets/widgets.dart';
-import 'package:remas_land/features/account/presentation/account_provider.dart';
+import 'package:remas_land/features/account/presentation/bloc/account_bloc.dart';
+import 'package:remas_land/features/auth/presentation/cubit/auth_cubit.dart';
 import 'package:remas_land/features/auth/presentation/otp_verification_screen.dart';
 
 /// Settings screen: theme (light/dark), language (EN/AR), avatar, username,
 /// phone number (with OTP verification), delivery address, and logout.
-class SettingsScreen extends ConsumerWidget {
+class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});
 
   static const List<String> _avatarOptions = [
@@ -22,17 +24,26 @@ class SettingsScreen extends ConsumerWidget {
     AppAssets.prodBuffaloMilk,
   ];
 
-  Future<void> _pickAvatar(BuildContext context, WidgetRef ref) async {
-    final current = ref.read(avatarAssetProvider);
+  Future<void> _pickAvatar(BuildContext context) async {
+    final cubit = context.read<AppSettingsCubit>();
+    final current = cubit.state.avatarAsset;
+    final strings = context.strings;
+    final colors = context.colors;
+
     await showModalBottomSheet<void>(
       context: context,
-      builder: (ctx) => Padding(
+      builder: (sheetContext) => Padding(
         padding: const EdgeInsets.all(AppSpacing.xl),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text('Choose Profile Picture', style: AppTypography.sectionTitle),
+            Text(
+              strings.chooseProfilePictureTitle,
+              style: AppTypography.sectionTitle.copyWith(
+                color: colors.inkPrimary,
+              ),
+            ),
             const SizedBox(height: AppSpacing.lg),
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceEvenly,
@@ -40,22 +51,22 @@ class SettingsScreen extends ConsumerWidget {
                 final selected = asset == current;
                 return GestureDetector(
                   onTap: () async {
-                    await ref
-                        .read(avatarAssetProvider.notifier)
-                        .setAvatarAsset(asset);
-                    if (ctx.mounted) Navigator.pop(ctx);
+                    await cubit.setAvatarAsset(asset);
+                    if (sheetContext.mounted) Navigator.pop(sheetContext);
                   },
                   child: Container(
                     padding: const EdgeInsets.all(3),
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
                       border: Border.all(
-                        color: selected ? AppColors.primary : Colors.transparent,
+                        color: selected
+                            ? colors.accentPrimary
+                            : AppColors.transparent,
                         width: 3,
                       ),
                     ),
                     child: CircleAvatar(
-                      radius: 30,
+                      radius: AppSpacing.avatarRadiusXl,
                       backgroundImage: AssetImage(asset),
                     ),
                   ),
@@ -71,76 +82,84 @@ class SettingsScreen extends ConsumerWidget {
 
   Future<void> _editUsername(
     BuildContext context,
-    WidgetRef ref,
     String currentName,
     String currentPhone,
   ) async {
-    final ctrl = TextEditingController(text: currentName);
+    final strings = context.strings;
+    final nameController = TextEditingController(text: currentName);
     final saved = await showDialog<bool>(
       context: context,
-      builder: (ctx) => AlertDialog(
-        title: const Text('Change Username'),
+      builder: (dialogContext) => AlertDialog(
+        title: Text(strings.changeUsernameTitle),
         content: TextField(
-          controller: ctrl,
-          decoration: const InputDecoration(labelText: 'Full Name'),
+          controller: nameController,
+          decoration: InputDecoration(labelText: strings.fullNameLabel),
         ),
         actions: [
           TextButton(
-            onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Cancel'),
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: Text(strings.cancel),
           ),
           ElevatedButton(
-            onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Save'),
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: Text(strings.save),
           ),
         ],
       ),
     );
 
-    if (saved == true && ctrl.text.trim().isNotEmpty) {
-      await ref.read(accountRepositoryProvider).updateProfile(
-            fullName: ctrl.text.trim(),
-            phone: currentPhone,
+    if (saved == true &&
+        nameController.text.trim().isNotEmpty &&
+        context.mounted) {
+      context.read<AccountBloc>().add(
+            AccountProfileUpdated(
+              fullName: nameController.text.trim(),
+              phone: currentPhone,
+            ),
           );
-      if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Username updated')),
-        );
-      }
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(strings.usernameUpdatedNotice)),
+      );
     }
   }
 
   Future<void> _editPhoneWithVerify(
     BuildContext context,
-    WidgetRef ref,
     String currentName,
     String currentPhone,
   ) async {
-    final ctrl = TextEditingController(text: currentPhone);
+    final strings = context.strings;
+    final phoneController = TextEditingController(text: currentPhone);
     final proceed = await showDialog<bool>(
       context: context,
-      builder: (ctx) => AlertDialog(
-        title: const Text('Change Phone Number'),
+      builder: (dialogContext) => AlertDialog(
+        title: Text(strings.changePhoneNumberTitle),
         content: TextField(
-          controller: ctrl,
+          controller: phoneController,
           keyboardType: TextInputType.phone,
-          decoration: const InputDecoration(labelText: 'New Phone Number'),
+          decoration: InputDecoration(
+            labelText: strings.newPhoneNumberLabel,
+          ),
         ),
         actions: [
           TextButton(
-            onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Cancel'),
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: Text(strings.cancel),
           ),
           ElevatedButton(
-            onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Send OTP'),
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: Text(strings.sendOtpButton),
           ),
         ],
       ),
     );
 
-    if (proceed != true || ctrl.text.trim().isEmpty || !context.mounted) return;
-    final newPhone = ctrl.text.trim();
+    if (proceed != true ||
+        phoneController.text.trim().isEmpty ||
+        !context.mounted) {
+      return;
+    }
+    final newPhone = phoneController.text.trim();
     final verified = await context.push<bool>(
       AppConstants.routeVerifyOtp,
       extra: OtpVerificationArgs(
@@ -149,38 +168,39 @@ class SettingsScreen extends ConsumerWidget {
         popWithResult: true,
       ),
     );
-    if (verified == true) {
-      await ref.read(accountRepositoryProvider).updateProfile(
-            fullName: currentName,
-            phone: newPhone,
+    if (verified == true && context.mounted) {
+      context.read<AccountBloc>().add(
+            AccountProfileUpdated(
+              fullName: currentName,
+              phone: newPhone,
+            ),
           );
-      if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Phone number verified and updated to $newPhone')),
-        );
-      }
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(strings.phoneUpdatedNotice(newPhone))),
+      );
     }
   }
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final themeMode = ref.watch(themeModeProvider);
-    final locale = ref.watch(localeProvider);
-    final avatarAsset = ref.watch(avatarAssetProvider);
-    final profile = ref.watch(userProfileProvider).value;
-    final address = ref.watch(defaultAddressProvider).value;
+  Widget build(BuildContext context) {
+    final settings = context.watch<AppSettingsCubit>().state;
+    final accountState = context.watch<AccountBloc>().state;
+    final profile = accountState.profile;
+    final address = accountState.defaultAddress;
+    final strings = context.strings;
+    final colors = context.colors;
 
-    final currentName = profile?.fullName ?? 'Remas Guest';
-    final currentPhone = profile?.phone ?? '+20 100 000 0000';
+    final currentName = profile?.fullName ?? strings.guestDisplayName;
+    final currentPhone = profile?.phone ?? AppStrings.defaultSamplePhone;
 
     return Scaffold(
       appBar: AppBar(
-        backgroundColor: AppColors.primary,
+        backgroundColor: colors.navBarBg,
         foregroundColor: AppColors.onPrimary,
-        title: const Text('Settings & Preferences'),
+        title: Text(strings.settingsTitle),
       ),
       body: ListView(
-        padding: const EdgeInsets.all(AppSpacing.lg),
+        padding: AppSpacing.cardPaddingLg,
         children: [
           // Profile picture & account edits
           AppCard(
@@ -189,32 +209,31 @@ class SettingsScreen extends ConsumerWidget {
               children: [
                 ListTile(
                   leading: CircleAvatar(
-                    radius: 22,
-                    backgroundImage: AssetImage(avatarAsset),
+                    radius: AppSpacing.avatarRadiusSm,
+                    backgroundImage: AssetImage(settings.avatarAsset),
                   ),
-                  title: const Text('Profile Picture'),
-                  subtitle: const Text('Tap to change avatar'),
+                  title: Text(strings.profilePictureTitle),
+                  subtitle: Text(strings.tapToChangeAvatarSubtitle),
                   trailing: const Icon(Icons.chevron_right),
-                  onTap: () => _pickAvatar(context, ref),
+                  onTap: () => _pickAvatar(context),
                 ),
                 const Divider(height: 1),
                 ListTile(
                   leading: const Icon(Icons.person_outline),
-                  title: const Text('Username'),
+                  title: Text(strings.usernameTitle),
                   subtitle: Text(currentName),
                   trailing: const Icon(Icons.edit_outlined),
                   onTap: () =>
-                      _editUsername(context, ref, currentName, currentPhone),
+                      _editUsername(context, currentName, currentPhone),
                 ),
                 const Divider(height: 1),
                 ListTile(
                   leading: const Icon(Icons.phone_outlined),
-                  title: const Text('Phone Number'),
+                  title: Text(strings.phoneNumberLabel),
                   subtitle: Text(currentPhone),
                   trailing: const Icon(Icons.verified_user_outlined),
                   onTap: () => _editPhoneWithVerify(
                     context,
-                    ref,
                     currentName,
                     currentPhone,
                   ),
@@ -222,8 +241,10 @@ class SettingsScreen extends ConsumerWidget {
                 const Divider(height: 1),
                 ListTile(
                   leading: const Icon(Icons.location_on_outlined),
-                  title: const Text('Delivery Address'),
-                  subtitle: Text(address?.shortDisplay ?? 'Add destination'),
+                  title: Text(strings.deliveryAddressTitle),
+                  subtitle: Text(
+                    address?.shortDisplay ?? strings.addDestination,
+                  ),
                   trailing: const Icon(Icons.chevron_right),
                   onTap: () => context.push(AppConstants.routeAddresses),
                 ),
@@ -239,31 +260,41 @@ class SettingsScreen extends ConsumerWidget {
               children: [
                 SwitchListTile(
                   secondary: const Icon(Icons.dark_mode_outlined),
-                  title: const Text('Dark Theme'),
+                  title: Text(strings.darkThemeTitle),
                   subtitle: Text(
-                    themeMode == ThemeMode.dark ? 'Dark mode active' : 'Light mode active',
+                    settings.themeMode == ThemeMode.dark
+                        ? strings.darkModeActive
+                        : strings.lightModeActive,
                   ),
-                  value: themeMode == ThemeMode.dark,
-                  onChanged: (isDark) => ref
-                      .read(themeModeProvider.notifier)
+                  value: settings.themeMode == ThemeMode.dark,
+                  onChanged: (isDark) => context
+                      .read<AppSettingsCubit>()
                       .setThemeMode(isDark ? ThemeMode.dark : ThemeMode.light),
                 ),
                 const Divider(height: 1),
                 ListTile(
                   leading: const Icon(Icons.language_outlined),
-                  title: const Text('Language'),
+                  title: Text(strings.languageTitle),
                   subtitle: Text(
-                    locale.languageCode == 'ar' ? 'العربية (AR)' : 'English (EN)',
+                    settings.locale.languageCode == AppStrings.languageCodeAr
+                        ? AppStrings.languageArabicLabel
+                        : AppStrings.languageEnglishLabel,
                   ),
                   trailing: SegmentedButton<String>(
                     segments: const [
-                      ButtonSegment(value: 'en', label: Text('EN')),
-                      ButtonSegment(value: 'ar', label: Text('AR')),
+                      ButtonSegment(
+                        value: AppStrings.languageCodeEn,
+                        label: Text(AppStrings.languageLabelEn),
+                      ),
+                      ButtonSegment(
+                        value: AppStrings.languageCodeAr,
+                        label: Text(AppStrings.languageLabelAr),
+                      ),
                     ],
-                    selected: {locale.languageCode},
+                    selected: {settings.locale.languageCode},
                     onSelectionChanged: (selected) {
-                      ref
-                          .read(localeProvider.notifier)
+                      context
+                          .read<AppSettingsCubit>()
                           .setLanguageCode(selected.first);
                     },
                   ),
@@ -275,20 +306,25 @@ class SettingsScreen extends ConsumerWidget {
 
           // Logout button
           SizedBox(
-            height: 52,
+            height: AppSpacing.buttonHeightPrimary,
             child: ElevatedButton.icon(
-              onPressed: () => context.go(AppConstants.routeLogin),
+              onPressed: () async {
+                await context.read<AuthCubit>().logout();
+                if (context.mounted) {
+                  context.go(AppConstants.routeLogin);
+                }
+              },
               style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.error,
+                backgroundColor: colors.error,
                 foregroundColor: AppColors.onPrimary,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(14),
+                shape: const RoundedRectangleBorder(
+                  borderRadius: AppRadii.radiusButton,
                 ),
               ),
               icon: const Icon(Icons.logout),
-              label: const Text(
-                'LOG OUT',
-                style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
+              label: Text(
+                strings.logOutUppercase,
+                style: AppTypography.primaryButton,
               ),
             ),
           ),

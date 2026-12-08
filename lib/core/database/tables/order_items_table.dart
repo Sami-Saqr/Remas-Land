@@ -8,7 +8,9 @@ class OrderItems extends Table {
   TextColumn get orderId => text().references(Orders, #id)();
   TextColumn get productId => text()();
   TextColumn get productName => text()();
+  TextColumn get productNameAr => text().withDefault(const Constant(''))();
   TextColumn get unitLabel => text()();
+  TextColumn get unitLabelAr => text().withDefault(const Constant(''))();
   TextColumn get imageAsset => text()();
   IntColumn get unitPricePiasters => integer()();
   IntColumn get quantity => integer()();

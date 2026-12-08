@@ -1,72 +1,51 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
 import 'package:remas_land/app/theme/app_theme.dart';
+import 'package:remas_land/core/constants/app_strings.dart';
 import 'package:remas_land/core/widgets/widgets.dart';
-import 'package:remas_land/features/account/presentation/account_provider.dart';
+import 'package:remas_land/features/account/presentation/bloc/account_bloc.dart';
 
 /// Rewards screen displaying user points and redeemable test rewards.
-class RewardsScreen extends ConsumerStatefulWidget {
+class RewardsScreen extends StatefulWidget {
   const RewardsScreen({super.key});
 
   @override
-  ConsumerState<RewardsScreen> createState() => _RewardsScreenState();
+  State<RewardsScreen> createState() => _RewardsScreenState();
 }
 
-class _RewardsScreenState extends ConsumerState<RewardsScreen> {
+class _RewardsScreenState extends State<RewardsScreen> {
   final Set<String> _redeemedIds = {};
 
-  static const List<({String id, String title, String desc, int points, IconData icon})>
-      _rewards = [
-    (
-      id: 'rew_1',
-      title: 'Free Morning Delivery',
-      desc: 'Valid on your next farm-fresh order before 10 AM.',
-      points: 150,
-      icon: Icons.local_shipping_outlined,
-    ),
-    (
-      id: 'rew_2',
-      title: '25 EGP Off Fresh Dairy',
-      desc: 'Instant discount on milk, laban rayeb & yogurt.',
-      points: 250,
-      icon: Icons.discount_outlined,
-    ),
-    (
-      id: 'rew_3',
-      title: 'Free Qashtouta Lotus Cup',
-      desc: 'Claim a complimentary dessert cup with any order.',
-      points: 350,
-      icon: Icons.cake_outlined,
-    ),
-    (
-      id: 'rew_4',
-      title: '15% Off Artisan Cheese',
-      desc: 'Save on aged Rumi, Domty Feta & Baladi Qishta.',
-      points: 500,
-      icon: Icons.card_giftcard_outlined,
-    ),
-  ];
+  static const Map<String, IconData> _rewardIcons = {
+    'reward_free_delivery': Icons.local_shipping_outlined,
+    'reward_dairy_discount': Icons.discount_outlined,
+    'reward_free_qashtouta': Icons.cake_outlined,
+    'reward_cheese_discount': Icons.card_giftcard_outlined,
+  };
 
   @override
   Widget build(BuildContext context) {
-    final profileAsync = ref.watch(userProfileProvider);
-    final points = profileAsync.value?.rewardsCount ?? 420;
-    final tier = profileAsync.value?.tierLabel ?? 'Gold Member';
+    final strings = context.strings;
+    final colors = context.colors;
+    final profile = context.select((AccountBloc bloc) => bloc.state.profile);
+    final points = profile?.rewardsCount ?? 420;
+    final tier = profile?.tierLabel ?? strings.goldMemberTier;
+    final rewards = strings.rewardsList;
 
     return Scaffold(
       appBar: AppBar(
-        backgroundColor: AppColors.primary,
+        backgroundColor: colors.navBarBg,
         foregroundColor: AppColors.onPrimary,
-        title: const Text('Rewards'),
+        title: Text(strings.rewardsTitle),
       ),
       body: ListView(
-        padding: const EdgeInsets.all(AppSpacing.lg),
+        padding: AppSpacing.cardPaddingLg,
         children: [
           Container(
             padding: const EdgeInsets.all(AppSpacing.xl),
-            decoration: BoxDecoration(
-              gradient: const LinearGradient(
+            decoration: const BoxDecoration(
+              gradient: LinearGradient(
                 colors: [AppColors.primary, AppColors.primaryDark],
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
@@ -76,10 +55,13 @@ class _RewardsScreenState extends ConsumerState<RewardsScreen> {
             child: Row(
               children: [
                 const CircleAvatar(
-                  radius: 28,
+                  radius: AppSpacing.avatarRadiusLg,
                   backgroundColor: AppColors.overlayWhite20,
-                  child: Icon(Icons.stars_rounded,
-                      color: AppColors.accentGold, size: 32),
+                  child: Icon(
+                    Icons.stars_rounded,
+                    color: AppColors.accentGold,
+                    size: AppSpacing.xxxl,
+                  ),
                 ),
                 const SizedBox(width: AppSpacing.lg),
                 Expanded(
@@ -92,9 +74,9 @@ class _RewardsScreenState extends ConsumerState<RewardsScreen> {
                           color: AppColors.accentGold,
                         ),
                       ),
-                      const SizedBox(height: 4),
+                      const SizedBox(height: AppSpacing.xs),
                       Text(
-                        '$points Points',
+                        strings.rewardPointsHero(points),
                         style: AppTypography.pageTitle.copyWith(
                           color: AppColors.onPrimary,
                           fontSize: 26,
@@ -107,10 +89,14 @@ class _RewardsScreenState extends ConsumerState<RewardsScreen> {
             ),
           ),
           const SizedBox(height: AppSpacing.sectionGap),
-          const Text('Available Rewards', style: AppTypography.sectionTitle),
+          Text(
+            strings.availableRewardsTitle,
+            style: AppTypography.sectionTitle.copyWith(color: colors.inkPrimary),
+          ),
           const SizedBox(height: AppSpacing.md),
-          ..._rewards.map((reward) {
+          ...rewards.map((reward) {
             final redeemed = _redeemedIds.contains(reward.id);
+            final icon = _rewardIcons[reward.id] ?? Icons.card_giftcard_outlined;
             return Padding(
               padding: const EdgeInsets.only(bottom: AppSpacing.md),
               child: AppCard(
@@ -118,23 +104,33 @@ class _RewardsScreenState extends ConsumerState<RewardsScreen> {
                 child: Row(
                   children: [
                     CircleAvatar(
-                      radius: 24,
-                      backgroundColor: AppColors.surfaceTint,
-                      child: Icon(reward.icon, color: AppColors.primary),
+                      radius: AppSpacing.avatarRadiusMd,
+                      backgroundColor: colors.surfaceTint,
+                      child: Icon(icon, color: colors.accentPrimary),
                     ),
                     const SizedBox(width: AppSpacing.md),
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(reward.title, style: AppTypography.bodySemiBold),
-                          const SizedBox(height: 2),
-                          Text(reward.desc, style: AppTypography.caption),
-                          const SizedBox(height: 4),
                           Text(
-                            '${reward.points} pts',
+                            reward.title,
+                            style: AppTypography.bodySemiBold.copyWith(
+                              color: colors.inkPrimary,
+                            ),
+                          ),
+                          const SizedBox(height: AppSpacing.xxs),
+                          Text(
+                            reward.description,
+                            style: AppTypography.caption.copyWith(
+                              color: colors.inkSecondary,
+                            ),
+                          ),
+                          const SizedBox(height: AppSpacing.xs),
+                          Text(
+                            strings.rewardPointsTag(reward.points),
                             style: AppTypography.overline.copyWith(
-                              color: AppColors.accentAmber,
+                              color: colors.amberAccent,
                             ),
                           ),
                         ],
@@ -149,15 +145,18 @@ class _RewardsScreenState extends ConsumerState<RewardsScreen> {
                               ScaffoldMessenger.of(context).showSnackBar(
                                 SnackBar(
                                   content: Text(
-                                      'Redeemed "${reward.title}" successfully!'),
+                                    strings.rewardRedeemedNotice(reward.title),
+                                  ),
                                 ),
                               );
                             },
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: AppColors.primary,
+                        backgroundColor: colors.brandPrimary,
                         foregroundColor: AppColors.onPrimary,
                       ),
-                      child: Text(redeemed ? 'Claimed' : 'Redeem'),
+                      child: Text(
+                        redeemed ? strings.claimedLabel : strings.redeemLabel,
+                      ),
                     ),
                   ],
                 ),

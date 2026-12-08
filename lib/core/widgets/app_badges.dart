@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:remas_land/app/theme/app_theme.dart';
 
 /// Badge variants used across Home, Category, Wallet, and Account screens.
-enum AppBadgeTone { primary, amber, softBlue, primar }
+enum AppBadgeTone { primary, amber, softBlue }
 
 /// Compact label badge (`-15%`, `Fresh Raw`, `Bestseller`, `2 active`).
 class AppBadge extends StatelessWidget {
@@ -20,11 +20,13 @@ class AppBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final (bg, fg) = switch (tone) {
-      AppBadgeTone.primary => (AppColors.primary, AppColors.onPrimary),
+    final isDark = context.isDarkMode;
+    final (backgroundColor, foregroundColor) = switch (tone) {
+      AppBadgeTone.primary => (context.colors.brandPrimary, AppColors.onPrimary),
       AppBadgeTone.amber => (AppColors.accentAmber, AppColors.accentAmberInk),
-      AppBadgeTone.primar => (AppColors.primary, AppColors.onPrimary),
-      AppBadgeTone.softBlue => (AppColors.dotInactive, AppColors.primaryDark),
+      AppBadgeTone.softBlue => isDark
+          ? (context.colors.surfaceTint, AppColors.navTeal)
+          : (AppColors.dotInactive, AppColors.primaryDark),
     };
 
     return Container(
@@ -33,16 +35,16 @@ class AppBadge extends StatelessWidget {
         vertical: AppSpacing.xxs,
       ),
       decoration: BoxDecoration(
-        color: bg,
+        color: backgroundColor,
         borderRadius: pill ? AppRadii.radiusPill : AppRadii.radiusSm,
-        boxShadow: AppShadows.shadowXs,
+        boxShadow: context.colors.xsShadow,
       ),
       child: Text(
         label,
         style: AppTypography.overline.copyWith(
-          color: fg,
+          color: foregroundColor,
           fontWeight: FontWeight.w800,
-          letterSpacing: 0,
+          letterSpacing: AppSpacing.none,
         ),
       ),
     );
@@ -66,23 +68,28 @@ class AppPillChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.colors;
+
     return DecoratedBox(
       decoration: BoxDecoration(
         borderRadius: AppRadii.radiusPill,
-        boxShadow: selected ? AppShadows.shadowXs : null,
+        boxShadow: selected ? colors.xsShadow : null,
       ),
       child: Material(
-        color: selected ? AppColors.primary : AppColors.surface,
+        color: selected ? colors.brandPrimary : colors.surface,
         shape: StadiumBorder(
           side: selected
               ? BorderSide.none
-              : const BorderSide(color: AppColors.borderLight),
+              : BorderSide(color: colors.border),
         ),
         child: InkWell(
           onTap: onTap,
           customBorder: const StadiumBorder(),
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppSpacing.md,
+              vertical: AppSpacing.tight,
+            ),
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
@@ -95,7 +102,7 @@ class AppPillChip extends StatelessWidget {
                   style: AppTypography.chipLabel.copyWith(
                     color: selected
                         ? AppColors.onPrimary
-                        : AppColors.inkSecondary,
+                        : colors.inkSecondary,
                   ),
                 ),
               ],

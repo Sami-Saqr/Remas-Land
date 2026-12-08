@@ -48,7 +48,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.forTesting(super.executor);
 
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -56,7 +56,30 @@ class AppDatabase extends _$AppDatabase {
           await m.createAll();
         },
         onUpgrade: (m, from, to) async {
-          // Future schema migrations will live here cleanly by version step.
+          if (from < 2) {
+            await m.addColumn(categories, categories.nameAr);
+            await m.addColumn(categories, categories.subtitleAr);
+            await m.addColumn(categories, categories.bannerTitleAr);
+            await m.addColumn(categories, categories.bannerSubtitleAr);
+            await m.addColumn(categories, categories.bannerBadgeAr);
+            await m.addColumn(categories, categories.bannerDiscountTextAr);
+            await m.addColumn(brands, brands.nameAr);
+            await m.addColumn(brands, brands.subtitleAr);
+            await m.addColumn(products, products.nameAr);
+            await m.addColumn(products, products.subtitleAr);
+            await m.addColumn(products, products.descriptionAr);
+            await m.addColumn(products, products.farmLabelAr);
+            await m.addColumn(products, products.unitLabelAr);
+            await m.addColumn(products, products.badgeTextAr);
+            await m.addColumn(banners, banners.badgeTextAr);
+            await m.addColumn(banners, banners.titleAr);
+            await m.addColumn(banners, banners.subtitleAr);
+            await m.addColumn(banners, banners.ctaLabelAr);
+            await m.addColumn(promoCodes, promoCodes.titleAr);
+            await m.addColumn(promoCodes, promoCodes.descriptionAr);
+            await m.addColumn(orderItems, orderItems.productNameAr);
+            await m.addColumn(orderItems, orderItems.unitLabelAr);
+          }
         },
         beforeOpen: (details) async {
           await customStatement('PRAGMA foreign_keys = ON');
