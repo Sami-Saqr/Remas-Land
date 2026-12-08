@@ -147,7 +147,7 @@ flutter build ios --release
 
 **Sami**
 Mobile Developer
-[GitHub](https://github.com/USERNAME) · [LinkedIn](https://linkedin.com/in/USERNAME)
+[GitHub](https://github.com/Sami-Saqr) · [LinkedIn](https://www.linkedin.com/in/sami-abdelhallim-8a78b2245/)
 
 ## License
 
