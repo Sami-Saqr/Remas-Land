@@ -26,7 +26,7 @@ class HomeCategoryIndex extends StatelessWidget {
   // Row 1: فريش طبيعي | حليب و رايب | Remas Limited Offers
   // Row 2: معلب نباتي | زبادي | معلب طبيعي
   // Row 3: عرض المزيد | حلويات | سلطات
-  static const List<String?> _gridAssets = [
+  static const List<String?> _gridAssetsAr = [
     AppAssets.catAr4,
     AppAssets.catAr1,
     AppAssets.remasLimitedOffers,
@@ -36,6 +36,18 @@ class HomeCategoryIndex extends StatelessWidget {
     null, // "عرض المزيد" tile
     AppAssets.catAr6,
     AppAssets.catAr7,
+  ];
+
+  static const List<String?> _gridAssetsEn = [
+    AppAssets.catEn4,
+    AppAssets.catEn1,
+    AppAssets.remasLimitedOffers,
+    AppAssets.catEn5,
+    AppAssets.catEn3,
+    AppAssets.catEn2,
+    null, // "View More" tile
+    AppAssets.catEn6,
+    AppAssets.catEn7,
   ];
 
   @override
@@ -121,7 +133,9 @@ class HomeCategoryGrid extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isArabic = context.isArabic;
+    final gridAssets = context.isArabic
+        ? HomeCategoryIndex._gridAssetsAr
+        : HomeCategoryIndex._gridAssetsEn;
     final itemCount = showMoreTile ? 9 : 8;
 
     return GridView.builder(
@@ -141,21 +155,12 @@ class HomeCategoryGrid extends StatelessWidget {
           );
         }
         final assetIndex = (!showMoreTile && index >= 6) ? index + 1 : index;
-        final asset = HomeCategoryIndex._gridAssets[assetIndex]!;
+        final asset = gridAssets[assetIndex]!;
         final isLimitedOffers = assetIndex == 2;
         final category = categories[assetIndex % categories.length];
-        if (!isArabic && !isLimitedOffers) {
-          return _LocalizedCategoryTile(
-            category: category,
-            onTap: () => onCategoryTap(category),
-          );
-        }
         return _CategoryCalligraphyTile(
           imageAsset: asset,
           isPlainImage: isLimitedOffers,
-          label: isLimitedOffers && !isArabic
-              ? context.strings.limitedOffersTitle
-              : null,
           onTap: isLimitedOffers
               ? (onOffersTap ?? () => onCategoryTap(category))
               : () => onCategoryTap(category),
@@ -165,80 +170,16 @@ class HomeCategoryGrid extends StatelessWidget {
   }
 }
 
-class _LocalizedCategoryTile extends StatelessWidget {
-  const _LocalizedCategoryTile({
-    required this.category,
-    required this.onTap,
-  });
-
-  final CategoryEntity category;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = context.colors;
-
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        padding: const EdgeInsets.all(AppSpacing.sm),
-        decoration: BoxDecoration(
-          color: colors.surface,
-          borderRadius: AppRadii.radiusLg,
-          border: context.isDarkMode ? Border.all(color: colors.border) : null,
-          boxShadow: colors.xsShadow,
-        ),
-        child: Column(
-          children: [
-            Expanded(
-              child: Container(
-                width: double.infinity,
-                decoration: BoxDecoration(
-                  color: colors.surfaceTint,
-                  borderRadius: AppRadii.radiusMd,
-                ),
-                clipBehavior: Clip.antiAlias,
-                child: Image.asset(
-                  category.imageAsset,
-                  fit: BoxFit.cover,
-                  errorBuilder: (_, _, _) => Icon(
-                    Icons.category_outlined,
-                    color: colors.accentPrimary,
-                  ),
-                ),
-              ),
-            ),
-            const SizedBox(height: AppSpacing.xs),
-            Text(
-              category.localizedName(context.isArabic),
-              style: AppTypography.overline.copyWith(
-                color: colors.inkPrimary,
-                fontWeight: FontWeight.w700,
-                letterSpacing: AppSpacing.none,
-              ),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              textAlign: TextAlign.center,
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
 class _CategoryCalligraphyTile extends StatelessWidget {
   const _CategoryCalligraphyTile({
     required this.imageAsset,
     required this.onTap,
     this.isPlainImage = false,
-    this.label,
   });
 
   final String imageAsset;
   final VoidCallback onTap;
   final bool isPlainImage;
-  final String? label;
 
   @override
   Widget build(BuildContext context) {
@@ -254,40 +195,21 @@ class _CategoryCalligraphyTile extends StatelessWidget {
           border: context.isDarkMode ? Border.all(color: colors.border) : null,
           boxShadow: colors.xsShadow,
         ),
-        child: Column(
-          children: [
-            Expanded(
-              child: Container(
-                width: double.infinity,
-                decoration: BoxDecoration(
-                  color: isPlainImage ? AppColors.surface : colors.surfaceTint,
-                  borderRadius: AppRadii.radiusMd,
-                ),
-                clipBehavior: Clip.antiAlias,
-                child: Image.asset(
-                  imageAsset,
-                  fit: BoxFit.contain,
-                  errorBuilder: (_, _, _) => Icon(
-                    Icons.category_outlined,
-                    color: colors.accentPrimary,
-                  ),
-                ),
-              ),
+        child: Container(
+          width: double.infinity,
+          decoration: BoxDecoration(
+            color: isPlainImage ? AppColors.surface : colors.surfaceTint,
+            borderRadius: AppRadii.radiusMd,
+          ),
+          clipBehavior: Clip.antiAlias,
+          child: Image.asset(
+            imageAsset,
+            fit: BoxFit.contain,
+            errorBuilder: (_, _, _) => Icon(
+              Icons.category_outlined,
+              color: colors.accentPrimary,
             ),
-            if (label != null) ...[
-              const SizedBox(height: AppSpacing.xs),
-              Text(
-                label!,
-                style: AppTypography.overline.copyWith(
-                  color: colors.inkPrimary,
-                  fontWeight: FontWeight.w700,
-                  letterSpacing: AppSpacing.none,
-                ),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-              ),
-            ],
-          ],
+          ),
         ),
       ),
     );
