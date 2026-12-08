@@ -36,6 +36,13 @@ abstract final class AppAssets {
   static const String catAr5 = '$_images/cat_ar_5.png';
   static const String catAr6 = '$_images/cat_ar_6.png';
   static const String catAr7 = '$_images/cat_ar_7.png';
+  static const String catEn1 = '$_images/cat_en_1.png';
+  static const String catEn2 = '$_images/cat_en_2.png';
+  static const String catEn3 = '$_images/cat_en_3.png';
+  static const String catEn4 = '$_images/cat_en_4.png';
+  static const String catEn5 = '$_images/cat_en_5.png';
+  static const String catEn6 = '$_images/cat_en_6.png';
+  static const String catEn7 = '$_images/cat_en_7.png';
 
   // Auth & Splash assets
   static const String remasLogoStacked = '$_images/remas_logo_stacked.png';
