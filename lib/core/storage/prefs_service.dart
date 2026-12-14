@@ -16,6 +16,7 @@ class PrefsService {
   static const String _keyLanguageCode = 'pref_language_code';
   static const String _keyAvatarAsset = 'pref_avatar_asset';
   static const String _keyIsLoggedIn = 'pref_is_logged_in';
+  static const String _keyHasSeenOnboarding = 'pref_has_seen_onboarding';
 
   int getSeedVersion() => _prefs.getInt(_keySeedVersion) ?? 0;
 
@@ -110,6 +111,16 @@ class PrefsService {
       await _prefs.setBool(_keyIsLoggedIn, loggedIn);
     } on Exception catch (error) {
       throw StorageFailure('Unable to save login state: $error');
+    }
+  }
+
+  bool hasSeenOnboarding() => _prefs.getBool(_keyHasSeenOnboarding) ?? false;
+
+  Future<void> setHasSeenOnboarding(bool seen) async {
+    try {
+      await _prefs.setBool(_keyHasSeenOnboarding, seen);
+    } on Exception catch (error) {
+      throw StorageFailure('Unable to save onboarding state: $error');
     }
   }
 }

@@ -49,6 +49,7 @@ abstract final class AppTheme {
       colorScheme: colorScheme,
       extensions: const [AppThemeColors.light],
       fontFamily: AppTypography.fontPrimary,
+      fontFamilyFallback: AppTypography.fontFallbacks,
       scaffoldBackgroundColor: AppColors.scaffoldBg,
       dividerColor: AppColors.borderLight,
       dividerTheme: const DividerThemeData(
@@ -57,6 +58,7 @@ abstract final class AppTheme {
       ),
       textTheme: ThemeData.light().textTheme.apply(
             fontFamily: AppTypography.fontPrimary,
+            fontFamilyFallback: AppTypography.fontFallbacks,
             bodyColor: AppColors.inkPrimary,
             displayColor: AppColors.inkPrimary,
           ),
@@ -147,6 +149,7 @@ abstract final class AppTheme {
       colorScheme: colorScheme,
       extensions: const [AppThemeColors.dark],
       fontFamily: AppTypography.fontPrimary,
+      fontFamilyFallback: AppTypography.fontFallbacks,
       scaffoldBackgroundColor: AppColors.darkScaffoldBg,
       dividerColor: AppColors.darkBorder,
       dividerTheme: const DividerThemeData(
@@ -156,6 +159,7 @@ abstract final class AppTheme {
       iconTheme: const IconThemeData(color: AppColors.darkInkPrimary),
       textTheme: ThemeData.dark().textTheme.apply(
             fontFamily: AppTypography.fontPrimary,
+            fontFamilyFallback: AppTypography.fontFallbacks,
             bodyColor: AppColors.darkInkPrimary,
             displayColor: AppColors.darkInkPrimary,
           ),

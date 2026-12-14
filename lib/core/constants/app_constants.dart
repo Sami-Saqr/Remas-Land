@@ -2,6 +2,7 @@
 abstract final class AppConstants {
   // Route paths
   static const String routeSplash = '/splash';
+  static const String routeOnboarding = '/onboarding';
   static const String routeLogin = '/login';
   static const String routeRegister = '/register';
   static const String routeForgotPassword = '/forgot-password';
@@ -46,7 +47,9 @@ abstract final class AppConstants {
 
   // Form & pagination limits
   static const int minPasswordLength = 6;
-  static const int otpDigitCount = 4;
+  static const int resetPasswordMinLength = 8;
+  static const int otpDigitCount = 6;
+  static const int otpResendSeconds = 59;
   static const int maxOrderNoteLength = 200;
   static const int recentOrderDetailsLimit = 3;
   static const int maxRatingStars = 5;

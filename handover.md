@@ -1,19 +1,17 @@
 # Session Handover
 
 ## Current Milestone
-Bilingual (Arabic & English) Localization + Dark & Light Theme Support (Complete)
+Poppins Typography + Figma Onboarding & Auth Screens Redesign (Complete)
 
 ## Done
-- **Database & Entities (v2 schema, seed v3)**: Added Arabic columns (`nameAr`, `subtitleAr`, `descriptionAr`, `farmLabelAr`, `unitLabelAr`, `badgeTextAr`, etc.) to `Categories`, `Brands`, `Products`, `Banners`, `PromoCodes`, `OrderItems` with `onUpgrade` migration and regenerated Drift/Freezed files.
-- **Seed & Supabase Sync**: Populated full Arabic translations for all 13 products, 9 categories, 7 brands, 5 banners, 2 promos, and seeded order items; updated `CatalogDao.searchProducts` & `CategoryProductsBloc` to search both EN and AR text.
-- **Reactive AR/EN Localization**: Replaced static `AppStrings` with `AppStringsScope`, `AppStringsEn`, `AppStringsAr`, `context.strings`/`context.isArabic`, and localized `AppFormatters`.
-- **Dark & Light Themes**: Added `AppThemeColors` (`ThemeExtension`), updated `AppTypography` to inherit active `TextTheme`, completed `AppTheme.light` & `AppTheme.dark`, and fixed RTL notch alignment in `AppBottomNavBar`.
-- **All Screens & Core Widgets**: Updated Auth, Home, Catalog, Search, Cart, Checkout, Orders, Account, Settings, Rewards, Help, Promos, Addresses, Favorites, Profile, and Chatbot screens to adapt seamlessly to EN/AR (LTR/RTL) and Light/Dark themes.
+- **Poppins Font Family**: Bundled `Poppins` (`Regular`, `Medium`, `SemiBold`, `Bold`, `ExtraBold`) in `assets/fonts/` and `pubspec.yaml`; updated `AppTypography` and `AppTheme` (`light` & `dark`) to use `Poppins` primary with `Cairo` fallback for Arabic.
+- **Onboarding (3 Slides)**: Implemented `OnboardingScreen` (`lib/features/onboarding/presentation/onboarding_screen.dart`) with Figma illustrations, pill CTAs (`Next` / `Start Now`), animated dots, `PrefsService.hasSeenOnboarding`, and Splash -> Onboarding -> Login routing in `AppRouter`.
+- **Auth & Password Screens**: Updated `AuthBrandHeader`, `LoginScreen` (Mail/Phone tabs), `RegisterScreen` (4 inputs + confirm password), `ForgotPasswordScreen` (Email & Phone variants), `OtpVerificationScreen` (6-digit boxes + `0:59` resend timer), and `ResetPasswordScreen` (live 5-rule checklist) matching Figma tokens/assets and Light/Dark/EN/AR modes.
+- **Verification**: Updated `test/widget_test.dart` and added `test/features/auth/auth_and_onboarding_test.dart`; verified with `flutter analyze` and `flutter test`.
 
 ## In Progress
 - None.
 
 ## Decisions
-- Kept `AppStringsScope` dependency-free without adding external localization packages to `pubspec.yaml`.
-- Stored stable internal keys for category filters and payment methods while rendering localized labels in UI.
-- Applied light-ink tinting on dark-navy Remas calligraphy PNG logos in dark mode for clear contrast.
+- Added `Cairo` in `fontFamilyFallback` on `AppTypography` and `ThemeData` so Arabic glyphs render cleanly alongside `Poppins` without adding external pubspec packages.
+- Passed `OtpChannel` from `LoginScreen` to `ForgotPasswordScreen` via `GoRouter` `extra` to switch between Email and Phone password-reset confirmation screens.

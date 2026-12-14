@@ -2,14 +2,21 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:remas_land/app/theme/app_theme.dart';
+import 'package:remas_land/core/constants/app_assets.dart';
 import 'package:remas_land/core/constants/app_constants.dart';
 import 'package:remas_land/core/constants/app_strings.dart';
 import 'package:remas_land/features/auth/presentation/otp_verification_screen.dart';
 import 'package:remas_land/features/auth/presentation/widgets/auth_brand_header_widget.dart';
+import 'package:remas_land/features/auth/presentation/widgets/auth_form_widgets.dart';
 
 /// Step 1 of Forgot Password: enter email or phone number to receive a reset code.
 class ForgotPasswordScreen extends StatefulWidget {
-  const ForgotPasswordScreen({super.key});
+  const ForgotPasswordScreen({
+    this.initialChannel = OtpChannel.email,
+    super.key,
+  });
+
+  final OtpChannel initialChannel;
 
   @override
   State<ForgotPasswordScreen> createState() => _ForgotPasswordScreenState();
@@ -18,6 +25,8 @@ class ForgotPasswordScreen extends StatefulWidget {
 class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
   final _formKey = GlobalKey<FormState>();
   final _contactController = TextEditingController();
+
+  bool get _isPhone => widget.initialChannel == OtpChannel.phone;
 
   @override
   void dispose() {
@@ -28,13 +37,12 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
   void _sendCode() {
     if (!(_formKey.currentState?.validate() ?? false)) return;
     final contact = _contactController.text.trim();
-    final isPhone = !contact.contains('@');
 
     context.push(
       AppConstants.routeVerifyOtp,
       extra: OtpVerificationArgs(
         target: contact,
-        channel: isPhone ? OtpChannel.phone : OtpChannel.email,
+        channel: widget.initialChannel,
         nextRoute: AppConstants.routeResetPassword,
       ),
     );
@@ -46,82 +54,67 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
     final colors = context.colors;
 
     return Scaffold(
-      appBar: AppBar(title: Text(strings.forgotPasswordTitle)),
+      backgroundColor: colors.surface,
       body: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(AppSpacing.xxl),
-          child: Form(
-            key: _formKey,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                const AuthBrandHeader(mascotSize: 112, logoHeight: 72),
-                const SizedBox(height: AppSpacing.lg),
-                CircleAvatar(
-                  radius: AppSpacing.avatarRadiusHero,
-                  backgroundColor: colors.surfaceTintStrong,
-                  child: Icon(
-                    Icons.lock_reset_rounded,
-                    size: AppSpacing.avatarRadiusHero,
-                    color: colors.accentPrimary,
-                  ),
-                ),
-                const SizedBox(height: AppSpacing.xl),
-                Text(
-                  strings.resetYourPasswordTitle,
-                  textAlign: TextAlign.center,
-                  style: AppTypography.pageTitle,
-                ),
-                const SizedBox(height: AppSpacing.sm),
-                Text(
-                  strings.forgotPasswordInstruction,
-                  textAlign: TextAlign.center,
-                  style: AppTypography.bodyMedium.copyWith(
-                    color: colors.inkMuted,
-                  ),
-                ),
-                const SizedBox(height: AppSpacing.xxl),
-                TextFormField(
-                  controller: _contactController,
-                  keyboardType: TextInputType.emailAddress,
-                  style: AppTypography.bodyMedium.copyWith(
-                    color: colors.inkPrimary,
-                  ),
-                  decoration: InputDecoration(
-                    hintText: strings.emailOrPhoneHint,
-                    filled: true,
-                    fillColor: colors.surfaceTint,
-                    border: const OutlineInputBorder(
-                      borderRadius: AppRadii.radiusMd,
-                      borderSide: BorderSide.none,
-                    ),
-                    prefixIcon: const Icon(Icons.contact_mail_outlined),
-                  ),
-                  validator: (value) => (value == null || value.trim().isEmpty)
-                      ? strings.pleaseEnterEmailOrPhone
-                      : null,
-                ),
-                const SizedBox(height: AppSpacing.xl),
-                SizedBox(
-                  height: AppSpacing.buttonHeightPrimary,
-                  child: ElevatedButton(
-                    onPressed: _sendCode,
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: colors.brandPrimary,
-                      foregroundColor: AppColors.onPrimary,
-                      shape: const RoundedRectangleBorder(
-                        borderRadius: AppRadii.radiusButton,
-                      ),
-                    ),
-                    child: Text(
-                      strings.sendCodeButton,
-                      style: AppTypography.primaryButton,
-                    ),
-                  ),
-                ),
-              ],
+        child: Column(
+          children: [
+            const Padding(
+              padding: EdgeInsetsDirectional.only(start: AppSpacing.sm),
+              child: AuthBackButton(),
             ),
-          ),
+            Expanded(
+              child: Center(
+                child: SingleChildScrollView(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.xxl,
+                    vertical: AppSpacing.lg,
+                  ),
+                  child: Form(
+                    key: _formKey,
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        AuthBrandHeader(
+                          title: strings.freshnessStartWithYou,
+                          subtitle: _isPhone
+                              ? strings.enterPhoneToReset
+                              : strings.enterEmailToReset,
+                        ),
+                        const SizedBox(height: AppSpacing.xxl),
+                        AuthTextField(
+                          controller: _contactController,
+                          hint: _isPhone
+                              ? strings.phoneNumberLabel
+                              : strings.enterYourEmailHint,
+                          iconAsset: _isPhone
+                              ? AppAssets.authPhone
+                              : AppAssets.authMail,
+                          keyboardType: _isPhone
+                              ? TextInputType.phone
+                              : TextInputType.emailAddress,
+                          textInputAction: TextInputAction.done,
+                          validator: (value) {
+                            if (value == null || value.trim().isEmpty) {
+                              return _isPhone
+                                  ? strings.pleaseEnterPhoneNumber
+                                  : strings.pleaseEnterEmail;
+                            }
+                            return null;
+                          },
+                        ),
+                        const SizedBox(height: AppSpacing.xxl),
+                        AuthPrimaryButton(
+                          label: strings.sendVerificationCodeButton,
+                          onPressed: _sendCode,
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ],
         ),
       ),
     );

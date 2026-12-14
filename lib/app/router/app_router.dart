@@ -29,6 +29,7 @@ import 'package:remas_land/features/catalog/presentation/categories_screen.dart'
 import 'package:remas_land/features/catalog/presentation/category_products_screen.dart';
 import 'package:remas_land/features/catalog/presentation/product_detail_screen.dart';
 import 'package:remas_land/features/home/presentation/home_screen.dart';
+import 'package:remas_land/features/onboarding/presentation/onboarding_screen.dart';
 import 'package:remas_land/features/search/presentation/search_screen.dart';
 
 final GlobalKey<NavigatorState> _rootNavigatorKey = GlobalKey<NavigatorState>(
@@ -44,6 +45,10 @@ GoRouter createAppRouter() {
       GoRoute(
         path: AppConstants.routeSplash,
         builder: (context, state) => const SplashScreen(),
+      ),
+      GoRoute(
+        path: AppConstants.routeOnboarding,
+        builder: (context, state) => const OnboardingScreen(),
       ),
       GoRoute(
         path: AppConstants.routeLogin,
@@ -95,7 +100,9 @@ GoRouter createAppRouter() {
       ),
       GoRoute(
         path: AppConstants.routeForgotPassword,
-        builder: (context, state) => const ForgotPasswordScreen(),
+        builder: (context, state) => ForgotPasswordScreen(
+          initialChannel: (state.extra as OtpChannel?) ?? OtpChannel.email,
+        ),
       ),
       GoRoute(
         path: AppConstants.routeVerifyOtp,

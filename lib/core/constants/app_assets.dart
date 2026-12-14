@@ -44,12 +44,24 @@ abstract final class AppAssets {
   static const String catEn6 = '$_images/cat_en_6.png';
   static const String catEn7 = '$_images/cat_en_7.png';
 
-  // Auth & Splash assets
+  // Auth, Onboarding & Splash assets
   static const String remasLogoStacked = '$_images/remas_logo_stacked.png';
+  static const String remasLogoAuth = '$_images/remas_logo_auth.png';
   static const String cowMascot = '$_images/cow_mascot.png';
+  static const String onboarding1 = '$_images/onboarding_1.png';
+  static const String onboarding2 = '$_images/onboarding_2.png';
+  static const String onboarding3 = '$_images/onboarding_3.png';
   static const String authGoogle = '$_icons/google.svg';
   static const String authFacebook = '$_icons/facebook.svg';
   static const String authChevronLeft = '$_icons/auth_chevron_left.svg';
+  static const String authUser = '$_icons/auth_user.svg';
+  static const String authMail = '$_icons/auth_mail.svg';
+  static const String authPhone = '$_icons/auth_phone.svg';
+  static const String authLock = '$_icons/auth_lock.svg';
+  static const String authClock = '$_icons/auth_clock.svg';
+  static const String authCheckChecked = '$_icons/auth_check_checked.svg';
+  static const String authCheckUnchecked = '$_icons/auth_check_unchecked.svg';
+  static const String authCheckError = '$_icons/auth_check_error.svg';
 
   // Updated Home Figma assets (Cover carousel, Limited Offers, Z-mix, Video)
   static const String coverRemas1 = '$_images/cover_remas_1.png';

@@ -71,6 +71,16 @@ abstract final class AppSpacing {
   static const double avatarRadiusLg = 28;
   static const double avatarRadiusXl = 30;
   static const double avatarRadiusHero = 36;
-  static const double otpBoxWidth = 60;
-  static const double otpBoxHeight = 64;
+  static const double otpBoxWidth = 48;
+  static const double otpBoxHeight = 48;
+  static const double authInputHeight = 58;
+  static const double authButtonHeight = 48;
+  static const double authSocialButtonHeight = 44;
+  static const double authIconSize = 24;
+  static const double authMascotWidth = 78;
+  static const double authMascotHeight = 113;
+  static const double authLogoWidth = 139;
+  static const double authLogoHeight = 40;
+  static const double onboardingSectionGap = 48;
+  static const double authCheckboxSize = 15;
 }

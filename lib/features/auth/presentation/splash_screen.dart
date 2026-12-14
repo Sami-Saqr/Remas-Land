@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 import 'package:remas_land/app/theme/app_theme.dart';
 import 'package:remas_land/core/constants/app_assets.dart';
 import 'package:remas_land/core/constants/app_constants.dart';
+import 'package:remas_land/core/storage/prefs_service.dart';
 import 'package:remas_land/features/auth/presentation/cubit/auth_cubit.dart';
 
 
@@ -67,8 +68,16 @@ class _SplashScreenState extends State<SplashScreen>
     _navTimer = Timer(AppConstants.splashNavigationDelay, () {
       if (mounted) {
         final isLoggedIn = context.read<AuthCubit>().state.isLoggedIn;
+        if (isLoggedIn) {
+          context.go(AppConstants.routeHome);
+          return;
+        }
+        final hasSeenOnboarding =
+            context.read<PrefsService>().hasSeenOnboarding();
         context.go(
-          isLoggedIn ? AppConstants.routeHome : AppConstants.routeLogin,
+          hasSeenOnboarding
+              ? AppConstants.routeLogin
+              : AppConstants.routeOnboarding,
         );
       }
     });

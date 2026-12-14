@@ -110,4 +110,18 @@ abstract final class AppColors {
   static const Color brandAlmaraiText = Color(0xFFFEF08A);
   static const Color brandPresident = Color(0xFFB45309);
   static const Color brandNestle = Color(0xFF0284C7);
+
+  // Auth & Onboarding Figma palette
+  static const Color authGreen500 = Color(0xFF012E45);
+  static const Color authGreen400 = Color(0xFF34586A);
+  static const Color authGreen300 = Color(0xFF557382);
+  static const Color authGreen200 = Color(0xFF8A9FA9);
+  static const Color authGreen200Bg = Color(0x338A9FA9);
+  static const Color authGreen100 = Color(0xFFB0BEC5);
+  static const Color authGreen100Bg = Color(0x33B0BEC5);
+  static const Color authGreen50 = Color(0xFFE6EAEC);
+  static const Color authNeutral800 = Color(0xFF172B4D);
+  static const Color authNeutralMuted = Color(0xFF7A869A);
+  static const Color authForgotRed = Color(0xFFDD1C3C);
+  static const Color authCheckError = Color(0xFFCF2D48);
 }
