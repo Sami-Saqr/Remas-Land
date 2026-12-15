@@ -3,8 +3,12 @@ import 'package:flutter/foundation.dart';
 import 'package:remas_land/core/constants/app_assets.dart';
 import 'package:remas_land/core/constants/app_strings.dart';
 import 'package:remas_land/core/database/app_database.dart';
+import 'package:remas_land/features/catalog/data/supabase_legacy_remapper.dart';
 import 'package:remas_land/features/catalog/domain/product_entity.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+
+/// Callback that fetches raw table rows from a remote data source.
+typedef RemoteRowsFetcher = Future<List<Map<String, dynamic>>> Function();
 
 /// Fetches active products from Supabase and syncs them into local Drift cache
 /// so they work across Home, Categories, Search, Detail, Cart, and Favorites.
@@ -12,10 +16,12 @@ class SupabaseProductsService {
   const SupabaseProductsService({
     required this._client,
     required this._db,
+    this.fetchRemoteProducts,
   });
 
   final SupabaseClient? _client;
   final AppDatabase _db;
+  final RemoteRowsFetcher? fetchRemoteProducts;
 
   static const String _tableName = 'products';
   static const String _idPrefix = 'sb_';
@@ -24,27 +30,37 @@ class SupabaseProductsService {
   /// and maps them to entities.
   Future<List<ProductEntity>> fetchActiveProducts() async {
     final client = _client;
-    if (client == null) return const [];
+    final fetcher = fetchRemoteProducts;
+    if (fetcher == null && client == null) return const [];
 
-    final response = await client
-        .from(_tableName)
-        .select('*, product_variants(*)')
-        .eq('is_active', true)
-        .order('created_at', ascending: false);
+    final rows = fetcher != null
+        ? await fetcher()
+        : List<Map<String, dynamic>>.from(
+            await client!
+                .from(_tableName)
+                .select('*, product_variants(*)')
+                .eq('is_active', true)
+                .order('created_at', ascending: false),
+          );
 
-    final validCategoryIds =
-        (await _db.select(_db.categories).get()).map((c) => c.id).toSet();
+    final validCategoryIds = (await (_db.select(_db.categories)
+              ..where((t) => t.isActive.equals(true)))
+            .get())
+        .map((c) => c.id)
+        .toSet();
     final defaultCategoryId = validCategoryIds.contains('fresh-dairy')
         ? 'fresh-dairy'
         : (validCategoryIds.isNotEmpty ? validCategoryIds.first : 'milk');
 
-    final validBrandIds =
-        (await _db.select(_db.brands).get()).map((b) => b.id).toSet();
+    final validBrandIds = (await (_db.select(_db.brands)
+              ..where((t) => t.isActive.equals(true)))
+            .get())
+        .map((b) => b.id)
+        .toSet();
     final defaultBrandId = validBrandIds.contains('juhayna')
         ? 'juhayna'
         : (validBrandIds.isNotEmpty ? validBrandIds.first : 'juhayna');
 
-    final rows = List<Map<String, dynamic>>.from(response);
     return rows
         .map(
           (row) => _mapRowToEntity(
@@ -61,6 +77,9 @@ class SupabaseProductsService {
 
   /// Fetches active products from Supabase and upserts them into local SQLite.
   ///
+  /// When non-empty results are fetched, hides stale `sb_*` products without
+  /// deleting them (or any `cart_items`/`favorites` rows) and remaps legacy
+  /// `prod_*` cart and favorite references onto the matching `sb_*` IDs.
   /// Logs errors via [debugPrint] so offline startup never crashes silently.
   Future<List<ProductEntity>> syncProductsToLocalDb() async {
     try {
@@ -97,12 +116,29 @@ class SupabaseProductsService {
               isNewArrival: Value(p.isNewArrival),
               isPopular: Value(p.isPopular),
               isPairingSuggestion: Value(p.isPairingSuggestion),
+              isActive: const Value(true),
             ),
           )
           .toList();
 
-      await _db.batch((batch) {
-        batch.insertAllOnConflictUpdate(_db.products, companions);
+      final activeSbIds = entities.map((p) => p.id).toSet();
+
+      await _db.transaction(() async {
+        await _db.batch((batch) {
+          batch.insertAllOnConflictUpdate(_db.products, companions);
+        });
+
+        await (_db.update(_db.products)
+              ..where(
+                (t) => t.id.like('$_idPrefix%') & t.id.isNotIn(activeSbIds),
+              ))
+            .write(const ProductsCompanion(isActive: Value(false)));
+
+        await remapLegacyCartAndFavorites(
+          db: _db,
+          activeRemote: entities,
+          idPrefix: _idPrefix,
+        );
       });
 
       return entities;

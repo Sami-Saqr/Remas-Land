@@ -205,6 +205,21 @@ class $CategoriesTable extends Categories
     ),
     defaultValue: const Constant(false),
   );
+  static const VerificationMeta _isActiveMeta = const VerificationMeta(
+    'isActive',
+  );
+  @override
+  late final GeneratedColumn<bool> isActive = GeneratedColumn<bool>(
+    'is_active',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("is_active" IN (0, 1))',
+    ),
+    defaultValue: const Constant(true),
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -224,6 +239,7 @@ class $CategoriesTable extends Categories
     sortOrder,
     isExploreFeatured,
     isTrending,
+    isActive,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -379,6 +395,12 @@ class $CategoriesTable extends Categories
         isTrending.isAcceptableOrUnknown(data['is_trending']!, _isTrendingMeta),
       );
     }
+    if (data.containsKey('is_active')) {
+      context.handle(
+        _isActiveMeta,
+        isActive.isAcceptableOrUnknown(data['is_active']!, _isActiveMeta),
+      );
+    }
     return context;
   }
 
@@ -456,6 +478,10 @@ class $CategoriesTable extends Categories
         DriftSqlType.bool,
         data['${effectivePrefix}is_trending'],
       )!,
+      isActive: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}is_active'],
+      )!,
     );
   }
 
@@ -483,6 +509,7 @@ class Category extends DataClass implements Insertable<Category> {
   final int sortOrder;
   final bool isExploreFeatured;
   final bool isTrending;
+  final bool isActive;
   const Category({
     required this.id,
     required this.name,
@@ -501,6 +528,7 @@ class Category extends DataClass implements Insertable<Category> {
     required this.sortOrder,
     required this.isExploreFeatured,
     required this.isTrending,
+    required this.isActive,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -522,6 +550,7 @@ class Category extends DataClass implements Insertable<Category> {
     map['sort_order'] = Variable<int>(sortOrder);
     map['is_explore_featured'] = Variable<bool>(isExploreFeatured);
     map['is_trending'] = Variable<bool>(isTrending);
+    map['is_active'] = Variable<bool>(isActive);
     return map;
   }
 
@@ -544,6 +573,7 @@ class Category extends DataClass implements Insertable<Category> {
       sortOrder: Value(sortOrder),
       isExploreFeatured: Value(isExploreFeatured),
       isTrending: Value(isTrending),
+      isActive: Value(isActive),
     );
   }
 
@@ -574,6 +604,7 @@ class Category extends DataClass implements Insertable<Category> {
       sortOrder: serializer.fromJson<int>(json['sortOrder']),
       isExploreFeatured: serializer.fromJson<bool>(json['isExploreFeatured']),
       isTrending: serializer.fromJson<bool>(json['isTrending']),
+      isActive: serializer.fromJson<bool>(json['isActive']),
     );
   }
   @override
@@ -597,6 +628,7 @@ class Category extends DataClass implements Insertable<Category> {
       'sortOrder': serializer.toJson<int>(sortOrder),
       'isExploreFeatured': serializer.toJson<bool>(isExploreFeatured),
       'isTrending': serializer.toJson<bool>(isTrending),
+      'isActive': serializer.toJson<bool>(isActive),
     };
   }
 
@@ -618,6 +650,7 @@ class Category extends DataClass implements Insertable<Category> {
     int? sortOrder,
     bool? isExploreFeatured,
     bool? isTrending,
+    bool? isActive,
   }) => Category(
     id: id ?? this.id,
     name: name ?? this.name,
@@ -636,6 +669,7 @@ class Category extends DataClass implements Insertable<Category> {
     sortOrder: sortOrder ?? this.sortOrder,
     isExploreFeatured: isExploreFeatured ?? this.isExploreFeatured,
     isTrending: isTrending ?? this.isTrending,
+    isActive: isActive ?? this.isActive,
   );
   Category copyWithCompanion(CategoriesCompanion data) {
     return Category(
@@ -680,6 +714,7 @@ class Category extends DataClass implements Insertable<Category> {
       isTrending: data.isTrending.present
           ? data.isTrending.value
           : this.isTrending,
+      isActive: data.isActive.present ? data.isActive.value : this.isActive,
     );
   }
 
@@ -702,7 +737,8 @@ class Category extends DataClass implements Insertable<Category> {
           ..write('bannerDiscountTextAr: $bannerDiscountTextAr, ')
           ..write('sortOrder: $sortOrder, ')
           ..write('isExploreFeatured: $isExploreFeatured, ')
-          ..write('isTrending: $isTrending')
+          ..write('isTrending: $isTrending, ')
+          ..write('isActive: $isActive')
           ..write(')'))
         .toString();
   }
@@ -726,6 +762,7 @@ class Category extends DataClass implements Insertable<Category> {
     sortOrder,
     isExploreFeatured,
     isTrending,
+    isActive,
   );
   @override
   bool operator ==(Object other) =>
@@ -747,7 +784,8 @@ class Category extends DataClass implements Insertable<Category> {
           other.bannerDiscountTextAr == this.bannerDiscountTextAr &&
           other.sortOrder == this.sortOrder &&
           other.isExploreFeatured == this.isExploreFeatured &&
-          other.isTrending == this.isTrending);
+          other.isTrending == this.isTrending &&
+          other.isActive == this.isActive);
 }
 
 class CategoriesCompanion extends UpdateCompanion<Category> {
@@ -768,6 +806,7 @@ class CategoriesCompanion extends UpdateCompanion<Category> {
   final Value<int> sortOrder;
   final Value<bool> isExploreFeatured;
   final Value<bool> isTrending;
+  final Value<bool> isActive;
   final Value<int> rowid;
   const CategoriesCompanion({
     this.id = const Value.absent(),
@@ -787,6 +826,7 @@ class CategoriesCompanion extends UpdateCompanion<Category> {
     this.sortOrder = const Value.absent(),
     this.isExploreFeatured = const Value.absent(),
     this.isTrending = const Value.absent(),
+    this.isActive = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   CategoriesCompanion.insert({
@@ -807,6 +847,7 @@ class CategoriesCompanion extends UpdateCompanion<Category> {
     this.sortOrder = const Value.absent(),
     this.isExploreFeatured = const Value.absent(),
     this.isTrending = const Value.absent(),
+    this.isActive = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        name = Value(name),
@@ -834,6 +875,7 @@ class CategoriesCompanion extends UpdateCompanion<Category> {
     Expression<int>? sortOrder,
     Expression<bool>? isExploreFeatured,
     Expression<bool>? isTrending,
+    Expression<bool>? isActive,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -856,6 +898,7 @@ class CategoriesCompanion extends UpdateCompanion<Category> {
       if (sortOrder != null) 'sort_order': sortOrder,
       if (isExploreFeatured != null) 'is_explore_featured': isExploreFeatured,
       if (isTrending != null) 'is_trending': isTrending,
+      if (isActive != null) 'is_active': isActive,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -878,6 +921,7 @@ class CategoriesCompanion extends UpdateCompanion<Category> {
     Value<int>? sortOrder,
     Value<bool>? isExploreFeatured,
     Value<bool>? isTrending,
+    Value<bool>? isActive,
     Value<int>? rowid,
   }) {
     return CategoriesCompanion(
@@ -898,6 +942,7 @@ class CategoriesCompanion extends UpdateCompanion<Category> {
       sortOrder: sortOrder ?? this.sortOrder,
       isExploreFeatured: isExploreFeatured ?? this.isExploreFeatured,
       isTrending: isTrending ?? this.isTrending,
+      isActive: isActive ?? this.isActive,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -958,6 +1003,9 @@ class CategoriesCompanion extends UpdateCompanion<Category> {
     if (isTrending.present) {
       map['is_trending'] = Variable<bool>(isTrending.value);
     }
+    if (isActive.present) {
+      map['is_active'] = Variable<bool>(isActive.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -984,6 +1032,7 @@ class CategoriesCompanion extends UpdateCompanion<Category> {
           ..write('sortOrder: $sortOrder, ')
           ..write('isExploreFeatured: $isExploreFeatured, ')
           ..write('isTrending: $isTrending, ')
+          ..write('isActive: $isActive, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -1080,6 +1129,21 @@ class $BrandsTable extends Brands with TableInfo<$BrandsTable, Brand> {
     requiredDuringInsert: false,
     defaultValue: const Constant(0),
   );
+  static const VerificationMeta _isActiveMeta = const VerificationMeta(
+    'isActive',
+  );
+  @override
+  late final GeneratedColumn<bool> isActive = GeneratedColumn<bool>(
+    'is_active',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("is_active" IN (0, 1))',
+    ),
+    defaultValue: const Constant(true),
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -1090,6 +1154,7 @@ class $BrandsTable extends Brands with TableInfo<$BrandsTable, Brand> {
     bgColorHex,
     textColorHex,
     sortOrder,
+    isActive,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -1164,6 +1229,12 @@ class $BrandsTable extends Brands with TableInfo<$BrandsTable, Brand> {
         sortOrder.isAcceptableOrUnknown(data['sort_order']!, _sortOrderMeta),
       );
     }
+    if (data.containsKey('is_active')) {
+      context.handle(
+        _isActiveMeta,
+        isActive.isAcceptableOrUnknown(data['is_active']!, _isActiveMeta),
+      );
+    }
     return context;
   }
 
@@ -1205,6 +1276,10 @@ class $BrandsTable extends Brands with TableInfo<$BrandsTable, Brand> {
         DriftSqlType.int,
         data['${effectivePrefix}sort_order'],
       )!,
+      isActive: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}is_active'],
+      )!,
     );
   }
 
@@ -1223,6 +1298,7 @@ class Brand extends DataClass implements Insertable<Brand> {
   final int bgColorHex;
   final int textColorHex;
   final int sortOrder;
+  final bool isActive;
   const Brand({
     required this.id,
     required this.name,
@@ -1232,6 +1308,7 @@ class Brand extends DataClass implements Insertable<Brand> {
     required this.bgColorHex,
     required this.textColorHex,
     required this.sortOrder,
+    required this.isActive,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -1244,6 +1321,7 @@ class Brand extends DataClass implements Insertable<Brand> {
     map['bg_color_hex'] = Variable<int>(bgColorHex);
     map['text_color_hex'] = Variable<int>(textColorHex);
     map['sort_order'] = Variable<int>(sortOrder);
+    map['is_active'] = Variable<bool>(isActive);
     return map;
   }
 
@@ -1257,6 +1335,7 @@ class Brand extends DataClass implements Insertable<Brand> {
       bgColorHex: Value(bgColorHex),
       textColorHex: Value(textColorHex),
       sortOrder: Value(sortOrder),
+      isActive: Value(isActive),
     );
   }
 
@@ -1274,6 +1353,7 @@ class Brand extends DataClass implements Insertable<Brand> {
       bgColorHex: serializer.fromJson<int>(json['bgColorHex']),
       textColorHex: serializer.fromJson<int>(json['textColorHex']),
       sortOrder: serializer.fromJson<int>(json['sortOrder']),
+      isActive: serializer.fromJson<bool>(json['isActive']),
     );
   }
   @override
@@ -1288,6 +1368,7 @@ class Brand extends DataClass implements Insertable<Brand> {
       'bgColorHex': serializer.toJson<int>(bgColorHex),
       'textColorHex': serializer.toJson<int>(textColorHex),
       'sortOrder': serializer.toJson<int>(sortOrder),
+      'isActive': serializer.toJson<bool>(isActive),
     };
   }
 
@@ -1300,6 +1381,7 @@ class Brand extends DataClass implements Insertable<Brand> {
     int? bgColorHex,
     int? textColorHex,
     int? sortOrder,
+    bool? isActive,
   }) => Brand(
     id: id ?? this.id,
     name: name ?? this.name,
@@ -1309,6 +1391,7 @@ class Brand extends DataClass implements Insertable<Brand> {
     bgColorHex: bgColorHex ?? this.bgColorHex,
     textColorHex: textColorHex ?? this.textColorHex,
     sortOrder: sortOrder ?? this.sortOrder,
+    isActive: isActive ?? this.isActive,
   );
   Brand copyWithCompanion(BrandsCompanion data) {
     return Brand(
@@ -1326,6 +1409,7 @@ class Brand extends DataClass implements Insertable<Brand> {
           ? data.textColorHex.value
           : this.textColorHex,
       sortOrder: data.sortOrder.present ? data.sortOrder.value : this.sortOrder,
+      isActive: data.isActive.present ? data.isActive.value : this.isActive,
     );
   }
 
@@ -1339,7 +1423,8 @@ class Brand extends DataClass implements Insertable<Brand> {
           ..write('subtitleAr: $subtitleAr, ')
           ..write('bgColorHex: $bgColorHex, ')
           ..write('textColorHex: $textColorHex, ')
-          ..write('sortOrder: $sortOrder')
+          ..write('sortOrder: $sortOrder, ')
+          ..write('isActive: $isActive')
           ..write(')'))
         .toString();
   }
@@ -1354,6 +1439,7 @@ class Brand extends DataClass implements Insertable<Brand> {
     bgColorHex,
     textColorHex,
     sortOrder,
+    isActive,
   );
   @override
   bool operator ==(Object other) =>
@@ -1366,7 +1452,8 @@ class Brand extends DataClass implements Insertable<Brand> {
           other.subtitleAr == this.subtitleAr &&
           other.bgColorHex == this.bgColorHex &&
           other.textColorHex == this.textColorHex &&
-          other.sortOrder == this.sortOrder);
+          other.sortOrder == this.sortOrder &&
+          other.isActive == this.isActive);
 }
 
 class BrandsCompanion extends UpdateCompanion<Brand> {
@@ -1378,6 +1465,7 @@ class BrandsCompanion extends UpdateCompanion<Brand> {
   final Value<int> bgColorHex;
   final Value<int> textColorHex;
   final Value<int> sortOrder;
+  final Value<bool> isActive;
   final Value<int> rowid;
   const BrandsCompanion({
     this.id = const Value.absent(),
@@ -1388,6 +1476,7 @@ class BrandsCompanion extends UpdateCompanion<Brand> {
     this.bgColorHex = const Value.absent(),
     this.textColorHex = const Value.absent(),
     this.sortOrder = const Value.absent(),
+    this.isActive = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   BrandsCompanion.insert({
@@ -1399,6 +1488,7 @@ class BrandsCompanion extends UpdateCompanion<Brand> {
     required int bgColorHex,
     required int textColorHex,
     this.sortOrder = const Value.absent(),
+    this.isActive = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        name = Value(name),
@@ -1414,6 +1504,7 @@ class BrandsCompanion extends UpdateCompanion<Brand> {
     Expression<int>? bgColorHex,
     Expression<int>? textColorHex,
     Expression<int>? sortOrder,
+    Expression<bool>? isActive,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -1425,6 +1516,7 @@ class BrandsCompanion extends UpdateCompanion<Brand> {
       if (bgColorHex != null) 'bg_color_hex': bgColorHex,
       if (textColorHex != null) 'text_color_hex': textColorHex,
       if (sortOrder != null) 'sort_order': sortOrder,
+      if (isActive != null) 'is_active': isActive,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -1438,6 +1530,7 @@ class BrandsCompanion extends UpdateCompanion<Brand> {
     Value<int>? bgColorHex,
     Value<int>? textColorHex,
     Value<int>? sortOrder,
+    Value<bool>? isActive,
     Value<int>? rowid,
   }) {
     return BrandsCompanion(
@@ -1449,6 +1542,7 @@ class BrandsCompanion extends UpdateCompanion<Brand> {
       bgColorHex: bgColorHex ?? this.bgColorHex,
       textColorHex: textColorHex ?? this.textColorHex,
       sortOrder: sortOrder ?? this.sortOrder,
+      isActive: isActive ?? this.isActive,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -1480,6 +1574,9 @@ class BrandsCompanion extends UpdateCompanion<Brand> {
     if (sortOrder.present) {
       map['sort_order'] = Variable<int>(sortOrder.value);
     }
+    if (isActive.present) {
+      map['is_active'] = Variable<bool>(isActive.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -1497,6 +1594,7 @@ class BrandsCompanion extends UpdateCompanion<Brand> {
           ..write('bgColorHex: $bgColorHex, ')
           ..write('textColorHex: $textColorHex, ')
           ..write('sortOrder: $sortOrder, ')
+          ..write('isActive: $isActive, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -1830,6 +1928,21 @@ class $ProductsTable extends Products with TableInfo<$ProductsTable, Product> {
     ),
     defaultValue: const Constant(false),
   );
+  static const VerificationMeta _isActiveMeta = const VerificationMeta(
+    'isActive',
+  );
+  @override
+  late final GeneratedColumn<bool> isActive = GeneratedColumn<bool>(
+    'is_active',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("is_active" IN (0, 1))',
+    ),
+    defaultValue: const Constant(true),
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -1859,6 +1972,7 @@ class $ProductsTable extends Products with TableInfo<$ProductsTable, Product> {
     isNewArrival,
     isPopular,
     isPairingSuggestion,
+    isActive,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -2087,6 +2201,12 @@ class $ProductsTable extends Products with TableInfo<$ProductsTable, Product> {
         ),
       );
     }
+    if (data.containsKey('is_active')) {
+      context.handle(
+        _isActiveMeta,
+        isActive.isAcceptableOrUnknown(data['is_active']!, _isActiveMeta),
+      );
+    }
     return context;
   }
 
@@ -2204,6 +2324,10 @@ class $ProductsTable extends Products with TableInfo<$ProductsTable, Product> {
         DriftSqlType.bool,
         data['${effectivePrefix}is_pairing_suggestion'],
       )!,
+      isActive: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}is_active'],
+      )!,
     );
   }
 
@@ -2241,6 +2365,7 @@ class Product extends DataClass implements Insertable<Product> {
   final bool isNewArrival;
   final bool isPopular;
   final bool isPairingSuggestion;
+  final bool isActive;
   const Product({
     required this.id,
     required this.name,
@@ -2269,6 +2394,7 @@ class Product extends DataClass implements Insertable<Product> {
     required this.isNewArrival,
     required this.isPopular,
     required this.isPairingSuggestion,
+    required this.isActive,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -2306,6 +2432,7 @@ class Product extends DataClass implements Insertable<Product> {
     map['is_new_arrival'] = Variable<bool>(isNewArrival);
     map['is_popular'] = Variable<bool>(isPopular);
     map['is_pairing_suggestion'] = Variable<bool>(isPairingSuggestion);
+    map['is_active'] = Variable<bool>(isActive);
     return map;
   }
 
@@ -2344,6 +2471,7 @@ class Product extends DataClass implements Insertable<Product> {
       isNewArrival: Value(isNewArrival),
       isPopular: Value(isPopular),
       isPairingSuggestion: Value(isPairingSuggestion),
+      isActive: Value(isActive),
     );
   }
 
@@ -2384,6 +2512,7 @@ class Product extends DataClass implements Insertable<Product> {
       isPairingSuggestion: serializer.fromJson<bool>(
         json['isPairingSuggestion'],
       ),
+      isActive: serializer.fromJson<bool>(json['isActive']),
     );
   }
   @override
@@ -2417,6 +2546,7 @@ class Product extends DataClass implements Insertable<Product> {
       'isNewArrival': serializer.toJson<bool>(isNewArrival),
       'isPopular': serializer.toJson<bool>(isPopular),
       'isPairingSuggestion': serializer.toJson<bool>(isPairingSuggestion),
+      'isActive': serializer.toJson<bool>(isActive),
     };
   }
 
@@ -2448,6 +2578,7 @@ class Product extends DataClass implements Insertable<Product> {
     bool? isNewArrival,
     bool? isPopular,
     bool? isPairingSuggestion,
+    bool? isActive,
   }) => Product(
     id: id ?? this.id,
     name: name ?? this.name,
@@ -2478,6 +2609,7 @@ class Product extends DataClass implements Insertable<Product> {
     isNewArrival: isNewArrival ?? this.isNewArrival,
     isPopular: isPopular ?? this.isPopular,
     isPairingSuggestion: isPairingSuggestion ?? this.isPairingSuggestion,
+    isActive: isActive ?? this.isActive,
   );
   Product copyWithCompanion(ProductsCompanion data) {
     return Product(
@@ -2540,6 +2672,7 @@ class Product extends DataClass implements Insertable<Product> {
       isPairingSuggestion: data.isPairingSuggestion.present
           ? data.isPairingSuggestion.value
           : this.isPairingSuggestion,
+      isActive: data.isActive.present ? data.isActive.value : this.isActive,
     );
   }
 
@@ -2572,7 +2705,8 @@ class Product extends DataClass implements Insertable<Product> {
           ..write('isSpecialOffer: $isSpecialOffer, ')
           ..write('isNewArrival: $isNewArrival, ')
           ..write('isPopular: $isPopular, ')
-          ..write('isPairingSuggestion: $isPairingSuggestion')
+          ..write('isPairingSuggestion: $isPairingSuggestion, ')
+          ..write('isActive: $isActive')
           ..write(')'))
         .toString();
   }
@@ -2606,6 +2740,7 @@ class Product extends DataClass implements Insertable<Product> {
     isNewArrival,
     isPopular,
     isPairingSuggestion,
+    isActive,
   ]);
   @override
   bool operator ==(Object other) =>
@@ -2637,7 +2772,8 @@ class Product extends DataClass implements Insertable<Product> {
           other.isSpecialOffer == this.isSpecialOffer &&
           other.isNewArrival == this.isNewArrival &&
           other.isPopular == this.isPopular &&
-          other.isPairingSuggestion == this.isPairingSuggestion);
+          other.isPairingSuggestion == this.isPairingSuggestion &&
+          other.isActive == this.isActive);
 }
 
 class ProductsCompanion extends UpdateCompanion<Product> {
@@ -2668,6 +2804,7 @@ class ProductsCompanion extends UpdateCompanion<Product> {
   final Value<bool> isNewArrival;
   final Value<bool> isPopular;
   final Value<bool> isPairingSuggestion;
+  final Value<bool> isActive;
   final Value<int> rowid;
   const ProductsCompanion({
     this.id = const Value.absent(),
@@ -2697,6 +2834,7 @@ class ProductsCompanion extends UpdateCompanion<Product> {
     this.isNewArrival = const Value.absent(),
     this.isPopular = const Value.absent(),
     this.isPairingSuggestion = const Value.absent(),
+    this.isActive = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   ProductsCompanion.insert({
@@ -2727,6 +2865,7 @@ class ProductsCompanion extends UpdateCompanion<Product> {
     this.isNewArrival = const Value.absent(),
     this.isPopular = const Value.absent(),
     this.isPairingSuggestion = const Value.absent(),
+    this.isActive = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        name = Value(name),
@@ -2766,6 +2905,7 @@ class ProductsCompanion extends UpdateCompanion<Product> {
     Expression<bool>? isNewArrival,
     Expression<bool>? isPopular,
     Expression<bool>? isPairingSuggestion,
+    Expression<bool>? isActive,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -2798,6 +2938,7 @@ class ProductsCompanion extends UpdateCompanion<Product> {
       if (isPopular != null) 'is_popular': isPopular,
       if (isPairingSuggestion != null)
         'is_pairing_suggestion': isPairingSuggestion,
+      if (isActive != null) 'is_active': isActive,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -2830,6 +2971,7 @@ class ProductsCompanion extends UpdateCompanion<Product> {
     Value<bool>? isNewArrival,
     Value<bool>? isPopular,
     Value<bool>? isPairingSuggestion,
+    Value<bool>? isActive,
     Value<int>? rowid,
   }) {
     return ProductsCompanion(
@@ -2861,6 +3003,7 @@ class ProductsCompanion extends UpdateCompanion<Product> {
       isNewArrival: isNewArrival ?? this.isNewArrival,
       isPopular: isPopular ?? this.isPopular,
       isPairingSuggestion: isPairingSuggestion ?? this.isPairingSuggestion,
+      isActive: isActive ?? this.isActive,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -2951,6 +3094,9 @@ class ProductsCompanion extends UpdateCompanion<Product> {
     if (isPairingSuggestion.present) {
       map['is_pairing_suggestion'] = Variable<bool>(isPairingSuggestion.value);
     }
+    if (isActive.present) {
+      map['is_active'] = Variable<bool>(isActive.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -2987,6 +3133,7 @@ class ProductsCompanion extends UpdateCompanion<Product> {
           ..write('isNewArrival: $isNewArrival, ')
           ..write('isPopular: $isPopular, ')
           ..write('isPairingSuggestion: $isPairingSuggestion, ')
+          ..write('isActive: $isActive, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -8797,6 +8944,7 @@ typedef $$CategoriesTableCreateCompanionBuilder = CategoriesCompanion Function({
   Value<int> sortOrder,
   Value<bool> isExploreFeatured,
   Value<bool> isTrending,
+  Value<bool> isActive,
   Value<int> rowid,
 });
 typedef $$CategoriesTableUpdateCompanionBuilder = CategoriesCompanion Function({
@@ -8817,6 +8965,7 @@ typedef $$CategoriesTableUpdateCompanionBuilder = CategoriesCompanion Function({
   Value<int> sortOrder,
   Value<bool> isExploreFeatured,
   Value<bool> isTrending,
+  Value<bool> isActive,
   Value<int> rowid,
 });
 
@@ -8935,6 +9084,11 @@ class $$CategoriesTableFilterComposer
 
   ColumnFilters<bool> get isTrending => $composableBuilder(
     column: $table.isTrending,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get isActive => $composableBuilder(
+    column: $table.isActive,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -9057,6 +9211,11 @@ class $$CategoriesTableOrderingComposer
     column: $table.isTrending,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<bool> get isActive => $composableBuilder(
+    column: $table.isActive,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$CategoriesTableAnnotationComposer
@@ -9143,6 +9302,9 @@ class $$CategoriesTableAnnotationComposer
     builder: (column) => column,
   );
 
+  GeneratedColumn<bool> get isActive =>
+      $composableBuilder(column: $table.isActive, builder: (column) => column);
+
   Expression<T> productsRefs<T extends Object>(
     Expression<T> Function($$ProductsTableAnnotationComposer a) f,
   ) {
@@ -9214,6 +9376,7 @@ class $$CategoriesTableTableManager
                 Value<int> sortOrder = const Value.absent(),
                 Value<bool> isExploreFeatured = const Value.absent(),
                 Value<bool> isTrending = const Value.absent(),
+                Value<bool> isActive = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => CategoriesCompanion(
                 id: id,
@@ -9233,6 +9396,7 @@ class $$CategoriesTableTableManager
                 sortOrder: sortOrder,
                 isExploreFeatured: isExploreFeatured,
                 isTrending: isTrending,
+                isActive: isActive,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -9254,6 +9418,7 @@ class $$CategoriesTableTableManager
                 Value<int> sortOrder = const Value.absent(),
                 Value<bool> isExploreFeatured = const Value.absent(),
                 Value<bool> isTrending = const Value.absent(),
+                Value<bool> isActive = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => CategoriesCompanion.insert(
                 id: id,
@@ -9273,6 +9438,7 @@ class $$CategoriesTableTableManager
                 sortOrder: sortOrder,
                 isExploreFeatured: isExploreFeatured,
                 isTrending: isTrending,
+                isActive: isActive,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
@@ -9341,6 +9507,7 @@ typedef $$BrandsTableCreateCompanionBuilder = BrandsCompanion Function({
   required int bgColorHex,
   required int textColorHex,
   Value<int> sortOrder,
+  Value<bool> isActive,
   Value<int> rowid,
 });
 typedef $$BrandsTableUpdateCompanionBuilder = BrandsCompanion Function({
@@ -9352,6 +9519,7 @@ typedef $$BrandsTableUpdateCompanionBuilder = BrandsCompanion Function({
   Value<int> bgColorHex,
   Value<int> textColorHex,
   Value<int> sortOrder,
+  Value<bool> isActive,
   Value<int> rowid,
 });
 
@@ -9425,6 +9593,11 @@ class $$BrandsTableFilterComposer
 
   ColumnFilters<int> get sortOrder => $composableBuilder(
     column: $table.sortOrder,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get isActive => $composableBuilder(
+    column: $table.isActive,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -9502,6 +9675,11 @@ class $$BrandsTableOrderingComposer
     column: $table.sortOrder,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<bool> get isActive => $composableBuilder(
+    column: $table.isActive,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$BrandsTableAnnotationComposer
@@ -9542,6 +9720,9 @@ class $$BrandsTableAnnotationComposer
 
   GeneratedColumn<int> get sortOrder =>
       $composableBuilder(column: $table.sortOrder, builder: (column) => column);
+
+  GeneratedColumn<bool> get isActive =>
+      $composableBuilder(column: $table.isActive, builder: (column) => column);
 
   Expression<T> productsRefs<T extends Object>(
     Expression<T> Function($$ProductsTableAnnotationComposer a) f,
@@ -9605,6 +9786,7 @@ class $$BrandsTableTableManager
                 Value<int> bgColorHex = const Value.absent(),
                 Value<int> textColorHex = const Value.absent(),
                 Value<int> sortOrder = const Value.absent(),
+                Value<bool> isActive = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => BrandsCompanion(
                 id: id,
@@ -9615,6 +9797,7 @@ class $$BrandsTableTableManager
                 bgColorHex: bgColorHex,
                 textColorHex: textColorHex,
                 sortOrder: sortOrder,
+                isActive: isActive,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -9627,6 +9810,7 @@ class $$BrandsTableTableManager
                 required int bgColorHex,
                 required int textColorHex,
                 Value<int> sortOrder = const Value.absent(),
+                Value<bool> isActive = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => BrandsCompanion.insert(
                 id: id,
@@ -9637,6 +9821,7 @@ class $$BrandsTableTableManager
                 bgColorHex: bgColorHex,
                 textColorHex: textColorHex,
                 sortOrder: sortOrder,
+                isActive: isActive,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
@@ -9720,6 +9905,7 @@ typedef $$ProductsTableCreateCompanionBuilder = ProductsCompanion Function({
   Value<bool> isNewArrival,
   Value<bool> isPopular,
   Value<bool> isPairingSuggestion,
+  Value<bool> isActive,
   Value<int> rowid,
 });
 typedef $$ProductsTableUpdateCompanionBuilder = ProductsCompanion Function({
@@ -9750,6 +9936,7 @@ typedef $$ProductsTableUpdateCompanionBuilder = ProductsCompanion Function({
   Value<bool> isNewArrival,
   Value<bool> isPopular,
   Value<bool> isPairingSuggestion,
+  Value<bool> isActive,
   Value<int> rowid,
 });
 
@@ -9959,6 +10146,11 @@ class $$ProductsTableFilterComposer
 
   ColumnFilters<bool> get isPairingSuggestion => $composableBuilder(
     column: $table.isPairingSuggestion,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get isActive => $composableBuilder(
+    column: $table.isActive,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -10193,6 +10385,11 @@ class $$ProductsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<bool> get isActive => $composableBuilder(
+    column: $table.isActive,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   $$CategoriesTableOrderingComposer get categoryId {
     final $$CategoriesTableOrderingComposer composer = $composerBuilder(
       composer: this,
@@ -10354,6 +10551,9 @@ class $$ProductsTableAnnotationComposer
     builder: (column) => column,
   );
 
+  GeneratedColumn<bool> get isActive =>
+      $composableBuilder(column: $table.isActive, builder: (column) => column);
+
   $$CategoriesTableAnnotationComposer get categoryId {
     final $$CategoriesTableAnnotationComposer composer = $composerBuilder(
       composer: this,
@@ -10511,6 +10711,7 @@ class $$ProductsTableTableManager
                 Value<bool> isNewArrival = const Value.absent(),
                 Value<bool> isPopular = const Value.absent(),
                 Value<bool> isPairingSuggestion = const Value.absent(),
+                Value<bool> isActive = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => ProductsCompanion(
                 id: id,
@@ -10540,6 +10741,7 @@ class $$ProductsTableTableManager
                 isNewArrival: isNewArrival,
                 isPopular: isPopular,
                 isPairingSuggestion: isPairingSuggestion,
+                isActive: isActive,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -10571,6 +10773,7 @@ class $$ProductsTableTableManager
                 Value<bool> isNewArrival = const Value.absent(),
                 Value<bool> isPopular = const Value.absent(),
                 Value<bool> isPairingSuggestion = const Value.absent(),
+                Value<bool> isActive = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => ProductsCompanion.insert(
                 id: id,
@@ -10600,6 +10803,7 @@ class $$ProductsTableTableManager
                 isNewArrival: isNewArrival,
                 isPopular: isPopular,
                 isPairingSuggestion: isPairingSuggestion,
+                isActive: isActive,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0

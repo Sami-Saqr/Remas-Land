@@ -10,6 +10,7 @@ class Brands extends Table {
   IntColumn get bgColorHex => integer()();
   IntColumn get textColorHex => integer()();
   IntColumn get sortOrder => integer().withDefault(const Constant(0))();
+  BoolColumn get isActive => boolean().withDefault(const Constant(true))();
 
   @override
   Set<Column<Object>> get primaryKey => {id};

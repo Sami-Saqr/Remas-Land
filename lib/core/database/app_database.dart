@@ -48,7 +48,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.forTesting(super.executor);
 
   @override
-  int get schemaVersion => 2;
+  int get schemaVersion => 3;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -79,6 +79,11 @@ class AppDatabase extends _$AppDatabase {
             await m.addColumn(promoCodes, promoCodes.descriptionAr);
             await m.addColumn(orderItems, orderItems.productNameAr);
             await m.addColumn(orderItems, orderItems.unitLabelAr);
+          }
+          if (from < 3) {
+            await m.addColumn(categories, categories.isActive);
+            await m.addColumn(brands, brands.isActive);
+            await m.addColumn(products, products.isActive);
           }
         },
         beforeOpen: (details) async {

@@ -34,6 +34,7 @@ class Products extends Table {
   BoolColumn get isPopular => boolean().withDefault(const Constant(false))();
   BoolColumn get isPairingSuggestion =>
       boolean().withDefault(const Constant(false))();
+  BoolColumn get isActive => boolean().withDefault(const Constant(true))();
 
   @override
   Set<Column<Object>> get primaryKey => {id};

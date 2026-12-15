@@ -33,6 +33,7 @@ void main() {
       cartDao: db.cartDao,
       cartRepository: cartRepo,
       prefs: prefs,
+      catalogDao: db.catalogDao,
     );
     walletRepo = WalletRepositoryImpl(
       walletDao: db.walletDao,

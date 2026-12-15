@@ -17,8 +17,8 @@ part 'home_state.dart';
 class HomeBloc extends Bloc<HomeEvent, HomeState> {
   HomeBloc({
     required this._homeRepository,
-    required this._supabaseProductsService,
     required this._supabaseSyncService,
+    SupabaseProductsService? supabaseProductsService,
   }) : super(const HomeState()) {
     on<HomeStarted>(_onStarted);
     on<HomeRefreshed>(_onRefreshed);
@@ -26,7 +26,6 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
   }
 
   final HomeRepository _homeRepository;
-  final SupabaseProductsService _supabaseProductsService;
   final SupabaseSyncService _supabaseSyncService;
 
   Future<void> _onStarted(
@@ -51,9 +50,9 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
 
   Future<void> _loadSupabaseProducts() async {
     try {
-      final products = await _supabaseProductsService.syncProductsToLocalDb();
-      if (!isClosed) {
-        add(_HomeSupabaseProductsLoaded(products));
+      final result = await _supabaseSyncService.syncAll();
+      if (!isClosed && result.syncedProducts.isNotEmpty) {
+        add(_HomeSupabaseProductsLoaded(result.syncedProducts));
       }
     } catch (error, stackTrace) {
       debugPrint('HomeBloc initial Supabase load failed: $error');
@@ -73,10 +72,9 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
     Emitter<HomeState> emit,
   ) async {
     try {
-      await _supabaseSyncService.syncAll();
-      final products = await _supabaseProductsService.syncProductsToLocalDb();
-      if (!isClosed) {
-        emit(state.copyWith(supabaseProducts: products));
+      final result = await _supabaseSyncService.syncAll();
+      if (!isClosed && result.syncedProducts.isNotEmpty) {
+        emit(state.copyWith(supabaseProducts: result.syncedProducts));
       }
     } catch (error, stackTrace) {
       debugPrint('HomeBloc refresh sync failed: $error');
