@@ -307,6 +307,15 @@ class AppStringsEn extends AppStrings {
   @override
   String get buyNow => 'Buy Now';
   @override
+  String get bannerDealsPrefix => 'Fresh Deals , ';
+  @override
+  String get bannerDealsHighlight => 'Fresh Savings!';
+  @override
+  String get bannerDiscountBadge => 'Up To 10% Off';
+  @override
+  String get bannerDealsDescription =>
+      'Enjoy exclusive deals on your favorite dairy products.';
+  @override
   String get popularTitle => 'Popular ';
   @override
   String get popularItemsSuffix => 'ITEMS';

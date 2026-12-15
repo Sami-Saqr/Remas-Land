@@ -64,6 +64,14 @@ abstract final class AppAssets {
   static const String authCheckError = '$_icons/auth_check_error.svg';
 
   // Updated Home Figma assets (Cover carousel, Limited Offers, Z-mix, Video)
+  static const String bannerGreenBg = '$_images/banner_green_bg.png';
+  static const String bannerBlueBg = '$_images/banner_blue_bg.png';
+  static const String bannerRedBg = '$_images/banner_red_bg.png';
+  static const String bannerCheeseGreen = '$_images/banner_cheese_green.png';
+  static const String bannerCheeseBlue = '$_images/banner_cheese_blue.png';
+  static const String bannerCheeseRed = '$_images/banner_cheese_red.png';
+  static const String bannerShadowEllipse = '$_icons/banner_shadow_ellipse.svg';
+  static const String bannerUnderline = '$_icons/banner_underline.svg';
   static const String coverRemas1 = '$_images/cover_remas_1.png';
   static const String coverRemas2 = '$_images/cover_remas_2.png';
   static const String coverRemas3 = '$_images/cover_remas_3.png';

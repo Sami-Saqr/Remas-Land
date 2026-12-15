@@ -254,6 +254,10 @@ abstract class AppStrings {
   String get discoverNewProductsTitle;
   String get discoverTagline;
   String get buyNow;
+  String get bannerDealsPrefix;
+  String get bannerDealsHighlight;
+  String get bannerDiscountBadge;
+  String get bannerDealsDescription;
   String get popularTitle;
   String get popularItemsSuffix;
   String get popularItemsTitle;

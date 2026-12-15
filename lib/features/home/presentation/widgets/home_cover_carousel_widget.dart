@@ -5,9 +5,9 @@ import 'package:flutter/material.dart';
 import 'package:remas_land/app/theme/app_theme.dart';
 import 'package:remas_land/core/constants/app_assets.dart';
 import 'package:remas_land/core/constants/app_constants.dart';
-import 'package:remas_land/core/constants/app_strings.dart';
+import 'package:remas_land/features/home/presentation/widgets/home_deal_banner_card_widget.dart';
 
-/// Auto-scrolling "Discover Our New Products" carousel matching Figma node 2:850.
+/// Auto-scrolling "Discover Our New Products" banner carousel matching Figma node 56:961.
 class HomeCoverCarousel extends StatefulWidget {
   const HomeCoverCarousel({required this.onBannerTap, super.key});
 
@@ -18,34 +18,38 @@ class HomeCoverCarousel extends StatefulWidget {
 }
 
 class _HomeCoverCarouselState extends State<HomeCoverCarousel> {
-  static const List<({String topRightImage, String bottomRightImage})>
-      _cardImages = [
-    (
-      topRightImage: AppAssets.discoverCheeseBlue,
-      bottomRightImage: AppAssets.discoverCheeseGreen,
+  static const List<HomeBannerCardSpec> _cards = [
+    HomeBannerCardSpec(
+      backgroundAsset: AppAssets.bannerGreenBg,
+      productAsset: AppAssets.bannerCheeseGreen,
+      discountColor: Color(0xFFE0A839),
     ),
-    (
-      topRightImage: AppAssets.topMilkBottles,
-      bottomRightImage: AppAssets.topZmixBottle,
+    HomeBannerCardSpec(
+      backgroundAsset: AppAssets.bannerBlueBg,
+      productAsset: AppAssets.bannerCheeseBlue,
+      discountColor: Color(0xFF003581),
     ),
-    (
-      topRightImage: AppAssets.recSpreadCheese,
-      bottomRightImage: AppAssets.redSpreadCheese,
+    HomeBannerCardSpec(
+      backgroundAsset: AppAssets.bannerRedBg,
+      productAsset: AppAssets.bannerCheeseRed,
+      discountColor: Color(0xFFEB9E12),
     ),
   ];
 
-  static const int _initialPage = 999;
+  static const int _initialPage = 1000;
+  static const double _cardHeight = 139;
+  static const double _topProtrusion = 42;
 
   late final PageController _controller;
   Timer? _timer;
-  int _activeIndex = 0;
+  int _activeIndex = _initialPage % _cards.length;
 
   @override
   void initState() {
     super.initState();
     _controller = PageController(
       initialPage: _initialPage,
-      viewportFraction: 0.88,
+      viewportFraction: 0.65,
     );
 
     _timer = Timer.periodic(AppConstants.bannerAutoSlideDuration, (_) {
@@ -68,134 +72,30 @@ class _HomeCoverCarouselState extends State<HomeCoverCarousel> {
 
   @override
   Widget build(BuildContext context) {
-    final strings = context.strings;
     final colors = context.colors;
-    final isDark = context.isDarkMode;
-    final localizedCards = strings.coverCards;
-    final count = localizedCards.length;
 
     return Column(
       children: [
         SizedBox(
-          height: 162,
+          height: _cardHeight + _topProtrusion,
           child: PageView.builder(
             controller: _controller,
+            clipBehavior: Clip.none,
             onPageChanged: (index) {
-              setState(() => _activeIndex = index % count);
+              setState(() => _activeIndex = index % _cards.length);
             },
             itemBuilder: (context, index) {
-              final cardIndex = index % count;
-              final card = localizedCards[cardIndex];
-              final imgs = _cardImages[cardIndex];
-              return GestureDetector(
-                onTap: widget.onBannerTap,
-                child: Container(
-                  margin: const EdgeInsets.symmetric(horizontal: AppSpacing.tight),
-                  decoration: BoxDecoration(
-                    borderRadius: AppRadii.radiusLg,
-                    border: isDark ? Border.all(color: colors.border) : null,
-                    gradient: LinearGradient(
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                      colors: [
-                        colors.coverGradientStart,
-                        colors.coverGradientEnd,
-                      ],
-                    ),
+              final spec = _cards[index % _cards.length];
+              return Align(
+                alignment: Alignment.bottomCenter,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.tight,
                   ),
-                  clipBehavior: Clip.antiAlias,
-                  child: Stack(
-                    children: [
-                      // Two product images on the trailing side
-                      PositionedDirectional(
-                        end: -20,
-                        top: -60,
-                        child: Image.asset(
-                          imgs.topRightImage,
-                          width: 120,
-                          height: 186,
-                          fit: BoxFit.contain,
-                        ),
-                      ),
-                      PositionedDirectional(
-                        end: -20,
-                        bottom: -60,
-                        child: Image.asset(
-                          imgs.bottomRightImage,
-                          width: 120,
-                          height: 186,
-                          fit: BoxFit.contain,
-                        ),
-                      ),
-                      // Text details on the leading side
-                      PositionedDirectional(
-                        start: 20,
-                        top: 16,
-                        bottom: 16,
-                        end: 120,
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  card.headline,
-                                  style: AppTypography.bodySemiBold.copyWith(
-                                    fontSize: 15,
-                                    fontWeight: FontWeight.w700,
-                                    color: colors.accentPrimary,
-                                    height: 1.3,
-                                  ),
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                ),
-                                const SizedBox(height: AppSpacing.xs),
-                                Text(
-                                  card.subline1,
-                                  style: AppTypography.caption.copyWith(
-                                    color: colors.inkSecondary,
-                                    height: 1.3,
-                                  ),
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                ),
-                                Text(
-                                  card.subline2,
-                                  style: AppTypography.caption.copyWith(
-                                    color: colors.inkSecondary,
-                                    height: 1.3,
-                                  ),
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                ),
-                              ],
-                            ),
-                            Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  card.priceLabel,
-                                  style: AppTypography.micro.copyWith(
-                                    fontSize: AppSpacing.compact,
-                                    color: colors.inkMuted,
-                                  ),
-                                ),
-                                Text(
-                                  card.priceValue,
-                                  style: AppTypography.bodySemiBold.copyWith(
-                                    fontSize: 15,
-                                    fontWeight: FontWeight.w700,
-                                    color: colors.accentPrimary,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
+                  child: HomeDealBannerCard(
+                    spec: spec,
+                    cardHeight: _cardHeight,
+                    onTap: widget.onBannerTap,
                   ),
                 ),
               );
@@ -205,16 +105,23 @@ class _HomeCoverCarouselState extends State<HomeCoverCarousel> {
         const SizedBox(height: AppSpacing.md),
         Row(
           mainAxisAlignment: MainAxisAlignment.center,
-          children: List.generate(count, (index) {
+          children: List.generate(_cards.length, (index) {
             final isActive = index == _activeIndex;
-            return AnimatedContainer(
-              duration: AppConstants.indicatorAnimationDuration,
-              margin: const EdgeInsets.symmetric(horizontal: AppSpacing.xs),
-              width: AppSpacing.sm,
-              height: AppSpacing.sm,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: isActive ? colors.accentPrimary : colors.dotInactive,
+            return Padding(
+              padding: EdgeInsetsDirectional.only(
+                end: index == _cards.length - 1
+                    ? AppSpacing.none
+                    : AppSpacing.xs,
+              ),
+              child: AnimatedContainer(
+                duration: AppConstants.indicatorAnimationDuration,
+                curve: Curves.easeOutCubic,
+                width: isActive ? AppSpacing.xxl : AppSpacing.sm,
+                height: isActive ? AppSpacing.sm : 5,
+                decoration: BoxDecoration(
+                  color: isActive ? colors.authPrimary : colors.authDotInactive,
+                  borderRadius: AppRadii.radiusAuthButton,
+                ),
               ),
             );
           }),

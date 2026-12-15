@@ -307,6 +307,15 @@ class AppStringsAr extends AppStrings {
   @override
   String get buyNow => 'اشترِ الآن';
   @override
+  String get bannerDealsPrefix => 'عروض طازجة ، ';
+  @override
+  String get bannerDealsHighlight => 'توفير طازج!';
+  @override
+  String get bannerDiscountBadge => 'خصم حتى 10%';
+  @override
+  String get bannerDealsDescription =>
+      'استمتع بعروض حصرية على منتجات الألبان المفضلة لديك.';
+  @override
   String get popularTitle => 'الأكثر ';
   @override
   String get popularItemsSuffix => 'طلباً';
