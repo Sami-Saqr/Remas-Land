@@ -1,17 +1,22 @@
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 
 import 'package:remas_land/app/theme/app_theme.dart';
+import 'package:remas_land/core/constants/app_assets.dart';
 
-/// Displays a product image from either a remote HTTP(S) URL (e.g. Supabase)
-/// or a bundled local asset path, with clean loading and fallback states.
+/// Displays a product, category, or banner image from either a remote HTTP(S)
+/// URL (cached via [CachedNetworkImage]) or a bundled local asset path, with
+/// themed placeholder and local error fallback states.
 class AppProductImage extends StatelessWidget {
   const AppProductImage({
     required this.imagePath,
     this.width,
     this.height,
     this.fit = BoxFit.contain,
+    this.alignment = Alignment.center,
     this.fallbackIcon = Icons.local_grocery_store_outlined,
     this.fallbackIconSize = 24,
+    this.fallback,
     super.key,
   });
 
@@ -19,29 +24,34 @@ class AppProductImage extends StatelessWidget {
   final double? width;
   final double? height;
   final BoxFit fit;
+  final AlignmentGeometry alignment;
   final IconData fallbackIcon;
   final double fallbackIconSize;
+  final Widget? fallback;
 
   bool get _isNetworkUrl =>
       imagePath.startsWith('http://') || imagePath.startsWith('https://');
 
   @override
   Widget build(BuildContext context) {
-    final accent = context.colors.accentPrimary;
+    final colors = context.colors;
+    final accent = colors.accentPrimary;
 
     if (imagePath.isEmpty) {
       return _buildFallback(accent);
     }
 
     if (_isNetworkUrl) {
-      return Image.network(
-        imagePath,
+      final resolvedAlignment = alignment.resolve(Directionality.of(context));
+      return CachedNetworkImage(
+        imageUrl: imagePath,
         width: width,
         height: height,
         fit: fit,
-        loadingBuilder: (context, child, loadingProgress) {
-          if (loadingProgress == null) return child;
-          return Center(
+        alignment: resolvedAlignment,
+        placeholder: (_, _) => ColoredBox(
+          color: colors.surfaceTint,
+          child: Center(
             child: SizedBox(
               width: 18,
               height: 18,
@@ -50,9 +60,9 @@ class AppProductImage extends StatelessWidget {
                 color: accent.withValues(alpha: 0.5),
               ),
             ),
-          );
-        },
-        errorBuilder: (_, _, _) => _buildFallback(accent),
+          ),
+        ),
+        errorWidget: (_, _, _) => _buildFallback(accent),
       );
     }
 
@@ -61,16 +71,25 @@ class AppProductImage extends StatelessWidget {
       width: width,
       height: height,
       fit: fit,
+      alignment: alignment,
       errorBuilder: (_, _, _) => _buildFallback(accent),
     );
   }
 
   Widget _buildFallback(Color accent) {
-    return Center(
-      child: Icon(
-        fallbackIcon,
-        size: fallbackIconSize,
-        color: accent,
+    if (fallback != null) return fallback!;
+    return Image.asset(
+      AppAssets.prodBuffaloMilk,
+      width: width,
+      height: height,
+      fit: fit,
+      alignment: alignment,
+      errorBuilder: (_, _, _) => Center(
+        child: Icon(
+          fallbackIcon,
+          size: fallbackIconSize,
+          color: accent,
+        ),
       ),
     );
   }

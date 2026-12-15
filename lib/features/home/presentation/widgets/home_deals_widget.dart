@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:remas_land/app/theme/app_theme.dart';
 import 'package:remas_land/core/constants/app_strings.dart';
 import 'package:remas_land/core/widgets/app_buttons.dart';
+import 'package:remas_land/core/widgets/app_product_image.dart';
 import 'package:remas_land/features/home/domain/banner_entity.dart';
 import 'package:remas_land/features/home/presentation/widgets/home_section_header_widget.dart';
 
@@ -89,11 +90,10 @@ class _DealCard extends StatelessWidget {
                 top: 0,
                 bottom: 0,
                 width: 140,
-                child: Image.asset(
-                  deal.imageAsset,
-                  fit: BoxFit.contain,
+                child: AppProductImage(
+                  imagePath: deal.imageAsset,
                   alignment: AlignmentDirectional.centerEnd,
-                  errorBuilder: (_, _, _) => const SizedBox.shrink(),
+                  fallback: const SizedBox.shrink(),
                 ),
               ),
               // Text (leading)

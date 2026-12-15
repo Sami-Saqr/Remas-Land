@@ -35,7 +35,11 @@ Future<void> main() async {
         client: supabaseClient,
         db: database,
       ),
-    ).syncAll(),
+    ).syncAll().catchError((Object error, StackTrace stackTrace) {
+      debugPrint('Supabase startup sync failed: $error');
+      debugPrintStack(stackTrace: stackTrace);
+      return const SupabaseSyncResult();
+    }),
   );
 
   runApp(

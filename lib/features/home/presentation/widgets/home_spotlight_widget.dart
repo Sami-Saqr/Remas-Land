@@ -6,6 +6,7 @@ import 'package:remas_land/app/theme/app_theme.dart';
 import 'package:remas_land/core/constants/app_strings.dart';
 import 'package:remas_land/core/widgets/add_to_cart_button.dart';
 import 'package:remas_land/core/widgets/app_price_text.dart';
+import 'package:remas_land/core/widgets/app_product_image.dart';
 import 'package:remas_land/features/catalog/domain/product_entity.dart';
 import 'package:remas_land/features/home/presentation/widgets/home_section_header_widget.dart';
 
@@ -97,10 +98,10 @@ class _SpotlightCard extends StatelessWidget {
               child: SizedBox(
                 height: AppSpacing.spotlightImageHeight,
                 width: double.infinity,
-                child: Image.asset(
-                  product.imageAsset,
+                child: AppProductImage(
+                  imagePath: product.imageAsset,
                   fit: BoxFit.cover,
-                  errorBuilder: (_, _, _) => Container(
+                  fallback: Container(
                     color: colors.surfaceTint,
                   ),
                 ),

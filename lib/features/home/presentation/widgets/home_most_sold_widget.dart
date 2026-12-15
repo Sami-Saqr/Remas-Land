@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:remas_land/app/theme/app_theme.dart';
 import 'package:remas_land/core/constants/app_constants.dart';
 import 'package:remas_land/core/constants/app_strings.dart';
+import 'package:remas_land/core/widgets/app_product_image.dart';
 import 'package:remas_land/features/catalog/domain/product_entity.dart';
 
 /// "Most Sold" horizontal scrollable product cards with Remas images — Main.png.
@@ -118,13 +119,9 @@ class _MostSoldCard extends StatelessWidget {
                 height: 98,
                 width: double.infinity,
                 color: colors.surfaceTint,
-                child: Image.asset(
-                  product.imageAsset,
+                child: AppProductImage(
+                  imagePath: product.imageAsset,
                   fit: BoxFit.cover,
-                  errorBuilder: (_, _, _) => Icon(
-                    Icons.local_grocery_store_outlined,
-                    color: colors.accentPrimary,
-                  ),
                 ),
               ),
             ),

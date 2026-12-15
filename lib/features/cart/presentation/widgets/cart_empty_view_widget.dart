@@ -142,13 +142,9 @@ class CartEmptyViewWidget extends StatelessWidget {
                             borderRadius: AppRadii.radiusMd,
                           ),
                           padding: const EdgeInsets.all(AppSpacing.xs),
-                          child: Image.asset(
-                            category.imageAsset,
-                            fit: BoxFit.contain,
-                            errorBuilder: (_, _, _) => Icon(
-                              Icons.category_outlined,
-                              color: colors.accentPrimary,
-                            ),
+                          child: AppProductImage(
+                            imagePath: category.imageAsset,
+                            fallbackIcon: Icons.category_outlined,
                           ),
                         ),
                       ),

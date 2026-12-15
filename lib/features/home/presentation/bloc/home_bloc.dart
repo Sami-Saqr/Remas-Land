@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:equatable/equatable.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import 'package:remas_land/core/supabase/supabase_sync_service.dart';
@@ -49,9 +50,14 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
   }
 
   Future<void> _loadSupabaseProducts() async {
-    final products = await _supabaseProductsService.syncProductsToLocalDb();
-    if (!isClosed) {
-      add(_HomeSupabaseProductsLoaded(products));
+    try {
+      final products = await _supabaseProductsService.syncProductsToLocalDb();
+      if (!isClosed) {
+        add(_HomeSupabaseProductsLoaded(products));
+      }
+    } catch (error, stackTrace) {
+      debugPrint('HomeBloc initial Supabase load failed: $error');
+      debugPrintStack(stackTrace: stackTrace);
     }
   }
 
@@ -69,7 +75,12 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
     try {
       await _supabaseSyncService.syncAll();
       final products = await _supabaseProductsService.syncProductsToLocalDb();
-      emit(state.copyWith(supabaseProducts: products));
+      if (!isClosed) {
+        emit(state.copyWith(supabaseProducts: products));
+      }
+    } catch (error, stackTrace) {
+      debugPrint('HomeBloc refresh sync failed: $error');
+      debugPrintStack(stackTrace: stackTrace);
     } finally {
       event.completer?.complete();
     }

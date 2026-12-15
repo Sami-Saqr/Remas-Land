@@ -120,18 +120,18 @@ abstract final class AppAssets {
   static const String accountAvatar = '$_images/0946e.png';
 
   // Remas Land authentic product photography
-  static const String remasCheddar = '$_photos/شيدر.png';
-  static const String remasQuraish = '$_photos/قريش.png';
-  static const String remasQishta = '$_photos/قشطة.png';
-  static const String remasCreamy = '$_photos/كريمي.png';
-  static const String remasSpreads = '$_photos/سبريدات.png';
-  static const String remasNaturalSpreads = '$_photos/سبريدات طبيعي.png';
-  static const String remasMorta = '$_photos/مورتة.png';
-  static const String remasSauces = '$_photos/صوصات.png';
-  static const String remasSheklata = '$_photos/شكليطة.png';
-  static const String remasMomo = '$_photos/مومو.png';
-  static const String remasNaturalSalads = '$_photos/سلطات طبيعي.png';
-  static const String remasVegSalads = '$_photos/سلطات نباتي.png';
+  static const String remasCheddar = '$_photos/shieder.png';
+  static const String remasQuraish = '$_photos/qarish.png';
+  static const String remasQishta = '$_photos/qeshta.png';
+  static const String remasCreamy = '$_photos/crimy.png';
+  static const String remasSpreads = '$_photos/spreads.png';
+  static const String remasNaturalSpreads = '$_photos/natural spread.png';
+  static const String remasMorta = '$_photos/morta.png';
+  static const String remasSauces = '$_photos/sosages.png';
+  static const String remasSheklata = '$_photos/shaqlata.png';
+  static const String remasMomo = '$_photos/momo.png';
+  static const String remasNaturalSalads = '$_photos/natural salads.png';
+  static const String remasVegSalads = '$_photos/vegiterian salad.png';
 
   // Promo & deal banners
   static const String promoQashtouta = remasSpreads;

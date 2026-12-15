@@ -90,6 +90,13 @@ class _HomePromoVideoSectionState extends State<HomePromoVideoSection> {
                     child: Image.asset(
                       AppAssets.videoPoster,
                       fit: BoxFit.cover,
+                      errorBuilder: (_, _, _) => Image.asset(
+                        AppAssets.coverRemas1,
+                        fit: BoxFit.cover,
+                        errorBuilder: (_, _, _) => ColoredBox(
+                          color: context.colors.surfaceTint,
+                        ),
+                      ),
                     ),
                   ),
                 if (!isPlaying)

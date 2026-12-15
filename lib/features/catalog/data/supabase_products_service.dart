@@ -20,14 +20,15 @@ class SupabaseProductsService {
   static const String _tableName = 'products';
   static const String _idPrefix = 'sb_';
 
-  /// Fetches active products directly from Supabase and maps them to entities.
+  /// Fetches active products and their active variants directly from Supabase
+  /// and maps them to entities.
   Future<List<ProductEntity>> fetchActiveProducts() async {
     final client = _client;
     if (client == null) return const [];
 
     final response = await client
         .from(_tableName)
-        .select()
+        .select('*, product_variants(*)')
         .eq('is_active', true)
         .order('created_at', ascending: false);
 
@@ -37,8 +38,11 @@ class SupabaseProductsService {
         ? 'fresh-dairy'
         : (validCategoryIds.isNotEmpty ? validCategoryIds.first : 'milk');
 
-    final brands = await _db.select(_db.brands).get();
-    final defaultBrandId = brands.isNotEmpty ? brands.first.id : 'juhayna';
+    final validBrandIds =
+        (await _db.select(_db.brands).get()).map((b) => b.id).toSet();
+    final defaultBrandId = validBrandIds.contains('juhayna')
+        ? 'juhayna'
+        : (validBrandIds.isNotEmpty ? validBrandIds.first : 'juhayna');
 
     final rows = List<Map<String, dynamic>>.from(response);
     return rows
@@ -47,15 +51,17 @@ class SupabaseProductsService {
             row: row,
             validCategoryIds: validCategoryIds,
             defaultCategoryId: defaultCategoryId,
+            validBrandIds: validBrandIds,
             defaultBrandId: defaultBrandId,
           ),
         )
+        .whereType<ProductEntity>()
         .toList();
   }
 
   /// Fetches active products from Supabase and upserts them into local SQLite.
   ///
-  /// Swallows network errors gracefully so offline startup never fails.
+  /// Logs errors via [debugPrint] so offline startup never crashes silently.
   Future<List<ProductEntity>> syncProductsToLocalDb() async {
     try {
       final entities = await fetchActiveProducts();
@@ -101,60 +107,82 @@ class SupabaseProductsService {
 
       return entities;
     } catch (error, stackTrace) {
-      debugPrint('Supabase products sync skipped: $error');
+      debugPrint('Supabase products sync failed: $error');
       debugPrintStack(stackTrace: stackTrace);
       return const [];
     }
   }
 
-  ProductEntity _mapRowToEntity({
+  ProductEntity? _mapRowToEntity({
     required Map<String, dynamic> row,
     required Set<String> validCategoryIds,
     required String defaultCategoryId,
+    required Set<String> validBrandIds,
     required String defaultBrandId,
   }) {
     final rawId = row['id']?.toString() ?? '';
-    final name = (row['name'] ?? '').toString().trim();
-    final nameAr = (row['name_ar'] ?? '').toString().trim();
-    final description = (row['description'] ?? '').toString().trim();
-    final descriptionAr = (row['description_ar'] ?? '').toString().trim();
-    final subtitleAr = (row['subtitle_ar'] ?? descriptionAr).toString().trim();
+    final variant = _selectPrimaryVariant(row['product_variants']);
+    if (variant == null) {
+      debugPrint(
+        'Supabase product $rawId skipped: no active product_variants found.',
+      );
+      return null;
+    }
 
-    final priceNum = (row['price'] as num?) ?? 0;
+    final name = (row['name_en'] ?? row['name'] ?? '').toString().trim();
+    final nameAr = (row['name_ar'] ?? '').toString().trim();
+    final description =
+        (row['description_en'] ?? row['description'] ?? '').toString().trim();
+    final descriptionAr = (row['description_ar'] ?? '').toString().trim();
+
+    final priceNum = (variant['price'] as num?) ?? 0;
     final pricePiasters = (priceNum * 100).round();
 
-    final oldPriceNum = row['old_price'] as num?;
+    final oldPriceNum = variant['old_price'] as num?;
     final originalPricePiasters =
         oldPriceNum != null && oldPriceNum > priceNum
             ? (oldPriceNum * 100).round()
             : null;
 
-    final rawCategoryId = row['category_id']?.toString();
-    final categoryId =
-        rawCategoryId != null && validCategoryIds.contains(rawCategoryId)
-            ? rawCategoryId
-            : defaultCategoryId;
+    final categoryId = _resolveRemoteFk(
+      rawId: row['category_id']?.toString(),
+      validIds: validCategoryIds,
+      fallbackId: defaultCategoryId,
+    );
+    final brandId = _resolveRemoteFk(
+      rawId: row['brand_id']?.toString(),
+      validIds: validBrandIds,
+      fallbackId: defaultBrandId,
+    );
 
     final rawImageUrl = (row['image_url'] ?? '').toString().trim();
     final imagePath =
         rawImageUrl.isNotEmpty ? rawImageUrl : AppAssets.prodBuffaloMilk;
 
-    final stock = (row['stock'] as num?)?.toInt() ?? 0;
+    final stock = (variant['stock'] as num?)?.toInt() ?? 0;
+    final variantLabel = (variant['label'] ?? '').toString().trim();
+    final unitEn = variantLabel.isNotEmpty
+        ? variantLabel
+        : (stock > 0 ? 'In stock ($stock)' : 'Available');
+    final unitAr = variantLabel.isNotEmpty
+        ? variantLabel
+        : (stock > 0 ? 'متوفر ($stock)' : 'متاح');
 
     return ProductEntity(
-      id: '$_idPrefix$rawId',
+      id: _remoteId(rawId),
       name: name.isNotEmpty ? name : AppStrings.brandNameEn,
       nameAr: nameAr.isNotEmpty ? nameAr : name,
       subtitle: description.isNotEmpty ? description : AppStrings.brandNameEn,
-      subtitleAr: subtitleAr.isNotEmpty ? subtitleAr : AppStrings.brandNameAr,
+      subtitleAr:
+          descriptionAr.isNotEmpty ? descriptionAr : AppStrings.brandNameAr,
       description: description,
       descriptionAr: descriptionAr,
       categoryId: categoryId,
-      brandId: defaultBrandId,
+      brandId: brandId,
       farmLabel: AppStrings.brandNameEn,
       farmLabelAr: AppStrings.brandNameAr,
-      unitLabel: stock > 0 ? 'In stock ($stock)' : 'Available',
-      unitLabelAr: stock > 0 ? 'متوفر ($stock)' : 'متاح',
+      unitLabel: unitEn,
+      unitLabelAr: unitAr,
       pricePiasters: pricePiasters,
       originalPricePiasters: originalPricePiasters,
       badgeText: originalPricePiasters != null ? 'OFFER' : 'NEW',
@@ -170,4 +198,37 @@ class SupabaseProductsService {
       isPairingSuggestion: false,
     );
   }
+
+  // TODO(checkout): Support multi-variant selection before checkout instead of
+  // selecting a single default variant per product.
+  static Map<String, dynamic>? _selectPrimaryVariant(dynamic rawVariants) {
+    if (rawVariants is! List) return null;
+    final active = rawVariants
+        .whereType<Map<dynamic, dynamic>>()
+        .map((v) => Map<String, dynamic>.from(v))
+        .where((v) => v['is_active'] != false)
+        .toList();
+    if (active.isEmpty) return null;
+    active.sort((a, b) {
+      final aPrice = (a['price'] as num?) ?? double.infinity;
+      final bPrice = (b['price'] as num?) ?? double.infinity;
+      return aPrice.compareTo(bPrice);
+    });
+    return active.first;
+  }
+
+  static String _resolveRemoteFk({
+    required String? rawId,
+    required Set<String> validIds,
+    required String fallbackId,
+  }) {
+    if (rawId == null || rawId.isEmpty) return fallbackId;
+    final prefixed = _remoteId(rawId);
+    if (validIds.contains(prefixed)) return prefixed;
+    if (validIds.contains(rawId)) return rawId;
+    return fallbackId;
+  }
+
+  static String _remoteId(String rawId) =>
+      rawId.startsWith(_idPrefix) ? rawId : '$_idPrefix$rawId';
 }
