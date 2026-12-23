@@ -1,18 +1,20 @@
 # Session Handover
 
 ## Current Milestone
-Poppins Typography + Figma Onboarding & Auth Screens Redesign (Complete)
+Full Figma Redesign (All 35 Screens) — Complete
 
 ## Done
-- **Poppins Font Family**: Bundled `Poppins` (`Regular`, `Medium`, `SemiBold`, `Bold`, `ExtraBold`) in `assets/fonts/` and `pubspec.yaml`; updated `AppTypography` and `AppTheme` (`light` & `dark`) to use `Poppins` primary with `Cairo` fallback for Arabic.
-- **Onboarding (3 Slides)**: Implemented `OnboardingScreen` (`lib/features/onboarding/presentation/onboarding_screen.dart`) with Figma illustrations, pill CTAs (`Next` / `Start Now`), animated dots, `PrefsService.hasSeenOnboarding`, and Splash -> Onboarding -> Login routing in `AppRouter`.
-- **Auth & Password Screens**: Updated `AuthBrandHeader`, `LoginScreen` (Mail/Phone tabs), `RegisterScreen` (4 inputs + confirm password), `ForgotPasswordScreen` (Email & Phone variants), `OtpVerificationScreen` (6-digit boxes + `0:59` resend timer), and `ResetPasswordScreen` (live 5-rule checklist) matching Figma tokens/assets and Light/Dark/EN/AR modes.
-- **Home Top Deal Banner Carousel**: Redesigned `HomeCoverCarousel` (`lib/features/home/presentation/widgets/home_cover_carousel_widget.dart`) to match Figma node `56:961` with diagonal-split Green/Blue/Red cards, floating cheese tub products, tilted Remas logo, cow mascot, underline swoosh, `Buy Now` pill CTA, and pill dots.
-- **Verification**: Updated `test/widget_test.dart` and added `test/features/auth/auth_and_onboarding_test.dart`; verified with `flutter analyze` and `flutter test`.
+- **Glassy Shell & Navigation (`app_bottom_nav_bar.dart`, `remo_floating_button.dart`, `app_brand_header.dart`, `app_router.dart`)**: Replaced 5-tab curved bar with 4-tab frosted-glass floating pill navbar (`Home`, `Search`, `Cart`, `Profile`) that smoothly slides down/hides on scroll down and reappears on scroll up; added `RemoFloatingButton` (tap opens Remo AI, hold reveals `"Ask Remo!"` speech bubble); added shared `AppBrandHeader`.
+- **Home, Offers & Top Rated**: Updated Home header, search bar, alternating asymmetric pink/blue `New Offers` bundle cards (`home_new_offers_widget.dart`), Top Rated rail cards, and Recommended rows; added `OffersScreen` (`/offers`) and `TopRatedScreen` (`/top-rated`).
+- **Search & Filter**: Updated `SearchScreen` with History + empty illustration (`search_empty_illustration.png`), quick category chips + 2-column results grid, and `SearchFilterSheet` (category, price range, sort, live result count).
+- **Location & Addresses**: Updated `AddressesScreen` with saved address cards + default badges, added `ChooseLocationMapScreen` (`cairo_map_preview.png`), and `AddAddressScreen`.
+- **Cart & Payment Flow**: Updated `CartScreen` (`CartEmptyViewWidget` with `cart_empty_illustration.png` + `CartFilledViewWidget` with Cash/Visa selector, promo input, summary, instructions); added `DeliveryDateScreen`, `AvailableCardsScreen`, `AddCardScreen` (live card preview + 16-digit/3-digit validation error state), `PaymentOtpScreen`, `PaymentFailedScreen`, and updated `CheckoutScreen` (Submit Order).
+- **Orders, Profile, Settings, Info, Remo AI & Notifications**: Updated `OrdersScreen`, `OrderDetailsScreen`, `MoreScreen` (+ Logout sheet), `FavoritesScreen` (grid + empty), `SettingsScreen` (+ Language & Delete Account sheets), `ChatbotScreen` (Ask Remo), and added `TrackOrderScreen`, `ContactUsScreen`, `AboutUsScreen`, `FaqsScreen`, and `NotificationsScreen` (filled + `notification_empty_illustration.png` empty state).
 
 ## In Progress
 - None.
 
 ## Decisions
-- Added `Cairo` in `fontFamilyFallback` on `AppTypography` and `ThemeData` so Arabic glyphs render cleanly alongside `Poppins` without adding external pubspec packages.
-- Passed `OtpChannel` from `LoginScreen` to `ForgotPasswordScreen` via `GoRouter` `extra` to switch between Email and Phone password-reset confirmation screens.
+- All downloaded Figma illustrations (`search_empty_illustration.png`, `cart_empty_illustration.png`, `cairo_map_preview.png`, `notification_empty_illustration.png`) are stored locally in `assets/images/` and registered in `AppAssets`.
+- Supabase startup initialization and sync are currently disabled; the app runs 100% offline from local SQLite (`DatabaseSeeder.ensureOfflineLocalDataActive()`).
+- `HomeScreen` uses a `Column` with `AppBrandHeader` + `ListView` instead of `SliverPersistentHeader` to avoid `SliverGeometry` layoutExtent crashes.

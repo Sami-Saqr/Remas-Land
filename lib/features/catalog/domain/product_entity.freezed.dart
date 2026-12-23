@@ -15,7 +15,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$ProductEntity {
 
- String get id; String get name; String get nameAr; String get subtitle; String get subtitleAr; String get description; String get descriptionAr; String get categoryId; String get brandId; String get farmLabel; String get farmLabelAr; String get unitLabel; String get unitLabelAr; int get pricePiasters; int? get originalPricePiasters; String? get badgeText; String? get badgeTextAr; String get badgeTone; String get imageAsset; double get rating; int get reviewCount; int get stockCount; bool get isSpotlight; bool get isSpecialOffer; bool get isNewArrival; bool get isPopular; bool get isPairingSuggestion;
+ String get id; String get name; String get nameAr; String get subtitle; String get subtitleAr; String get description; String get descriptionAr; String get categoryId; String get brandId; String get farmLabel; String get farmLabelAr; String get unitLabel; String get unitLabelAr; int get pricePiasters; int? get originalPricePiasters; String? get badgeText; String? get badgeTextAr; String get badgeTone; String get imageAsset; double? get rating; int? get reviewCount; int get stockCount; bool get isSpotlight; bool get isSpecialOffer; bool get isNewArrival; bool get isPopular; bool get isPairingSuggestion;
 /// Create a copy of ProductEntity
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -51,7 +51,7 @@ abstract mixin class $ProductEntityCopyWith<$Res>  {
   factory $ProductEntityCopyWith(ProductEntity value, $Res Function(ProductEntity) _then) = _$ProductEntityCopyWithImpl;
 @useResult
 $Res call({
- String id, String name, String nameAr, String subtitle, String subtitleAr, String description, String descriptionAr, String categoryId, String brandId, String farmLabel, String farmLabelAr, String unitLabel, String unitLabelAr, int pricePiasters, int? originalPricePiasters, String? badgeText, String? badgeTextAr, String badgeTone, String imageAsset, double rating, int reviewCount, int stockCount, bool isSpotlight, bool isSpecialOffer, bool isNewArrival, bool isPopular, bool isPairingSuggestion
+ String id, String name, String nameAr, String subtitle, String subtitleAr, String description, String descriptionAr, String categoryId, String brandId, String farmLabel, String farmLabelAr, String unitLabel, String unitLabelAr, int pricePiasters, int? originalPricePiasters, String? badgeText, String? badgeTextAr, String badgeTone, String imageAsset, double? rating, int? reviewCount, int stockCount, bool isSpotlight, bool isSpecialOffer, bool isNewArrival, bool isPopular, bool isPairingSuggestion
 });
 
 
@@ -68,7 +68,7 @@ class _$ProductEntityCopyWithImpl<$Res>
 
 /// Create a copy of ProductEntity
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? name = null,Object? nameAr = null,Object? subtitle = null,Object? subtitleAr = null,Object? description = null,Object? descriptionAr = null,Object? categoryId = null,Object? brandId = null,Object? farmLabel = null,Object? farmLabelAr = null,Object? unitLabel = null,Object? unitLabelAr = null,Object? pricePiasters = null,Object? originalPricePiasters = freezed,Object? badgeText = freezed,Object? badgeTextAr = freezed,Object? badgeTone = null,Object? imageAsset = null,Object? rating = null,Object? reviewCount = null,Object? stockCount = null,Object? isSpotlight = null,Object? isSpecialOffer = null,Object? isNewArrival = null,Object? isPopular = null,Object? isPairingSuggestion = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? name = null,Object? nameAr = null,Object? subtitle = null,Object? subtitleAr = null,Object? description = null,Object? descriptionAr = null,Object? categoryId = null,Object? brandId = null,Object? farmLabel = null,Object? farmLabelAr = null,Object? unitLabel = null,Object? unitLabelAr = null,Object? pricePiasters = null,Object? originalPricePiasters = freezed,Object? badgeText = freezed,Object? badgeTextAr = freezed,Object? badgeTone = null,Object? imageAsset = null,Object? rating = freezed,Object? reviewCount = freezed,Object? stockCount = null,Object? isSpotlight = null,Object? isSpecialOffer = null,Object? isNewArrival = null,Object? isPopular = null,Object? isPairingSuggestion = null,}) {
   return _then(ProductEntity(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
@@ -89,9 +89,9 @@ as int?,badgeText: freezed == badgeText ? _self.badgeText : badgeText // ignore:
 as String?,badgeTextAr: freezed == badgeTextAr ? _self.badgeTextAr : badgeTextAr // ignore: cast_nullable_to_non_nullable
 as String?,badgeTone: null == badgeTone ? _self.badgeTone : badgeTone // ignore: cast_nullable_to_non_nullable
 as String,imageAsset: null == imageAsset ? _self.imageAsset : imageAsset // ignore: cast_nullable_to_non_nullable
-as String,rating: null == rating ? _self.rating : rating // ignore: cast_nullable_to_non_nullable
-as double,reviewCount: null == reviewCount ? _self.reviewCount : reviewCount // ignore: cast_nullable_to_non_nullable
-as int,stockCount: null == stockCount ? _self.stockCount : stockCount // ignore: cast_nullable_to_non_nullable
+as String,rating: freezed == rating ? _self.rating : rating // ignore: cast_nullable_to_non_nullable
+as double?,reviewCount: freezed == reviewCount ? _self.reviewCount : reviewCount // ignore: cast_nullable_to_non_nullable
+as int?,stockCount: null == stockCount ? _self.stockCount : stockCount // ignore: cast_nullable_to_non_nullable
 as int,isSpotlight: null == isSpotlight ? _self.isSpotlight : isSpotlight // ignore: cast_nullable_to_non_nullable
 as bool,isSpecialOffer: null == isSpecialOffer ? _self.isSpecialOffer : isSpecialOffer // ignore: cast_nullable_to_non_nullable
 as bool,isNewArrival: null == isNewArrival ? _self.isNewArrival : isNewArrival // ignore: cast_nullable_to_non_nullable
@@ -182,7 +182,7 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String name,  String nameAr,  String subtitle,  String subtitleAr,  String description,  String descriptionAr,  String categoryId,  String brandId,  String farmLabel,  String farmLabelAr,  String unitLabel,  String unitLabelAr,  int pricePiasters,  int? originalPricePiasters,  String? badgeText,  String? badgeTextAr,  String badgeTone,  String imageAsset,  double rating,  int reviewCount,  int stockCount,  bool isSpotlight,  bool isSpecialOffer,  bool isNewArrival,  bool isPopular,  bool isPairingSuggestion)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String name,  String nameAr,  String subtitle,  String subtitleAr,  String description,  String descriptionAr,  String categoryId,  String brandId,  String farmLabel,  String farmLabelAr,  String unitLabel,  String unitLabelAr,  int pricePiasters,  int? originalPricePiasters,  String? badgeText,  String? badgeTextAr,  String badgeTone,  String imageAsset,  double? rating,  int? reviewCount,  int stockCount,  bool isSpotlight,  bool isSpecialOffer,  bool isNewArrival,  bool isPopular,  bool isPairingSuggestion)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _ProductEntity() when $default != null:
 return $default(_that.id,_that.name,_that.nameAr,_that.subtitle,_that.subtitleAr,_that.description,_that.descriptionAr,_that.categoryId,_that.brandId,_that.farmLabel,_that.farmLabelAr,_that.unitLabel,_that.unitLabelAr,_that.pricePiasters,_that.originalPricePiasters,_that.badgeText,_that.badgeTextAr,_that.badgeTone,_that.imageAsset,_that.rating,_that.reviewCount,_that.stockCount,_that.isSpotlight,_that.isSpecialOffer,_that.isNewArrival,_that.isPopular,_that.isPairingSuggestion);case _:
@@ -203,7 +203,7 @@ return $default(_that.id,_that.name,_that.nameAr,_that.subtitle,_that.subtitleAr
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String name,  String nameAr,  String subtitle,  String subtitleAr,  String description,  String descriptionAr,  String categoryId,  String brandId,  String farmLabel,  String farmLabelAr,  String unitLabel,  String unitLabelAr,  int pricePiasters,  int? originalPricePiasters,  String? badgeText,  String? badgeTextAr,  String badgeTone,  String imageAsset,  double rating,  int reviewCount,  int stockCount,  bool isSpotlight,  bool isSpecialOffer,  bool isNewArrival,  bool isPopular,  bool isPairingSuggestion)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String name,  String nameAr,  String subtitle,  String subtitleAr,  String description,  String descriptionAr,  String categoryId,  String brandId,  String farmLabel,  String farmLabelAr,  String unitLabel,  String unitLabelAr,  int pricePiasters,  int? originalPricePiasters,  String? badgeText,  String? badgeTextAr,  String badgeTone,  String imageAsset,  double? rating,  int? reviewCount,  int stockCount,  bool isSpotlight,  bool isSpecialOffer,  bool isNewArrival,  bool isPopular,  bool isPairingSuggestion)  $default,) {final _that = this;
 switch (_that) {
 case _ProductEntity():
 return $default(_that.id,_that.name,_that.nameAr,_that.subtitle,_that.subtitleAr,_that.description,_that.descriptionAr,_that.categoryId,_that.brandId,_that.farmLabel,_that.farmLabelAr,_that.unitLabel,_that.unitLabelAr,_that.pricePiasters,_that.originalPricePiasters,_that.badgeText,_that.badgeTextAr,_that.badgeTone,_that.imageAsset,_that.rating,_that.reviewCount,_that.stockCount,_that.isSpotlight,_that.isSpecialOffer,_that.isNewArrival,_that.isPopular,_that.isPairingSuggestion);case _:
@@ -223,7 +223,7 @@ return $default(_that.id,_that.name,_that.nameAr,_that.subtitle,_that.subtitleAr
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String name,  String nameAr,  String subtitle,  String subtitleAr,  String description,  String descriptionAr,  String categoryId,  String brandId,  String farmLabel,  String farmLabelAr,  String unitLabel,  String unitLabelAr,  int pricePiasters,  int? originalPricePiasters,  String? badgeText,  String? badgeTextAr,  String badgeTone,  String imageAsset,  double rating,  int reviewCount,  int stockCount,  bool isSpotlight,  bool isSpecialOffer,  bool isNewArrival,  bool isPopular,  bool isPairingSuggestion)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String name,  String nameAr,  String subtitle,  String subtitleAr,  String description,  String descriptionAr,  String categoryId,  String brandId,  String farmLabel,  String farmLabelAr,  String unitLabel,  String unitLabelAr,  int pricePiasters,  int? originalPricePiasters,  String? badgeText,  String? badgeTextAr,  String badgeTone,  String imageAsset,  double? rating,  int? reviewCount,  int stockCount,  bool isSpotlight,  bool isSpecialOffer,  bool isNewArrival,  bool isPopular,  bool isPairingSuggestion)?  $default,) {final _that = this;
 switch (_that) {
 case _ProductEntity() when $default != null:
 return $default(_that.id,_that.name,_that.nameAr,_that.subtitle,_that.subtitleAr,_that.description,_that.descriptionAr,_that.categoryId,_that.brandId,_that.farmLabel,_that.farmLabelAr,_that.unitLabel,_that.unitLabelAr,_that.pricePiasters,_that.originalPricePiasters,_that.badgeText,_that.badgeTextAr,_that.badgeTone,_that.imageAsset,_that.rating,_that.reviewCount,_that.stockCount,_that.isSpotlight,_that.isSpecialOffer,_that.isNewArrival,_that.isPopular,_that.isPairingSuggestion);case _:
@@ -238,7 +238,7 @@ return $default(_that.id,_that.name,_that.nameAr,_that.subtitle,_that.subtitleAr
 
 
 class _ProductEntity extends ProductEntity {
-  const _ProductEntity({required this.id, required this.name, this.nameAr = '', required this.subtitle, this.subtitleAr = '', required this.description, this.descriptionAr = '', required this.categoryId, required this.brandId, required this.farmLabel, this.farmLabelAr = '', required this.unitLabel, this.unitLabelAr = '', required this.pricePiasters, this.originalPricePiasters, this.badgeText, this.badgeTextAr, this.badgeTone = 'primary', required this.imageAsset, required this.rating, required this.reviewCount, required this.stockCount, required this.isSpotlight, required this.isSpecialOffer, required this.isNewArrival, required this.isPopular, required this.isPairingSuggestion}): super._();
+  const _ProductEntity({required this.id, required this.name, this.nameAr = '', required this.subtitle, this.subtitleAr = '', required this.description, this.descriptionAr = '', required this.categoryId, required this.brandId, required this.farmLabel, this.farmLabelAr = '', required this.unitLabel, this.unitLabelAr = '', required this.pricePiasters, this.originalPricePiasters, this.badgeText, this.badgeTextAr, this.badgeTone = 'primary', required this.imageAsset, this.rating, this.reviewCount, required this.stockCount, required this.isSpotlight, required this.isSpecialOffer, required this.isNewArrival, required this.isPopular, required this.isPairingSuggestion}): super._();
   
 
 @override final  String id;
@@ -260,8 +260,8 @@ class _ProductEntity extends ProductEntity {
 @override final  String? badgeTextAr;
 @override@JsonKey() final  String badgeTone;
 @override final  String imageAsset;
-@override final  double rating;
-@override final  int reviewCount;
+@override final  double? rating;
+@override final  int? reviewCount;
 @override final  int stockCount;
 @override final  bool isSpotlight;
 @override final  bool isSpecialOffer;
@@ -301,7 +301,7 @@ abstract mixin class _$ProductEntityCopyWith<$Res> implements $ProductEntityCopy
   factory _$ProductEntityCopyWith(_ProductEntity value, $Res Function(_ProductEntity) _then) = __$ProductEntityCopyWithImpl;
 @override @useResult
 $Res call({
- String id, String name, String nameAr, String subtitle, String subtitleAr, String description, String descriptionAr, String categoryId, String brandId, String farmLabel, String farmLabelAr, String unitLabel, String unitLabelAr, int pricePiasters, int? originalPricePiasters, String? badgeText, String? badgeTextAr, String badgeTone, String imageAsset, double rating, int reviewCount, int stockCount, bool isSpotlight, bool isSpecialOffer, bool isNewArrival, bool isPopular, bool isPairingSuggestion
+ String id, String name, String nameAr, String subtitle, String subtitleAr, String description, String descriptionAr, String categoryId, String brandId, String farmLabel, String farmLabelAr, String unitLabel, String unitLabelAr, int pricePiasters, int? originalPricePiasters, String? badgeText, String? badgeTextAr, String badgeTone, String imageAsset, double? rating, int? reviewCount, int stockCount, bool isSpotlight, bool isSpecialOffer, bool isNewArrival, bool isPopular, bool isPairingSuggestion
 });
 
 
@@ -318,7 +318,7 @@ class __$ProductEntityCopyWithImpl<$Res>
 
 /// Create a copy of ProductEntity
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? name = null,Object? nameAr = null,Object? subtitle = null,Object? subtitleAr = null,Object? description = null,Object? descriptionAr = null,Object? categoryId = null,Object? brandId = null,Object? farmLabel = null,Object? farmLabelAr = null,Object? unitLabel = null,Object? unitLabelAr = null,Object? pricePiasters = null,Object? originalPricePiasters = freezed,Object? badgeText = freezed,Object? badgeTextAr = freezed,Object? badgeTone = null,Object? imageAsset = null,Object? rating = null,Object? reviewCount = null,Object? stockCount = null,Object? isSpotlight = null,Object? isSpecialOffer = null,Object? isNewArrival = null,Object? isPopular = null,Object? isPairingSuggestion = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? name = null,Object? nameAr = null,Object? subtitle = null,Object? subtitleAr = null,Object? description = null,Object? descriptionAr = null,Object? categoryId = null,Object? brandId = null,Object? farmLabel = null,Object? farmLabelAr = null,Object? unitLabel = null,Object? unitLabelAr = null,Object? pricePiasters = null,Object? originalPricePiasters = freezed,Object? badgeText = freezed,Object? badgeTextAr = freezed,Object? badgeTone = null,Object? imageAsset = null,Object? rating = freezed,Object? reviewCount = freezed,Object? stockCount = null,Object? isSpotlight = null,Object? isSpecialOffer = null,Object? isNewArrival = null,Object? isPopular = null,Object? isPairingSuggestion = null,}) {
   return _then(_ProductEntity(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
@@ -339,9 +339,9 @@ as int?,badgeText: freezed == badgeText ? _self.badgeText : badgeText // ignore:
 as String?,badgeTextAr: freezed == badgeTextAr ? _self.badgeTextAr : badgeTextAr // ignore: cast_nullable_to_non_nullable
 as String?,badgeTone: null == badgeTone ? _self.badgeTone : badgeTone // ignore: cast_nullable_to_non_nullable
 as String,imageAsset: null == imageAsset ? _self.imageAsset : imageAsset // ignore: cast_nullable_to_non_nullable
-as String,rating: null == rating ? _self.rating : rating // ignore: cast_nullable_to_non_nullable
-as double,reviewCount: null == reviewCount ? _self.reviewCount : reviewCount // ignore: cast_nullable_to_non_nullable
-as int,stockCount: null == stockCount ? _self.stockCount : stockCount // ignore: cast_nullable_to_non_nullable
+as String,rating: freezed == rating ? _self.rating : rating // ignore: cast_nullable_to_non_nullable
+as double?,reviewCount: freezed == reviewCount ? _self.reviewCount : reviewCount // ignore: cast_nullable_to_non_nullable
+as int?,stockCount: null == stockCount ? _self.stockCount : stockCount // ignore: cast_nullable_to_non_nullable
 as int,isSpotlight: null == isSpotlight ? _self.isSpotlight : isSpotlight // ignore: cast_nullable_to_non_nullable
 as bool,isSpecialOffer: null == isSpecialOffer ? _self.isSpecialOffer : isSpecialOffer // ignore: cast_nullable_to_non_nullable
 as bool,isNewArrival: null == isNewArrival ? _self.isNewArrival : isNewArrival // ignore: cast_nullable_to_non_nullable

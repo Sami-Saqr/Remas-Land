@@ -12,7 +12,9 @@ part 'home_feed_entity.freezed.dart';
 abstract class HomeFeedEntity with _$HomeFeedEntity {
   const factory HomeFeedEntity({
     required List<BannerEntity> heroBanners,
+    @Default([]) List<BannerEntity> coverBanners,
     required List<BannerEntity> dealBanners,
+    @Default([]) List<BannerEntity> offerCardBanners,
     required List<CategoryEntity> exploreCategories,
     required List<CategoryEntity> allCategories,
     required List<ProductEntity> spotlightProducts,

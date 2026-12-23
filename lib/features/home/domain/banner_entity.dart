@@ -16,12 +16,20 @@ abstract class BannerEntity with _$BannerEntity {
     required String ctaLabel,
     @Default('') String ctaLabelAr,
     required String targetCategoryId,
+    String? productId,
     required String imageAsset,
+    String? backgroundImageAsset,
+    String? priceText,
+    String? priceTextAr,
     required int gradientStartHex,
     required int gradientEndHex,
     required int ctaTextColorHex,
+    int? discountColorHex,
+    double? rating,
     required String bannerType,
     required int sortOrder,
+    DateTime? startsAt,
+    DateTime? endsAt,
   }) = _BannerEntity;
 
   const BannerEntity._();
@@ -39,4 +47,13 @@ abstract class BannerEntity with _$BannerEntity {
 
   String localizedCtaLabel(bool isArabic) =>
       isArabic && ctaLabelAr.isNotEmpty ? ctaLabelAr : ctaLabel;
+
+  String? localizedPriceText(bool isArabic) =>
+      isArabic && priceTextAr != null && priceTextAr!.isNotEmpty
+          ? priceTextAr
+          : priceText;
+
+  bool isWithinWindow(DateTime now) =>
+      (startsAt == null || !now.isBefore(startsAt!)) &&
+      (endsAt == null || now.isBefore(endsAt!));
 }

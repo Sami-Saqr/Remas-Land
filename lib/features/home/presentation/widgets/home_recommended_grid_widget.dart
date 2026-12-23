@@ -6,7 +6,9 @@ import 'package:remas_land/core/constants/app_strings.dart';
 import 'package:remas_land/core/widgets/widgets.dart';
 import 'package:remas_land/features/catalog/domain/product_entity.dart';
 
-/// "Recommended For You" horizontal card list matching Figma node 2:550.
+/// "Recommended For You" list matching Figma node 147:688:
+/// #E6EAEC row card, 65x65 rounded image, title + short description,
+/// price + chevron on right.
 class HomeRecommendedGridSection extends StatelessWidget {
   const HomeRecommendedGridSection({
     required this.products,
@@ -24,6 +26,7 @@ class HomeRecommendedGridSection extends StatelessWidget {
     if (products.isEmpty) return const SizedBox.shrink();
     final strings = context.strings;
     final colors = context.colors;
+    final isDark = context.isDarkMode;
     final isArabic = context.isArabic;
     final items = products.take(4).toList();
 
@@ -31,86 +34,67 @@ class HomeRecommendedGridSection extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Padding(
-          padding: AppSpacing.screenHorizontal,
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xxl),
           child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Expanded(
-                child: Text(
-                  strings.recommendedForYouTitle,
-                  style: AppTypography.sectionTitle.copyWith(
-                    fontSize: AppSpacing.lg,
-                    fontWeight: FontWeight.w700,
-                    color: colors.inkPrimary,
-                  ),
+              Text(
+                strings.recommendedForYouTitle,
+                style: AppTypography.bodySemiBold.copyWith(
+                  fontSize: 14,
+                  color: isDark ? colors.inkPrimary : AppColors.authGreen300,
                 ),
               ),
               GestureDetector(
                 onTap: onSeeAll,
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
-                      strings.seeAll,
-                      style: AppTypography.caption.copyWith(
-                        color: colors.inkMuted,
-                      ),
-                    ),
-                    const SizedBox(width: AppSpacing.xxs),
-                    Icon(
-                      Icons.chevron_right,
-                      size: AppSpacing.iconSizeSm,
-                      color: colors.inkMuted,
-                    ),
-                  ],
+                child: Text(
+                  strings.seeAll,
+                  style: AppTypography.caption.copyWith(
+                    fontSize: 12,
+                    color: AppColors.authGreen200,
+                  ),
                 ),
               ),
             ],
           ),
         ),
-        const SizedBox(height: AppSpacing.sm),
+        const SizedBox(height: 10),
         ListView.separated(
-          padding: AppSpacing.screenHorizontal,
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xxl),
           shrinkWrap: true,
           physics: const NeverScrollableScrollPhysics(),
           itemCount: items.length,
-          separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.md),
+          separatorBuilder: (_, _) => const SizedBox(height: 8),
           itemBuilder: (context, index) {
             final product = items[index];
-            final priceEgp =
-                (product.pricePiasters / AppConstants.piastersPerEgp).round();
+            final priceText =
+                '${(product.pricePiasters / AppConstants.piastersPerEgp).toStringAsFixed(2)} EGP';
+            final desc = product.localizedDescription(isArabic);
 
             return GestureDetector(
               onTap: () => onProductTap(product),
               child: Container(
-                height: AppSpacing.recommendedCardHeight,
-                padding: const EdgeInsets.all(AppSpacing.compact),
+                padding: const EdgeInsets.all(10),
                 decoration: BoxDecoration(
-                  color: colors.surface,
-                  borderRadius: AppRadii.radiusCompact,
-                  border: context.isDarkMode
-                      ? Border.all(color: colors.border)
-                      : null,
-                  boxShadow: context.isDarkMode
-                      ? colors.cardShadow
-                      : AppShadows.shadowRecommended,
+                  color: isDark ? colors.surface : AppColors.figmaCardBg,
+                  borderRadius: BorderRadius.circular(12),
                 ),
                 child: Row(
                   children: [
                     ClipRRect(
-                      borderRadius: AppRadii.radiusCompact,
-                      child: Container(
-                        width: AppSpacing.productThumbLg,
-                        height: AppSpacing.productThumbLg,
-                        color: colors.surfaceTint,
+                      borderRadius: BorderRadius.circular(10),
+                      child: SizedBox(
+                        width: 65,
+                        height: 65,
                         child: AppProductImage(
                           imagePath: product.imageAsset,
-                          width: AppSpacing.productThumbLg,
-                          height: AppSpacing.productThumbLg,
+                          width: 65,
+                          height: 65,
                           fit: BoxFit.cover,
                         ),
                       ),
                     ),
-                    const SizedBox(width: AppSpacing.md),
+                    const SizedBox(width: 10),
                     Expanded(
                       child: Column(
                         mainAxisAlignment: MainAxisAlignment.center,
@@ -118,49 +102,56 @@ class HomeRecommendedGridSection extends StatelessWidget {
                         children: [
                           Text(
                             product.localizedName(isArabic),
-                            style: AppTypography.cardTitle.copyWith(
-                              color: colors.inkPrimary,
+                            style: AppTypography.bodySemiBold.copyWith(
+                              fontSize: 14,
+                              color: isDark
+                                  ? colors.inkPrimary
+                                  : AppColors.authGreen500,
                             ),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                           ),
-                          const SizedBox(height: AppSpacing.xxs),
+                          const SizedBox(height: 3),
                           Text(
-                            product.localizedUnitLabel(isArabic),
-                            style: AppTypography.caption.copyWith(
-                              color: colors.inkMuted,
+                            desc.isNotEmpty
+                                ? desc
+                                : product.localizedUnitLabel(isArabic),
+                            style: AppTypography.micro.copyWith(
+                              fontSize: 9,
+                              color: isDark
+                                  ? colors.inkMuted
+                                  : AppColors.authGreen500,
+                              height: 1.3,
                             ),
-                            maxLines: 1,
+                            maxLines: 2,
                             overflow: TextOverflow.ellipsis,
                           ),
                         ],
                       ),
                     ),
-                    const SizedBox(width: AppSpacing.sm),
-                    RichText(
-                      text: TextSpan(
-                        children: [
-                          TextSpan(
-                            text: '$priceEgp.',
-                            style: AppTypography.pageTitle.copyWith(
-                              color: colors.accentPrimary,
-                            ),
+                    const SizedBox(width: 8),
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          priceText,
+                          style: AppTypography.micro.copyWith(
+                            fontSize: 10,
+                            fontWeight: FontWeight.w500,
+                            color: isDark
+                                ? colors.inkPrimary
+                                : AppColors.figmaPriceInk,
                           ),
-                          TextSpan(
-                            text: AppStrings.decimalZeroZero,
-                            style: AppTypography.caption.copyWith(
-                              fontWeight: FontWeight.w700,
-                              color: colors.accentPrimary,
-                            ),
-                          ),
-                          TextSpan(
-                            text: strings.shortCurrencySuffix,
-                            style: AppTypography.pageTitle.copyWith(
-                              color: colors.accentPrimary,
-                            ),
-                          ),
-                        ],
-                      ),
+                        ),
+                        const SizedBox(width: 2),
+                        Icon(
+                          Icons.chevron_right_rounded,
+                          size: 16,
+                          color: isDark
+                              ? colors.inkSecondary
+                              : AppColors.authGreen500,
+                        ),
+                      ],
                     ),
                   ],
                 ),

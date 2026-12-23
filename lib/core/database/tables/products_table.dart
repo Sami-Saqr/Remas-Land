@@ -24,8 +24,8 @@ class Products extends Table {
   TextColumn get badgeTextAr => text().nullable()();
   TextColumn get badgeTone => text().withDefault(const Constant('primary'))();
   TextColumn get imageAsset => text()();
-  RealColumn get rating => real().withDefault(const Constant(4.8))();
-  IntColumn get reviewCount => integer().withDefault(const Constant(0))();
+  RealColumn get rating => real().nullable()();
+  IntColumn get reviewCount => integer().nullable()();
   IntColumn get stockCount => integer().withDefault(const Constant(50))();
   BoolColumn get isSpotlight => boolean().withDefault(const Constant(false))();
   BoolColumn get isSpecialOffer =>

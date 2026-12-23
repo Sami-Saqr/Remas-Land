@@ -5,13 +5,14 @@ import 'package:go_router/go_router.dart';
 import 'package:remas_land/app/theme/app_theme.dart';
 import 'package:remas_land/core/constants/app_constants.dart';
 import 'package:remas_land/core/constants/app_strings.dart';
+import 'package:remas_land/core/utils/formatters.dart';
 import 'package:remas_land/core/widgets/widgets.dart';
 import 'package:remas_land/features/account/presentation/order_details_screen.dart';
-import 'package:remas_land/features/account/presentation/widgets/order_card_widget.dart';
+import 'package:remas_land/features/account/presentation/track_order_screen.dart';
+import 'package:remas_land/features/cart/domain/order_entity.dart';
 import 'package:remas_land/features/cart/presentation/bloc/orders_bloc.dart';
 
-/// Displays placed orders with filter pills, expandable cards, inline rating,
-/// and a full Order Details view available for the latest 3 orders.
+/// My Orders screen matching Figma node 239:1670.
 class OrdersScreen extends StatelessWidget {
   const OrdersScreen({super.key});
 
@@ -19,181 +20,180 @@ class OrdersScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final strings = context.strings;
     final colors = context.colors;
-    final filters = [
-      strings.filterAll,
-      strings.statusDelivered,
-      strings.filterInProgress,
-    ];
+    final isDark = context.isDarkMode;
 
     return Scaffold(
-      appBar: AppBar(title: Text(strings.myOrdersTitle)),
-      body: BlocConsumer<OrdersBloc, OrdersState>(
-        listenWhen: (previous, current) =>
-            previous.actionStatus != current.actionStatus,
-        listener: (context, state) {
-          if (state.actionStatus == OrdersActionStatus.reordered) {
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(
-                content: Text(strings.itemsAddedToCartNotice),
-              ),
-            );
-            context.read<OrdersBloc>().add(const OrdersActionReset());
-            context.go(AppConstants.routeCart);
-          }
-        },
-        builder: (context, state) {
-          if (state.status == OrdersStatus.error && state.orders.isEmpty) {
-            return AppErrorView(
-              onRetry: () =>
-                  context.read<OrdersBloc>().add(const OrdersStarted()),
-            );
-          }
-          if ((state.status == OrdersStatus.initial ||
-                  state.status == OrdersStatus.loading) &&
-              state.orders.isEmpty) {
-            return const AppLoadingView();
-          }
-
-          final orders = state.orders;
-          if (orders.isEmpty) {
-            return AppEmptyView(
-              title: strings.noOrdersTitle,
-              message: strings.noOrdersMessage,
-              actionLabel: strings.startShoppingCta,
-              onAction: () => context.go(AppConstants.routeHome),
-            );
-          }
-
-          // Only the latest orders (sorted newest-first) expose Order Details.
-          final recentOrderIds = orders
-              .take(AppConstants.recentOrderDetailsLimit)
-              .map((order) => order.id)
-              .toSet();
-
-          final filteredOrders = orders.where((order) {
-            return switch (state.selectedFilter) {
-              1 => order.status == 'delivered',
-              2 => order.status == 'preparing' || order.status == 'on_the_way',
-              _ => true,
-            };
-          }).toList();
-
-          return Column(
-            children: [
-              // Filter pill chips
-              SizedBox(
-                height: 54,
-                child: ListView.separated(
-                  scrollDirection: Axis.horizontal,
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: AppSpacing.lg,
-                    vertical: AppSpacing.sm,
-                  ),
-                  itemCount: filters.length,
-                  separatorBuilder: (_, _) =>
-                      const SizedBox(width: AppSpacing.sm),
-                  itemBuilder: (context, index) {
-                    final selected = index == state.selectedFilter;
-                    return GestureDetector(
-                      onTap: () => context
-                          .read<OrdersBloc>()
-                          .add(OrdersFilterChanged(index)),
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: AppSpacing.lg,
-                          vertical: AppSpacing.sm,
-                        ),
-                        decoration: BoxDecoration(
-                          color: selected
-                              ? colors.accentPrimary
-                              : colors.surface,
-                          borderRadius: AppRadii.radiusPill,
-                          border: Border.all(
-                            color: selected
-                                ? AppColors.transparent
-                                : colors.border,
-                          ),
-                        ),
-                        alignment: Alignment.center,
-                        child: Text(
-                          filters[index],
-                          style: AppTypography.bodySemiBold.copyWith(
-                            fontSize: 13,
-                            color: selected
-                                ? (context.isDarkMode
-                                    ? AppColors.primaryDeep
-                                    : AppColors.onPrimary)
-                                : colors.inkPrimary,
-                          ),
-                        ),
-                      ),
+      backgroundColor: isDark ? colors.scaffoldBg : AppColors.figmaBg,
+      body: SafeArea(
+        bottom: false,
+        child: Column(
+          children: [
+            const AppBrandHeader(showBackButton: true),
+            Expanded(
+              child: BlocConsumer<OrdersBloc, OrdersState>(
+                listenWhen: (previous, current) =>
+                    previous.actionStatus != current.actionStatus,
+                listener: (context, state) {
+                  if (state.actionStatus == OrdersActionStatus.reordered) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(content: Text(strings.itemsAddedToCartNotice)),
                     );
-                  },
-                ),
-              ),
+                    context.read<OrdersBloc>().add(const OrdersActionReset());
+                    context.go(AppConstants.routeCart);
+                  }
+                },
+                builder: (context, state) {
+                  if (state.status == OrdersStatus.error &&
+                      state.orders.isEmpty) {
+                    return AppErrorView(
+                      onRetry: () => context
+                          .read<OrdersBloc>()
+                          .add(const OrdersStarted()),
+                    );
+                  }
+                  if ((state.status == OrdersStatus.initial ||
+                          state.status == OrdersStatus.loading) &&
+                      state.orders.isEmpty) {
+                    return const AppLoadingView();
+                  }
 
-              // Orders list
-              Expanded(
-                child: filteredOrders.isEmpty
-                    ? AppEmptyView(
-                        title: strings.noMatchingOrdersTitle,
-                        message: strings.tryAnotherFilterMessage,
-                        actionLabel: strings.showAllCta,
-                        onAction: () => context
-                            .read<OrdersBloc>()
-                            .add(const OrdersFilterChanged(0)),
-                      )
-                    : ListView.separated(
-                        padding: const EdgeInsets.fromLTRB(
-                          AppSpacing.lg,
-                          AppSpacing.xs,
-                          AppSpacing.lg,
-                          AppSpacing.xxxl,
-                        ),
-                        itemCount: filteredOrders.length,
-                        separatorBuilder: (_, _) =>
-                            const SizedBox(height: AppSpacing.md),
-                        itemBuilder: (context, index) {
-                          final order = filteredOrders[index];
-                          final hasDetails = recentOrderIds.contains(order.id);
-                          return OrderCardWidget(
-                            order: order,
-                            showViewDetails: hasDetails,
-                            rating: state.ratings[order.id] ?? 0,
-                            onRate: (stars) {
-                              context
-                                  .read<OrdersBloc>()
-                                  .add(OrderRated(order.id, stars));
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                SnackBar(
-                                  content: Text(
-                                    strings.ratedOrderNotice(
-                                      order.orderNumber,
-                                      stars,
-                                    ),
-                                  ),
-                                  duration: AppConstants.snackbarShortDuration,
-                                ),
-                              );
-                            },
-                            onViewDetails: hasDetails
-                                ? () => Navigator.of(context).push(
-                                      MaterialPageRoute<void>(
-                                        builder: (_) =>
-                                            OrderDetailsScreen(order: order),
-                                      ),
-                                    )
-                                : null,
-                            onReorder: () => context
-                                .read<OrdersBloc>()
-                                .add(OrderReordered(order)),
+                  final orders = state.orders;
+                  if (orders.isEmpty) {
+                    return AppEmptyView(
+                      title: strings.noOrdersTitle,
+                      message: strings.noOrdersMessage,
+                      actionLabel: strings.startShoppingCta,
+                      onAction: () => context.go(AppConstants.routeHome),
+                    );
+                  }
+
+                  return ListView.separated(
+                    padding: const EdgeInsets.fromLTRB(24, 14, 24, 36),
+                    itemCount: orders.length,
+                    separatorBuilder: (_, _) => const SizedBox(height: 10),
+                    itemBuilder: (context, index) {
+                      final order = orders[index];
+                      return _FigmaOrderCard(
+                        order: order,
+                        onTap: () {
+                          final screen = index == 0
+                              ? OrderDetailsScreen(order: order)
+                              : TrackOrderScreen(order: order);
+                          Navigator.of(context).push(
+                            MaterialPageRoute<void>(builder: (_) => screen),
                           );
                         },
-                      ),
+                      );
+                    },
+                  );
+                },
               ),
-            ],
-          );
-        },
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _FigmaOrderCard extends StatelessWidget {
+  const _FigmaOrderCard({
+    required this.order,
+    required this.onTap,
+  });
+
+  final OrderEntity order;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+    final isDark = context.isDarkMode;
+    final totalEgp =
+        (order.totalPiasters / AppConstants.piastersPerEgp).toStringAsFixed(2);
+    final itemCount = order.items.fold<int>(0, (sum, i) => sum + i.quantity);
+
+    final (badgeLabel, badgeBg, badgeFg) = switch (order.status) {
+      'delivered' => ('Delivered', AppColors.authGreen500, AppColors.figmaBg),
+      'on_the_way' => (
+          'Out for Delivery',
+          AppColors.authGreen300,
+          AppColors.figmaBg,
+        ),
+      'preparing' => ('Processing', AppColors.authGreen300, AppColors.figmaBg),
+      _ => ('In transit', AppColors.authGreen100, AppColors.authGreen500),
+    };
+
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+        decoration: BoxDecoration(
+          color: isDark ? colors.surface : Colors.transparent,
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(
+            color: isDark ? colors.border : AppColors.authGreen200,
+            width: 0.7,
+          ),
+        ),
+        child: Column(
+          children: [
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Expanded(
+                  child: Text(
+                    order.orderNumber,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppTypography.bodySemiBold.copyWith(
+                      fontSize: 14,
+                      color: isDark ? colors.inkPrimary : AppColors.inkPureBlack,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Container(
+                  width: 108,
+                  height: 24,
+                  decoration: BoxDecoration(
+                    color: badgeBg,
+                    borderRadius: BorderRadius.circular(24),
+                  ),
+                  alignment: Alignment.center,
+                  child: Text(
+                    badgeLabel,
+                    style: AppTypography.micro.copyWith(
+                      fontSize: 10,
+                      fontWeight: FontWeight.w500,
+                      color: badgeFg,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 10),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Text(
+                  '${AppFormatters.formatDateTime(order.createdAt)} . $itemCount Items',
+                  style: AppTypography.micro.copyWith(
+                    fontSize: 10.5,
+                    color: isDark ? colors.inkMuted : AppColors.authGreen300,
+                  ),
+                ),
+                Text(
+                  '$totalEgp EGP',
+                  style: AppTypography.bodySemiBold.copyWith(
+                    fontSize: 13.5,
+                    color: isDark ? colors.inkPrimary : AppColors.inkPureBlack,
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
       ),
     );
   }

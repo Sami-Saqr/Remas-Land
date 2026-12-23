@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -6,11 +7,17 @@ import 'package:go_router/go_router.dart';
 import 'package:remas_land/core/constants/app_constants.dart';
 import 'package:remas_land/core/constants/app_strings.dart';
 import 'package:remas_land/core/widgets/widgets.dart';
+import 'package:remas_land/features/account/presentation/about_us_screen.dart';
 import 'package:remas_land/features/account/presentation/addresses_screen.dart';
+import 'package:remas_land/features/account/presentation/change_password_screen.dart';
 import 'package:remas_land/features/account/presentation/chatbot_screen.dart';
+import 'package:remas_land/features/account/presentation/contact_us_screen.dart';
+import 'package:remas_land/features/account/presentation/faqs_screen.dart';
 import 'package:remas_land/features/account/presentation/favorites_screen.dart';
 import 'package:remas_land/features/account/presentation/help_screen.dart';
+import 'package:remas_land/features/account/presentation/legal_document_screen.dart';
 import 'package:remas_land/features/account/presentation/more_screen.dart';
+import 'package:remas_land/features/account/presentation/notifications_screen.dart';
 import 'package:remas_land/features/account/presentation/orders_screen.dart';
 import 'package:remas_land/features/account/presentation/profile_screen.dart';
 import 'package:remas_land/features/account/presentation/promos_screen.dart';
@@ -27,7 +34,9 @@ import 'package:remas_land/features/cart/presentation/cart_screen.dart';
 import 'package:remas_land/features/cart/presentation/checkout_screen.dart';
 import 'package:remas_land/features/catalog/presentation/categories_screen.dart';
 import 'package:remas_land/features/catalog/presentation/category_products_screen.dart';
+import 'package:remas_land/features/catalog/presentation/offers_screen.dart';
 import 'package:remas_land/features/catalog/presentation/product_detail_screen.dart';
+import 'package:remas_land/features/catalog/presentation/top_rated_screen.dart';
 import 'package:remas_land/features/home/presentation/home_screen.dart';
 import 'package:remas_land/features/onboarding/presentation/onboarding_screen.dart';
 import 'package:remas_land/features/search/presentation/search_screen.dart';
@@ -36,7 +45,8 @@ final GlobalKey<NavigatorState> _rootNavigatorKey = GlobalKey<NavigatorState>(
   debugLabel: 'root',
 );
 
-/// Declarative GoRouter configuration with 5-tab shell (Home, Category, Cart, Chatbot, Profile).
+/// Declarative GoRouter configuration with 4-tab glassy shell:
+/// Home (0), Search (1), Cart (2), Profile (3).
 GoRouter createAppRouter() {
   return GoRouter(
     navigatorKey: _rootNavigatorKey,
@@ -119,12 +129,24 @@ GoRouter createAppRouter() {
           return _AppShellScaffold(navigationShell: navigationShell);
         },
         branches: [
-          // 0: Home
+          // 0: Home (with Offers, Top Rated, Categories nested inside shell)
           StatefulShellBranch(
             routes: [
               GoRoute(
                 path: AppConstants.routeHome,
                 builder: (context, state) => const HomeScreen(),
+              ),
+              GoRoute(
+                path: AppConstants.routeOffers,
+                builder: (context, state) => const OffersScreen(),
+              ),
+              GoRoute(
+                path: AppConstants.routeTopRated,
+                builder: (context, state) => const TopRatedScreen(),
+              ),
+              GoRoute(
+                path: AppConstants.routeCategories,
+                builder: (context, state) => const CategoriesScreen(),
               ),
               GoRoute(
                 path: AppConstants.routeCategory,
@@ -133,18 +155,14 @@ GoRouter createAppRouter() {
                   return CategoryProductsScreen(slug: slug);
                 },
               ),
-              GoRoute(
-                path: AppConstants.routeSearch,
-                builder: (context, state) => const SearchScreen(),
-              ),
             ],
           ),
-          // 1: Category
+          // 1: Search
           StatefulShellBranch(
             routes: [
               GoRoute(
-                path: AppConstants.routeCategories,
-                builder: (context, state) => const CategoriesScreen(),
+                path: AppConstants.routeSearch,
+                builder: (context, state) => const SearchScreen(),
               ),
             ],
           ),
@@ -157,16 +175,7 @@ GoRouter createAppRouter() {
               ),
             ],
           ),
-          // 3: Chatbot
-          StatefulShellBranch(
-            routes: [
-              GoRoute(
-                path: AppConstants.routeChatbot,
-                builder: (context, state) => const ChatbotScreen(),
-              ),
-            ],
-          ),
-          // 4: More & Account
+          // 3: Profile / More
           StatefulShellBranch(
             routes: [
               GoRoute(
@@ -177,7 +186,7 @@ GoRouter createAppRouter() {
           ),
         ],
       ),
-      // Deeper pushed screens outside the shell (hide bottom bar)
+      // Root pushed routes (outside bottom bar)
       GoRoute(
         parentNavigatorKey: _rootNavigatorKey,
         path: AppConstants.routeProduct,
@@ -232,8 +241,50 @@ GoRouter createAppRouter() {
       ),
       GoRoute(
         parentNavigatorKey: _rootNavigatorKey,
+        path: AppConstants.routeChatbot,
+        builder: (context, state) => const ChatbotScreen(),
+      ),
+      GoRoute(
+        parentNavigatorKey: _rootNavigatorKey,
         path: AppConstants.routeChat,
         builder: (context, state) => const ChatbotScreen(),
+      ),
+      GoRoute(
+        parentNavigatorKey: _rootNavigatorKey,
+        path: AppConstants.routeNotifications,
+        builder: (context, state) => const NotificationsScreen(),
+      ),
+      GoRoute(
+        parentNavigatorKey: _rootNavigatorKey,
+        path: AppConstants.routeContactUs,
+        builder: (context, state) => const ContactUsScreen(),
+      ),
+      GoRoute(
+        parentNavigatorKey: _rootNavigatorKey,
+        path: AppConstants.routeAboutUs,
+        builder: (context, state) => const AboutUsScreen(),
+      ),
+      GoRoute(
+        parentNavigatorKey: _rootNavigatorKey,
+        path: AppConstants.routeFaqs,
+        builder: (context, state) => const FaqsScreen(),
+      ),
+      GoRoute(
+        parentNavigatorKey: _rootNavigatorKey,
+        path: AppConstants.routeTerms,
+        builder: (context, state) =>
+            const LegalDocumentScreen(type: LegalDocumentType.terms),
+      ),
+      GoRoute(
+        parentNavigatorKey: _rootNavigatorKey,
+        path: AppConstants.routePrivacy,
+        builder: (context, state) =>
+            const LegalDocumentScreen(type: LegalDocumentType.privacy),
+      ),
+      GoRoute(
+        parentNavigatorKey: _rootNavigatorKey,
+        path: AppConstants.routeChangePassword,
+        builder: (context, state) => const ChangePasswordScreen(),
       ),
     ],
   );
@@ -250,6 +301,20 @@ class _AppShellScaffold extends StatefulWidget {
 
 class _AppShellScaffoldState extends State<_AppShellScaffold> {
   DateTime? _lastBackPressed;
+  bool _navVisible = true;
+
+  bool _onScrollNotification(ScrollNotification notification) {
+    if (notification.metrics.axis != Axis.vertical) return false;
+    if (notification is UserScrollNotification) {
+      if (notification.direction == ScrollDirection.reverse && _navVisible) {
+        setState(() => _navVisible = false);
+      } else if (notification.direction == ScrollDirection.forward &&
+          !_navVisible) {
+        setState(() => _navVisible = true);
+      }
+    }
+    return false;
+  }
 
   void _handleBackPress() {
     final router = GoRouter.of(context);
@@ -259,6 +324,7 @@ class _AppShellScaffoldState extends State<_AppShellScaffold> {
     }
 
     if (widget.navigationShell.currentIndex != 0) {
+      setState(() => _navVisible = true);
       widget.navigationShell.goBranch(0);
       return;
     }
@@ -287,6 +353,9 @@ class _AppShellScaffoldState extends State<_AppShellScaffold> {
     final cartCount = context.select(
       (CartBloc bloc) => bloc.state.distinctItemCount,
     );
+    final bottomPadding = MediaQuery.paddingOf(context).bottom;
+    final isKeyboardOpen = MediaQuery.viewInsetsOf(context).bottom > 0;
+    final showNav = _navVisible && !isKeyboardOpen;
 
     return PopScope(
       canPop: false,
@@ -296,16 +365,62 @@ class _AppShellScaffoldState extends State<_AppShellScaffold> {
       },
       child: Scaffold(
         extendBody: true,
-        body: widget.navigationShell,
-        bottomNavigationBar: AppBottomNavBar(
-          currentIndex: widget.navigationShell.currentIndex,
-          cartItemCount: cartCount,
-          onTap: (index) {
-            widget.navigationShell.goBranch(
-              index,
-              initialLocation: index == widget.navigationShell.currentIndex,
-            );
-          },
+        body: NotificationListener<ScrollNotification>(
+          onNotification: _onScrollNotification,
+          child: Stack(
+            children: [
+              widget.navigationShell,
+              // Floating Remo AI button above the glassy navbar (hidden when keyboard opens)
+              AnimatedPositioned(
+                duration: const Duration(milliseconds: 240),
+                curve: Curves.easeOutCubic,
+                right: 20,
+                bottom: showNav
+                    ? (bottomPadding > 0 ? bottomPadding + 72 : 78)
+                    : (bottomPadding > 0 ? bottomPadding + 16 : 20),
+                child: AnimatedOpacity(
+                  duration: const Duration(milliseconds: 180),
+                  opacity: isKeyboardOpen ? 0.0 : 1.0,
+                  child: IgnorePointer(
+                    ignoring: isKeyboardOpen,
+                    child: const RemoFloatingButton(),
+                  ),
+                ),
+              ),
+              // Smooth scroll-hiding & keyboard-hiding glassy floating bottom navbar
+              Positioned(
+                left: 0,
+                right: 0,
+                bottom: 0,
+                child: AnimatedSlide(
+                  duration: const Duration(milliseconds: 240),
+                  curve: Curves.easeOutCubic,
+                  offset: showNav ? Offset.zero : const Offset(0, 1.5),
+                  child: AnimatedOpacity(
+                    duration: const Duration(milliseconds: 200),
+                    opacity: showNav ? 1.0 : 0.0,
+                    child: IgnorePointer(
+                      ignoring: !showNav,
+                      child: AppBottomNavBar(
+                        currentIndex: widget.navigationShell.currentIndex,
+                        cartItemCount: cartCount,
+                        onTap: (index) {
+                          if (!_navVisible) {
+                            setState(() => _navVisible = true);
+                          }
+                          widget.navigationShell.goBranch(
+                            index,
+                            initialLocation:
+                                index == widget.navigationShell.currentIndex,
+                          );
+                        },
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );

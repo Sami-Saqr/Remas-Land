@@ -3,16 +3,25 @@ import 'package:flutter/material.dart';
 import 'package:remas_land/app/theme/app_theme.dart';
 import 'package:remas_land/core/constants/app_assets.dart';
 import 'package:remas_land/core/constants/app_strings.dart';
+import 'package:remas_land/core/widgets/app_product_image.dart';
+import 'package:remas_land/features/catalog/domain/product_entity.dart';
 
 /// "Popular ITEMS" horizontal pill-card rail matching Figma node 2:592.
+///
+/// Uses remote `products` where `is_popular = true` when synced, falling back
+/// to the 3 hardcoded pills (`MoMo`, `Sheklata`, `Yogurt`) offline.
 class HomePopularItemsSection extends StatelessWidget {
   const HomePopularItemsSection({
     required this.onItemTap,
     required this.onSeeAll,
+    this.popularProducts = const [],
+    this.onProductTap,
     super.key,
   });
 
+  final List<ProductEntity> popularProducts;
   final void Function(String query) onItemTap;
+  final void Function(ProductEntity product)? onProductTap;
   final VoidCallback onSeeAll;
 
   @override
@@ -20,34 +29,62 @@ class HomePopularItemsSection extends StatelessWidget {
     final strings = context.strings;
     final colors = context.colors;
     final isDark = context.isDarkMode;
+    final isArabic = context.isArabic;
 
-    final items = [
-      _PopularItemSpec(
-        label: strings.popMomoLabel,
-        query: 'momo',
-        imageAsset: AppAssets.popMomo,
-        borderColor: AppColors.popularMomoBorder,
-        textColor:
-            isDark ? AppColors.popularMomoBorder : AppColors.popularMomoText,
+    final remotePopular =
+        popularProducts.where((p) => p.id.startsWith('sb_')).toList();
+
+    final palette = [
+      (
+        border: AppColors.popularMomoBorder,
+        text: isDark ? AppColors.popularMomoBorder : AppColors.popularMomoText,
       ),
-      _PopularItemSpec(
-        label: strings.popSheklataLabel,
-        query: 'sheklata',
-        imageAsset: AppAssets.popSheklata,
-        borderColor: AppColors.popularSheklataAccent,
-        textColor: isDark
-            ? AppColors.accentPeach
-            : AppColors.popularSheklataAccent,
+      (
+        border: AppColors.popularSheklataAccent,
+        text: isDark ? AppColors.accentPeach : AppColors.popularSheklataAccent,
       ),
-      _PopularItemSpec(
-        label: strings.popYogurtLabel,
-        query: 'yogurt',
-        imageAsset: AppAssets.popYogurt,
-        borderColor:
-            isDark ? AppColors.navTeal : AppColors.popularYogurtAccent,
-        textColor: isDark ? AppColors.navTeal : AppColors.popularYogurtAccent,
+      (
+        border: isDark ? AppColors.navTeal : AppColors.popularYogurtAccent,
+        text: isDark ? AppColors.navTeal : AppColors.popularYogurtAccent,
       ),
     ];
+
+    final items = remotePopular.isNotEmpty
+        ? List.generate(remotePopular.length, (i) {
+            final product = remotePopular[i];
+            final style = palette[i % palette.length];
+            return _PopularItemSpec(
+              label: product.localizedName(isArabic),
+              query: product.name,
+              imageAsset: product.imageAsset,
+              borderColor: style.border,
+              textColor: style.text,
+              product: product,
+            );
+          })
+        : [
+            _PopularItemSpec(
+              label: strings.popMomoLabel,
+              query: 'momo',
+              imageAsset: AppAssets.popMomo,
+              borderColor: palette[0].border,
+              textColor: palette[0].text,
+            ),
+            _PopularItemSpec(
+              label: strings.popSheklataLabel,
+              query: 'sheklata',
+              imageAsset: AppAssets.popSheklata,
+              borderColor: palette[1].border,
+              textColor: palette[1].text,
+            ),
+            _PopularItemSpec(
+              label: strings.popYogurtLabel,
+              query: 'yogurt',
+              imageAsset: AppAssets.popYogurt,
+              borderColor: palette[2].border,
+              textColor: palette[2].text,
+            ),
+          ];
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -123,7 +160,13 @@ class HomePopularItemsSection extends StatelessWidget {
             itemBuilder: (context, index) {
               final item = items[index];
               return GestureDetector(
-                onTap: () => onItemTap(item.query),
+                onTap: () {
+                  if (item.product != null && onProductTap != null) {
+                    onProductTap!(item.product!);
+                  } else {
+                    onItemTap(item.query);
+                  }
+                },
                 child: Container(
                   height: 42,
                   padding: const EdgeInsetsDirectional.only(
@@ -140,11 +183,10 @@ class HomePopularItemsSection extends StatelessWidget {
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Image.asset(
-                        item.imageAsset,
+                      AppProductImage(
+                        imagePath: item.imageAsset,
                         height: 26,
                         width: AppSpacing.xxxl,
-                        fit: BoxFit.contain,
                       ),
                       const SizedBox(width: AppSpacing.sm),
                       Text(
@@ -175,6 +217,7 @@ class _PopularItemSpec {
     required this.imageAsset,
     required this.borderColor,
     required this.textColor,
+    this.product,
   });
 
   final String label;
@@ -182,4 +225,5 @@ class _PopularItemSpec {
   final String imageAsset;
   final Color borderColor;
   final Color textColor;
+  final ProductEntity? product;
 }

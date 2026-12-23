@@ -1,6 +1,8 @@
 export 'add_to_cart_button.dart';
+export 'app_avatar_image.dart';
 export 'app_badges.dart';
 export 'app_bottom_nav_bar.dart';
+export 'app_brand_header.dart';
 export 'app_buttons.dart';
 export 'app_card.dart';
 export 'app_header_shape.dart';
@@ -9,3 +11,4 @@ export 'app_product_image.dart';
 export 'app_quantity_stepper.dart';
 export 'app_search_field.dart';
 export 'app_state_views.dart';
+export 'remo_floating_button.dart';

@@ -21,26 +21,41 @@ void main() {
   final sampleCategories = <Map<String, dynamic>>[
     {
       'id': 'cat-milk-uuid',
+      'slug': 'milk',
       'name_en': 'Milk',
       'name_ar': 'حليب ورايب',
+      'subtitle_en': 'Pure Buffalo',
+      'subtitle_ar': 'جاموسي طبيعي',
       'image_url': 'https://example.com/milk.png',
       'sort_order': 1,
+      'is_explore_featured': true,
+      'is_trending': true,
       'is_active': true,
     },
     {
       'id': 'cat-desserts-uuid',
+      'slug': 'desserts',
       'name_en': 'Desserts',
       'name_ar': 'حلويات',
+      'subtitle_en': 'Qashtouta',
+      'subtitle_ar': 'حلويات',
       'image_url': 'https://example.com/desserts.png',
       'sort_order': 2,
+      'is_explore_featured': true,
+      'is_trending': true,
       'is_active': true,
     },
     {
       'id': 'cat-butter-uuid',
+      'slug': 'butter-cream',
       'name_en': 'Butter & Cream',
       'name_ar': 'زبدة وقشطة',
+      'subtitle_en': 'Golden Baladi',
+      'subtitle_ar': 'بلدي ذهبية',
       'image_url': 'https://example.com/butter.png',
       'sort_order': 3,
+      'is_explore_featured': true,
+      'is_trending': true,
       'is_active': true,
     },
   ];
@@ -50,7 +65,60 @@ void main() {
       'id': 'brand-remas-uuid',
       'name_en': 'Remas Lab',
       'name_ar': 'معمل ريماس',
+      'subtitle_en': 'Artisanal',
+      'subtitle_ar': 'حرفي أصيل',
+      'bg_color_hex': '#2563EB',
+      'text_color_hex': '#FFFFFF',
+      'sort_order': 7,
       'is_active': true,
+    },
+  ];
+
+  final sampleBanners = <Map<String, dynamic>>[
+    {
+      'id': 'ban-cover-1',
+      'title': 'More Taste .. Better Price',
+      'title_ar': 'طعم أكثر .. بسعر أقل',
+      'subtitle': 'Enjoy deals.',
+      'subtitle_ar': 'استمتع بالعروض.',
+      'badge_text_en': 'Up To 10% Off',
+      'badge_text_ar': 'خصم حتى 10%',
+      'cta_label_en': 'Buy Now',
+      'cta_label_ar': 'اشترِ الآن',
+      'target_category_slug': 'all',
+      'image_url': 'https://example.com/cover.png',
+      'background_image_url': 'https://example.com/bg.png',
+      'discount_color_hex': '#E0A839',
+      'banner_type': 'cover',
+      'sort_order': 1,
+      'is_active': true,
+    },
+    {
+      'id': 'ban-offer-1',
+      'image_url': 'https://example.com/offer.png',
+      'target_category_slug': 'offers',
+      'banner_type': 'offer_card',
+      'rating': null,
+      'sort_order': 1,
+      'is_active': true,
+    },
+  ];
+
+  final sampleSettings = <Map<String, dynamic>>[
+    {'key': 'delivery_fee_piasters', 'value': 3000},
+    {'key': 'cold_packaging_fee_piasters', 'value': 1200},
+  ];
+
+  final samplePromos = <Map<String, dynamic>>[
+    {
+      'code': 'REMOTE20',
+      'title_en': '20% Off Remote',
+      'title_ar': 'خصم ٢٠٪',
+      'description_en': 'Save 20% online',
+      'description_ar': 'وفر ٢٠٪',
+      'discount_type': 'percent',
+      'discount_value': 20,
+      'min_order_piasters': 10000,
     },
   ];
 
@@ -59,19 +127,34 @@ void main() {
           'id': 'prod-milk-uuid',
           'category_id': 'cat-milk-uuid',
           'brand_id': 'brand-remas-uuid',
-          'name_en': 'Remas Land Laban Rayeb Full Cream (1L)',
+          'name_en': 'Laban Rayeb Full Cream (1L)',
           'name_ar': 'لبن رايب كامل الدسم ريماس لاند (١ لتر)',
+          'subtitle_en': '1L Full Cream Bottle',
+          'subtitle_ar': 'زجاجة ١ لتر كاملة الدسم',
           'description_en': '100% natural Laban Rayeb.',
           'description_ar': 'لبن رايب طبيعي ١٠٠٪.',
+          'farm_label_en': 'Remas Land · 100% Natural',
+          'farm_label_ar': 'ريماس لاند · طبيعي ١٠٠٪',
+          'badge_text_en': '100% Natural',
+          'badge_text_ar': 'طبيعي ١٠٠٪',
+          'badge_tone': 'primary',
+          'is_spotlight': true,
+          'is_popular': true,
+          'is_special_offer': false,
+          'rating': null,
+          'review_count': null,
           'image_url': 'https://example.com/rayeb.png',
           'is_active': true,
           'product_variants': [
             {
               'id': 'var-1',
               'label': '1L · Full Cream',
+              'label_ar': '١ لتر · كامل الدسم',
               'price': 48.0,
               'old_price': null,
               'stock': 50,
+              'sort_order': 1,
+              'is_default': true,
               'is_active': true,
             },
           ],
@@ -80,19 +163,25 @@ void main() {
           'id': 'prod-sheklata-uuid',
           'category_id': 'cat-desserts-uuid',
           'brand_id': 'brand-remas-uuid',
-          'name_en': 'Remas Land Sheklata Chocolate Hazelnut',
+          'name_en': 'Sheklata Chocolate Hazelnut',
           'name_ar': 'شيكولاتة ريماس لاند بالبندق',
           'description_en': 'Chocolate hazelnut cream.',
           'description_ar': 'كريمة شيكولاتة بالبندق.',
+          'is_special_offer': true,
+          'rating': null,
+          'review_count': null,
           'image_url': 'https://example.com/sheklata.png',
           'is_active': true,
           'product_variants': [
             {
               'id': 'var-2',
               'label': '350g Glass Jar',
+              'label_ar': 'برطمان ٣٥٠ جم',
               'price': 75.0,
               'old_price': 90.0,
               'stock': 50,
+              'sort_order': 1,
+              'is_default': true,
               'is_active': true,
             },
           ],
@@ -102,19 +191,24 @@ void main() {
             'id': 'prod-qishta-uuid',
             'category_id': 'cat-butter-uuid',
             'brand_id': 'brand-remas-uuid',
-            'name_en': 'Remas Land Pasteurized Qishta (Plain & Honey)',
+            'name_en': 'Pasteurized Qishta (Plain & Honey)',
             'name_ar': 'قشطة ريماس لاند مبسترة (سادة وعسل)',
             'description_en': 'Velvety pasteurized qishta.',
             'description_ar': 'قشطة مبسترة ناعمة.',
+            'rating': null,
+            'review_count': null,
             'image_url': 'https://example.com/qishta.png',
             'is_active': true,
             'product_variants': [
               {
                 'id': 'var-3',
                 'label': '250g Tub',
+                'label_ar': 'عبوة ٢٥٠ جم',
                 'price': 65.0,
                 'old_price': null,
                 'stock': 50,
+                'sort_order': 1,
+                'is_default': true,
                 'is_active': true,
               },
             ],
@@ -125,6 +219,9 @@ void main() {
     RemoteRowsFetcher? fetchCategories,
     RemoteRowsFetcher? fetchBrands,
     RemoteRowsFetcher? fetchProducts,
+    RemoteRowsFetcher? fetchBanners,
+    RemoteRowsFetcher? fetchSettings,
+    RemoteRowsFetcher? fetchPromos,
   }) {
     final productsService = SupabaseProductsService(
       client: null,
@@ -137,6 +234,9 @@ void main() {
       productsService: productsService,
       fetchRemoteCategories: fetchCategories,
       fetchRemoteBrands: fetchBrands,
+      fetchRemoteBanners: fetchBanners,
+      fetchRemoteAppSettings: fetchSettings,
+      fetchRemotePromos: fetchPromos,
     );
   }
 
@@ -427,6 +527,61 @@ void main() {
       expect(reorderedMap['sb_prod-qishta-uuid'], 1);
       expect(reorderedMap.containsKey('prod_buffalo_milk_1500'), isFalse);
       expect(reorderedMap.containsKey('prod_baladi_qishta'), isFalse);
+    },
+  );
+
+  test(
+    'syncs banners, app_settings, get_active_promos, and category slugs (all/offers/slug)',
+    () async {
+      await seeder.seedIfNeeded();
+
+      final syncService = buildSyncService(
+        fetchCategories: () async => sampleCategories,
+        fetchBrands: () async => sampleBrands,
+        fetchProducts: () async => sampleProducts(),
+        fetchBanners: () async => sampleBanners,
+        fetchSettings: () async => sampleSettings,
+        fetchPromos: () async => samplePromos,
+      );
+
+      final result = await syncService.syncAll();
+      expect(result.banners, 2);
+      expect(result.appSettings, 2);
+      expect(result.promoCodes, 1);
+
+      // Re-sync creates zero duplicates.
+      await syncService.syncAll();
+      final visibleBanners = await db.catalogDao.watchBanners().first;
+      expect(visibleBanners.length, 2);
+      expect(visibleBanners.every((b) => b.id.startsWith('sb_')), isTrue);
+
+      // Virtual slugs 'all' and 'offers' plus category slug 'desserts' resolve properly.
+      final allProds = await db.catalogDao.watchProductsByCategory('all').first;
+      expect(allProds.length, 3);
+      expect(allProds.every((p) => p.rating == null), isTrue);
+
+      final offersProds =
+          await db.catalogDao.watchProductsByCategory('offers').first;
+      expect(offersProds.map((p) => p.id), ['sb_prod-sheklata-uuid']);
+
+      final dessertProds =
+          await db.catalogDao.watchProductsByCategory('desserts').first;
+      expect(dessertProds.map((p) => p.id), ['sb_prod-sheklata-uuid']);
+
+      // Display-only app_settings & RPC promos override defaults in CartRepositoryImpl.
+      final cartRepo = CartRepositoryImpl(
+        cartDao: db.cartDao,
+        catalogDao: db.catalogDao,
+        prefs: prefs,
+      );
+      addTearDown(cartRepo.dispose);
+
+      final summary = await cartRepo.watchCartSummary().first;
+      expect(summary.deliveryFeePiasters, 3000);
+      expect(summary.packagingFeePiasters, 1200);
+
+      final promos = await cartRepo.watchAvailablePromos().first;
+      expect(promos.map((p) => p.code), ['REMOTE20']);
     },
   );
 }

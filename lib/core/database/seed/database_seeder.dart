@@ -55,6 +55,33 @@ class DatabaseSeeder {
     await prefs?.setSeedVersion(AppConstants.currentSeedVersion);
   }
 
+  /// Ensures local offline seed rows are active and hides stale remote `sb_*`
+  /// rows when running in offline mode without Supabase.
+  Future<void> ensureOfflineLocalDataActive() async {
+    await db.transaction(() async {
+      await (db.update(db.products)
+            ..where((t) => t.id.like('sb_%')))
+          .write(const ProductsCompanion(isActive: Value(false)));
+      await (db.update(db.products)
+            ..where((t) => t.id.like('sb_%').not()))
+          .write(const ProductsCompanion(isActive: Value(true)));
+
+      await (db.update(db.categories)
+            ..where((t) => t.id.like('sb_%')))
+          .write(const CategoriesCompanion(isActive: Value(false)));
+      await (db.update(db.categories)
+            ..where((t) => t.id.like('sb_%').not()))
+          .write(const CategoriesCompanion(isActive: Value(true)));
+
+      await (db.update(db.banners)
+            ..where((t) => t.id.like('sb_%')))
+          .write(const BannersCompanion(isActive: Value(false)));
+      await (db.update(db.banners)
+            ..where((t) => t.id.like('sb_%').not()))
+          .write(const BannersCompanion(isActive: Value(true)));
+    });
+  }
+
   Future<void> _seedUserAndAddresses() async {
     await db.into(db.userProfiles).insertOnConflictUpdate(
           const UserProfilesCompanion(

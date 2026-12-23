@@ -49,6 +49,7 @@ dependencies:
   supabase_flutter: ^2.18.3
   flutter_bloc: ^9.1.2
   cached_network_image: ^4.1.1
+  image_picker: ^1.1.2
 
 dev_dependencies:
   flutter_test:

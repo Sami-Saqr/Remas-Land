@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
@@ -10,11 +9,11 @@ import 'package:remas_land/core/widgets/widgets.dart';
 import 'package:remas_land/features/cart/presentation/bloc/cart_bloc.dart';
 import 'package:remas_land/features/catalog/domain/catalog_repository.dart';
 import 'package:remas_land/features/catalog/domain/product_entity.dart';
+import 'package:remas_land/features/catalog/domain/product_variant_entity.dart';
 import 'package:remas_land/features/catalog/presentation/bloc/catalog_bloc.dart';
 import 'package:remas_land/features/catalog/presentation/bloc/product_detail_bloc.dart';
 
-/// Product detail screen with image, description, favorite/share,
-/// weight selector, count stepper, pairing suggestions, and Add to Cart.
+/// Product detail screen matching Figma node 264:3272.
 class ProductDetailScreen extends StatelessWidget {
   const ProductDetailScreen({required this.productId, super.key});
 
@@ -31,64 +30,51 @@ class ProductDetailScreen extends StatelessWidget {
   }
 }
 
-class _ProductDetailView extends StatelessWidget {
+class _ProductDetailView extends StatefulWidget {
   const _ProductDetailView({required this.productId});
 
   final String productId;
 
-  static const List<double> _weightFactors = [0.5, 1.0, 1.85, 3.5];
+  @override
+  State<_ProductDetailView> createState() => _ProductDetailViewState();
+}
 
-  void _addToCart(
-    BuildContext context,
-    ProductEntity product,
-    int count,
-    int selectedWeightIndex,
-  ) {
+class _ProductDetailViewState extends State<_ProductDetailView> {
+  static const List<({String label, double multiplier})> _defaultSizes = [
+    (label: '500 ml', multiplier: 1.0),
+    (label: '1L', multiplier: 1.8),
+    (label: '2L', multiplier: 3.3),
+  ];
+
+  int _selectedSizeIndex = 0;
+  int _quantity = 1;
+
+  void _addToCart(BuildContext context, ProductEntity product) {
     final strings = context.strings;
     final isArabic = context.isArabic;
-    context.read<CartBloc>().add(CartItemAdded(product.id, quantity: count));
-    final weightLabel = strings.weightLabels[selectedWeightIndex];
+    context
+        .read<CartBloc>()
+        .add(CartItemAdded(product.id, quantity: _quantity));
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(
-          strings.addedCountWeightToCartMessage(
-            count,
-            product.localizedName(isArabic),
-            weightLabel,
-          ),
+          strings.addedToCartMessage(product.localizedName(isArabic)),
         ),
+        duration: AppConstants.snackbarShortDuration,
       ),
-    );
-  }
-
-  void _shareProduct(BuildContext context, ProductEntity product) {
-    final strings = context.strings;
-    final isArabic = context.isArabic;
-    final name = product.localizedName(isArabic);
-    final priceEgp =
-        (product.pricePiasters / AppConstants.piastersPerEgp).round();
-    Clipboard.setData(
-      ClipboardData(
-        text: strings.shareProductMessage(
-          name,
-          '$priceEgp ${strings.currencyCode}',
-        ),
-      ),
-    );
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(strings.shareProductCopied(name))),
     );
   }
 
   @override
   Widget build(BuildContext context) {
-    final strings = context.strings;
     final colors = context.colors;
+    final isDark = context.isDarkMode;
+    final isArabic = context.isArabic;
     final allProducts = context.select(
       (CatalogBloc bloc) => bloc.state.allProducts,
     );
-    final favoriteIds = context.select(
-      (CatalogBloc bloc) => bloc.state.favoriteIds,
+    final isFavorite = context.select(
+      (CatalogBloc bloc) => bloc.state.favoriteIds.contains(widget.productId),
     );
 
     return BlocBuilder<ProductDetailBloc, ProductDetailState>(
@@ -96,366 +82,481 @@ class _ProductDetailView extends StatelessWidget {
         final product = state.product;
 
         return Scaffold(
-          appBar: AppBar(
-            backgroundColor: colors.navBarBg,
-            foregroundColor: AppColors.onPrimary,
-            title: Text(strings.productDetailsTitle),
-            actions: [
-              if (product != null) ...[
-                IconButton(
-                  icon: Icon(
-                    favoriteIds.contains(productId)
-                        ? Icons.favorite
-                        : Icons.favorite_border,
-                    color: favoriteIds.contains(productId)
-                        ? colors.error
-                        : AppColors.onPrimary,
-                  ),
-                  onPressed: () => context
-                      .read<CatalogBloc>()
-                      .add(CatalogFavoriteToggled(productId)),
+          backgroundColor: isDark ? colors.scaffoldBg : AppColors.figmaBg,
+          body: SafeArea(
+            bottom: false,
+            child: Column(
+              children: [
+                const AppBrandHeader(showBackButton: true),
+                Expanded(
+                  child: switch (state.status) {
+                    ProductDetailStatus.initial ||
+                    ProductDetailStatus.loading when product == null =>
+                      const AppLoadingView(),
+                    ProductDetailStatus.error when product == null =>
+                      AppErrorView(
+                        onRetry: () => context
+                            .read<ProductDetailBloc>()
+                            .add(ProductDetailStarted(widget.productId)),
+                      ),
+                    _ when product == null => const AppEmptyView(),
+                    _ => _buildBody(
+                        context,
+                        product: product,
+                        variants: state.variants,
+                        allProducts: allProducts,
+                        isArabic: isArabic,
+                      ),
+                  },
                 ),
-                IconButton(
-                  icon: const Icon(Icons.share_outlined),
-                  onPressed: () => _shareProduct(context, product),
-                ),
-              ],
-            ],
-          ),
-          body: switch (state.status) {
-            ProductDetailStatus.initial || ProductDetailStatus.loading =>
-              const AppLoadingView(),
-            ProductDetailStatus.error => AppErrorView(
-                onRetry: () => context
-                    .read<ProductDetailBloc>()
-                    .add(ProductDetailStarted(productId)),
-              ),
-            ProductDetailStatus.loaded => product == null
-                ? AppEmptyView(
-                    title: strings.productNotFoundTitle,
-                    message: strings.productNotFoundMessage,
-                  )
-                : _buildProductContent(
-                    context: context,
-                    product: product,
-                    state: state,
-                    allProducts: allProducts,
-                  ),
-          },
-        );
-      },
-    );
-  }
-
-  Widget _buildProductContent({
-    required BuildContext context,
-    required ProductEntity product,
-    required ProductDetailState state,
-    required List<ProductEntity> allProducts,
-  }) {
-    final strings = context.strings;
-    final colors = context.colors;
-    final isArabic = context.isArabic;
-    final weights = strings.weightLabels;
-
-    final weightFactor = _weightFactors[state.selectedWeightIndex];
-    final unitPriceEgp =
-        ((product.pricePiasters / AppConstants.piastersPerEgp) * weightFactor)
-            .round();
-    final totalEgp = unitPriceEgp * state.count;
-    final pairings = allProducts
-        .where(
-          (candidate) =>
-              candidate.id != product.id && candidate.isPairingSuggestion,
-        )
-        .take(6)
-        .toList();
-    final fallbackPairings = pairings.isNotEmpty
-        ? pairings
-        : allProducts
-            .where((candidate) => candidate.id != product.id)
-            .take(6)
-            .toList();
-
-    final description = product.localizedDescription(isArabic);
-    final subtitle = product.localizedSubtitle(isArabic);
-
-    return Column(
-      children: [
-        Expanded(
-          child: ListView(
-            padding: AppSpacing.cardPaddingLg,
-            children: [
-              ClipRRect(
-                borderRadius: AppRadii.radiusXl,
-                child: Container(
-                  height: AppSpacing.productDetailHeroHeight,
-                  width: double.infinity,
-                  color: colors.surfaceTint,
-                  child: AppProductImage(
-                    imagePath: product.imageAsset,
-                    fit: BoxFit.cover,
-                    fallbackIconSize: 56,
-                  ),
-                ),
-              ),
-              const SizedBox(height: AppSpacing.xl),
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
+                if (product != null)
+                  Container(
+                    padding: EdgeInsets.fromLTRB(
+                      24,
+                      10,
+                      24,
+                      MediaQuery.paddingOf(context).bottom + 14,
+                    ),
+                    color: isDark ? colors.scaffoldBg : AppColors.figmaBg,
+                    child: Row(
                       children: [
-                        Text(
-                          product.localizedName(isArabic),
-                          style: AppTypography.pageTitle.copyWith(
-                            color: colors.inkPrimary,
+                        GestureDetector(
+                          onTap: () => context
+                              .read<CatalogBloc>()
+                              .add(CatalogFavoriteToggled(widget.productId)),
+                          child: Container(
+                            width: 48,
+                            height: 48,
+                            decoration: BoxDecoration(
+                              color: isDark
+                                  ? colors.surface
+                                  : AppColors.figmaCardBg,
+                              borderRadius: BorderRadius.circular(14),
+                            ),
+                            alignment: Alignment.center,
+                            child: Icon(
+                              isFavorite
+                                  ? Icons.favorite_rounded
+                                  : Icons.favorite_border_rounded,
+                              size: 22,
+                              color: isFavorite
+                                  ? AppColors.authForgotRed
+                                  : (isDark
+                                      ? colors.inkPrimary
+                                      : AppColors.authGreen500),
+                            ),
                           ),
                         ),
-                        const SizedBox(height: AppSpacing.xs),
-                        Text(
-                          '${product.localizedFarmLabel(isArabic)} • ${product.localizedUnitLabel(isArabic)}',
-                          style: AppTypography.caption.copyWith(
-                            color: colors.inkSecondary,
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: SizedBox(
+                            height: 48,
+                            child: ElevatedButton(
+                              onPressed: () => _addToCart(context, product),
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: AppColors.authGreen500,
+                                foregroundColor: AppColors.figmaBg,
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(32),
+                                ),
+                                elevation: 0,
+                              ),
+                              child: Text(
+                                'Add To Cart',
+                                style: AppTypography.bodySemiBold.copyWith(
+                                  fontSize: 15,
+                                  color: AppColors.figmaBg,
+                                ),
+                              ),
+                            ),
                           ),
                         ),
                       ],
                     ),
                   ),
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.end,
-                    children: [
-                      Text(
-                        '$unitPriceEgp ${strings.currencyCode}',
-                        style: AppTypography.pageTitle.copyWith(
-                          color: colors.accentPrimary,
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _buildBody(
+    BuildContext context, {
+    required ProductEntity product,
+    required List<ProductVariantEntity> variants,
+    required List<ProductEntity> allProducts,
+    required bool isArabic,
+  }) {
+    final colors = context.colors;
+    final isDark = context.isDarkMode;
+
+    final sizeLabels = variants.length > 1
+        ? variants.map((v) => v.label).toList()
+        : _defaultSizes.map((s) => s.label).toList();
+    final safeIdx = _selectedSizeIndex.clamp(0, sizeLabels.length - 1);
+
+    final unitPiasters = variants.length > 1
+        ? variants[safeIdx].pricePiasters
+        : (product.pricePiasters * _defaultSizes[safeIdx].multiplier).round();
+    final priceText =
+        '${(unitPiasters / AppConstants.piastersPerEgp).toStringAsFixed(2)} EGP';
+    final desc = product.localizedDescription(isArabic);
+    final recommended = allProducts
+        .where((p) => p.id != product.id)
+        .take(4)
+        .toList();
+
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(24, 10, 24, 20),
+      children: [
+        // Hero image
+        ClipRRect(
+          borderRadius: BorderRadius.circular(14),
+          child: SizedBox(
+            height: 175,
+            width: double.infinity,
+            child: AppProductImage(
+              imagePath: product.imageAsset,
+              height: 175,
+              width: double.infinity,
+              fit: BoxFit.cover,
+            ),
+          ),
+        ),
+        const SizedBox(height: 14),
+        Text(
+          product.localizedName(isArabic),
+          style: AppTypography.sectionTitle.copyWith(
+            fontSize: 17,
+            fontWeight: FontWeight.w700,
+            color: isDark ? colors.inkPrimary : AppColors.inkPureBlack,
+          ),
+        ),
+        const SizedBox(height: 6),
+        Text(
+          desc.isNotEmpty
+              ? desc
+              : 'Enjoy fresh, high-quality dairy with a naturally delicious taste. Perfect for your daily needs, from breakfast to your favorite recipes.',
+          style: AppTypography.caption.copyWith(
+            fontSize: 11,
+            height: 1.45,
+            color: isDark ? colors.inkSecondary : AppColors.authGreen300,
+          ),
+        ),
+        const SizedBox(height: 12),
+        // Price + Quantity stepper
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Text(
+              priceText,
+              style: AppTypography.bodySemiBold.copyWith(
+                fontSize: 14,
+                color: isDark ? colors.inkPrimary : AppColors.inkPureBlack,
+              ),
+            ),
+            Container(
+              height: 28,
+              padding: const EdgeInsets.symmetric(horizontal: 8),
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(20),
+                border: Border.all(
+                  color: AppColors.authGreen300,
+                  width: 0.8,
+                ),
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  GestureDetector(
+                    onTap: () {
+                      if (_quantity > 1) setState(() => _quantity--);
+                    },
+                    child: Icon(
+                      Icons.remove_rounded,
+                      size: 16,
+                      color:
+                          isDark ? colors.inkPrimary : AppColors.authGreen500,
+                    ),
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 14),
+                    child: Text(
+                      '$_quantity',
+                      style: AppTypography.caption.copyWith(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                        color:
+                            isDark ? colors.inkPrimary : AppColors.authGreen500,
+                      ),
+                    ),
+                  ),
+                  GestureDetector(
+                    onTap: () => setState(() => _quantity++),
+                    child: Icon(
+                      Icons.add_rounded,
+                      size: 16,
+                      color:
+                          isDark ? colors.inkPrimary : AppColors.authGreen500,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 14),
+        Text(
+          'Size',
+          style: AppTypography.caption.copyWith(
+            fontSize: 12,
+            color: isDark ? colors.inkMuted : AppColors.authGreen300,
+          ),
+        ),
+        const SizedBox(height: 8),
+        Wrap(
+          spacing: 10,
+          runSpacing: 8,
+          children: List.generate(sizeLabels.length, (i) {
+            final selected = i == safeIdx;
+            return GestureDetector(
+              onTap: () => setState(() => _selectedSizeIndex = i),
+              child: Container(
+                height: 36,
+                padding: const EdgeInsets.symmetric(horizontal: 18),
+                decoration: BoxDecoration(
+                  color: selected
+                      ? AppColors.authGreen500
+                      : (isDark ? colors.surface : AppColors.figmaCardBg),
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                alignment: Alignment.center,
+                child: Text(
+                  sizeLabels[i],
+                  style: AppTypography.caption.copyWith(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w500,
+                    color: selected
+                        ? AppColors.figmaBg
+                        : (isDark ? colors.inkPrimary : AppColors.authGreen500),
+                  ),
+                ),
+              ),
+            );
+          }),
+        ),
+        const SizedBox(height: 14),
+        Text(
+          'Product Facts',
+          style: AppTypography.caption.copyWith(
+            fontSize: 12,
+            color: isDark ? colors.inkMuted : AppColors.authGreen300,
+          ),
+        ),
+        const SizedBox(height: 8),
+        Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: Container(
+            width: 230,
+            padding: const EdgeInsets.all(14),
+            decoration: BoxDecoration(
+              color: isDark ? colors.surface : Colors.transparent,
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(
+                color: isDark
+                    ? colors.border
+                    : AppColors.authGreen200.withValues(alpha: 0.7),
+                width: 0.7,
+              ),
+            ),
+            child: const Column(
+              children: [
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    _FactCell(label: 'Fat', value: '3.5%'),
+                    _FactCell(label: 'Protein', value: '3.2%'),
+                  ],
+                ),
+                SizedBox(height: 10),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    _FactCell(label: 'Storage', value: '2 - 6 °C'),
+                    _FactCell(label: 'Origin', value: 'Egypt'),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ),
+        const SizedBox(height: 14),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Text(
+              'Production / best before',
+              style: AppTypography.caption.copyWith(
+                fontSize: 11.5,
+                color: isDark ? colors.inkMuted : AppColors.authGreen300,
+              ),
+            ),
+            Text(
+              '20-27 Dec 2026',
+              style: AppTypography.bodySemiBold.copyWith(
+                fontSize: 12,
+                color: isDark ? colors.inkPrimary : AppColors.inkPureBlack,
+              ),
+            ),
+          ],
+        ),
+        if (recommended.isNotEmpty) ...[
+          const SizedBox(height: 18),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text(
+                'Recommended For You',
+                style: AppTypography.bodySemiBold.copyWith(
+                  fontSize: 14,
+                  color: isDark ? colors.inkPrimary : AppColors.authGreen300,
+                ),
+              ),
+              GestureDetector(
+                onTap: () => context.push(AppConstants.routeTopRated),
+                child: Text(
+                  'See All',
+                  style: AppTypography.caption.copyWith(
+                    fontSize: 12,
+                    color: AppColors.authGreen200,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 10),
+          for (final rec in recommended) ...[
+            GestureDetector(
+              onTap: () => context.push(AppConstants.productPath(rec.id)),
+              child: Container(
+                margin: const EdgeInsets.only(bottom: 8),
+                padding: const EdgeInsets.all(10),
+                decoration: BoxDecoration(
+                  color: isDark ? colors.surface : AppColors.figmaCardBg,
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Row(
+                  children: [
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(10),
+                      child: SizedBox(
+                        width: 60,
+                        height: 60,
+                        child: AppProductImage(
+                          imagePath: rec.imageAsset,
+                          width: 60,
+                          height: 60,
+                          fit: BoxFit.cover,
                         ),
                       ),
-                      Row(
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const Icon(
-                            Icons.star,
-                            size: AppSpacing.iconSizeSm,
-                            color: AppColors.accentAmber,
-                          ),
-                          const SizedBox(width: AppSpacing.xxs),
                           Text(
-                            '${product.rating.toStringAsFixed(1)} (${product.reviewCount})',
-                            style: AppTypography.caption.copyWith(
-                              color: colors.inkSecondary,
+                            rec.localizedName(isArabic),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: AppTypography.bodySemiBold.copyWith(
+                              fontSize: 13.5,
+                              color: isDark
+                                  ? colors.inkPrimary
+                                  : AppColors.authGreen500,
+                            ),
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            rec.localizedDescription(isArabic).isNotEmpty
+                                ? rec.localizedDescription(isArabic)
+                                : rec.localizedUnitLabel(isArabic),
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: AppTypography.micro.copyWith(
+                              fontSize: 8.5,
+                              color: isDark
+                                  ? colors.inkMuted
+                                  : AppColors.authGreen500,
                             ),
                           ),
                         ],
                       ),
-                    ],
-                  ),
-                ],
-              ),
-              const SizedBox(height: AppSpacing.xl),
-              Text(
-                strings.descriptionLabel,
-                style: AppTypography.sectionTitle.copyWith(
-                  color: colors.inkPrimary,
-                ),
-              ),
-              const SizedBox(height: AppSpacing.sm),
-              Text(
-                description.isNotEmpty ? description : subtitle,
-                style: AppTypography.bodyMedium.copyWith(
-                  color: colors.inkSecondary,
-                  height: 1.5,
-                ),
-              ),
-              const SizedBox(height: AppSpacing.sectionGap),
-              Text(
-                strings.selectWeightLabel,
-                style: AppTypography.sectionTitle.copyWith(
-                  color: colors.inkPrimary,
-                ),
-              ),
-              const SizedBox(height: AppSpacing.sm),
-              Wrap(
-                spacing: AppSpacing.sm,
-                runSpacing: AppSpacing.sm,
-                children: List.generate(weights.length, (weightIndex) {
-                  final selected = weightIndex == state.selectedWeightIndex;
-                  return ChoiceChip(
-                    label: Text(weights[weightIndex]),
-                    selected: selected,
-                    selectedColor: colors.brandPrimary,
-                    backgroundColor: colors.surface,
-                    side: BorderSide(
-                      color: selected ? AppColors.transparent : colors.border,
                     ),
-                    labelStyle: AppTypography.bodyCompact.copyWith(
-                      color: selected ? AppColors.onPrimary : colors.inkPrimary,
-                    ),
-                    onSelected: (_) => context
-                        .read<ProductDetailBloc>()
-                        .add(ProductDetailWeightSelected(weightIndex)),
-                  );
-                }),
-              ),
-              const SizedBox(height: AppSpacing.sectionGap),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Text(
-                    strings.quantityCountLabel,
-                    style: AppTypography.sectionTitle.copyWith(
-                      color: colors.inkPrimary,
-                    ),
-                  ),
-                  AppQuantityStepper(
-                    quantity: state.count,
-                    onDecrement: () => context
-                        .read<ProductDetailBloc>()
-                        .add(const ProductDetailCountDecremented()),
-                    onIncrement: () => context
-                        .read<ProductDetailBloc>()
-                        .add(const ProductDetailCountIncremented()),
-                  ),
-                ],
-              ),
-              const SizedBox(height: AppSpacing.sectionGap),
-              if (fallbackPairings.isNotEmpty) ...[
-                Text(
-                  strings.frequentlyBoughtTogether,
-                  style: AppTypography.sectionTitle.copyWith(
-                    color: colors.inkPrimary,
-                  ),
-                ),
-                const SizedBox(height: AppSpacing.md),
-                SizedBox(
-                  height: 164,
-                  child: ListView.separated(
-                    scrollDirection: Axis.horizontal,
-                    itemCount: fallbackPairings.length,
-                    separatorBuilder: (_, _) =>
-                        const SizedBox(width: AppSpacing.md),
-                    itemBuilder: (context, index) {
-                      final item = fallbackPairings[index];
-                      final itemName = item.localizedName(isArabic);
-                      final itemPriceEgp =
-                          (item.pricePiasters / AppConstants.piastersPerEgp)
-                              .round();
-                      return GestureDetector(
-                        onTap: () => context.push(
-                          AppConstants.productPath(item.id),
-                        ),
-                        child: Container(
-                          width: 136,
-                          padding: AppSpacing.cardPaddingSm,
-                          decoration: BoxDecoration(
-                            color: colors.surface,
-                            borderRadius: AppRadii.radiusLg,
-                            border: context.isDarkMode
-                                ? Border.all(color: colors.border)
-                                : null,
-                            boxShadow: colors.cardShadow,
-                          ),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              ClipRRect(
-                                borderRadius: AppRadii.radiusMd,
-                                child: AppProductImage(
-                                  imagePath: item.imageAsset,
-                                  height: 82,
-                                  width: double.infinity,
-                                  fit: BoxFit.cover,
-                                ),
-                              ),
-                              const SizedBox(height: AppSpacing.xs),
-                              Text(
-                                itemName,
-                                style: AppTypography.bodySemiBold.copyWith(
-                                  fontSize: AppSpacing.md,
-                                  color: colors.inkPrimary,
-                                ),
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                              const Spacer(),
-                              Row(
-                                mainAxisAlignment:
-                                    MainAxisAlignment.spaceBetween,
-                                children: [
-                                  Text(
-                                    '$itemPriceEgp ${strings.currencyCode}',
-                                    style: AppTypography.caption.copyWith(
-                                      fontWeight: FontWeight.w700,
-                                      color: colors.accentPrimary,
-                                    ),
-                                  ),
-                                  AddToCartButton(
-                                    size: AppSpacing.stepperButtonSm,
-                                    onTap: () {
-                                      context
-                                          .read<CartBloc>()
-                                          .add(CartItemAdded(item.id));
-                                      ScaffoldMessenger.of(context)
-                                          .showSnackBar(
-                                        SnackBar(
-                                          content: Text(
-                                            strings.addedToCartMessage(itemName),
-                                          ),
-                                          duration:
-                                              AppConstants.snackbarShortDuration,
-                                        ),
-                                      );
-                                    },
-                                  ),
-                                ],
-                              ),
-                            ],
+                    const SizedBox(width: 8),
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          '${(rec.pricePiasters / AppConstants.piastersPerEgp).toStringAsFixed(2)} EGP',
+                          style: AppTypography.micro.copyWith(
+                            fontSize: 10,
+                            fontWeight: FontWeight.w500,
+                            color: isDark
+                                ? colors.inkPrimary
+                                : AppColors.figmaPriceInk,
                           ),
                         ),
-                      );
-                    },
-                  ),
+                        const SizedBox(width: 2),
+                        Icon(
+                          Icons.chevron_right_rounded,
+                          size: 16,
+                          color: isDark
+                              ? colors.inkSecondary
+                              : AppColors.authGreen500,
+                        ),
+                      ],
+                    ),
+                  ],
                 ),
-              ],
-            ],
-          ),
-        ),
-        Container(
-          padding: EdgeInsets.fromLTRB(
-            AppSpacing.lg,
-            AppSpacing.md,
-            AppSpacing.lg,
-            MediaQuery.paddingOf(context).bottom + AppSpacing.md,
-          ),
-          decoration: BoxDecoration(
-            color: colors.surface,
-            border: context.isDarkMode
-                ? Border(top: BorderSide(color: colors.border))
-                : null,
-            boxShadow: AppShadows.shadowHeader,
-          ),
-          child: SizedBox(
-            height: AppSpacing.buttonHeightPrimary,
-            width: double.infinity,
-            child: ElevatedButton(
-              onPressed: () => _addToCart(
-                context,
-                product,
-                state.count,
-                state.selectedWeightIndex,
-              ),
-              style: ElevatedButton.styleFrom(
-                backgroundColor: colors.brandPrimary,
-                foregroundColor: AppColors.onPrimary,
-                shape: const RoundedRectangleBorder(
-                  borderRadius: AppRadii.radiusButton,
-                ),
-              ),
-              child: Text(
-                strings.addToCartWithPrice('$totalEgp ${strings.currencyCode}'),
-                style: AppTypography.primaryButton,
               ),
             ),
+          ],
+        ],
+      ],
+    );
+  }
+}
+
+class _FactCell extends StatelessWidget {
+  const _FactCell({required this.label, required this.value});
+
+  final String label;
+  final String value;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+    final isDark = context.isDarkMode;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          label,
+          style: AppTypography.micro.copyWith(
+            fontSize: 10,
+            color: isDark ? colors.inkMuted : AppColors.authGreen300,
+          ),
+        ),
+        const SizedBox(height: 2),
+        Text(
+          value,
+          style: AppTypography.bodySemiBold.copyWith(
+            fontSize: 13.5,
+            color: isDark ? colors.inkPrimary : AppColors.inkPureBlack,
           ),
         ),
       ],

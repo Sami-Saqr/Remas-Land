@@ -110,6 +110,13 @@ abstract final class AppAssets {
   static const String iconArrowRightBlue = '$_icons/e5ea4.svg';
 
   // Feature illustrations & textures
+  static const String searchEmptyIllustration =
+      '$_images/search_empty_illustration.png';
+  static const String cartEmptyIllustration =
+      '$_images/cart_empty_illustration.png';
+  static const String notificationEmptyIllustration =
+      '$_images/notification_empty_illustration.png';
+  static const String cairoMapPreview = '$_images/cairo_map_preview.png';
   static const String emptyCartGlowDecor = '$_icons/c3a84.svg';
   static const String emptyCartBagSvg = '$_icons/f3286.svg';
   static const String cardWavesTexture = '$_icons/48a39.svg';

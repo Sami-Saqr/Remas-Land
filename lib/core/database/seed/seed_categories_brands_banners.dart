@@ -9,6 +9,7 @@ abstract final class SeedCatalogMeta {
   static List<CategoriesCompanion> categories() => [
         const CategoriesCompanion(
           id: Value('milk'),
+          slug: Value('milk'),
           name: Value('Milk'),
           nameAr: Value('حليب ورايب'),
           subtitle: Value('Pure Buffalo'),
@@ -28,6 +29,7 @@ abstract final class SeedCatalogMeta {
         ),
         const CategoriesCompanion(
           id: Value('cheese'),
+          slug: Value('cheese'),
           name: Value('Cheese'),
           nameAr: Value('أجبان'),
           subtitle: Value('Artisanal Cut'),
@@ -49,6 +51,7 @@ abstract final class SeedCatalogMeta {
         ),
         const CategoriesCompanion(
           id: Value('yogurt'),
+          slug: Value('yogurt'),
           name: Value('Yogurt'),
           nameAr: Value('زبادي'),
           subtitle: Value('Greek & Rayeb'),
@@ -67,6 +70,7 @@ abstract final class SeedCatalogMeta {
         ),
         const CategoriesCompanion(
           id: Value('butter-cream'),
+          slug: Value('butter-cream'),
           name: Value('Butter & Cream'),
           nameAr: Value('زبدة وقشطة'),
           subtitle: Value('Golden Baladi'),
@@ -86,6 +90,7 @@ abstract final class SeedCatalogMeta {
         ),
         const CategoriesCompanion(
           id: Value('desserts'),
+          slug: Value('desserts'),
           name: Value('Desserts'),
           nameAr: Value('حلويات'),
           subtitle: Value('Qashtouta & More'),
@@ -105,6 +110,7 @@ abstract final class SeedCatalogMeta {
         ),
         const CategoriesCompanion(
           id: Value('fresh-dairy'),
+          slug: Value('fresh-dairy'),
           name: Value('Fresh Dairy'),
           nameAr: Value('فريش طبيعي'),
           subtitle: Value('Morning Skim'),
@@ -123,6 +129,7 @@ abstract final class SeedCatalogMeta {
         ),
         const CategoriesCompanion(
           id: Value('ice-cream'),
+          slug: Value('ice-cream'),
           name: Value('Ice Cream'),
           nameAr: Value('آيس كريم'),
           subtitle: Value('Mastic Gelato'),
@@ -141,6 +148,7 @@ abstract final class SeedCatalogMeta {
         ),
         const CategoriesCompanion(
           id: Value('bakery'),
+          slug: Value('bakery'),
           name: Value('Bakery'),
           nameAr: Value('مخبوزات'),
           subtitle: Value('Warm Feteer'),
@@ -159,6 +167,7 @@ abstract final class SeedCatalogMeta {
         ),
         const CategoriesCompanion(
           id: Value('fresh-farm'),
+          slug: Value('fresh-farm'),
           name: Value('Fresh Farm'),
           nameAr: Value('خيرات المزرعة'),
           subtitle: Value('Eggs & Sauces'),

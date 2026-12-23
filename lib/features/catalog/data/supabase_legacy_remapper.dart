@@ -1,5 +1,6 @@
 import 'package:drift/drift.dart';
 import 'package:remas_land/core/database/app_database.dart';
+import 'package:remas_land/core/database/daos/catalog_dao.dart';
 import 'package:remas_land/features/catalog/domain/product_entity.dart';
 
 /// Remaps legacy seeded `prod_*` references in `cart_items` and `favorites`
@@ -9,8 +10,12 @@ Future<void> remapLegacyCartAndFavorites({
   required List<ProductEntity> activeRemote,
   required String idPrefix,
 }) async {
-  final sbByName = <String, String>{
+  final sbByExactName = <String, String>{
     for (final p in activeRemote) p.name.trim().toLowerCase(): p.id,
+  };
+  final sbByNormalizedName = <String, String>{
+    for (final p in activeRemote)
+      CatalogDao.normalizeProductName(p.name): p.id,
   };
 
   final legacyProducts = await (db.select(db.products)
@@ -19,7 +24,9 @@ Future<void> remapLegacyCartAndFavorites({
 
   final legacyToSb = <String, String>{};
   for (final legacy in legacyProducts) {
-    final targetSbId = sbByName[legacy.name.trim().toLowerCase()];
+    final exact = legacy.name.trim().toLowerCase();
+    final targetSbId = sbByExactName[exact] ??
+        sbByNormalizedName[CatalogDao.normalizeProductName(legacy.name)];
     if (targetSbId != null) {
       legacyToSb[legacy.id] = targetSbId;
     }

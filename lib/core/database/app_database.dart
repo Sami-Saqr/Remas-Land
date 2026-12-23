@@ -18,9 +18,11 @@ part 'app_database.g.dart';
 /// Local SQLite database powered by Drift for Remas Land.
 @DriftDatabase(
   tables: [
+    AppSettings,
     Categories,
     Brands,
     Products,
+    ProductVariants,
     Banners,
     CartItems,
     Favorites,
@@ -48,7 +50,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.forTesting(super.executor);
 
   @override
-  int get schemaVersion => 3;
+  int get schemaVersion => 4;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -84,6 +86,24 @@ class AppDatabase extends _$AppDatabase {
             await m.addColumn(categories, categories.isActive);
             await m.addColumn(brands, brands.isActive);
             await m.addColumn(products, products.isActive);
+          }
+          if (from < 4) {
+            await m.createTable(appSettings);
+            await m.createTable(productVariants);
+            await m.addColumn(categories, categories.slug);
+            await m.alterTable(TableMigration(products));
+            await m.addColumn(banners, banners.productId);
+            await m.addColumn(banners, banners.backgroundImageAsset);
+            await m.addColumn(banners, banners.priceText);
+            await m.addColumn(banners, banners.priceTextAr);
+            await m.addColumn(banners, banners.discountColorHex);
+            await m.addColumn(banners, banners.rating);
+            await m.addColumn(banners, banners.startsAt);
+            await m.addColumn(banners, banners.endsAt);
+            await m.addColumn(banners, banners.isActive);
+            await m.addColumn(promoCodes, promoCodes.startsAt);
+            await m.addColumn(promoCodes, promoCodes.endsAt);
+            await m.addColumn(promoCodes, promoCodes.isRemote);
           }
         },
         beforeOpen: (details) async {

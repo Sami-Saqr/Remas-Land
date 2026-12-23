@@ -91,13 +91,45 @@ class CartDao extends DatabaseAccessor<AppDatabase> with _$CartDaoMixin {
     await delete(cartItems).go();
   }
 
-  Stream<List<PromoCode>> watchActivePromoCodes() {
-    return (select(promoCodes)..where((t) => t.isActive.equals(true))).watch();
+  static const CustomExpression<bool> _noActiveRemotePromos =
+      CustomExpression<bool>(
+    'NOT EXISTS (SELECT 1 FROM promo_codes p2 WHERE p2.is_remote = 1 AND p2.is_active = 1)',
+  );
+
+  Expression<bool> _visiblePromosFilter($PromoCodesTable t) {
+    return t.isActive.equals(true) &
+        (t.isRemote.equals(true) | _noActiveRemotePromos);
   }
 
-  Future<PromoCode?> getPromoByCode(String code) {
-    return (select(promoCodes)
-          ..where((t) => t.code.equals(code.trim().toUpperCase())))
+  Stream<List<PromoCode>> watchActivePromoCodes() {
+    return (select(promoCodes)..where(_visiblePromosFilter)).watch().map(
+          (rows) {
+            final now = DateTime.now();
+            return rows
+                .where(
+                  (p) =>
+                      (p.startsAt == null || !now.isBefore(p.startsAt!)) &&
+                      (p.endsAt == null || now.isBefore(p.endsAt!)),
+                )
+                .toList();
+          },
+        );
+  }
+
+  Future<PromoCode?> getPromoByCode(String code) async {
+    final row = await (select(promoCodes)
+          ..where(
+            (t) =>
+                t.code.equals(code.trim().toUpperCase()) &
+                _visiblePromosFilter(t),
+          ))
         .getSingleOrNull();
+    if (row == null) return null;
+    final now = DateTime.now();
+    if ((row.startsAt != null && now.isBefore(row.startsAt!)) ||
+        (row.endsAt != null && !now.isBefore(row.endsAt!))) {
+      return null;
+    }
+    return row;
   }
 }

@@ -3,6 +3,274 @@
 part of 'app_database.dart';
 
 // ignore_for_file: type=lint
+class $AppSettingsTable extends AppSettings
+    with TableInfo<$AppSettingsTable, AppSetting> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $AppSettingsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _keyMeta = const VerificationMeta('key');
+  @override
+  late final GeneratedColumn<String> key = GeneratedColumn<String>(
+    'key',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _valueJsonMeta = const VerificationMeta(
+    'valueJson',
+  );
+  @override
+  late final GeneratedColumn<String> valueJson = GeneratedColumn<String>(
+    'value_json',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+    'updated_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [key, valueJson, updatedAt];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'app_settings';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<AppSetting> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('key')) {
+      context.handle(
+        _keyMeta,
+        key.isAcceptableOrUnknown(data['key']!, _keyMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_keyMeta);
+    }
+    if (data.containsKey('value_json')) {
+      context.handle(
+        _valueJsonMeta,
+        valueJson.isAcceptableOrUnknown(data['value_json']!, _valueJsonMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_valueJsonMeta);
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {key};
+  @override
+  AppSetting map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return AppSetting(
+      key: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}key'],
+      )!,
+      valueJson: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}value_json'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at'],
+      ),
+    );
+  }
+
+  @override
+  $AppSettingsTable createAlias(String alias) {
+    return $AppSettingsTable(attachedDatabase, alias);
+  }
+}
+
+class AppSetting extends DataClass implements Insertable<AppSetting> {
+  final String key;
+  final String valueJson;
+  final DateTime? updatedAt;
+  const AppSetting({
+    required this.key,
+    required this.valueJson,
+    this.updatedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['key'] = Variable<String>(key);
+    map['value_json'] = Variable<String>(valueJson);
+    if (!nullToAbsent || updatedAt != null) {
+      map['updated_at'] = Variable<DateTime>(updatedAt);
+    }
+    return map;
+  }
+
+  AppSettingsCompanion toCompanion(bool nullToAbsent) {
+    return AppSettingsCompanion(
+      key: Value(key),
+      valueJson: Value(valueJson),
+      updatedAt: updatedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(updatedAt),
+    );
+  }
+
+  factory AppSetting.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return AppSetting(
+      key: serializer.fromJson<String>(json['key']),
+      valueJson: serializer.fromJson<String>(json['valueJson']),
+      updatedAt: serializer.fromJson<DateTime?>(json['updatedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'key': serializer.toJson<String>(key),
+      'valueJson': serializer.toJson<String>(valueJson),
+      'updatedAt': serializer.toJson<DateTime?>(updatedAt),
+    };
+  }
+
+  AppSetting copyWith({
+    String? key,
+    String? valueJson,
+    Value<DateTime?> updatedAt = const Value.absent(),
+  }) => AppSetting(
+    key: key ?? this.key,
+    valueJson: valueJson ?? this.valueJson,
+    updatedAt: updatedAt.present ? updatedAt.value : this.updatedAt,
+  );
+  AppSetting copyWithCompanion(AppSettingsCompanion data) {
+    return AppSetting(
+      key: data.key.present ? data.key.value : this.key,
+      valueJson: data.valueJson.present ? data.valueJson.value : this.valueJson,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('AppSetting(')
+          ..write('key: $key, ')
+          ..write('valueJson: $valueJson, ')
+          ..write('updatedAt: $updatedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(key, valueJson, updatedAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is AppSetting &&
+          other.key == this.key &&
+          other.valueJson == this.valueJson &&
+          other.updatedAt == this.updatedAt);
+}
+
+class AppSettingsCompanion extends UpdateCompanion<AppSetting> {
+  final Value<String> key;
+  final Value<String> valueJson;
+  final Value<DateTime?> updatedAt;
+  final Value<int> rowid;
+  const AppSettingsCompanion({
+    this.key = const Value.absent(),
+    this.valueJson = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  AppSettingsCompanion.insert({
+    required String key,
+    required String valueJson,
+    this.updatedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : key = Value(key),
+       valueJson = Value(valueJson);
+  static Insertable<AppSetting> custom({
+    Expression<String>? key,
+    Expression<String>? valueJson,
+    Expression<DateTime>? updatedAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (key != null) 'key': key,
+      if (valueJson != null) 'value_json': valueJson,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  AppSettingsCompanion copyWith({
+    Value<String>? key,
+    Value<String>? valueJson,
+    Value<DateTime?>? updatedAt,
+    Value<int>? rowid,
+  }) {
+    return AppSettingsCompanion(
+      key: key ?? this.key,
+      valueJson: valueJson ?? this.valueJson,
+      updatedAt: updatedAt ?? this.updatedAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (key.present) {
+      map['key'] = Variable<String>(key.value);
+    }
+    if (valueJson.present) {
+      map['value_json'] = Variable<String>(valueJson.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('AppSettingsCompanion(')
+          ..write('key: $key, ')
+          ..write('valueJson: $valueJson, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 class $CategoriesTable extends Categories
     with TableInfo<$CategoriesTable, Category> {
   @override
@@ -17,6 +285,16 @@ class $CategoriesTable extends Categories
     false,
     type: DriftSqlType.string,
     requiredDuringInsert: true,
+  );
+  static const VerificationMeta _slugMeta = const VerificationMeta('slug');
+  @override
+  late final GeneratedColumn<String> slug = GeneratedColumn<String>(
+    'slug',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
   );
   static const VerificationMeta _nameMeta = const VerificationMeta('name');
   @override
@@ -223,6 +501,7 @@ class $CategoriesTable extends Categories
   @override
   List<GeneratedColumn> get $columns => [
     id,
+    slug,
     name,
     nameAr,
     subtitle,
@@ -257,6 +536,12 @@ class $CategoriesTable extends Categories
       context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
     } else if (isInserting) {
       context.missing(_idMeta);
+    }
+    if (data.containsKey('slug')) {
+      context.handle(
+        _slugMeta,
+        slug.isAcceptableOrUnknown(data['slug']!, _slugMeta),
+      );
     }
     if (data.containsKey('name')) {
       context.handle(
@@ -414,6 +699,10 @@ class $CategoriesTable extends Categories
         DriftSqlType.string,
         data['${effectivePrefix}id'],
       )!,
+      slug: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}slug'],
+      )!,
       name: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}name'],
@@ -493,6 +782,7 @@ class $CategoriesTable extends Categories
 
 class Category extends DataClass implements Insertable<Category> {
   final String id;
+  final String slug;
   final String name;
   final String nameAr;
   final String subtitle;
@@ -512,6 +802,7 @@ class Category extends DataClass implements Insertable<Category> {
   final bool isActive;
   const Category({
     required this.id,
+    required this.slug,
     required this.name,
     required this.nameAr,
     required this.subtitle,
@@ -534,6 +825,7 @@ class Category extends DataClass implements Insertable<Category> {
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
     map['id'] = Variable<String>(id);
+    map['slug'] = Variable<String>(slug);
     map['name'] = Variable<String>(name);
     map['name_ar'] = Variable<String>(nameAr);
     map['subtitle'] = Variable<String>(subtitle);
@@ -557,6 +849,7 @@ class Category extends DataClass implements Insertable<Category> {
   CategoriesCompanion toCompanion(bool nullToAbsent) {
     return CategoriesCompanion(
       id: Value(id),
+      slug: Value(slug),
       name: Value(name),
       nameAr: Value(nameAr),
       subtitle: Value(subtitle),
@@ -584,6 +877,7 @@ class Category extends DataClass implements Insertable<Category> {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return Category(
       id: serializer.fromJson<String>(json['id']),
+      slug: serializer.fromJson<String>(json['slug']),
       name: serializer.fromJson<String>(json['name']),
       nameAr: serializer.fromJson<String>(json['nameAr']),
       subtitle: serializer.fromJson<String>(json['subtitle']),
@@ -612,6 +906,7 @@ class Category extends DataClass implements Insertable<Category> {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return <String, dynamic>{
       'id': serializer.toJson<String>(id),
+      'slug': serializer.toJson<String>(slug),
       'name': serializer.toJson<String>(name),
       'nameAr': serializer.toJson<String>(nameAr),
       'subtitle': serializer.toJson<String>(subtitle),
@@ -634,6 +929,7 @@ class Category extends DataClass implements Insertable<Category> {
 
   Category copyWith({
     String? id,
+    String? slug,
     String? name,
     String? nameAr,
     String? subtitle,
@@ -653,6 +949,7 @@ class Category extends DataClass implements Insertable<Category> {
     bool? isActive,
   }) => Category(
     id: id ?? this.id,
+    slug: slug ?? this.slug,
     name: name ?? this.name,
     nameAr: nameAr ?? this.nameAr,
     subtitle: subtitle ?? this.subtitle,
@@ -674,6 +971,7 @@ class Category extends DataClass implements Insertable<Category> {
   Category copyWithCompanion(CategoriesCompanion data) {
     return Category(
       id: data.id.present ? data.id.value : this.id,
+      slug: data.slug.present ? data.slug.value : this.slug,
       name: data.name.present ? data.name.value : this.name,
       nameAr: data.nameAr.present ? data.nameAr.value : this.nameAr,
       subtitle: data.subtitle.present ? data.subtitle.value : this.subtitle,
@@ -722,6 +1020,7 @@ class Category extends DataClass implements Insertable<Category> {
   String toString() {
     return (StringBuffer('Category(')
           ..write('id: $id, ')
+          ..write('slug: $slug, ')
           ..write('name: $name, ')
           ..write('nameAr: $nameAr, ')
           ..write('subtitle: $subtitle, ')
@@ -746,6 +1045,7 @@ class Category extends DataClass implements Insertable<Category> {
   @override
   int get hashCode => Object.hash(
     id,
+    slug,
     name,
     nameAr,
     subtitle,
@@ -769,6 +1069,7 @@ class Category extends DataClass implements Insertable<Category> {
       identical(this, other) ||
       (other is Category &&
           other.id == this.id &&
+          other.slug == this.slug &&
           other.name == this.name &&
           other.nameAr == this.nameAr &&
           other.subtitle == this.subtitle &&
@@ -790,6 +1091,7 @@ class Category extends DataClass implements Insertable<Category> {
 
 class CategoriesCompanion extends UpdateCompanion<Category> {
   final Value<String> id;
+  final Value<String> slug;
   final Value<String> name;
   final Value<String> nameAr;
   final Value<String> subtitle;
@@ -810,6 +1112,7 @@ class CategoriesCompanion extends UpdateCompanion<Category> {
   final Value<int> rowid;
   const CategoriesCompanion({
     this.id = const Value.absent(),
+    this.slug = const Value.absent(),
     this.name = const Value.absent(),
     this.nameAr = const Value.absent(),
     this.subtitle = const Value.absent(),
@@ -831,6 +1134,7 @@ class CategoriesCompanion extends UpdateCompanion<Category> {
   });
   CategoriesCompanion.insert({
     required String id,
+    this.slug = const Value.absent(),
     required String name,
     this.nameAr = const Value.absent(),
     required String subtitle,
@@ -859,6 +1163,7 @@ class CategoriesCompanion extends UpdateCompanion<Category> {
        bannerDiscountText = Value(bannerDiscountText);
   static Insertable<Category> custom({
     Expression<String>? id,
+    Expression<String>? slug,
     Expression<String>? name,
     Expression<String>? nameAr,
     Expression<String>? subtitle,
@@ -880,6 +1185,7 @@ class CategoriesCompanion extends UpdateCompanion<Category> {
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
+      if (slug != null) 'slug': slug,
       if (name != null) 'name': name,
       if (nameAr != null) 'name_ar': nameAr,
       if (subtitle != null) 'subtitle': subtitle,
@@ -905,6 +1211,7 @@ class CategoriesCompanion extends UpdateCompanion<Category> {
 
   CategoriesCompanion copyWith({
     Value<String>? id,
+    Value<String>? slug,
     Value<String>? name,
     Value<String>? nameAr,
     Value<String>? subtitle,
@@ -926,6 +1233,7 @@ class CategoriesCompanion extends UpdateCompanion<Category> {
   }) {
     return CategoriesCompanion(
       id: id ?? this.id,
+      slug: slug ?? this.slug,
       name: name ?? this.name,
       nameAr: nameAr ?? this.nameAr,
       subtitle: subtitle ?? this.subtitle,
@@ -952,6 +1260,9 @@ class CategoriesCompanion extends UpdateCompanion<Category> {
     final map = <String, Expression>{};
     if (id.present) {
       map['id'] = Variable<String>(id.value);
+    }
+    if (slug.present) {
+      map['slug'] = Variable<String>(slug.value);
     }
     if (name.present) {
       map['name'] = Variable<String>(name.value);
@@ -1016,6 +1327,7 @@ class CategoriesCompanion extends UpdateCompanion<Category> {
   String toString() {
     return (StringBuffer('CategoriesCompanion(')
           ..write('id: $id, ')
+          ..write('slug: $slug, ')
           ..write('name: $name, ')
           ..write('nameAr: $nameAr, ')
           ..write('subtitle: $subtitle, ')
@@ -1825,10 +2137,9 @@ class $ProductsTable extends Products with TableInfo<$ProductsTable, Product> {
   late final GeneratedColumn<double> rating = GeneratedColumn<double>(
     'rating',
     aliasedName,
-    false,
+    true,
     type: DriftSqlType.double,
     requiredDuringInsert: false,
-    defaultValue: const Constant(4.8),
   );
   static const VerificationMeta _reviewCountMeta = const VerificationMeta(
     'reviewCount',
@@ -1837,10 +2148,9 @@ class $ProductsTable extends Products with TableInfo<$ProductsTable, Product> {
   late final GeneratedColumn<int> reviewCount = GeneratedColumn<int>(
     'review_count',
     aliasedName,
-    false,
+    true,
     type: DriftSqlType.int,
     requiredDuringInsert: false,
-    defaultValue: const Constant(0),
   );
   static const VerificationMeta _stockCountMeta = const VerificationMeta(
     'stockCount',
@@ -2295,11 +2605,11 @@ class $ProductsTable extends Products with TableInfo<$ProductsTable, Product> {
       rating: attachedDatabase.typeMapping.read(
         DriftSqlType.double,
         data['${effectivePrefix}rating'],
-      )!,
+      ),
       reviewCount: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
         data['${effectivePrefix}review_count'],
-      )!,
+      ),
       stockCount: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
         data['${effectivePrefix}stock_count'],
@@ -2357,8 +2667,8 @@ class Product extends DataClass implements Insertable<Product> {
   final String? badgeTextAr;
   final String badgeTone;
   final String imageAsset;
-  final double rating;
-  final int reviewCount;
+  final double? rating;
+  final int? reviewCount;
   final int stockCount;
   final bool isSpotlight;
   final bool isSpecialOffer;
@@ -2386,8 +2696,8 @@ class Product extends DataClass implements Insertable<Product> {
     this.badgeTextAr,
     required this.badgeTone,
     required this.imageAsset,
-    required this.rating,
-    required this.reviewCount,
+    this.rating,
+    this.reviewCount,
     required this.stockCount,
     required this.isSpotlight,
     required this.isSpecialOffer,
@@ -2424,8 +2734,12 @@ class Product extends DataClass implements Insertable<Product> {
     }
     map['badge_tone'] = Variable<String>(badgeTone);
     map['image_asset'] = Variable<String>(imageAsset);
-    map['rating'] = Variable<double>(rating);
-    map['review_count'] = Variable<int>(reviewCount);
+    if (!nullToAbsent || rating != null) {
+      map['rating'] = Variable<double>(rating);
+    }
+    if (!nullToAbsent || reviewCount != null) {
+      map['review_count'] = Variable<int>(reviewCount);
+    }
     map['stock_count'] = Variable<int>(stockCount);
     map['is_spotlight'] = Variable<bool>(isSpotlight);
     map['is_special_offer'] = Variable<bool>(isSpecialOffer);
@@ -2463,8 +2777,12 @@ class Product extends DataClass implements Insertable<Product> {
           : Value(badgeTextAr),
       badgeTone: Value(badgeTone),
       imageAsset: Value(imageAsset),
-      rating: Value(rating),
-      reviewCount: Value(reviewCount),
+      rating: rating == null && nullToAbsent
+          ? const Value.absent()
+          : Value(rating),
+      reviewCount: reviewCount == null && nullToAbsent
+          ? const Value.absent()
+          : Value(reviewCount),
       stockCount: Value(stockCount),
       isSpotlight: Value(isSpotlight),
       isSpecialOffer: Value(isSpecialOffer),
@@ -2502,8 +2820,8 @@ class Product extends DataClass implements Insertable<Product> {
       badgeTextAr: serializer.fromJson<String?>(json['badgeTextAr']),
       badgeTone: serializer.fromJson<String>(json['badgeTone']),
       imageAsset: serializer.fromJson<String>(json['imageAsset']),
-      rating: serializer.fromJson<double>(json['rating']),
-      reviewCount: serializer.fromJson<int>(json['reviewCount']),
+      rating: serializer.fromJson<double?>(json['rating']),
+      reviewCount: serializer.fromJson<int?>(json['reviewCount']),
       stockCount: serializer.fromJson<int>(json['stockCount']),
       isSpotlight: serializer.fromJson<bool>(json['isSpotlight']),
       isSpecialOffer: serializer.fromJson<bool>(json['isSpecialOffer']),
@@ -2538,8 +2856,8 @@ class Product extends DataClass implements Insertable<Product> {
       'badgeTextAr': serializer.toJson<String?>(badgeTextAr),
       'badgeTone': serializer.toJson<String>(badgeTone),
       'imageAsset': serializer.toJson<String>(imageAsset),
-      'rating': serializer.toJson<double>(rating),
-      'reviewCount': serializer.toJson<int>(reviewCount),
+      'rating': serializer.toJson<double?>(rating),
+      'reviewCount': serializer.toJson<int?>(reviewCount),
       'stockCount': serializer.toJson<int>(stockCount),
       'isSpotlight': serializer.toJson<bool>(isSpotlight),
       'isSpecialOffer': serializer.toJson<bool>(isSpecialOffer),
@@ -2570,8 +2888,8 @@ class Product extends DataClass implements Insertable<Product> {
     Value<String?> badgeTextAr = const Value.absent(),
     String? badgeTone,
     String? imageAsset,
-    double? rating,
-    int? reviewCount,
+    Value<double?> rating = const Value.absent(),
+    Value<int?> reviewCount = const Value.absent(),
     int? stockCount,
     bool? isSpotlight,
     bool? isSpecialOffer,
@@ -2601,8 +2919,8 @@ class Product extends DataClass implements Insertable<Product> {
     badgeTextAr: badgeTextAr.present ? badgeTextAr.value : this.badgeTextAr,
     badgeTone: badgeTone ?? this.badgeTone,
     imageAsset: imageAsset ?? this.imageAsset,
-    rating: rating ?? this.rating,
-    reviewCount: reviewCount ?? this.reviewCount,
+    rating: rating.present ? rating.value : this.rating,
+    reviewCount: reviewCount.present ? reviewCount.value : this.reviewCount,
     stockCount: stockCount ?? this.stockCount,
     isSpotlight: isSpotlight ?? this.isSpotlight,
     isSpecialOffer: isSpecialOffer ?? this.isSpecialOffer,
@@ -2796,8 +3114,8 @@ class ProductsCompanion extends UpdateCompanion<Product> {
   final Value<String?> badgeTextAr;
   final Value<String> badgeTone;
   final Value<String> imageAsset;
-  final Value<double> rating;
-  final Value<int> reviewCount;
+  final Value<double?> rating;
+  final Value<int?> reviewCount;
   final Value<int> stockCount;
   final Value<bool> isSpotlight;
   final Value<bool> isSpecialOffer;
@@ -2963,8 +3281,8 @@ class ProductsCompanion extends UpdateCompanion<Product> {
     Value<String?>? badgeTextAr,
     Value<String>? badgeTone,
     Value<String>? imageAsset,
-    Value<double>? rating,
-    Value<int>? reviewCount,
+    Value<double?>? rating,
+    Value<int?>? reviewCount,
     Value<int>? stockCount,
     Value<bool>? isSpotlight,
     Value<bool>? isSpecialOffer,
@@ -3140,6 +3458,622 @@ class ProductsCompanion extends UpdateCompanion<Product> {
   }
 }
 
+class $ProductVariantsTable extends ProductVariants
+    with TableInfo<$ProductVariantsTable, ProductVariant> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $ProductVariantsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _productIdMeta = const VerificationMeta(
+    'productId',
+  );
+  @override
+  late final GeneratedColumn<String> productId = GeneratedColumn<String>(
+    'product_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES products (id)',
+    ),
+  );
+  static const VerificationMeta _labelMeta = const VerificationMeta('label');
+  @override
+  late final GeneratedColumn<String> label = GeneratedColumn<String>(
+    'label',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _labelArMeta = const VerificationMeta(
+    'labelAr',
+  );
+  @override
+  late final GeneratedColumn<String> labelAr = GeneratedColumn<String>(
+    'label_ar',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
+  static const VerificationMeta _pricePiastersMeta = const VerificationMeta(
+    'pricePiasters',
+  );
+  @override
+  late final GeneratedColumn<int> pricePiasters = GeneratedColumn<int>(
+    'price_piasters',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _oldPricePiastersMeta = const VerificationMeta(
+    'oldPricePiasters',
+  );
+  @override
+  late final GeneratedColumn<int> oldPricePiasters = GeneratedColumn<int>(
+    'old_price_piasters',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _stockMeta = const VerificationMeta('stock');
+  @override
+  late final GeneratedColumn<int> stock = GeneratedColumn<int>(
+    'stock',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _sortOrderMeta = const VerificationMeta(
+    'sortOrder',
+  );
+  @override
+  late final GeneratedColumn<int> sortOrder = GeneratedColumn<int>(
+    'sort_order',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _isDefaultMeta = const VerificationMeta(
+    'isDefault',
+  );
+  @override
+  late final GeneratedColumn<bool> isDefault = GeneratedColumn<bool>(
+    'is_default',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("is_default" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _isActiveMeta = const VerificationMeta(
+    'isActive',
+  );
+  @override
+  late final GeneratedColumn<bool> isActive = GeneratedColumn<bool>(
+    'is_active',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("is_active" IN (0, 1))',
+    ),
+    defaultValue: const Constant(true),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    productId,
+    label,
+    labelAr,
+    pricePiasters,
+    oldPricePiasters,
+    stock,
+    sortOrder,
+    isDefault,
+    isActive,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'product_variants';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<ProductVariant> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('product_id')) {
+      context.handle(
+        _productIdMeta,
+        productId.isAcceptableOrUnknown(data['product_id']!, _productIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_productIdMeta);
+    }
+    if (data.containsKey('label')) {
+      context.handle(
+        _labelMeta,
+        label.isAcceptableOrUnknown(data['label']!, _labelMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_labelMeta);
+    }
+    if (data.containsKey('label_ar')) {
+      context.handle(
+        _labelArMeta,
+        labelAr.isAcceptableOrUnknown(data['label_ar']!, _labelArMeta),
+      );
+    }
+    if (data.containsKey('price_piasters')) {
+      context.handle(
+        _pricePiastersMeta,
+        pricePiasters.isAcceptableOrUnknown(
+          data['price_piasters']!,
+          _pricePiastersMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_pricePiastersMeta);
+    }
+    if (data.containsKey('old_price_piasters')) {
+      context.handle(
+        _oldPricePiastersMeta,
+        oldPricePiasters.isAcceptableOrUnknown(
+          data['old_price_piasters']!,
+          _oldPricePiastersMeta,
+        ),
+      );
+    }
+    if (data.containsKey('stock')) {
+      context.handle(
+        _stockMeta,
+        stock.isAcceptableOrUnknown(data['stock']!, _stockMeta),
+      );
+    }
+    if (data.containsKey('sort_order')) {
+      context.handle(
+        _sortOrderMeta,
+        sortOrder.isAcceptableOrUnknown(data['sort_order']!, _sortOrderMeta),
+      );
+    }
+    if (data.containsKey('is_default')) {
+      context.handle(
+        _isDefaultMeta,
+        isDefault.isAcceptableOrUnknown(data['is_default']!, _isDefaultMeta),
+      );
+    }
+    if (data.containsKey('is_active')) {
+      context.handle(
+        _isActiveMeta,
+        isActive.isAcceptableOrUnknown(data['is_active']!, _isActiveMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  ProductVariant map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return ProductVariant(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      productId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}product_id'],
+      )!,
+      label: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}label'],
+      )!,
+      labelAr: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}label_ar'],
+      )!,
+      pricePiasters: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}price_piasters'],
+      )!,
+      oldPricePiasters: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}old_price_piasters'],
+      ),
+      stock: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}stock'],
+      )!,
+      sortOrder: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}sort_order'],
+      )!,
+      isDefault: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}is_default'],
+      )!,
+      isActive: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}is_active'],
+      )!,
+    );
+  }
+
+  @override
+  $ProductVariantsTable createAlias(String alias) {
+    return $ProductVariantsTable(attachedDatabase, alias);
+  }
+}
+
+class ProductVariant extends DataClass implements Insertable<ProductVariant> {
+  final String id;
+  final String productId;
+  final String label;
+  final String labelAr;
+  final int pricePiasters;
+  final int? oldPricePiasters;
+  final int stock;
+  final int sortOrder;
+  final bool isDefault;
+  final bool isActive;
+  const ProductVariant({
+    required this.id,
+    required this.productId,
+    required this.label,
+    required this.labelAr,
+    required this.pricePiasters,
+    this.oldPricePiasters,
+    required this.stock,
+    required this.sortOrder,
+    required this.isDefault,
+    required this.isActive,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['product_id'] = Variable<String>(productId);
+    map['label'] = Variable<String>(label);
+    map['label_ar'] = Variable<String>(labelAr);
+    map['price_piasters'] = Variable<int>(pricePiasters);
+    if (!nullToAbsent || oldPricePiasters != null) {
+      map['old_price_piasters'] = Variable<int>(oldPricePiasters);
+    }
+    map['stock'] = Variable<int>(stock);
+    map['sort_order'] = Variable<int>(sortOrder);
+    map['is_default'] = Variable<bool>(isDefault);
+    map['is_active'] = Variable<bool>(isActive);
+    return map;
+  }
+
+  ProductVariantsCompanion toCompanion(bool nullToAbsent) {
+    return ProductVariantsCompanion(
+      id: Value(id),
+      productId: Value(productId),
+      label: Value(label),
+      labelAr: Value(labelAr),
+      pricePiasters: Value(pricePiasters),
+      oldPricePiasters: oldPricePiasters == null && nullToAbsent
+          ? const Value.absent()
+          : Value(oldPricePiasters),
+      stock: Value(stock),
+      sortOrder: Value(sortOrder),
+      isDefault: Value(isDefault),
+      isActive: Value(isActive),
+    );
+  }
+
+  factory ProductVariant.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return ProductVariant(
+      id: serializer.fromJson<String>(json['id']),
+      productId: serializer.fromJson<String>(json['productId']),
+      label: serializer.fromJson<String>(json['label']),
+      labelAr: serializer.fromJson<String>(json['labelAr']),
+      pricePiasters: serializer.fromJson<int>(json['pricePiasters']),
+      oldPricePiasters: serializer.fromJson<int?>(json['oldPricePiasters']),
+      stock: serializer.fromJson<int>(json['stock']),
+      sortOrder: serializer.fromJson<int>(json['sortOrder']),
+      isDefault: serializer.fromJson<bool>(json['isDefault']),
+      isActive: serializer.fromJson<bool>(json['isActive']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'productId': serializer.toJson<String>(productId),
+      'label': serializer.toJson<String>(label),
+      'labelAr': serializer.toJson<String>(labelAr),
+      'pricePiasters': serializer.toJson<int>(pricePiasters),
+      'oldPricePiasters': serializer.toJson<int?>(oldPricePiasters),
+      'stock': serializer.toJson<int>(stock),
+      'sortOrder': serializer.toJson<int>(sortOrder),
+      'isDefault': serializer.toJson<bool>(isDefault),
+      'isActive': serializer.toJson<bool>(isActive),
+    };
+  }
+
+  ProductVariant copyWith({
+    String? id,
+    String? productId,
+    String? label,
+    String? labelAr,
+    int? pricePiasters,
+    Value<int?> oldPricePiasters = const Value.absent(),
+    int? stock,
+    int? sortOrder,
+    bool? isDefault,
+    bool? isActive,
+  }) => ProductVariant(
+    id: id ?? this.id,
+    productId: productId ?? this.productId,
+    label: label ?? this.label,
+    labelAr: labelAr ?? this.labelAr,
+    pricePiasters: pricePiasters ?? this.pricePiasters,
+    oldPricePiasters: oldPricePiasters.present
+        ? oldPricePiasters.value
+        : this.oldPricePiasters,
+    stock: stock ?? this.stock,
+    sortOrder: sortOrder ?? this.sortOrder,
+    isDefault: isDefault ?? this.isDefault,
+    isActive: isActive ?? this.isActive,
+  );
+  ProductVariant copyWithCompanion(ProductVariantsCompanion data) {
+    return ProductVariant(
+      id: data.id.present ? data.id.value : this.id,
+      productId: data.productId.present ? data.productId.value : this.productId,
+      label: data.label.present ? data.label.value : this.label,
+      labelAr: data.labelAr.present ? data.labelAr.value : this.labelAr,
+      pricePiasters: data.pricePiasters.present
+          ? data.pricePiasters.value
+          : this.pricePiasters,
+      oldPricePiasters: data.oldPricePiasters.present
+          ? data.oldPricePiasters.value
+          : this.oldPricePiasters,
+      stock: data.stock.present ? data.stock.value : this.stock,
+      sortOrder: data.sortOrder.present ? data.sortOrder.value : this.sortOrder,
+      isDefault: data.isDefault.present ? data.isDefault.value : this.isDefault,
+      isActive: data.isActive.present ? data.isActive.value : this.isActive,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ProductVariant(')
+          ..write('id: $id, ')
+          ..write('productId: $productId, ')
+          ..write('label: $label, ')
+          ..write('labelAr: $labelAr, ')
+          ..write('pricePiasters: $pricePiasters, ')
+          ..write('oldPricePiasters: $oldPricePiasters, ')
+          ..write('stock: $stock, ')
+          ..write('sortOrder: $sortOrder, ')
+          ..write('isDefault: $isDefault, ')
+          ..write('isActive: $isActive')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    productId,
+    label,
+    labelAr,
+    pricePiasters,
+    oldPricePiasters,
+    stock,
+    sortOrder,
+    isDefault,
+    isActive,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is ProductVariant &&
+          other.id == this.id &&
+          other.productId == this.productId &&
+          other.label == this.label &&
+          other.labelAr == this.labelAr &&
+          other.pricePiasters == this.pricePiasters &&
+          other.oldPricePiasters == this.oldPricePiasters &&
+          other.stock == this.stock &&
+          other.sortOrder == this.sortOrder &&
+          other.isDefault == this.isDefault &&
+          other.isActive == this.isActive);
+}
+
+class ProductVariantsCompanion extends UpdateCompanion<ProductVariant> {
+  final Value<String> id;
+  final Value<String> productId;
+  final Value<String> label;
+  final Value<String> labelAr;
+  final Value<int> pricePiasters;
+  final Value<int?> oldPricePiasters;
+  final Value<int> stock;
+  final Value<int> sortOrder;
+  final Value<bool> isDefault;
+  final Value<bool> isActive;
+  final Value<int> rowid;
+  const ProductVariantsCompanion({
+    this.id = const Value.absent(),
+    this.productId = const Value.absent(),
+    this.label = const Value.absent(),
+    this.labelAr = const Value.absent(),
+    this.pricePiasters = const Value.absent(),
+    this.oldPricePiasters = const Value.absent(),
+    this.stock = const Value.absent(),
+    this.sortOrder = const Value.absent(),
+    this.isDefault = const Value.absent(),
+    this.isActive = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  ProductVariantsCompanion.insert({
+    required String id,
+    required String productId,
+    required String label,
+    this.labelAr = const Value.absent(),
+    required int pricePiasters,
+    this.oldPricePiasters = const Value.absent(),
+    this.stock = const Value.absent(),
+    this.sortOrder = const Value.absent(),
+    this.isDefault = const Value.absent(),
+    this.isActive = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       productId = Value(productId),
+       label = Value(label),
+       pricePiasters = Value(pricePiasters);
+  static Insertable<ProductVariant> custom({
+    Expression<String>? id,
+    Expression<String>? productId,
+    Expression<String>? label,
+    Expression<String>? labelAr,
+    Expression<int>? pricePiasters,
+    Expression<int>? oldPricePiasters,
+    Expression<int>? stock,
+    Expression<int>? sortOrder,
+    Expression<bool>? isDefault,
+    Expression<bool>? isActive,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (productId != null) 'product_id': productId,
+      if (label != null) 'label': label,
+      if (labelAr != null) 'label_ar': labelAr,
+      if (pricePiasters != null) 'price_piasters': pricePiasters,
+      if (oldPricePiasters != null) 'old_price_piasters': oldPricePiasters,
+      if (stock != null) 'stock': stock,
+      if (sortOrder != null) 'sort_order': sortOrder,
+      if (isDefault != null) 'is_default': isDefault,
+      if (isActive != null) 'is_active': isActive,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  ProductVariantsCompanion copyWith({
+    Value<String>? id,
+    Value<String>? productId,
+    Value<String>? label,
+    Value<String>? labelAr,
+    Value<int>? pricePiasters,
+    Value<int?>? oldPricePiasters,
+    Value<int>? stock,
+    Value<int>? sortOrder,
+    Value<bool>? isDefault,
+    Value<bool>? isActive,
+    Value<int>? rowid,
+  }) {
+    return ProductVariantsCompanion(
+      id: id ?? this.id,
+      productId: productId ?? this.productId,
+      label: label ?? this.label,
+      labelAr: labelAr ?? this.labelAr,
+      pricePiasters: pricePiasters ?? this.pricePiasters,
+      oldPricePiasters: oldPricePiasters ?? this.oldPricePiasters,
+      stock: stock ?? this.stock,
+      sortOrder: sortOrder ?? this.sortOrder,
+      isDefault: isDefault ?? this.isDefault,
+      isActive: isActive ?? this.isActive,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (productId.present) {
+      map['product_id'] = Variable<String>(productId.value);
+    }
+    if (label.present) {
+      map['label'] = Variable<String>(label.value);
+    }
+    if (labelAr.present) {
+      map['label_ar'] = Variable<String>(labelAr.value);
+    }
+    if (pricePiasters.present) {
+      map['price_piasters'] = Variable<int>(pricePiasters.value);
+    }
+    if (oldPricePiasters.present) {
+      map['old_price_piasters'] = Variable<int>(oldPricePiasters.value);
+    }
+    if (stock.present) {
+      map['stock'] = Variable<int>(stock.value);
+    }
+    if (sortOrder.present) {
+      map['sort_order'] = Variable<int>(sortOrder.value);
+    }
+    if (isDefault.present) {
+      map['is_default'] = Variable<bool>(isDefault.value);
+    }
+    if (isActive.present) {
+      map['is_active'] = Variable<bool>(isActive.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ProductVariantsCompanion(')
+          ..write('id: $id, ')
+          ..write('productId: $productId, ')
+          ..write('label: $label, ')
+          ..write('labelAr: $labelAr, ')
+          ..write('pricePiasters: $pricePiasters, ')
+          ..write('oldPricePiasters: $oldPricePiasters, ')
+          ..write('stock: $stock, ')
+          ..write('sortOrder: $sortOrder, ')
+          ..write('isDefault: $isDefault, ')
+          ..write('isActive: $isActive, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 class $BannersTable extends Banners with TableInfo<$BannersTable, Banner> {
   @override
   final GeneratedDatabase attachedDatabase;
@@ -3254,6 +4188,17 @@ class $BannersTable extends Banners with TableInfo<$BannersTable, Banner> {
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _productIdMeta = const VerificationMeta(
+    'productId',
+  );
+  @override
+  late final GeneratedColumn<String> productId = GeneratedColumn<String>(
+    'product_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _imageAssetMeta = const VerificationMeta(
     'imageAsset',
   );
@@ -3264,6 +4209,39 @@ class $BannersTable extends Banners with TableInfo<$BannersTable, Banner> {
     false,
     type: DriftSqlType.string,
     requiredDuringInsert: true,
+  );
+  static const VerificationMeta _backgroundImageAssetMeta =
+      const VerificationMeta('backgroundImageAsset');
+  @override
+  late final GeneratedColumn<String> backgroundImageAsset =
+      GeneratedColumn<String>(
+        'background_image_asset',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      );
+  static const VerificationMeta _priceTextMeta = const VerificationMeta(
+    'priceText',
+  );
+  @override
+  late final GeneratedColumn<String> priceText = GeneratedColumn<String>(
+    'price_text',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _priceTextArMeta = const VerificationMeta(
+    'priceTextAr',
+  );
+  @override
+  late final GeneratedColumn<String> priceTextAr = GeneratedColumn<String>(
+    'price_text_ar',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
   );
   static const VerificationMeta _gradientStartHexMeta = const VerificationMeta(
     'gradientStartHex',
@@ -3298,6 +4276,26 @@ class $BannersTable extends Banners with TableInfo<$BannersTable, Banner> {
     type: DriftSqlType.int,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _discountColorHexMeta = const VerificationMeta(
+    'discountColorHex',
+  );
+  @override
+  late final GeneratedColumn<int> discountColorHex = GeneratedColumn<int>(
+    'discount_color_hex',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _ratingMeta = const VerificationMeta('rating');
+  @override
+  late final GeneratedColumn<double> rating = GeneratedColumn<double>(
+    'rating',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _bannerTypeMeta = const VerificationMeta(
     'bannerType',
   );
@@ -3321,6 +4319,41 @@ class $BannersTable extends Banners with TableInfo<$BannersTable, Banner> {
     requiredDuringInsert: false,
     defaultValue: const Constant(0),
   );
+  static const VerificationMeta _startsAtMeta = const VerificationMeta(
+    'startsAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> startsAt = GeneratedColumn<DateTime>(
+    'starts_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _endsAtMeta = const VerificationMeta('endsAt');
+  @override
+  late final GeneratedColumn<DateTime> endsAt = GeneratedColumn<DateTime>(
+    'ends_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _isActiveMeta = const VerificationMeta(
+    'isActive',
+  );
+  @override
+  late final GeneratedColumn<bool> isActive = GeneratedColumn<bool>(
+    'is_active',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("is_active" IN (0, 1))',
+    ),
+    defaultValue: const Constant(true),
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -3333,12 +4366,21 @@ class $BannersTable extends Banners with TableInfo<$BannersTable, Banner> {
     ctaLabel,
     ctaLabelAr,
     targetCategoryId,
+    productId,
     imageAsset,
+    backgroundImageAsset,
+    priceText,
+    priceTextAr,
     gradientStartHex,
     gradientEndHex,
     ctaTextColorHex,
+    discountColorHex,
+    rating,
     bannerType,
     sortOrder,
+    startsAt,
+    endsAt,
+    isActive,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -3428,6 +4470,12 @@ class $BannersTable extends Banners with TableInfo<$BannersTable, Banner> {
     } else if (isInserting) {
       context.missing(_targetCategoryIdMeta);
     }
+    if (data.containsKey('product_id')) {
+      context.handle(
+        _productIdMeta,
+        productId.isAcceptableOrUnknown(data['product_id']!, _productIdMeta),
+      );
+    }
     if (data.containsKey('image_asset')) {
       context.handle(
         _imageAssetMeta,
@@ -3435,6 +4483,30 @@ class $BannersTable extends Banners with TableInfo<$BannersTable, Banner> {
       );
     } else if (isInserting) {
       context.missing(_imageAssetMeta);
+    }
+    if (data.containsKey('background_image_asset')) {
+      context.handle(
+        _backgroundImageAssetMeta,
+        backgroundImageAsset.isAcceptableOrUnknown(
+          data['background_image_asset']!,
+          _backgroundImageAssetMeta,
+        ),
+      );
+    }
+    if (data.containsKey('price_text')) {
+      context.handle(
+        _priceTextMeta,
+        priceText.isAcceptableOrUnknown(data['price_text']!, _priceTextMeta),
+      );
+    }
+    if (data.containsKey('price_text_ar')) {
+      context.handle(
+        _priceTextArMeta,
+        priceTextAr.isAcceptableOrUnknown(
+          data['price_text_ar']!,
+          _priceTextArMeta,
+        ),
+      );
     }
     if (data.containsKey('gradient_start_hex')) {
       context.handle(
@@ -3469,6 +4541,21 @@ class $BannersTable extends Banners with TableInfo<$BannersTable, Banner> {
     } else if (isInserting) {
       context.missing(_ctaTextColorHexMeta);
     }
+    if (data.containsKey('discount_color_hex')) {
+      context.handle(
+        _discountColorHexMeta,
+        discountColorHex.isAcceptableOrUnknown(
+          data['discount_color_hex']!,
+          _discountColorHexMeta,
+        ),
+      );
+    }
+    if (data.containsKey('rating')) {
+      context.handle(
+        _ratingMeta,
+        rating.isAcceptableOrUnknown(data['rating']!, _ratingMeta),
+      );
+    }
     if (data.containsKey('banner_type')) {
       context.handle(
         _bannerTypeMeta,
@@ -3481,6 +4568,24 @@ class $BannersTable extends Banners with TableInfo<$BannersTable, Banner> {
       context.handle(
         _sortOrderMeta,
         sortOrder.isAcceptableOrUnknown(data['sort_order']!, _sortOrderMeta),
+      );
+    }
+    if (data.containsKey('starts_at')) {
+      context.handle(
+        _startsAtMeta,
+        startsAt.isAcceptableOrUnknown(data['starts_at']!, _startsAtMeta),
+      );
+    }
+    if (data.containsKey('ends_at')) {
+      context.handle(
+        _endsAtMeta,
+        endsAt.isAcceptableOrUnknown(data['ends_at']!, _endsAtMeta),
+      );
+    }
+    if (data.containsKey('is_active')) {
+      context.handle(
+        _isActiveMeta,
+        isActive.isAcceptableOrUnknown(data['is_active']!, _isActiveMeta),
       );
     }
     return context;
@@ -3532,10 +4637,26 @@ class $BannersTable extends Banners with TableInfo<$BannersTable, Banner> {
         DriftSqlType.string,
         data['${effectivePrefix}target_category_id'],
       )!,
+      productId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}product_id'],
+      ),
       imageAsset: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}image_asset'],
       )!,
+      backgroundImageAsset: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}background_image_asset'],
+      ),
+      priceText: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}price_text'],
+      ),
+      priceTextAr: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}price_text_ar'],
+      ),
       gradientStartHex: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
         data['${effectivePrefix}gradient_start_hex'],
@@ -3548,6 +4669,14 @@ class $BannersTable extends Banners with TableInfo<$BannersTable, Banner> {
         DriftSqlType.int,
         data['${effectivePrefix}cta_text_color_hex'],
       )!,
+      discountColorHex: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}discount_color_hex'],
+      ),
+      rating: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}rating'],
+      ),
       bannerType: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}banner_type'],
@@ -3555,6 +4684,18 @@ class $BannersTable extends Banners with TableInfo<$BannersTable, Banner> {
       sortOrder: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
         data['${effectivePrefix}sort_order'],
+      )!,
+      startsAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}starts_at'],
+      ),
+      endsAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}ends_at'],
+      ),
+      isActive: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}is_active'],
       )!,
     );
   }
@@ -3576,12 +4717,21 @@ class Banner extends DataClass implements Insertable<Banner> {
   final String ctaLabel;
   final String ctaLabelAr;
   final String targetCategoryId;
+  final String? productId;
   final String imageAsset;
+  final String? backgroundImageAsset;
+  final String? priceText;
+  final String? priceTextAr;
   final int gradientStartHex;
   final int gradientEndHex;
   final int ctaTextColorHex;
+  final int? discountColorHex;
+  final double? rating;
   final String bannerType;
   final int sortOrder;
+  final DateTime? startsAt;
+  final DateTime? endsAt;
+  final bool isActive;
   const Banner({
     required this.id,
     required this.badgeText,
@@ -3593,12 +4743,21 @@ class Banner extends DataClass implements Insertable<Banner> {
     required this.ctaLabel,
     required this.ctaLabelAr,
     required this.targetCategoryId,
+    this.productId,
     required this.imageAsset,
+    this.backgroundImageAsset,
+    this.priceText,
+    this.priceTextAr,
     required this.gradientStartHex,
     required this.gradientEndHex,
     required this.ctaTextColorHex,
+    this.discountColorHex,
+    this.rating,
     required this.bannerType,
     required this.sortOrder,
+    this.startsAt,
+    this.endsAt,
+    required this.isActive,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -3617,12 +4776,37 @@ class Banner extends DataClass implements Insertable<Banner> {
     map['cta_label'] = Variable<String>(ctaLabel);
     map['cta_label_ar'] = Variable<String>(ctaLabelAr);
     map['target_category_id'] = Variable<String>(targetCategoryId);
+    if (!nullToAbsent || productId != null) {
+      map['product_id'] = Variable<String>(productId);
+    }
     map['image_asset'] = Variable<String>(imageAsset);
+    if (!nullToAbsent || backgroundImageAsset != null) {
+      map['background_image_asset'] = Variable<String>(backgroundImageAsset);
+    }
+    if (!nullToAbsent || priceText != null) {
+      map['price_text'] = Variable<String>(priceText);
+    }
+    if (!nullToAbsent || priceTextAr != null) {
+      map['price_text_ar'] = Variable<String>(priceTextAr);
+    }
     map['gradient_start_hex'] = Variable<int>(gradientStartHex);
     map['gradient_end_hex'] = Variable<int>(gradientEndHex);
     map['cta_text_color_hex'] = Variable<int>(ctaTextColorHex);
+    if (!nullToAbsent || discountColorHex != null) {
+      map['discount_color_hex'] = Variable<int>(discountColorHex);
+    }
+    if (!nullToAbsent || rating != null) {
+      map['rating'] = Variable<double>(rating);
+    }
     map['banner_type'] = Variable<String>(bannerType);
     map['sort_order'] = Variable<int>(sortOrder);
+    if (!nullToAbsent || startsAt != null) {
+      map['starts_at'] = Variable<DateTime>(startsAt);
+    }
+    if (!nullToAbsent || endsAt != null) {
+      map['ends_at'] = Variable<DateTime>(endsAt);
+    }
+    map['is_active'] = Variable<bool>(isActive);
     return map;
   }
 
@@ -3642,12 +4826,37 @@ class Banner extends DataClass implements Insertable<Banner> {
       ctaLabel: Value(ctaLabel),
       ctaLabelAr: Value(ctaLabelAr),
       targetCategoryId: Value(targetCategoryId),
+      productId: productId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(productId),
       imageAsset: Value(imageAsset),
+      backgroundImageAsset: backgroundImageAsset == null && nullToAbsent
+          ? const Value.absent()
+          : Value(backgroundImageAsset),
+      priceText: priceText == null && nullToAbsent
+          ? const Value.absent()
+          : Value(priceText),
+      priceTextAr: priceTextAr == null && nullToAbsent
+          ? const Value.absent()
+          : Value(priceTextAr),
       gradientStartHex: Value(gradientStartHex),
       gradientEndHex: Value(gradientEndHex),
       ctaTextColorHex: Value(ctaTextColorHex),
+      discountColorHex: discountColorHex == null && nullToAbsent
+          ? const Value.absent()
+          : Value(discountColorHex),
+      rating: rating == null && nullToAbsent
+          ? const Value.absent()
+          : Value(rating),
       bannerType: Value(bannerType),
       sortOrder: Value(sortOrder),
+      startsAt: startsAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(startsAt),
+      endsAt: endsAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(endsAt),
+      isActive: Value(isActive),
     );
   }
 
@@ -3667,12 +4876,23 @@ class Banner extends DataClass implements Insertable<Banner> {
       ctaLabel: serializer.fromJson<String>(json['ctaLabel']),
       ctaLabelAr: serializer.fromJson<String>(json['ctaLabelAr']),
       targetCategoryId: serializer.fromJson<String>(json['targetCategoryId']),
+      productId: serializer.fromJson<String?>(json['productId']),
       imageAsset: serializer.fromJson<String>(json['imageAsset']),
+      backgroundImageAsset: serializer.fromJson<String?>(
+        json['backgroundImageAsset'],
+      ),
+      priceText: serializer.fromJson<String?>(json['priceText']),
+      priceTextAr: serializer.fromJson<String?>(json['priceTextAr']),
       gradientStartHex: serializer.fromJson<int>(json['gradientStartHex']),
       gradientEndHex: serializer.fromJson<int>(json['gradientEndHex']),
       ctaTextColorHex: serializer.fromJson<int>(json['ctaTextColorHex']),
+      discountColorHex: serializer.fromJson<int?>(json['discountColorHex']),
+      rating: serializer.fromJson<double?>(json['rating']),
       bannerType: serializer.fromJson<String>(json['bannerType']),
       sortOrder: serializer.fromJson<int>(json['sortOrder']),
+      startsAt: serializer.fromJson<DateTime?>(json['startsAt']),
+      endsAt: serializer.fromJson<DateTime?>(json['endsAt']),
+      isActive: serializer.fromJson<bool>(json['isActive']),
     );
   }
   @override
@@ -3689,12 +4909,21 @@ class Banner extends DataClass implements Insertable<Banner> {
       'ctaLabel': serializer.toJson<String>(ctaLabel),
       'ctaLabelAr': serializer.toJson<String>(ctaLabelAr),
       'targetCategoryId': serializer.toJson<String>(targetCategoryId),
+      'productId': serializer.toJson<String?>(productId),
       'imageAsset': serializer.toJson<String>(imageAsset),
+      'backgroundImageAsset': serializer.toJson<String?>(backgroundImageAsset),
+      'priceText': serializer.toJson<String?>(priceText),
+      'priceTextAr': serializer.toJson<String?>(priceTextAr),
       'gradientStartHex': serializer.toJson<int>(gradientStartHex),
       'gradientEndHex': serializer.toJson<int>(gradientEndHex),
       'ctaTextColorHex': serializer.toJson<int>(ctaTextColorHex),
+      'discountColorHex': serializer.toJson<int?>(discountColorHex),
+      'rating': serializer.toJson<double?>(rating),
       'bannerType': serializer.toJson<String>(bannerType),
       'sortOrder': serializer.toJson<int>(sortOrder),
+      'startsAt': serializer.toJson<DateTime?>(startsAt),
+      'endsAt': serializer.toJson<DateTime?>(endsAt),
+      'isActive': serializer.toJson<bool>(isActive),
     };
   }
 
@@ -3709,12 +4938,21 @@ class Banner extends DataClass implements Insertable<Banner> {
     String? ctaLabel,
     String? ctaLabelAr,
     String? targetCategoryId,
+    Value<String?> productId = const Value.absent(),
     String? imageAsset,
+    Value<String?> backgroundImageAsset = const Value.absent(),
+    Value<String?> priceText = const Value.absent(),
+    Value<String?> priceTextAr = const Value.absent(),
     int? gradientStartHex,
     int? gradientEndHex,
     int? ctaTextColorHex,
+    Value<int?> discountColorHex = const Value.absent(),
+    Value<double?> rating = const Value.absent(),
     String? bannerType,
     int? sortOrder,
+    Value<DateTime?> startsAt = const Value.absent(),
+    Value<DateTime?> endsAt = const Value.absent(),
+    bool? isActive,
   }) => Banner(
     id: id ?? this.id,
     badgeText: badgeText ?? this.badgeText,
@@ -3726,12 +4964,25 @@ class Banner extends DataClass implements Insertable<Banner> {
     ctaLabel: ctaLabel ?? this.ctaLabel,
     ctaLabelAr: ctaLabelAr ?? this.ctaLabelAr,
     targetCategoryId: targetCategoryId ?? this.targetCategoryId,
+    productId: productId.present ? productId.value : this.productId,
     imageAsset: imageAsset ?? this.imageAsset,
+    backgroundImageAsset: backgroundImageAsset.present
+        ? backgroundImageAsset.value
+        : this.backgroundImageAsset,
+    priceText: priceText.present ? priceText.value : this.priceText,
+    priceTextAr: priceTextAr.present ? priceTextAr.value : this.priceTextAr,
     gradientStartHex: gradientStartHex ?? this.gradientStartHex,
     gradientEndHex: gradientEndHex ?? this.gradientEndHex,
     ctaTextColorHex: ctaTextColorHex ?? this.ctaTextColorHex,
+    discountColorHex: discountColorHex.present
+        ? discountColorHex.value
+        : this.discountColorHex,
+    rating: rating.present ? rating.value : this.rating,
     bannerType: bannerType ?? this.bannerType,
     sortOrder: sortOrder ?? this.sortOrder,
+    startsAt: startsAt.present ? startsAt.value : this.startsAt,
+    endsAt: endsAt.present ? endsAt.value : this.endsAt,
+    isActive: isActive ?? this.isActive,
   );
   Banner copyWithCompanion(BannersCompanion data) {
     return Banner(
@@ -3753,9 +5004,17 @@ class Banner extends DataClass implements Insertable<Banner> {
       targetCategoryId: data.targetCategoryId.present
           ? data.targetCategoryId.value
           : this.targetCategoryId,
+      productId: data.productId.present ? data.productId.value : this.productId,
       imageAsset: data.imageAsset.present
           ? data.imageAsset.value
           : this.imageAsset,
+      backgroundImageAsset: data.backgroundImageAsset.present
+          ? data.backgroundImageAsset.value
+          : this.backgroundImageAsset,
+      priceText: data.priceText.present ? data.priceText.value : this.priceText,
+      priceTextAr: data.priceTextAr.present
+          ? data.priceTextAr.value
+          : this.priceTextAr,
       gradientStartHex: data.gradientStartHex.present
           ? data.gradientStartHex.value
           : this.gradientStartHex,
@@ -3765,10 +5024,17 @@ class Banner extends DataClass implements Insertable<Banner> {
       ctaTextColorHex: data.ctaTextColorHex.present
           ? data.ctaTextColorHex.value
           : this.ctaTextColorHex,
+      discountColorHex: data.discountColorHex.present
+          ? data.discountColorHex.value
+          : this.discountColorHex,
+      rating: data.rating.present ? data.rating.value : this.rating,
       bannerType: data.bannerType.present
           ? data.bannerType.value
           : this.bannerType,
       sortOrder: data.sortOrder.present ? data.sortOrder.value : this.sortOrder,
+      startsAt: data.startsAt.present ? data.startsAt.value : this.startsAt,
+      endsAt: data.endsAt.present ? data.endsAt.value : this.endsAt,
+      isActive: data.isActive.present ? data.isActive.value : this.isActive,
     );
   }
 
@@ -3785,18 +5051,27 @@ class Banner extends DataClass implements Insertable<Banner> {
           ..write('ctaLabel: $ctaLabel, ')
           ..write('ctaLabelAr: $ctaLabelAr, ')
           ..write('targetCategoryId: $targetCategoryId, ')
+          ..write('productId: $productId, ')
           ..write('imageAsset: $imageAsset, ')
+          ..write('backgroundImageAsset: $backgroundImageAsset, ')
+          ..write('priceText: $priceText, ')
+          ..write('priceTextAr: $priceTextAr, ')
           ..write('gradientStartHex: $gradientStartHex, ')
           ..write('gradientEndHex: $gradientEndHex, ')
           ..write('ctaTextColorHex: $ctaTextColorHex, ')
+          ..write('discountColorHex: $discountColorHex, ')
+          ..write('rating: $rating, ')
           ..write('bannerType: $bannerType, ')
-          ..write('sortOrder: $sortOrder')
+          ..write('sortOrder: $sortOrder, ')
+          ..write('startsAt: $startsAt, ')
+          ..write('endsAt: $endsAt, ')
+          ..write('isActive: $isActive')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode => Object.hash(
+  int get hashCode => Object.hashAll([
     id,
     badgeText,
     badgeTextAr,
@@ -3807,13 +5082,22 @@ class Banner extends DataClass implements Insertable<Banner> {
     ctaLabel,
     ctaLabelAr,
     targetCategoryId,
+    productId,
     imageAsset,
+    backgroundImageAsset,
+    priceText,
+    priceTextAr,
     gradientStartHex,
     gradientEndHex,
     ctaTextColorHex,
+    discountColorHex,
+    rating,
     bannerType,
     sortOrder,
-  );
+    startsAt,
+    endsAt,
+    isActive,
+  ]);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -3828,12 +5112,21 @@ class Banner extends DataClass implements Insertable<Banner> {
           other.ctaLabel == this.ctaLabel &&
           other.ctaLabelAr == this.ctaLabelAr &&
           other.targetCategoryId == this.targetCategoryId &&
+          other.productId == this.productId &&
           other.imageAsset == this.imageAsset &&
+          other.backgroundImageAsset == this.backgroundImageAsset &&
+          other.priceText == this.priceText &&
+          other.priceTextAr == this.priceTextAr &&
           other.gradientStartHex == this.gradientStartHex &&
           other.gradientEndHex == this.gradientEndHex &&
           other.ctaTextColorHex == this.ctaTextColorHex &&
+          other.discountColorHex == this.discountColorHex &&
+          other.rating == this.rating &&
           other.bannerType == this.bannerType &&
-          other.sortOrder == this.sortOrder);
+          other.sortOrder == this.sortOrder &&
+          other.startsAt == this.startsAt &&
+          other.endsAt == this.endsAt &&
+          other.isActive == this.isActive);
 }
 
 class BannersCompanion extends UpdateCompanion<Banner> {
@@ -3847,12 +5140,21 @@ class BannersCompanion extends UpdateCompanion<Banner> {
   final Value<String> ctaLabel;
   final Value<String> ctaLabelAr;
   final Value<String> targetCategoryId;
+  final Value<String?> productId;
   final Value<String> imageAsset;
+  final Value<String?> backgroundImageAsset;
+  final Value<String?> priceText;
+  final Value<String?> priceTextAr;
   final Value<int> gradientStartHex;
   final Value<int> gradientEndHex;
   final Value<int> ctaTextColorHex;
+  final Value<int?> discountColorHex;
+  final Value<double?> rating;
   final Value<String> bannerType;
   final Value<int> sortOrder;
+  final Value<DateTime?> startsAt;
+  final Value<DateTime?> endsAt;
+  final Value<bool> isActive;
   final Value<int> rowid;
   const BannersCompanion({
     this.id = const Value.absent(),
@@ -3865,12 +5167,21 @@ class BannersCompanion extends UpdateCompanion<Banner> {
     this.ctaLabel = const Value.absent(),
     this.ctaLabelAr = const Value.absent(),
     this.targetCategoryId = const Value.absent(),
+    this.productId = const Value.absent(),
     this.imageAsset = const Value.absent(),
+    this.backgroundImageAsset = const Value.absent(),
+    this.priceText = const Value.absent(),
+    this.priceTextAr = const Value.absent(),
     this.gradientStartHex = const Value.absent(),
     this.gradientEndHex = const Value.absent(),
     this.ctaTextColorHex = const Value.absent(),
+    this.discountColorHex = const Value.absent(),
+    this.rating = const Value.absent(),
     this.bannerType = const Value.absent(),
     this.sortOrder = const Value.absent(),
+    this.startsAt = const Value.absent(),
+    this.endsAt = const Value.absent(),
+    this.isActive = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   BannersCompanion.insert({
@@ -3884,12 +5195,21 @@ class BannersCompanion extends UpdateCompanion<Banner> {
     required String ctaLabel,
     this.ctaLabelAr = const Value.absent(),
     required String targetCategoryId,
+    this.productId = const Value.absent(),
     required String imageAsset,
+    this.backgroundImageAsset = const Value.absent(),
+    this.priceText = const Value.absent(),
+    this.priceTextAr = const Value.absent(),
     required int gradientStartHex,
     required int gradientEndHex,
     required int ctaTextColorHex,
+    this.discountColorHex = const Value.absent(),
+    this.rating = const Value.absent(),
     required String bannerType,
     this.sortOrder = const Value.absent(),
+    this.startsAt = const Value.absent(),
+    this.endsAt = const Value.absent(),
+    this.isActive = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        badgeText = Value(badgeText),
@@ -3912,12 +5232,21 @@ class BannersCompanion extends UpdateCompanion<Banner> {
     Expression<String>? ctaLabel,
     Expression<String>? ctaLabelAr,
     Expression<String>? targetCategoryId,
+    Expression<String>? productId,
     Expression<String>? imageAsset,
+    Expression<String>? backgroundImageAsset,
+    Expression<String>? priceText,
+    Expression<String>? priceTextAr,
     Expression<int>? gradientStartHex,
     Expression<int>? gradientEndHex,
     Expression<int>? ctaTextColorHex,
+    Expression<int>? discountColorHex,
+    Expression<double>? rating,
     Expression<String>? bannerType,
     Expression<int>? sortOrder,
+    Expression<DateTime>? startsAt,
+    Expression<DateTime>? endsAt,
+    Expression<bool>? isActive,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -3931,12 +5260,22 @@ class BannersCompanion extends UpdateCompanion<Banner> {
       if (ctaLabel != null) 'cta_label': ctaLabel,
       if (ctaLabelAr != null) 'cta_label_ar': ctaLabelAr,
       if (targetCategoryId != null) 'target_category_id': targetCategoryId,
+      if (productId != null) 'product_id': productId,
       if (imageAsset != null) 'image_asset': imageAsset,
+      if (backgroundImageAsset != null)
+        'background_image_asset': backgroundImageAsset,
+      if (priceText != null) 'price_text': priceText,
+      if (priceTextAr != null) 'price_text_ar': priceTextAr,
       if (gradientStartHex != null) 'gradient_start_hex': gradientStartHex,
       if (gradientEndHex != null) 'gradient_end_hex': gradientEndHex,
       if (ctaTextColorHex != null) 'cta_text_color_hex': ctaTextColorHex,
+      if (discountColorHex != null) 'discount_color_hex': discountColorHex,
+      if (rating != null) 'rating': rating,
       if (bannerType != null) 'banner_type': bannerType,
       if (sortOrder != null) 'sort_order': sortOrder,
+      if (startsAt != null) 'starts_at': startsAt,
+      if (endsAt != null) 'ends_at': endsAt,
+      if (isActive != null) 'is_active': isActive,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -3952,12 +5291,21 @@ class BannersCompanion extends UpdateCompanion<Banner> {
     Value<String>? ctaLabel,
     Value<String>? ctaLabelAr,
     Value<String>? targetCategoryId,
+    Value<String?>? productId,
     Value<String>? imageAsset,
+    Value<String?>? backgroundImageAsset,
+    Value<String?>? priceText,
+    Value<String?>? priceTextAr,
     Value<int>? gradientStartHex,
     Value<int>? gradientEndHex,
     Value<int>? ctaTextColorHex,
+    Value<int?>? discountColorHex,
+    Value<double?>? rating,
     Value<String>? bannerType,
     Value<int>? sortOrder,
+    Value<DateTime?>? startsAt,
+    Value<DateTime?>? endsAt,
+    Value<bool>? isActive,
     Value<int>? rowid,
   }) {
     return BannersCompanion(
@@ -3971,12 +5319,21 @@ class BannersCompanion extends UpdateCompanion<Banner> {
       ctaLabel: ctaLabel ?? this.ctaLabel,
       ctaLabelAr: ctaLabelAr ?? this.ctaLabelAr,
       targetCategoryId: targetCategoryId ?? this.targetCategoryId,
+      productId: productId ?? this.productId,
       imageAsset: imageAsset ?? this.imageAsset,
+      backgroundImageAsset: backgroundImageAsset ?? this.backgroundImageAsset,
+      priceText: priceText ?? this.priceText,
+      priceTextAr: priceTextAr ?? this.priceTextAr,
       gradientStartHex: gradientStartHex ?? this.gradientStartHex,
       gradientEndHex: gradientEndHex ?? this.gradientEndHex,
       ctaTextColorHex: ctaTextColorHex ?? this.ctaTextColorHex,
+      discountColorHex: discountColorHex ?? this.discountColorHex,
+      rating: rating ?? this.rating,
       bannerType: bannerType ?? this.bannerType,
       sortOrder: sortOrder ?? this.sortOrder,
+      startsAt: startsAt ?? this.startsAt,
+      endsAt: endsAt ?? this.endsAt,
+      isActive: isActive ?? this.isActive,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -4014,8 +5371,22 @@ class BannersCompanion extends UpdateCompanion<Banner> {
     if (targetCategoryId.present) {
       map['target_category_id'] = Variable<String>(targetCategoryId.value);
     }
+    if (productId.present) {
+      map['product_id'] = Variable<String>(productId.value);
+    }
     if (imageAsset.present) {
       map['image_asset'] = Variable<String>(imageAsset.value);
+    }
+    if (backgroundImageAsset.present) {
+      map['background_image_asset'] = Variable<String>(
+        backgroundImageAsset.value,
+      );
+    }
+    if (priceText.present) {
+      map['price_text'] = Variable<String>(priceText.value);
+    }
+    if (priceTextAr.present) {
+      map['price_text_ar'] = Variable<String>(priceTextAr.value);
     }
     if (gradientStartHex.present) {
       map['gradient_start_hex'] = Variable<int>(gradientStartHex.value);
@@ -4026,11 +5397,26 @@ class BannersCompanion extends UpdateCompanion<Banner> {
     if (ctaTextColorHex.present) {
       map['cta_text_color_hex'] = Variable<int>(ctaTextColorHex.value);
     }
+    if (discountColorHex.present) {
+      map['discount_color_hex'] = Variable<int>(discountColorHex.value);
+    }
+    if (rating.present) {
+      map['rating'] = Variable<double>(rating.value);
+    }
     if (bannerType.present) {
       map['banner_type'] = Variable<String>(bannerType.value);
     }
     if (sortOrder.present) {
       map['sort_order'] = Variable<int>(sortOrder.value);
+    }
+    if (startsAt.present) {
+      map['starts_at'] = Variable<DateTime>(startsAt.value);
+    }
+    if (endsAt.present) {
+      map['ends_at'] = Variable<DateTime>(endsAt.value);
+    }
+    if (isActive.present) {
+      map['is_active'] = Variable<bool>(isActive.value);
     }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
@@ -4051,12 +5437,21 @@ class BannersCompanion extends UpdateCompanion<Banner> {
           ..write('ctaLabel: $ctaLabel, ')
           ..write('ctaLabelAr: $ctaLabelAr, ')
           ..write('targetCategoryId: $targetCategoryId, ')
+          ..write('productId: $productId, ')
           ..write('imageAsset: $imageAsset, ')
+          ..write('backgroundImageAsset: $backgroundImageAsset, ')
+          ..write('priceText: $priceText, ')
+          ..write('priceTextAr: $priceTextAr, ')
           ..write('gradientStartHex: $gradientStartHex, ')
           ..write('gradientEndHex: $gradientEndHex, ')
           ..write('ctaTextColorHex: $ctaTextColorHex, ')
+          ..write('discountColorHex: $discountColorHex, ')
+          ..write('rating: $rating, ')
           ..write('bannerType: $bannerType, ')
           ..write('sortOrder: $sortOrder, ')
+          ..write('startsAt: $startsAt, ')
+          ..write('endsAt: $endsAt, ')
+          ..write('isActive: $isActive, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -7864,6 +9259,41 @@ class $PromoCodesTable extends PromoCodes
     requiredDuringInsert: false,
     defaultValue: const Constant(0),
   );
+  static const VerificationMeta _startsAtMeta = const VerificationMeta(
+    'startsAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> startsAt = GeneratedColumn<DateTime>(
+    'starts_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _endsAtMeta = const VerificationMeta('endsAt');
+  @override
+  late final GeneratedColumn<DateTime> endsAt = GeneratedColumn<DateTime>(
+    'ends_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _isRemoteMeta = const VerificationMeta(
+    'isRemote',
+  );
+  @override
+  late final GeneratedColumn<bool> isRemote = GeneratedColumn<bool>(
+    'is_remote',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("is_remote" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
   static const VerificationMeta _isActiveMeta = const VerificationMeta(
     'isActive',
   );
@@ -7889,6 +9319,9 @@ class $PromoCodesTable extends PromoCodes
     discountType,
     discountValue,
     minOrderPiasters,
+    startsAt,
+    endsAt,
+    isRemote,
     isActive,
   ];
   @override
@@ -7976,6 +9409,24 @@ class $PromoCodesTable extends PromoCodes
         ),
       );
     }
+    if (data.containsKey('starts_at')) {
+      context.handle(
+        _startsAtMeta,
+        startsAt.isAcceptableOrUnknown(data['starts_at']!, _startsAtMeta),
+      );
+    }
+    if (data.containsKey('ends_at')) {
+      context.handle(
+        _endsAtMeta,
+        endsAt.isAcceptableOrUnknown(data['ends_at']!, _endsAtMeta),
+      );
+    }
+    if (data.containsKey('is_remote')) {
+      context.handle(
+        _isRemoteMeta,
+        isRemote.isAcceptableOrUnknown(data['is_remote']!, _isRemoteMeta),
+      );
+    }
     if (data.containsKey('is_active')) {
       context.handle(
         _isActiveMeta,
@@ -8023,6 +9474,18 @@ class $PromoCodesTable extends PromoCodes
         DriftSqlType.int,
         data['${effectivePrefix}min_order_piasters'],
       )!,
+      startsAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}starts_at'],
+      ),
+      endsAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}ends_at'],
+      ),
+      isRemote: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}is_remote'],
+      )!,
       isActive: attachedDatabase.typeMapping.read(
         DriftSqlType.bool,
         data['${effectivePrefix}is_active'],
@@ -8045,6 +9508,9 @@ class PromoCode extends DataClass implements Insertable<PromoCode> {
   final String discountType;
   final int discountValue;
   final int minOrderPiasters;
+  final DateTime? startsAt;
+  final DateTime? endsAt;
+  final bool isRemote;
   final bool isActive;
   const PromoCode({
     required this.code,
@@ -8055,6 +9521,9 @@ class PromoCode extends DataClass implements Insertable<PromoCode> {
     required this.discountType,
     required this.discountValue,
     required this.minOrderPiasters,
+    this.startsAt,
+    this.endsAt,
+    required this.isRemote,
     required this.isActive,
   });
   @override
@@ -8068,6 +9537,13 @@ class PromoCode extends DataClass implements Insertable<PromoCode> {
     map['discount_type'] = Variable<String>(discountType);
     map['discount_value'] = Variable<int>(discountValue);
     map['min_order_piasters'] = Variable<int>(minOrderPiasters);
+    if (!nullToAbsent || startsAt != null) {
+      map['starts_at'] = Variable<DateTime>(startsAt);
+    }
+    if (!nullToAbsent || endsAt != null) {
+      map['ends_at'] = Variable<DateTime>(endsAt);
+    }
+    map['is_remote'] = Variable<bool>(isRemote);
     map['is_active'] = Variable<bool>(isActive);
     return map;
   }
@@ -8082,6 +9558,13 @@ class PromoCode extends DataClass implements Insertable<PromoCode> {
       discountType: Value(discountType),
       discountValue: Value(discountValue),
       minOrderPiasters: Value(minOrderPiasters),
+      startsAt: startsAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(startsAt),
+      endsAt: endsAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(endsAt),
+      isRemote: Value(isRemote),
       isActive: Value(isActive),
     );
   }
@@ -8100,6 +9583,9 @@ class PromoCode extends DataClass implements Insertable<PromoCode> {
       discountType: serializer.fromJson<String>(json['discountType']),
       discountValue: serializer.fromJson<int>(json['discountValue']),
       minOrderPiasters: serializer.fromJson<int>(json['minOrderPiasters']),
+      startsAt: serializer.fromJson<DateTime?>(json['startsAt']),
+      endsAt: serializer.fromJson<DateTime?>(json['endsAt']),
+      isRemote: serializer.fromJson<bool>(json['isRemote']),
       isActive: serializer.fromJson<bool>(json['isActive']),
     );
   }
@@ -8115,6 +9601,9 @@ class PromoCode extends DataClass implements Insertable<PromoCode> {
       'discountType': serializer.toJson<String>(discountType),
       'discountValue': serializer.toJson<int>(discountValue),
       'minOrderPiasters': serializer.toJson<int>(minOrderPiasters),
+      'startsAt': serializer.toJson<DateTime?>(startsAt),
+      'endsAt': serializer.toJson<DateTime?>(endsAt),
+      'isRemote': serializer.toJson<bool>(isRemote),
       'isActive': serializer.toJson<bool>(isActive),
     };
   }
@@ -8128,6 +9617,9 @@ class PromoCode extends DataClass implements Insertable<PromoCode> {
     String? discountType,
     int? discountValue,
     int? minOrderPiasters,
+    Value<DateTime?> startsAt = const Value.absent(),
+    Value<DateTime?> endsAt = const Value.absent(),
+    bool? isRemote,
     bool? isActive,
   }) => PromoCode(
     code: code ?? this.code,
@@ -8138,6 +9630,9 @@ class PromoCode extends DataClass implements Insertable<PromoCode> {
     discountType: discountType ?? this.discountType,
     discountValue: discountValue ?? this.discountValue,
     minOrderPiasters: minOrderPiasters ?? this.minOrderPiasters,
+    startsAt: startsAt.present ? startsAt.value : this.startsAt,
+    endsAt: endsAt.present ? endsAt.value : this.endsAt,
+    isRemote: isRemote ?? this.isRemote,
     isActive: isActive ?? this.isActive,
   );
   PromoCode copyWithCompanion(PromoCodesCompanion data) {
@@ -8160,6 +9655,9 @@ class PromoCode extends DataClass implements Insertable<PromoCode> {
       minOrderPiasters: data.minOrderPiasters.present
           ? data.minOrderPiasters.value
           : this.minOrderPiasters,
+      startsAt: data.startsAt.present ? data.startsAt.value : this.startsAt,
+      endsAt: data.endsAt.present ? data.endsAt.value : this.endsAt,
+      isRemote: data.isRemote.present ? data.isRemote.value : this.isRemote,
       isActive: data.isActive.present ? data.isActive.value : this.isActive,
     );
   }
@@ -8175,6 +9673,9 @@ class PromoCode extends DataClass implements Insertable<PromoCode> {
           ..write('discountType: $discountType, ')
           ..write('discountValue: $discountValue, ')
           ..write('minOrderPiasters: $minOrderPiasters, ')
+          ..write('startsAt: $startsAt, ')
+          ..write('endsAt: $endsAt, ')
+          ..write('isRemote: $isRemote, ')
           ..write('isActive: $isActive')
           ..write(')'))
         .toString();
@@ -8190,6 +9691,9 @@ class PromoCode extends DataClass implements Insertable<PromoCode> {
     discountType,
     discountValue,
     minOrderPiasters,
+    startsAt,
+    endsAt,
+    isRemote,
     isActive,
   );
   @override
@@ -8204,6 +9708,9 @@ class PromoCode extends DataClass implements Insertable<PromoCode> {
           other.discountType == this.discountType &&
           other.discountValue == this.discountValue &&
           other.minOrderPiasters == this.minOrderPiasters &&
+          other.startsAt == this.startsAt &&
+          other.endsAt == this.endsAt &&
+          other.isRemote == this.isRemote &&
           other.isActive == this.isActive);
 }
 
@@ -8216,6 +9723,9 @@ class PromoCodesCompanion extends UpdateCompanion<PromoCode> {
   final Value<String> discountType;
   final Value<int> discountValue;
   final Value<int> minOrderPiasters;
+  final Value<DateTime?> startsAt;
+  final Value<DateTime?> endsAt;
+  final Value<bool> isRemote;
   final Value<bool> isActive;
   final Value<int> rowid;
   const PromoCodesCompanion({
@@ -8227,6 +9737,9 @@ class PromoCodesCompanion extends UpdateCompanion<PromoCode> {
     this.discountType = const Value.absent(),
     this.discountValue = const Value.absent(),
     this.minOrderPiasters = const Value.absent(),
+    this.startsAt = const Value.absent(),
+    this.endsAt = const Value.absent(),
+    this.isRemote = const Value.absent(),
     this.isActive = const Value.absent(),
     this.rowid = const Value.absent(),
   });
@@ -8239,6 +9752,9 @@ class PromoCodesCompanion extends UpdateCompanion<PromoCode> {
     required String discountType,
     required int discountValue,
     this.minOrderPiasters = const Value.absent(),
+    this.startsAt = const Value.absent(),
+    this.endsAt = const Value.absent(),
+    this.isRemote = const Value.absent(),
     this.isActive = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : code = Value(code),
@@ -8255,6 +9771,9 @@ class PromoCodesCompanion extends UpdateCompanion<PromoCode> {
     Expression<String>? discountType,
     Expression<int>? discountValue,
     Expression<int>? minOrderPiasters,
+    Expression<DateTime>? startsAt,
+    Expression<DateTime>? endsAt,
+    Expression<bool>? isRemote,
     Expression<bool>? isActive,
     Expression<int>? rowid,
   }) {
@@ -8267,6 +9786,9 @@ class PromoCodesCompanion extends UpdateCompanion<PromoCode> {
       if (discountType != null) 'discount_type': discountType,
       if (discountValue != null) 'discount_value': discountValue,
       if (minOrderPiasters != null) 'min_order_piasters': minOrderPiasters,
+      if (startsAt != null) 'starts_at': startsAt,
+      if (endsAt != null) 'ends_at': endsAt,
+      if (isRemote != null) 'is_remote': isRemote,
       if (isActive != null) 'is_active': isActive,
       if (rowid != null) 'rowid': rowid,
     });
@@ -8281,6 +9803,9 @@ class PromoCodesCompanion extends UpdateCompanion<PromoCode> {
     Value<String>? discountType,
     Value<int>? discountValue,
     Value<int>? minOrderPiasters,
+    Value<DateTime?>? startsAt,
+    Value<DateTime?>? endsAt,
+    Value<bool>? isRemote,
     Value<bool>? isActive,
     Value<int>? rowid,
   }) {
@@ -8293,6 +9818,9 @@ class PromoCodesCompanion extends UpdateCompanion<PromoCode> {
       discountType: discountType ?? this.discountType,
       discountValue: discountValue ?? this.discountValue,
       minOrderPiasters: minOrderPiasters ?? this.minOrderPiasters,
+      startsAt: startsAt ?? this.startsAt,
+      endsAt: endsAt ?? this.endsAt,
+      isRemote: isRemote ?? this.isRemote,
       isActive: isActive ?? this.isActive,
       rowid: rowid ?? this.rowid,
     );
@@ -8325,6 +9853,15 @@ class PromoCodesCompanion extends UpdateCompanion<PromoCode> {
     if (minOrderPiasters.present) {
       map['min_order_piasters'] = Variable<int>(minOrderPiasters.value);
     }
+    if (startsAt.present) {
+      map['starts_at'] = Variable<DateTime>(startsAt.value);
+    }
+    if (endsAt.present) {
+      map['ends_at'] = Variable<DateTime>(endsAt.value);
+    }
+    if (isRemote.present) {
+      map['is_remote'] = Variable<bool>(isRemote.value);
+    }
     if (isActive.present) {
       map['is_active'] = Variable<bool>(isActive.value);
     }
@@ -8345,6 +9882,9 @@ class PromoCodesCompanion extends UpdateCompanion<PromoCode> {
           ..write('discountType: $discountType, ')
           ..write('discountValue: $discountValue, ')
           ..write('minOrderPiasters: $minOrderPiasters, ')
+          ..write('startsAt: $startsAt, ')
+          ..write('endsAt: $endsAt, ')
+          ..write('isRemote: $isRemote, ')
           ..write('isActive: $isActive, ')
           ..write('rowid: $rowid')
           ..write(')'))
@@ -8884,9 +10424,13 @@ class UserProfilesCompanion extends UpdateCompanion<UserProfile> {
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
+  late final $AppSettingsTable appSettings = $AppSettingsTable(this);
   late final $CategoriesTable categories = $CategoriesTable(this);
   late final $BrandsTable brands = $BrandsTable(this);
   late final $ProductsTable products = $ProductsTable(this);
+  late final $ProductVariantsTable productVariants = $ProductVariantsTable(
+    this,
+  );
   late final $BannersTable banners = $BannersTable(this);
   late final $CartItemsTable cartItems = $CartItemsTable(this);
   late final $FavoritesTable favorites = $FavoritesTable(this);
@@ -8909,9 +10453,11 @@ abstract class _$AppDatabase extends GeneratedDatabase {
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
   @override
   List<DatabaseSchemaEntity> get allSchemaEntities => [
+    appSettings,
     categories,
     brands,
     products,
+    productVariants,
     banners,
     cartItems,
     favorites,
@@ -8926,8 +10472,180 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   ];
 }
 
+typedef $$AppSettingsTableCreateCompanionBuilder =
+    AppSettingsCompanion Function({
+      required String key,
+      required String valueJson,
+      Value<DateTime?> updatedAt,
+      Value<int> rowid,
+    });
+typedef $$AppSettingsTableUpdateCompanionBuilder =
+    AppSettingsCompanion Function({
+      Value<String> key,
+      Value<String> valueJson,
+      Value<DateTime?> updatedAt,
+      Value<int> rowid,
+    });
+
+class $$AppSettingsTableFilterComposer
+    extends Composer<_$AppDatabase, $AppSettingsTable> {
+  $$AppSettingsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get key => $composableBuilder(
+    column: $table.key,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get valueJson => $composableBuilder(
+    column: $table.valueJson,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$AppSettingsTableOrderingComposer
+    extends Composer<_$AppDatabase, $AppSettingsTable> {
+  $$AppSettingsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get key => $composableBuilder(
+    column: $table.key,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get valueJson => $composableBuilder(
+    column: $table.valueJson,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$AppSettingsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $AppSettingsTable> {
+  $$AppSettingsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get key =>
+      $composableBuilder(column: $table.key, builder: (column) => column);
+
+  GeneratedColumn<String> get valueJson =>
+      $composableBuilder(column: $table.valueJson, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+}
+
+class $$AppSettingsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $AppSettingsTable,
+          AppSetting,
+          $$AppSettingsTableFilterComposer,
+          $$AppSettingsTableOrderingComposer,
+          $$AppSettingsTableAnnotationComposer,
+          $$AppSettingsTableCreateCompanionBuilder,
+          $$AppSettingsTableUpdateCompanionBuilder,
+          (
+            AppSetting,
+            BaseReferences<_$AppDatabase, $AppSettingsTable, AppSetting>,
+          ),
+          AppSetting,
+          PrefetchHooks Function()
+        > {
+  $$AppSettingsTableTableManager(_$AppDatabase db, $AppSettingsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$AppSettingsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$AppSettingsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$AppSettingsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> key = const Value.absent(),
+                Value<String> valueJson = const Value.absent(),
+                Value<DateTime?> updatedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => AppSettingsCompanion(
+                key: key,
+                valueJson: valueJson,
+                updatedAt: updatedAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String key,
+                required String valueJson,
+                Value<DateTime?> updatedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => AppSettingsCompanion.insert(
+                key: key,
+                valueJson: valueJson,
+                updatedAt: updatedAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$AppSettingsTable, AppSetting>(table),
+                  BaseReferences<_$AppDatabase, $AppSettingsTable, AppSetting>(
+                    db,
+                    table,
+                    e,
+                  ),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$AppSettingsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $AppSettingsTable,
+      AppSetting,
+      $$AppSettingsTableFilterComposer,
+      $$AppSettingsTableOrderingComposer,
+      $$AppSettingsTableAnnotationComposer,
+      $$AppSettingsTableCreateCompanionBuilder,
+      $$AppSettingsTableUpdateCompanionBuilder,
+      (
+        AppSetting,
+        BaseReferences<_$AppDatabase, $AppSettingsTable, AppSetting>,
+      ),
+      AppSetting,
+      PrefetchHooks Function()
+    >;
 typedef $$CategoriesTableCreateCompanionBuilder = CategoriesCompanion Function({
   required String id,
+  Value<String> slug,
   required String name,
   Value<String> nameAr,
   required String subtitle,
@@ -8949,6 +10667,7 @@ typedef $$CategoriesTableCreateCompanionBuilder = CategoriesCompanion Function({
 });
 typedef $$CategoriesTableUpdateCompanionBuilder = CategoriesCompanion Function({
   Value<String> id,
+  Value<String> slug,
   Value<String> name,
   Value<String> nameAr,
   Value<String> subtitle,
@@ -9004,6 +10723,11 @@ class $$CategoriesTableFilterComposer
   });
   ColumnFilters<String> get id => $composableBuilder(
     column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get slug => $composableBuilder(
+    column: $table.slug,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -9132,6 +10856,11 @@ class $$CategoriesTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get slug => $composableBuilder(
+    column: $table.slug,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get name => $composableBuilder(
     column: $table.name,
     builder: (column) => ColumnOrderings(column),
@@ -9229,6 +10958,9 @@ class $$CategoriesTableAnnotationComposer
   });
   GeneratedColumn<String> get id =>
       $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get slug =>
+      $composableBuilder(column: $table.slug, builder: (column) => column);
 
   GeneratedColumn<String> get name =>
       $composableBuilder(column: $table.name, builder: (column) => column);
@@ -9360,6 +11092,7 @@ class $$CategoriesTableTableManager
           updateCompanionCallback:
               ({
                 Value<String> id = const Value.absent(),
+                Value<String> slug = const Value.absent(),
                 Value<String> name = const Value.absent(),
                 Value<String> nameAr = const Value.absent(),
                 Value<String> subtitle = const Value.absent(),
@@ -9380,6 +11113,7 @@ class $$CategoriesTableTableManager
                 Value<int> rowid = const Value.absent(),
               }) => CategoriesCompanion(
                 id: id,
+                slug: slug,
                 name: name,
                 nameAr: nameAr,
                 subtitle: subtitle,
@@ -9402,6 +11136,7 @@ class $$CategoriesTableTableManager
           createCompanionCallback:
               ({
                 required String id,
+                Value<String> slug = const Value.absent(),
                 required String name,
                 Value<String> nameAr = const Value.absent(),
                 required String subtitle,
@@ -9422,6 +11157,7 @@ class $$CategoriesTableTableManager
                 Value<int> rowid = const Value.absent(),
               }) => CategoriesCompanion.insert(
                 id: id,
+                slug: slug,
                 name: name,
                 nameAr: nameAr,
                 subtitle: subtitle,
@@ -9897,8 +11633,8 @@ typedef $$ProductsTableCreateCompanionBuilder = ProductsCompanion Function({
   Value<String?> badgeTextAr,
   Value<String> badgeTone,
   required String imageAsset,
-  Value<double> rating,
-  Value<int> reviewCount,
+  Value<double?> rating,
+  Value<int?> reviewCount,
   Value<int> stockCount,
   Value<bool> isSpotlight,
   Value<bool> isSpecialOffer,
@@ -9928,8 +11664,8 @@ typedef $$ProductsTableUpdateCompanionBuilder = ProductsCompanion Function({
   Value<String?> badgeTextAr,
   Value<String> badgeTone,
   Value<String> imageAsset,
-  Value<double> rating,
-  Value<int> reviewCount,
+  Value<double?> rating,
+  Value<int?> reviewCount,
   Value<int> stockCount,
   Value<bool> isSpotlight,
   Value<bool> isSpecialOffer,
@@ -9975,6 +11711,26 @@ final class $$ProductsTableReferences
     if (item == null) return manager;
     return ProcessedTableManager(
       manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static MultiTypedResultKey<$ProductVariantsTable, List<ProductVariant>>
+  _productVariantsRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.productVariants,
+    aliasName: 'products__id__product_variants__product_id',
+  );
+
+  $$ProductVariantsTableProcessedTableManager get productVariantsRefs {
+    final manager = $$ProductVariantsTableTableManager(
+      $_db,
+      $_db.productVariants,
+    ).filter((f) => f.productId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(
+      _productVariantsRefsTable($_db),
+    );
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
     );
   }
 
@@ -10198,6 +11954,31 @@ class $$ProductsTableFilterComposer
           ),
     );
     return composer;
+  }
+
+  Expression<bool> productVariantsRefs(
+    Expression<bool> Function($$ProductVariantsTableFilterComposer f) f,
+  ) {
+    final $$ProductVariantsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.productVariants,
+      getReferencedColumn: (t) => t.productId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ProductVariantsTableFilterComposer(
+            $db: $db,
+            $table: $db.productVariants,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
   }
 
   Expression<bool> cartItemsRefs(
@@ -10600,6 +12381,31 @@ class $$ProductsTableAnnotationComposer
     return composer;
   }
 
+  Expression<T> productVariantsRefs<T extends Object>(
+    Expression<T> Function($$ProductVariantsTableAnnotationComposer a) f,
+  ) {
+    final $$ProductVariantsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.productVariants,
+      getReferencedColumn: (t) => t.productId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ProductVariantsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.productVariants,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
   Expression<T> cartItemsRefs<T extends Object>(
     Expression<T> Function($$CartItemsTableAnnotationComposer a) f,
   ) {
@@ -10667,6 +12473,7 @@ class $$ProductsTableTableManager
           PrefetchHooks Function({
             bool categoryId,
             bool brandId,
+            bool productVariantsRefs,
             bool cartItemsRefs,
             bool favoritesRefs,
           })
@@ -10703,8 +12510,8 @@ class $$ProductsTableTableManager
                 Value<String?> badgeTextAr = const Value.absent(),
                 Value<String> badgeTone = const Value.absent(),
                 Value<String> imageAsset = const Value.absent(),
-                Value<double> rating = const Value.absent(),
-                Value<int> reviewCount = const Value.absent(),
+                Value<double?> rating = const Value.absent(),
+                Value<int?> reviewCount = const Value.absent(),
                 Value<int> stockCount = const Value.absent(),
                 Value<bool> isSpotlight = const Value.absent(),
                 Value<bool> isSpecialOffer = const Value.absent(),
@@ -10765,8 +12572,8 @@ class $$ProductsTableTableManager
                 Value<String?> badgeTextAr = const Value.absent(),
                 Value<String> badgeTone = const Value.absent(),
                 required String imageAsset,
-                Value<double> rating = const Value.absent(),
-                Value<int> reviewCount = const Value.absent(),
+                Value<double?> rating = const Value.absent(),
+                Value<int?> reviewCount = const Value.absent(),
                 Value<int> stockCount = const Value.absent(),
                 Value<bool> isSpotlight = const Value.absent(),
                 Value<bool> isSpecialOffer = const Value.absent(),
@@ -10818,12 +12625,14 @@ class $$ProductsTableTableManager
               ({
                 categoryId = false,
                 brandId = false,
+                productVariantsRefs = false,
                 cartItemsRefs = false,
                 favoritesRefs = false,
               }) {
                 return PrefetchHooks(
                   db: db,
                   explicitlyWatchedTables: [
+                    if (productVariantsRefs) db.productVariants,
                     if (cartItemsRefs) db.cartItems,
                     if (favoritesRefs) db.favorites,
                   ],
@@ -10870,6 +12679,26 @@ class $$ProductsTableTableManager
                       },
                   getPrefetchedDataCallback: (items) async {
                     return [
+                      if (productVariantsRefs)
+                        await $_getPrefetchedDataByColumns<
+                          Product,
+                          $ProductsTable,
+                          ProductVariant,
+                          $ProductVariantsTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$ProductsTableReferences
+                              ._productVariantsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$ProductsTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).productVariantsRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'product_id',
+                          typedResults: items,
+                        ),
                       if (cartItemsRefs)
                         await $_getPrefetchedDataByColumns<
                           Product,
@@ -10933,9 +12762,431 @@ typedef $$ProductsTableProcessedTableManager =
       PrefetchHooks Function({
         bool categoryId,
         bool brandId,
+        bool productVariantsRefs,
         bool cartItemsRefs,
         bool favoritesRefs,
       })
+    >;
+typedef $$ProductVariantsTableCreateCompanionBuilder =
+    ProductVariantsCompanion Function({
+      required String id,
+      required String productId,
+      required String label,
+      Value<String> labelAr,
+      required int pricePiasters,
+      Value<int?> oldPricePiasters,
+      Value<int> stock,
+      Value<int> sortOrder,
+      Value<bool> isDefault,
+      Value<bool> isActive,
+      Value<int> rowid,
+    });
+typedef $$ProductVariantsTableUpdateCompanionBuilder =
+    ProductVariantsCompanion Function({
+      Value<String> id,
+      Value<String> productId,
+      Value<String> label,
+      Value<String> labelAr,
+      Value<int> pricePiasters,
+      Value<int?> oldPricePiasters,
+      Value<int> stock,
+      Value<int> sortOrder,
+      Value<bool> isDefault,
+      Value<bool> isActive,
+      Value<int> rowid,
+    });
+
+final class $$ProductVariantsTableReferences
+    extends
+        BaseReferences<_$AppDatabase, $ProductVariantsTable, ProductVariant> {
+  $$ProductVariantsTableReferences(
+    super.$_db,
+    super.$_table,
+    super.$_typedResult,
+  );
+
+  static $ProductsTable _productIdTable(_$AppDatabase db) =>
+      db.products.createAlias('product_variants__product_id__products__id');
+
+  $$ProductsTableProcessedTableManager get productId {
+    final $_column = $_itemColumn<String>('product_id')!;
+
+    final manager = $$ProductsTableTableManager(
+      $_db,
+      $_db.products,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_productIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$ProductVariantsTableFilterComposer
+    extends Composer<_$AppDatabase, $ProductVariantsTable> {
+  $$ProductVariantsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get label => $composableBuilder(
+    column: $table.label,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get labelAr => $composableBuilder(
+    column: $table.labelAr,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get pricePiasters => $composableBuilder(
+    column: $table.pricePiasters,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get oldPricePiasters => $composableBuilder(
+    column: $table.oldPricePiasters,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get stock => $composableBuilder(
+    column: $table.stock,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get sortOrder => $composableBuilder(
+    column: $table.sortOrder,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get isDefault => $composableBuilder(
+    column: $table.isDefault,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get isActive => $composableBuilder(
+    column: $table.isActive,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$ProductsTableFilterComposer get productId {
+    final $$ProductsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.productId,
+      referencedTable: $db.products,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ProductsTableFilterComposer(
+            $db: $db,
+            $table: $db.products,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$ProductVariantsTableOrderingComposer
+    extends Composer<_$AppDatabase, $ProductVariantsTable> {
+  $$ProductVariantsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get label => $composableBuilder(
+    column: $table.label,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get labelAr => $composableBuilder(
+    column: $table.labelAr,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get pricePiasters => $composableBuilder(
+    column: $table.pricePiasters,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get oldPricePiasters => $composableBuilder(
+    column: $table.oldPricePiasters,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get stock => $composableBuilder(
+    column: $table.stock,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get sortOrder => $composableBuilder(
+    column: $table.sortOrder,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get isDefault => $composableBuilder(
+    column: $table.isDefault,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get isActive => $composableBuilder(
+    column: $table.isActive,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$ProductsTableOrderingComposer get productId {
+    final $$ProductsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.productId,
+      referencedTable: $db.products,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ProductsTableOrderingComposer(
+            $db: $db,
+            $table: $db.products,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$ProductVariantsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $ProductVariantsTable> {
+  $$ProductVariantsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get label =>
+      $composableBuilder(column: $table.label, builder: (column) => column);
+
+  GeneratedColumn<String> get labelAr =>
+      $composableBuilder(column: $table.labelAr, builder: (column) => column);
+
+  GeneratedColumn<int> get pricePiasters => $composableBuilder(
+    column: $table.pricePiasters,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get oldPricePiasters => $composableBuilder(
+    column: $table.oldPricePiasters,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get stock =>
+      $composableBuilder(column: $table.stock, builder: (column) => column);
+
+  GeneratedColumn<int> get sortOrder =>
+      $composableBuilder(column: $table.sortOrder, builder: (column) => column);
+
+  GeneratedColumn<bool> get isDefault =>
+      $composableBuilder(column: $table.isDefault, builder: (column) => column);
+
+  GeneratedColumn<bool> get isActive =>
+      $composableBuilder(column: $table.isActive, builder: (column) => column);
+
+  $$ProductsTableAnnotationComposer get productId {
+    final $$ProductsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.productId,
+      referencedTable: $db.products,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ProductsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.products,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$ProductVariantsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $ProductVariantsTable,
+          ProductVariant,
+          $$ProductVariantsTableFilterComposer,
+          $$ProductVariantsTableOrderingComposer,
+          $$ProductVariantsTableAnnotationComposer,
+          $$ProductVariantsTableCreateCompanionBuilder,
+          $$ProductVariantsTableUpdateCompanionBuilder,
+          (ProductVariant, $$ProductVariantsTableReferences),
+          ProductVariant,
+          PrefetchHooks Function({bool productId})
+        > {
+  $$ProductVariantsTableTableManager(
+    _$AppDatabase db,
+    $ProductVariantsTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$ProductVariantsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$ProductVariantsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$ProductVariantsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> productId = const Value.absent(),
+                Value<String> label = const Value.absent(),
+                Value<String> labelAr = const Value.absent(),
+                Value<int> pricePiasters = const Value.absent(),
+                Value<int?> oldPricePiasters = const Value.absent(),
+                Value<int> stock = const Value.absent(),
+                Value<int> sortOrder = const Value.absent(),
+                Value<bool> isDefault = const Value.absent(),
+                Value<bool> isActive = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => ProductVariantsCompanion(
+                id: id,
+                productId: productId,
+                label: label,
+                labelAr: labelAr,
+                pricePiasters: pricePiasters,
+                oldPricePiasters: oldPricePiasters,
+                stock: stock,
+                sortOrder: sortOrder,
+                isDefault: isDefault,
+                isActive: isActive,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String productId,
+                required String label,
+                Value<String> labelAr = const Value.absent(),
+                required int pricePiasters,
+                Value<int?> oldPricePiasters = const Value.absent(),
+                Value<int> stock = const Value.absent(),
+                Value<int> sortOrder = const Value.absent(),
+                Value<bool> isDefault = const Value.absent(),
+                Value<bool> isActive = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => ProductVariantsCompanion.insert(
+                id: id,
+                productId: productId,
+                label: label,
+                labelAr: labelAr,
+                pricePiasters: pricePiasters,
+                oldPricePiasters: oldPricePiasters,
+                stock: stock,
+                sortOrder: sortOrder,
+                isDefault: isDefault,
+                isActive: isActive,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$ProductVariantsTable, ProductVariant>(table),
+                  $$ProductVariantsTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({productId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (productId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.productId,
+                        referencedTable: $$ProductVariantsTableReferences
+                            ._productIdTable(db),
+                        referencedColumn: $$ProductVariantsTableReferences
+                            ._productIdTable(db)
+                            .id,
+                      ) as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$ProductVariantsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $ProductVariantsTable,
+      ProductVariant,
+      $$ProductVariantsTableFilterComposer,
+      $$ProductVariantsTableOrderingComposer,
+      $$ProductVariantsTableAnnotationComposer,
+      $$ProductVariantsTableCreateCompanionBuilder,
+      $$ProductVariantsTableUpdateCompanionBuilder,
+      (ProductVariant, $$ProductVariantsTableReferences),
+      ProductVariant,
+      PrefetchHooks Function({bool productId})
     >;
 typedef $$BannersTableCreateCompanionBuilder = BannersCompanion Function({
   required String id,
@@ -10948,12 +13199,21 @@ typedef $$BannersTableCreateCompanionBuilder = BannersCompanion Function({
   required String ctaLabel,
   Value<String> ctaLabelAr,
   required String targetCategoryId,
+  Value<String?> productId,
   required String imageAsset,
+  Value<String?> backgroundImageAsset,
+  Value<String?> priceText,
+  Value<String?> priceTextAr,
   required int gradientStartHex,
   required int gradientEndHex,
   required int ctaTextColorHex,
+  Value<int?> discountColorHex,
+  Value<double?> rating,
   required String bannerType,
   Value<int> sortOrder,
+  Value<DateTime?> startsAt,
+  Value<DateTime?> endsAt,
+  Value<bool> isActive,
   Value<int> rowid,
 });
 typedef $$BannersTableUpdateCompanionBuilder = BannersCompanion Function({
@@ -10967,12 +13227,21 @@ typedef $$BannersTableUpdateCompanionBuilder = BannersCompanion Function({
   Value<String> ctaLabel,
   Value<String> ctaLabelAr,
   Value<String> targetCategoryId,
+  Value<String?> productId,
   Value<String> imageAsset,
+  Value<String?> backgroundImageAsset,
+  Value<String?> priceText,
+  Value<String?> priceTextAr,
   Value<int> gradientStartHex,
   Value<int> gradientEndHex,
   Value<int> ctaTextColorHex,
+  Value<int?> discountColorHex,
+  Value<double?> rating,
   Value<String> bannerType,
   Value<int> sortOrder,
+  Value<DateTime?> startsAt,
+  Value<DateTime?> endsAt,
+  Value<bool> isActive,
   Value<int> rowid,
 });
 
@@ -11035,8 +13304,28 @@ class $$BannersTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
+  ColumnFilters<String> get productId => $composableBuilder(
+    column: $table.productId,
+    builder: (column) => ColumnFilters(column),
+  );
+
   ColumnFilters<String> get imageAsset => $composableBuilder(
     column: $table.imageAsset,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get backgroundImageAsset => $composableBuilder(
+    column: $table.backgroundImageAsset,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get priceText => $composableBuilder(
+    column: $table.priceText,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get priceTextAr => $composableBuilder(
+    column: $table.priceTextAr,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -11055,6 +13344,16 @@ class $$BannersTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
+  ColumnFilters<int> get discountColorHex => $composableBuilder(
+    column: $table.discountColorHex,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get rating => $composableBuilder(
+    column: $table.rating,
+    builder: (column) => ColumnFilters(column),
+  );
+
   ColumnFilters<String> get bannerType => $composableBuilder(
     column: $table.bannerType,
     builder: (column) => ColumnFilters(column),
@@ -11062,6 +13361,21 @@ class $$BannersTableFilterComposer
 
   ColumnFilters<int> get sortOrder => $composableBuilder(
     column: $table.sortOrder,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get startsAt => $composableBuilder(
+    column: $table.startsAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get endsAt => $composableBuilder(
+    column: $table.endsAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get isActive => $composableBuilder(
+    column: $table.isActive,
     builder: (column) => ColumnFilters(column),
   );
 }
@@ -11125,8 +13439,28 @@ class $$BannersTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get productId => $composableBuilder(
+    column: $table.productId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get imageAsset => $composableBuilder(
     column: $table.imageAsset,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get backgroundImageAsset => $composableBuilder(
+    column: $table.backgroundImageAsset,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get priceText => $composableBuilder(
+    column: $table.priceText,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get priceTextAr => $composableBuilder(
+    column: $table.priceTextAr,
     builder: (column) => ColumnOrderings(column),
   );
 
@@ -11145,6 +13479,16 @@ class $$BannersTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<int> get discountColorHex => $composableBuilder(
+    column: $table.discountColorHex,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get rating => $composableBuilder(
+    column: $table.rating,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get bannerType => $composableBuilder(
     column: $table.bannerType,
     builder: (column) => ColumnOrderings(column),
@@ -11152,6 +13496,21 @@ class $$BannersTableOrderingComposer
 
   ColumnOrderings<int> get sortOrder => $composableBuilder(
     column: $table.sortOrder,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get startsAt => $composableBuilder(
+    column: $table.startsAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get endsAt => $composableBuilder(
+    column: $table.endsAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get isActive => $composableBuilder(
+    column: $table.isActive,
     builder: (column) => ColumnOrderings(column),
   );
 }
@@ -11203,8 +13562,24 @@ class $$BannersTableAnnotationComposer
     builder: (column) => column,
   );
 
+  GeneratedColumn<String> get productId =>
+      $composableBuilder(column: $table.productId, builder: (column) => column);
+
   GeneratedColumn<String> get imageAsset => $composableBuilder(
     column: $table.imageAsset,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get backgroundImageAsset => $composableBuilder(
+    column: $table.backgroundImageAsset,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get priceText =>
+      $composableBuilder(column: $table.priceText, builder: (column) => column);
+
+  GeneratedColumn<String> get priceTextAr => $composableBuilder(
+    column: $table.priceTextAr,
     builder: (column) => column,
   );
 
@@ -11223,6 +13598,14 @@ class $$BannersTableAnnotationComposer
     builder: (column) => column,
   );
 
+  GeneratedColumn<int> get discountColorHex => $composableBuilder(
+    column: $table.discountColorHex,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<double> get rating =>
+      $composableBuilder(column: $table.rating, builder: (column) => column);
+
   GeneratedColumn<String> get bannerType => $composableBuilder(
     column: $table.bannerType,
     builder: (column) => column,
@@ -11230,6 +13613,15 @@ class $$BannersTableAnnotationComposer
 
   GeneratedColumn<int> get sortOrder =>
       $composableBuilder(column: $table.sortOrder, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get startsAt =>
+      $composableBuilder(column: $table.startsAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get endsAt =>
+      $composableBuilder(column: $table.endsAt, builder: (column) => column);
+
+  GeneratedColumn<bool> get isActive =>
+      $composableBuilder(column: $table.isActive, builder: (column) => column);
 }
 
 class $$BannersTableTableManager
@@ -11270,12 +13662,21 @@ class $$BannersTableTableManager
                 Value<String> ctaLabel = const Value.absent(),
                 Value<String> ctaLabelAr = const Value.absent(),
                 Value<String> targetCategoryId = const Value.absent(),
+                Value<String?> productId = const Value.absent(),
                 Value<String> imageAsset = const Value.absent(),
+                Value<String?> backgroundImageAsset = const Value.absent(),
+                Value<String?> priceText = const Value.absent(),
+                Value<String?> priceTextAr = const Value.absent(),
                 Value<int> gradientStartHex = const Value.absent(),
                 Value<int> gradientEndHex = const Value.absent(),
                 Value<int> ctaTextColorHex = const Value.absent(),
+                Value<int?> discountColorHex = const Value.absent(),
+                Value<double?> rating = const Value.absent(),
                 Value<String> bannerType = const Value.absent(),
                 Value<int> sortOrder = const Value.absent(),
+                Value<DateTime?> startsAt = const Value.absent(),
+                Value<DateTime?> endsAt = const Value.absent(),
+                Value<bool> isActive = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => BannersCompanion(
                 id: id,
@@ -11288,12 +13689,21 @@ class $$BannersTableTableManager
                 ctaLabel: ctaLabel,
                 ctaLabelAr: ctaLabelAr,
                 targetCategoryId: targetCategoryId,
+                productId: productId,
                 imageAsset: imageAsset,
+                backgroundImageAsset: backgroundImageAsset,
+                priceText: priceText,
+                priceTextAr: priceTextAr,
                 gradientStartHex: gradientStartHex,
                 gradientEndHex: gradientEndHex,
                 ctaTextColorHex: ctaTextColorHex,
+                discountColorHex: discountColorHex,
+                rating: rating,
                 bannerType: bannerType,
                 sortOrder: sortOrder,
+                startsAt: startsAt,
+                endsAt: endsAt,
+                isActive: isActive,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -11308,12 +13718,21 @@ class $$BannersTableTableManager
                 required String ctaLabel,
                 Value<String> ctaLabelAr = const Value.absent(),
                 required String targetCategoryId,
+                Value<String?> productId = const Value.absent(),
                 required String imageAsset,
+                Value<String?> backgroundImageAsset = const Value.absent(),
+                Value<String?> priceText = const Value.absent(),
+                Value<String?> priceTextAr = const Value.absent(),
                 required int gradientStartHex,
                 required int gradientEndHex,
                 required int ctaTextColorHex,
+                Value<int?> discountColorHex = const Value.absent(),
+                Value<double?> rating = const Value.absent(),
                 required String bannerType,
                 Value<int> sortOrder = const Value.absent(),
+                Value<DateTime?> startsAt = const Value.absent(),
+                Value<DateTime?> endsAt = const Value.absent(),
+                Value<bool> isActive = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => BannersCompanion.insert(
                 id: id,
@@ -11326,12 +13745,21 @@ class $$BannersTableTableManager
                 ctaLabel: ctaLabel,
                 ctaLabelAr: ctaLabelAr,
                 targetCategoryId: targetCategoryId,
+                productId: productId,
                 imageAsset: imageAsset,
+                backgroundImageAsset: backgroundImageAsset,
+                priceText: priceText,
+                priceTextAr: priceTextAr,
                 gradientStartHex: gradientStartHex,
                 gradientEndHex: gradientEndHex,
                 ctaTextColorHex: ctaTextColorHex,
+                discountColorHex: discountColorHex,
+                rating: rating,
                 bannerType: bannerType,
                 sortOrder: sortOrder,
+                startsAt: startsAt,
+                endsAt: endsAt,
+                isActive: isActive,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
@@ -13772,6 +16200,9 @@ typedef $$PromoCodesTableCreateCompanionBuilder = PromoCodesCompanion Function({
   required String discountType,
   required int discountValue,
   Value<int> minOrderPiasters,
+  Value<DateTime?> startsAt,
+  Value<DateTime?> endsAt,
+  Value<bool> isRemote,
   Value<bool> isActive,
   Value<int> rowid,
 });
@@ -13784,6 +16215,9 @@ typedef $$PromoCodesTableUpdateCompanionBuilder = PromoCodesCompanion Function({
   Value<String> discountType,
   Value<int> discountValue,
   Value<int> minOrderPiasters,
+  Value<DateTime?> startsAt,
+  Value<DateTime?> endsAt,
+  Value<bool> isRemote,
   Value<bool> isActive,
   Value<int> rowid,
 });
@@ -13834,6 +16268,21 @@ class $$PromoCodesTableFilterComposer
 
   ColumnFilters<int> get minOrderPiasters => $composableBuilder(
     column: $table.minOrderPiasters,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get startsAt => $composableBuilder(
+    column: $table.startsAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get endsAt => $composableBuilder(
+    column: $table.endsAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get isRemote => $composableBuilder(
+    column: $table.isRemote,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -13892,6 +16341,21 @@ class $$PromoCodesTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<DateTime> get startsAt => $composableBuilder(
+    column: $table.startsAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get endsAt => $composableBuilder(
+    column: $table.endsAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get isRemote => $composableBuilder(
+    column: $table.isRemote,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<bool> get isActive => $composableBuilder(
     column: $table.isActive,
     builder: (column) => ColumnOrderings(column),
@@ -13941,6 +16405,15 @@ class $$PromoCodesTableAnnotationComposer
     builder: (column) => column,
   );
 
+  GeneratedColumn<DateTime> get startsAt =>
+      $composableBuilder(column: $table.startsAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get endsAt =>
+      $composableBuilder(column: $table.endsAt, builder: (column) => column);
+
+  GeneratedColumn<bool> get isRemote =>
+      $composableBuilder(column: $table.isRemote, builder: (column) => column);
+
   GeneratedColumn<bool> get isActive =>
       $composableBuilder(column: $table.isActive, builder: (column) => column);
 }
@@ -13984,6 +16457,9 @@ class $$PromoCodesTableTableManager
                 Value<String> discountType = const Value.absent(),
                 Value<int> discountValue = const Value.absent(),
                 Value<int> minOrderPiasters = const Value.absent(),
+                Value<DateTime?> startsAt = const Value.absent(),
+                Value<DateTime?> endsAt = const Value.absent(),
+                Value<bool> isRemote = const Value.absent(),
                 Value<bool> isActive = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => PromoCodesCompanion(
@@ -13995,6 +16471,9 @@ class $$PromoCodesTableTableManager
                 discountType: discountType,
                 discountValue: discountValue,
                 minOrderPiasters: minOrderPiasters,
+                startsAt: startsAt,
+                endsAt: endsAt,
+                isRemote: isRemote,
                 isActive: isActive,
                 rowid: rowid,
               ),
@@ -14008,6 +16487,9 @@ class $$PromoCodesTableTableManager
                 required String discountType,
                 required int discountValue,
                 Value<int> minOrderPiasters = const Value.absent(),
+                Value<DateTime?> startsAt = const Value.absent(),
+                Value<DateTime?> endsAt = const Value.absent(),
+                Value<bool> isRemote = const Value.absent(),
                 Value<bool> isActive = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => PromoCodesCompanion.insert(
@@ -14019,6 +16501,9 @@ class $$PromoCodesTableTableManager
                 discountType: discountType,
                 discountValue: discountValue,
                 minOrderPiasters: minOrderPiasters,
+                startsAt: startsAt,
+                endsAt: endsAt,
+                isRemote: isRemote,
                 isActive: isActive,
                 rowid: rowid,
               ),
@@ -14331,12 +16816,16 @@ typedef $$UserProfilesTableProcessedTableManager =
 class $AppDatabaseManager {
   final _$AppDatabase _db;
   $AppDatabaseManager(this._db);
+  $$AppSettingsTableTableManager get appSettings =>
+      $$AppSettingsTableTableManager(_db, _db.appSettings);
   $$CategoriesTableTableManager get categories =>
       $$CategoriesTableTableManager(_db, _db.categories);
   $$BrandsTableTableManager get brands =>
       $$BrandsTableTableManager(_db, _db.brands);
   $$ProductsTableTableManager get products =>
       $$ProductsTableTableManager(_db, _db.products);
+  $$ProductVariantsTableTableManager get productVariants =>
+      $$ProductVariantsTableTableManager(_db, _db.productVariants);
   $$BannersTableTableManager get banners =>
       $$BannersTableTableManager(_db, _db.banners);
   $$CartItemsTableTableManager get cartItems =>

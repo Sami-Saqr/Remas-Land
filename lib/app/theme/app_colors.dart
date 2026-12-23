@@ -124,4 +124,17 @@ abstract final class AppColors {
   static const Color authNeutralMuted = Color(0xFF7A869A);
   static const Color authForgotRed = Color(0xFFDD1C3C);
   static const Color authCheckError = Color(0xFFCF2D48);
+
+  // Figma Redesign palette tokens
+  static const Color figmaBg = Color(0xFFF5F5F5);
+  static const Color figmaCardBg = Color(0xFFE6EAEC);
+  static const Color figmaInkDeep = Color(0xFF012131);
+  static const Color figmaPriceInk = Color(0xFF00131D);
+  static const Color figmaOfferPink = Color(0xFFF181A9);
+  static const Color figmaOfferBlue = Color(0xFF178ABD);
+  static const Color figmaStarYellow = Color(0xFFFFC107);
+  static const Color figmaNavGlassLight = Color(0xB8E6EAEC);
+  static const Color figmaNavGlassDark = Color(0xCC132234);
+  static const Color figmaNavActivePill = Color(0x598A9FA9);
+  static const Color figmaSuccessGreen = Color(0xFF22C55E);
 }

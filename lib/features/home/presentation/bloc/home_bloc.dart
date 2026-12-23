@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:equatable/equatable.dart';
-import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import 'package:remas_land/core/supabase/supabase_sync_service.dart';
@@ -13,11 +12,11 @@ import 'package:remas_land/features/home/domain/home_repository.dart';
 part 'home_event.dart';
 part 'home_state.dart';
 
-/// BLoC managing the Home storefront feed and Supabase sync refresh.
+/// BLoC managing the Home storefront feed (offline SQLite mode).
 class HomeBloc extends Bloc<HomeEvent, HomeState> {
   HomeBloc({
     required this._homeRepository,
-    required this._supabaseSyncService,
+    SupabaseSyncService? supabaseSyncService,
     SupabaseProductsService? supabaseProductsService,
   }) : super(const HomeState()) {
     on<HomeStarted>(_onStarted);
@@ -26,14 +25,12 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
   }
 
   final HomeRepository _homeRepository;
-  final SupabaseSyncService _supabaseSyncService;
 
   Future<void> _onStarted(
     HomeStarted event,
     Emitter<HomeState> emit,
   ) async {
     emit(state.copyWith(status: HomeStatus.loading));
-    unawaited(_loadSupabaseProducts());
 
     await emit.forEach<HomeFeedEntity>(
       _homeRepository.watchHomeFeed(),
@@ -48,18 +45,6 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
     );
   }
 
-  Future<void> _loadSupabaseProducts() async {
-    try {
-      final result = await _supabaseSyncService.syncAll();
-      if (!isClosed && result.syncedProducts.isNotEmpty) {
-        add(_HomeSupabaseProductsLoaded(result.syncedProducts));
-      }
-    } catch (error, stackTrace) {
-      debugPrint('HomeBloc initial Supabase load failed: $error');
-      debugPrintStack(stackTrace: stackTrace);
-    }
-  }
-
   void _onSupabaseProductsLoaded(
     _HomeSupabaseProductsLoaded event,
     Emitter<HomeState> emit,
@@ -71,16 +56,6 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
     HomeRefreshed event,
     Emitter<HomeState> emit,
   ) async {
-    try {
-      final result = await _supabaseSyncService.syncAll();
-      if (!isClosed && result.syncedProducts.isNotEmpty) {
-        emit(state.copyWith(supabaseProducts: result.syncedProducts));
-      }
-    } catch (error, stackTrace) {
-      debugPrint('HomeBloc refresh sync failed: $error');
-      debugPrintStack(stackTrace: stackTrace);
-    } finally {
-      event.completer?.complete();
-    }
+    event.completer?.complete();
   }
 }

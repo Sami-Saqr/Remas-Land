@@ -4,574 +4,349 @@ import 'package:go_router/go_router.dart';
 
 import 'package:remas_land/app/theme/app_settings_cubit.dart';
 import 'package:remas_land/app/theme/app_theme.dart';
+import 'package:remas_land/core/constants/app_assets.dart';
 import 'package:remas_land/core/constants/app_constants.dart';
-import 'package:remas_land/core/constants/app_strings.dart';
 import 'package:remas_land/core/widgets/widgets.dart';
-import 'package:remas_land/features/account/domain/account_entity.dart';
-import 'package:remas_land/features/account/presentation/bloc/account_bloc.dart';
-import 'package:remas_land/features/auth/presentation/cubit/auth_cubit.dart';
 
-/// More & Account screen — Figma node 4-1860.
-///
-/// Displays: profile card, quick-access bento cards, morning pass banner,
-/// Explore section, Account & Care section, and logout action.
+/// Profile & Account hub screen matching Figma nodes 218:3193 (Profile) and
+/// 221:5941 (Logout confirmation bottom sheet).
 class MoreScreen extends StatelessWidget {
   const MoreScreen({super.key});
 
-  @override
-  Widget build(BuildContext context) {
-    final avatarAsset = context.select(
-      (AppSettingsCubit cubit) => cubit.state.avatarAsset,
-    );
-    final strings = context.strings;
+  void _showLogoutSheet(BuildContext context) {
     final colors = context.colors;
+    final isDark = context.isDarkMode;
 
-    return Scaffold(
-      backgroundColor: colors.scaffoldBg,
-      appBar: AppBar(
-        title: Text(strings.navSettings),
-        automaticallyImplyLeading: false,
-      ),
-      body: BlocBuilder<AccountBloc, AccountState>(
-        builder: (context, state) {
-          if (state.status == AccountStatus.error && state.profile == null) {
-            return AppErrorView(
-              onRetry: () =>
-                  context.read<AccountBloc>().add(const AccountStarted()),
-            );
-          }
-          final profile = state.profile;
-          if (profile == null) {
-            return const AppLoadingView();
-          }
-
-          return ListView(
-            padding: const EdgeInsets.fromLTRB(
-              AppSpacing.lg,
-              AppSpacing.lg,
-              AppSpacing.lg,
-              AppSpacing.navBarClearanceLg,
-            ),
+    showModalBottomSheet<void>(
+      context: context,
+      useRootNavigator: true,
+      backgroundColor: Colors.transparent,
+      builder: (sheetContext) {
+        return Container(
+          padding: EdgeInsets.fromLTRB(
+            24,
+            24,
+            24,
+            MediaQuery.paddingOf(sheetContext).bottom + 24,
+          ),
+          decoration: BoxDecoration(
+            color: isDark ? colors.surface : AppColors.onPrimary,
+            borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
             children: [
-              // ── Top Customer Profile Card ──────────────────────────────────
-              _ProfileCard(
-                profile: profile,
-                avatarAsset: avatarAsset,
-                onEditTap: () => context.push(AppConstants.routeProfile),
+              const Icon(
+                Icons.logout_rounded,
+                size: 32,
+                color: AppColors.authForgotRed,
               ),
-              const SizedBox(height: AppSpacing.md),
-
-              // ── Quick Access Bento Cards ───────────────────────────────────
+              const SizedBox(height: 12),
+              Text(
+                'LogOut',
+                style: AppTypography.bodySemiBold.copyWith(
+                  fontSize: 16,
+                  color: isDark ? colors.inkPrimary : AppColors.inkPureBlack,
+                ),
+              ),
+              const SizedBox(height: 6),
+              Text(
+                'Are You Sure To Logout?',
+                style: AppTypography.caption.copyWith(
+                  fontSize: 12,
+                  color: isDark ? colors.inkMuted : AppColors.authGreen300,
+                ),
+              ),
+              const SizedBox(height: 22),
               Row(
                 children: [
                   Expanded(
-                    child: _BentoCard(
-                      iconData: Icons.receipt_long_outlined,
-                      iconBgColor: colors.badgeTint,
-                      iconColor: colors.accentPrimary,
-                      badgeLabel: strings.activeCountBadge(2),
-                      title: strings.ordersBentoTitle,
-                      subtitle: strings.ordersBentoSubtitle,
-                      accentGlowColor: AppColors.bentoOrdersGlow,
-                      onTap: () => context.push(AppConstants.routeOrders),
+                    child: SizedBox(
+                      height: 46,
+                      child: ElevatedButton.icon(
+                        onPressed: () {
+                          Navigator.of(sheetContext).pop();
+                          context.go(AppConstants.routeLogin);
+                        },
+                        icon: const Icon(
+                          Icons.logout_rounded,
+                          size: 18,
+                          color: Colors.white,
+                        ),
+                        label: Text(
+                          'Logout',
+                          style: AppTypography.bodySemiBold.copyWith(
+                            fontSize: 13,
+                            color: Colors.white,
+                          ),
+                        ),
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: const Color(0xFFD92D20),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(24),
+                          ),
+                          elevation: 0,
+                        ),
+                      ),
                     ),
                   ),
-                  const SizedBox(width: AppSpacing.md),
+                  const SizedBox(width: 12),
                   Expanded(
-                    child: _BentoCard(
-                      iconData: Icons.card_giftcard_outlined,
-                      iconBgColor: colors.surfaceTint,
-                      iconColor: colors.accentPrimary,
-                      badgeLabel: strings.activeCountBadge(2),
-                      title: strings.rewardsBentoTitle,
-                      subtitle: strings.rewardsBentoSubtitle,
-                      accentGlowColor: AppColors.bentoRewardsGlow,
-                      onTap: () => context.push(AppConstants.routeRewards),
+                    child: SizedBox(
+                      height: 46,
+                      child: OutlinedButton(
+                        onPressed: () => Navigator.of(sheetContext).pop(),
+                        style: OutlinedButton.styleFrom(
+                          side: const BorderSide(color: AppColors.authGreen200),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(24),
+                          ),
+                        ),
+                        child: Text(
+                          'Cancel',
+                          style: AppTypography.bodyMedium.copyWith(
+                            fontSize: 13,
+                            color: isDark
+                                ? colors.inkPrimary
+                                : AppColors.authGreen500,
+                          ),
+                        ),
+                      ),
                     ),
                   ),
                 ],
               ),
-              const SizedBox(height: AppSpacing.md),
+            ],
+          ),
+        );
+      },
+    );
+  }
 
-              // ── Morning Milking Pass Banner ────────────────────────────────
-              if (profile.hasMorningPass) ...[
-                _MorningPassBanner(),
-                const SizedBox(height: AppSpacing.md),
-              ],
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+    final isDark = context.isDarkMode;
 
-              // ── Unified Menu List ─────────────────────────────────────────
-              AppCard(
-                padding: EdgeInsets.zero,
-                child: Column(
-                  children: [
-                    _MenuRow(
-                      iconData: Icons.favorite_border,
-                      iconBgColor: colors.surfaceTint,
-                      iconColor: colors.accentPrimary,
-                      title: strings.favoritesTitle,
-                      onTap: () => context.push(AppConstants.routeFavorites),
-                    ),
-                    const Divider(height: 1, indent: 60),
-                    _MenuRow(
-                      iconData: Icons.person_add_outlined,
-                      iconBgColor: colors.badgeTint,
-                      iconColor: colors.accentPrimary,
-                      title: strings.inviteAFriendTitle,
-                      onTap: () {},
-                    ),
-                    const Divider(height: 1, indent: 60),
-                    _MenuRow(
-                      iconData: Icons.local_offer_outlined,
-                      iconBgColor: colors.surfaceTint,
-                      iconColor: colors.accentPrimary,
-                      title: strings.promosTitle,
-                      onTap: () => context.push(AppConstants.routePromos),
-                    ),
-                    const Divider(height: 1, indent: 60),
-                    _MenuRow(
-                      iconData: Icons.location_on_outlined,
-                      iconBgColor: colors.badgeTint,
-                      iconColor: colors.accentPrimary,
-                      title: strings.deliveryAddressesTitle,
-                      onTap: () => context.push(AppConstants.routeAddresses),
-                    ),
-                    const Divider(height: 1, indent: 60),
-                    _MenuRow(
-                      iconData: Icons.chat_bubble_outline,
-                      iconBgColor: colors.surfaceTint,
-                      iconColor: colors.accentPrimary,
-                      title: strings.chatWithUsTitle,
-                      onTap: () => context.push(AppConstants.routeChatbot),
-                    ),
-                    const Divider(height: 1, indent: 60),
-                    _MenuRow(
-                      iconData: Icons.settings_outlined,
-                      iconBgColor: colors.badgeTint,
-                      iconColor: colors.accentPrimary,
-                      title: strings.settingsTitle,
-                      onTap: () => context.push(AppConstants.routeSettings),
-                    ),
-                    const Divider(height: 1, indent: 60),
-                    _MenuRow(
-                      iconData: Icons.help_outline,
-                      iconBgColor: colors.badgeTint,
-                      iconColor: colors.accentPrimary,
-                      title: strings.helpAndFaqsTitle,
-                      onTap: () => context.push(AppConstants.routeHelp),
-                    ),
-                  ],
+    final menuItems = [
+      _ProfileMenuItem(
+        icon: Icons.person_outline_rounded,
+        label: 'Profile',
+        onTap: () => context.push(AppConstants.routeProfile),
+      ),
+      _ProfileMenuItem(
+        icon: Icons.format_list_bulleted_rounded,
+        label: 'Orders',
+        onTap: () => context.push(AppConstants.routeOrders),
+      ),
+      _ProfileMenuItem(
+        icon: Icons.favorite_border_rounded,
+        label: 'Favorite',
+        onTap: () => context.push(AppConstants.routeFavorites),
+      ),
+      _ProfileMenuItem(
+        icon: Icons.settings_outlined,
+        label: 'Setting',
+        onTap: () => context.push(AppConstants.routeSettings),
+      ),
+      _ProfileMenuItem(
+        icon: Icons.smartphone_outlined,
+        label: 'Contact Us',
+        onTap: () => context.push(AppConstants.routeContactUs),
+      ),
+      _ProfileMenuItem(
+        icon: Icons.info_outline_rounded,
+        label: 'About Us',
+        onTap: () => context.push(AppConstants.routeAboutUs),
+      ),
+      _ProfileMenuItem(
+        icon: Icons.help_outline_rounded,
+        label: 'FAQs',
+        onTap: () => context.push(AppConstants.routeFaqs),
+      ),
+      _ProfileMenuItem(
+        icon: Icons.assignment_outlined,
+        label: 'Terms & Conditions',
+        onTap: () => context.push(AppConstants.routeTerms),
+      ),
+      _ProfileMenuItem(
+        icon: Icons.security_outlined,
+        label: 'Privacy Policy',
+        onTap: () => context.push(AppConstants.routePrivacy),
+      ),
+    ];
+
+    return Scaffold(
+      backgroundColor: isDark ? colors.scaffoldBg : AppColors.figmaBg,
+      body: SafeArea(
+        bottom: false,
+        child: Column(
+          children: [
+            const AppBrandHeader(),
+            Expanded(
+              child: ListView(
+                padding: const EdgeInsets.fromLTRB(
+                  24,
+                  12,
+                  24,
+                  AppSpacing.navBarClearanceLg,
                 ),
-              ),
-              const SizedBox(height: AppSpacing.md),
-
-              // ── Logout ─────────────────────────────────────────────────────
-              InkWell(
-                onTap: () async {
-                  await context.read<AuthCubit>().logout();
-                  if (context.mounted) {
-                    context.go(AppConstants.routeLogin);
-                  }
-                },
-                borderRadius: AppRadii.radiusMd,
-                child: Container(
-                  height: AppSpacing.buttonHeightMd,
-                  decoration: BoxDecoration(
-                    color: colors.errorTint,
-                    borderRadius: AppRadii.radiusMd,
-                  ),
-                  alignment: Alignment.center,
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(
-                        Icons.logout,
-                        size: AppSpacing.iconSizeMd,
-                        color: colors.error,
-                      ),
-                      const SizedBox(width: AppSpacing.sm),
-                      Text(
-                        strings.logOut,
-                        style: AppTypography.bodySemiBold.copyWith(
-                          color: colors.error,
+                children: [
+                  // Top Remas Land user card
+                  GestureDetector(
+                    onTap: () => context.push(AppConstants.routeProfile),
+                    child: Container(
+                      padding: const EdgeInsets.all(14),
+                      decoration: BoxDecoration(
+                        color: isDark ? colors.surface : Colors.transparent,
+                        borderRadius: BorderRadius.circular(14),
+                        border: Border.all(
+                          color: isDark
+                              ? colors.border
+                              : AppColors.authGreen200.withValues(alpha: 0.7),
+                          width: 0.7,
                         ),
                       ),
-                    ],
+                      child: Row(
+                        children: [
+                          CircleAvatar(
+                            radius: 30,
+                            backgroundImage: appAvatarImageProvider(
+                              context.select(
+                                (AppSettingsCubit c) => c.state.avatarAsset,
+                              ),
+                              fallbackAsset: AppAssets.remasCreamy,
+                            ),
+                          ),
+                          const SizedBox(width: 14),
+                          Expanded(
+                            child: Text(
+                              'Remas Land',
+                              style: AppTypography.sectionTitle.copyWith(
+                                fontSize: 16,
+                                fontWeight: FontWeight.w500,
+                                color: isDark
+                                    ? colors.inkPrimary
+                                    : AppColors.inkPureBlack,
+                              ),
+                            ),
+                          ),
+                          Icon(
+                            Icons.chevron_right_rounded,
+                            size: 22,
+                            color: isDark
+                                ? colors.inkPrimary
+                                : AppColors.inkPureBlack,
+                          ),
+                        ],
+                      ),
+                    ),
                   ),
-                ),
-              ),
-              const SizedBox(height: AppSpacing.sm),
-              Center(
-                child: Text(
-                  strings.brandVersionFooter,
-                  style: AppTypography.caption.copyWith(
-                    color: colors.inkFaint,
-                    fontSize: 11,
-                  ),
-                ),
-              ),
-            ],
-          );
-        },
-      ),
-    );
-  }
-}
-
-// ── Private widgets ───────────────────────────────────────────────────────────
-
-class _ProfileCard extends StatelessWidget {
-  const _ProfileCard({
-    required this.profile,
-    required this.avatarAsset,
-    required this.onEditTap,
-  });
-
-  final UserProfileEntity profile;
-  final String avatarAsset;
-  final VoidCallback onEditTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = context.colors;
-    final strings = context.strings;
-
-    return AppCard(
-      child: Row(
-        children: [
-          // Avatar with edit badge
-          Stack(
-            clipBehavior: Clip.none,
-            children: [
-              CircleAvatar(
-                radius: 28,
-                backgroundImage: AssetImage(avatarAsset),
-              ),
-              PositionedDirectional(
-                bottom: 0,
-                end: 0,
-                child: Container(
-                  width: 18,
-                  height: 18,
-                  decoration: BoxDecoration(
-                    color: colors.brandPrimary,
-                    shape: BoxShape.circle,
-                    boxShadow: colors.cardShadow,
-                  ),
-                  alignment: Alignment.center,
-                  child: const Icon(
-                    Icons.edit,
-                    size: 10,
-                    color: AppColors.onPrimary,
-                  ),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(width: AppSpacing.md),
-          // Name & info
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  profile.fullName,
-                  style: AppTypography.bodySemiBold.copyWith(
-                    fontSize: 16,
-                    color: colors.inkPrimary,
-                  ),
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  profile.phone,
-                  style: AppTypography.caption.copyWith(
-                    color: colors.inkSecondary,
-                    fontSize: 12,
-                  ),
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  strings.clubTierLabel(profile.tierLabel),
-                  style: AppTypography.overline.copyWith(
-                    color: colors.accentPrimary,
-                    fontSize: 10,
-                    letterSpacing: 0.4,
-                  ),
-                ),
-              ],
-            ),
-          ),
-          // Edit button
-          GestureDetector(
-            onTap: onEditTap,
-            child: Container(
-              width: 36,
-              height: 36,
-              decoration: BoxDecoration(
-                color: colors.badgeTint,
-                shape: BoxShape.circle,
-              ),
-              alignment: Alignment.center,
-              child: Icon(
-                Icons.chevron_right,
-                size: 18,
-                color: colors.accentPrimary,
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _BentoCard extends StatelessWidget {
-  const _BentoCard({
-    required this.iconData,
-    required this.iconBgColor,
-    required this.iconColor,
-    required this.badgeLabel,
-    required this.title,
-    required this.subtitle,
-    required this.accentGlowColor,
-    required this.onTap,
-  });
-
-  final IconData iconData;
-  final Color iconBgColor;
-  final Color iconColor;
-  final String badgeLabel;
-  final String title;
-  final String subtitle;
-  final Color accentGlowColor;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = context.colors;
-
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        height: 144,
-        padding: const EdgeInsets.all(AppSpacing.md),
-        decoration: BoxDecoration(
-          color: colors.surface,
-          borderRadius: AppRadii.radiusMd,
-          border: context.isDarkMode ? Border.all(color: colors.border) : null,
-          boxShadow: colors.cardShadow,
-        ),
-        child: Stack(
-          clipBehavior: Clip.none,
-          children: [
-            // Glow accent
-            PositionedDirectional(
-              bottom: -16,
-              end: -16,
-              child: Container(
-                width: 64,
-                height: 64,
-                decoration: BoxDecoration(
-                  color: accentGlowColor,
-                  shape: BoxShape.circle,
-                ),
-              ),
-            ),
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    // Icon circle
-                    Container(
-                      width: 40,
-                      height: 40,
+                  const SizedBox(height: 14),
+                  for (final item in menuItems) ...[
+                    _MenuRowTile(item: item),
+                    const SizedBox(height: 10),
+                  ],
+                  const SizedBox(height: 4),
+                  GestureDetector(
+                    onTap: () => _showLogoutSheet(context),
+                    child: Container(
+                      height: 48,
                       decoration: BoxDecoration(
-                        color: iconBgColor,
-                        shape: BoxShape.circle,
+                        color: isDark ? colors.surface : Colors.transparent,
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(
+                          color: AppColors.authForgotRed.withValues(alpha: 0.7),
+                          width: 0.8,
+                        ),
                       ),
                       alignment: Alignment.center,
-                      child: Icon(iconData, size: 20, color: iconColor),
-                    ),
-                    // Badge
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 8,
-                        vertical: 2,
-                      ),
-                      decoration: BoxDecoration(
-                        color: colors.brandPrimary,
-                        borderRadius: AppRadii.radiusPill,
-                      ),
-                      child: Text(
-                        badgeLabel,
-                        style: AppTypography.overline.copyWith(
-                          color: AppColors.onPrimary,
-                          fontSize: 10,
-                          letterSpacing: 0.4,
-                        ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const Icon(
+                            Icons.logout_rounded,
+                            size: 18,
+                            color: AppColors.authForgotRed,
+                          ),
+                          const SizedBox(width: 8),
+                          Text(
+                            'Log Out',
+                            style: AppTypography.bodyMedium.copyWith(
+                              fontSize: 13.5,
+                              color: AppColors.authForgotRed,
+                            ),
+                          ),
+                        ],
                       ),
                     ),
-                  ],
-                ),
-                const Spacer(),
-                Text(
-                  title,
-                  style: AppTypography.bodySemiBold.copyWith(
-                    fontSize: 16,
-                    color: colors.inkPrimary,
                   ),
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  subtitle,
-                  style: AppTypography.caption.copyWith(
-                    color: colors.inkSecondary,
-                    fontSize: 12,
-                  ),
-                ),
-              ],
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _MorningPassBanner extends StatelessWidget {
-  @override
-  Widget build(BuildContext context) {
-    final strings = context.strings;
-    final colors = context.colors;
-
-    return Container(
-      padding: AppSpacing.cardPaddingMd,
-      decoration: const BoxDecoration(
-        gradient: LinearGradient(
-          colors: [
-            AppColors.primary,
-            AppColors.morningPassGradientMid,
-            AppColors.primary,
-          ],
-          stops: [0, 0.5, 1],
-        ),
-        borderRadius: AppRadii.radiusMd,
-        boxShadow: AppShadows.shadowBlueGlow,
-      ),
-      child: Row(
-        children: [
-          Container(
-            width: AppSpacing.iconCircleMd,
-            height: AppSpacing.iconCircleMd,
-            decoration: const BoxDecoration(
-              color: AppColors.overlayWhite15,
-              shape: BoxShape.circle,
-            ),
-            alignment: Alignment.center,
-            child: const Icon(
-              Icons.local_shipping_outlined,
-              size: AppSpacing.iconSizeMd,
-              color: AppColors.onPrimary,
-            ),
-          ),
-          const SizedBox(width: AppSpacing.sm),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  strings.morningMilkingPassTitle,
-                  style: AppTypography.bodySemiBold.copyWith(
-                    color: AppColors.onPrimary,
-                    fontSize: AppSpacing.lg,
-                  ),
-                ),
-                Text(
-                  strings.morningMilkingPassSubtitle,
-                  style: AppTypography.caption.copyWith(
-                    color: AppColors.onPrimaryMuted,
-                  ),
-                ),
-              ],
-            ),
-          ),
-          Container(
-            padding: const EdgeInsets.symmetric(
-              horizontal: AppSpacing.compact,
-              vertical: AppSpacing.xs,
-            ),
-            decoration: BoxDecoration(
-              color: colors.surface,
-              borderRadius: AppRadii.radiusPill,
-              boxShadow: colors.cardShadow,
-            ),
-            child: Text(
-              strings.activeBadgeLabel,
-              style: AppTypography.overline.copyWith(
-                color: colors.accentPrimary,
-                fontWeight: FontWeight.w700,
-                fontSize: AppSpacing.compact,
-                letterSpacing: 0.4,
+                ],
               ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
 }
 
-class _MenuRow extends StatelessWidget {
-  const _MenuRow({
-    required this.iconData,
-    required this.iconBgColor,
-    required this.iconColor,
-    required this.title,
+class _ProfileMenuItem {
+  const _ProfileMenuItem({
+    required this.icon,
+    required this.label,
     required this.onTap,
   });
 
-  final IconData iconData;
-  final Color iconBgColor;
-  final Color iconColor;
-  final String title;
+  final IconData icon;
+  final String label;
   final VoidCallback onTap;
+}
+
+class _MenuRowTile extends StatelessWidget {
+  const _MenuRowTile({required this.item});
+
+  final _ProfileMenuItem item;
 
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
+    final isDark = context.isDarkMode;
 
-    return InkWell(
-      onTap: onTap,
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.md),
+    return GestureDetector(
+      onTap: item.onTap,
+      child: Container(
+        height: 48,
+        padding: const EdgeInsets.symmetric(horizontal: 14),
+        decoration: BoxDecoration(
+          color: isDark ? colors.surface : Colors.transparent,
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(
+            color: isDark ? colors.border : AppColors.authGreen200,
+            width: 0.7,
+          ),
+        ),
         child: Row(
           children: [
-            Container(
-              width: 36,
-              height: 36,
-              decoration: BoxDecoration(
-                color: iconBgColor,
-                borderRadius: AppRadii.radiusSm,
-              ),
-              alignment: Alignment.center,
-              child: Icon(iconData, size: 18, color: iconColor),
+            Icon(
+              item.icon,
+              size: 20,
+              color: isDark ? colors.inkPrimary : AppColors.authGreen500,
             ),
-            const SizedBox(width: AppSpacing.md),
+            const SizedBox(width: 10),
             Expanded(
               child: Text(
-                title,
-                style: AppTypography.bodySemiBold.copyWith(
-                  fontSize: 16,
-                  color: colors.inkPrimary,
+                item.label,
+                style: AppTypography.bodyMedium.copyWith(
+                  fontSize: 13,
+                  color: isDark ? colors.inkSecondary : AppColors.authGreen300,
                 ),
-                overflow: TextOverflow.ellipsis,
               ),
             ),
             Icon(
-              Icons.chevron_right,
+              Icons.chevron_right_rounded,
               size: 20,
-              color: colors.inkMuted,
+              color: isDark ? colors.inkPrimary : AppColors.inkPureBlack,
             ),
           ],
         ),

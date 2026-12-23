@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart';
 import 'package:remas_land/core/constants/app_assets.dart';
 import 'package:remas_land/core/constants/app_strings.dart';
 import 'package:remas_land/core/database/app_database.dart';
+import 'package:remas_land/core/supabase/supabase_parsing.dart';
 import 'package:remas_land/features/catalog/data/supabase_legacy_remapper.dart';
 import 'package:remas_land/features/catalog/domain/product_entity.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -10,8 +11,8 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 /// Callback that fetches raw table rows from a remote data source.
 typedef RemoteRowsFetcher = Future<List<Map<String, dynamic>>> Function();
 
-/// Fetches active products from Supabase and syncs them into local Drift cache
-/// so they work across Home, Categories, Search, Detail, Cart, and Favorites.
+/// Fetches active products & variants from Supabase and syncs them into local
+/// Drift cache across Home, Categories, Search, Detail, Cart, and Favorites.
 class SupabaseProductsService {
   const SupabaseProductsService({
     required this._client,
@@ -24,14 +25,19 @@ class SupabaseProductsService {
   final RemoteRowsFetcher? fetchRemoteProducts;
 
   static const String _tableName = 'products';
-  static const String _idPrefix = 'sb_';
 
-  /// Fetches active products and their active variants directly from Supabase
-  /// and maps them to entities.
+  /// Fetches active products and their active variants directly from Supabase.
   Future<List<ProductEntity>> fetchActiveProducts() async {
+    final fetched = await _fetchProductsWithVariants();
+    return fetched.products;
+  }
+
+  Future<_FetchedCatalogProducts> _fetchProductsWithVariants() async {
     final client = _client;
     final fetcher = fetchRemoteProducts;
-    if (fetcher == null && client == null) return const [];
+    if (fetcher == null && client == null) {
+      return const _FetchedCatalogProducts(products: [], variants: []);
+    }
 
     final rows = fetcher != null
         ? await fetcher()
@@ -61,29 +67,31 @@ class SupabaseProductsService {
         ? 'juhayna'
         : (validBrandIds.isNotEmpty ? validBrandIds.first : 'juhayna');
 
-    return rows
-        .map(
-          (row) => _mapRowToEntity(
-            row: row,
-            validCategoryIds: validCategoryIds,
-            defaultCategoryId: defaultCategoryId,
-            validBrandIds: validBrandIds,
-            defaultBrandId: defaultBrandId,
-          ),
-        )
-        .whereType<ProductEntity>()
-        .toList();
+    final products = <ProductEntity>[];
+    final variants = <ProductVariantsCompanion>[];
+
+    for (final row in rows) {
+      final mapped = _mapRow(
+        row: row,
+        validCategoryIds: validCategoryIds,
+        defaultCategoryId: defaultCategoryId,
+        validBrandIds: validBrandIds,
+        defaultBrandId: defaultBrandId,
+      );
+      if (mapped == null) continue;
+      products.add(mapped.product);
+      variants.addAll(mapped.variants);
+    }
+
+    return _FetchedCatalogProducts(products: products, variants: variants);
   }
 
-  /// Fetches active products from Supabase and upserts them into local SQLite.
-  ///
-  /// When non-empty results are fetched, hides stale `sb_*` products without
-  /// deleting them (or any `cart_items`/`favorites` rows) and remaps legacy
-  /// `prod_*` cart and favorite references onto the matching `sb_*` IDs.
-  /// Logs errors via [debugPrint] so offline startup never crashes silently.
+  /// Fetches active products + variants from Supabase and upserts them into
+  /// local SQLite without deleting user cart/favorite rows.
   Future<List<ProductEntity>> syncProductsToLocalDb() async {
     try {
-      final entities = await fetchActiveProducts();
+      final fetched = await _fetchProductsWithVariants();
+      final entities = fetched.products;
       if (entities.isEmpty) return entities;
 
       final companions = entities
@@ -122,22 +130,40 @@ class SupabaseProductsService {
           .toList();
 
       final activeSbIds = entities.map((p) => p.id).toSet();
+      final activeVariantIds =
+          fetched.variants.map((v) => v.id.value).toSet();
 
       await _db.transaction(() async {
         await _db.batch((batch) {
           batch.insertAllOnConflictUpdate(_db.products, companions);
+          if (fetched.variants.isNotEmpty) {
+            batch.insertAllOnConflictUpdate(
+              _db.productVariants,
+              fetched.variants,
+            );
+          }
         });
 
         await (_db.update(_db.products)
               ..where(
-                (t) => t.id.like('$_idPrefix%') & t.id.isNotIn(activeSbIds),
+                (t) =>
+                    t.id.like('${SupabaseParsing.idPrefix}%') &
+                    t.id.isNotIn(activeSbIds),
               ))
             .write(const ProductsCompanion(isActive: Value(false)));
+
+        await (_db.update(_db.productVariants)
+              ..where(
+                (t) =>
+                    t.id.like('${SupabaseParsing.idPrefix}%') &
+                    t.id.isNotIn(activeVariantIds),
+              ))
+            .write(const ProductVariantsCompanion(isActive: Value(false)));
 
         await remapLegacyCartAndFavorites(
           db: _db,
           activeRemote: entities,
-          idPrefix: _idPrefix,
+          idPrefix: SupabaseParsing.idPrefix,
         );
       });
 
@@ -149,7 +175,7 @@ class SupabaseProductsService {
     }
   }
 
-  ProductEntity? _mapRowToEntity({
+  _MappedProduct? _mapRow({
     required Map<String, dynamic> row,
     required Set<String> validCategoryIds,
     required String defaultCategoryId,
@@ -157,100 +183,167 @@ class SupabaseProductsService {
     required String defaultBrandId,
   }) {
     final rawId = row['id']?.toString() ?? '';
-    final variant = _selectPrimaryVariant(row['product_variants']);
-    if (variant == null) {
+    final activeVariants = _sortedActiveVariants(row['product_variants']);
+    if (activeVariants.isEmpty) {
       debugPrint(
         'Supabase product $rawId skipped: no active product_variants found.',
       );
       return null;
     }
 
-    final name = (row['name_en'] ?? row['name'] ?? '').toString().trim();
-    final nameAr = (row['name_ar'] ?? '').toString().trim();
-    final description =
-        (row['description_en'] ?? row['description'] ?? '').toString().trim();
-    final descriptionAr = (row['description_ar'] ?? '').toString().trim();
+    final productId = SupabaseParsing.remoteId(rawId);
+    final variantCompanions = activeVariants.map((v) {
+      final vId = SupabaseParsing.remoteId(v['id']?.toString() ?? '');
+      final label = SupabaseParsing.textOr(v['label'], null, 'Standard');
+      final labelAr = SupabaseParsing.textOr(v['label_ar'], label);
+      final priceNum = (v['price'] as num?) ?? 0;
+      final oldNum = v['old_price'] as num?;
+      return ProductVariantsCompanion(
+        id: Value(vId),
+        productId: Value(productId),
+        label: Value(label),
+        labelAr: Value(labelAr),
+        pricePiasters: Value((priceNum * 100).round()),
+        oldPricePiasters: Value(
+          oldNum != null && oldNum > priceNum ? (oldNum * 100).round() : null,
+        ),
+        stock: Value((v['stock'] as num?)?.toInt() ?? 0),
+        sortOrder: Value((v['sort_order'] as num?)?.toInt() ?? 0),
+        isDefault: Value(SupabaseParsing.boolOr(v['is_default'], false)),
+        isActive: const Value(true),
+      );
+    }).toList();
 
-    final priceNum = (variant['price'] as num?) ?? 0;
+    final primary = activeVariants.first;
+    final name = SupabaseParsing.textOr(
+      row['name_en'],
+      row['name'],
+      AppStrings.brandNameEn,
+    );
+    final nameAr = SupabaseParsing.textOr(row['name_ar'], name);
+    final description = SupabaseParsing.textOr(
+      row['description_en'],
+      row['description'],
+    );
+    final descriptionAr = SupabaseParsing.textOr(
+      row['description_ar'],
+      description,
+    );
+    final subtitle = SupabaseParsing.textOr(
+      row['subtitle_en'],
+      description,
+      AppStrings.brandNameEn,
+    );
+    final subtitleAr = SupabaseParsing.textOr(
+      row['subtitle_ar'],
+      descriptionAr,
+      AppStrings.brandNameAr,
+    );
+
+    final priceNum = (primary['price'] as num?) ?? 0;
     final pricePiasters = (priceNum * 100).round();
-
-    final oldPriceNum = variant['old_price'] as num?;
+    final oldPriceNum = primary['old_price'] as num?;
     final originalPricePiasters =
         oldPriceNum != null && oldPriceNum > priceNum
             ? (oldPriceNum * 100).round()
             : null;
 
-    final categoryId = _resolveRemoteFk(
-      rawId: row['category_id']?.toString(),
-      validIds: validCategoryIds,
-      fallbackId: defaultCategoryId,
-    );
-    final brandId = _resolveRemoteFk(
-      rawId: row['brand_id']?.toString(),
-      validIds: validBrandIds,
-      fallbackId: defaultBrandId,
+    final stock = (primary['stock'] as num?)?.toInt() ?? 0;
+    final variantLabel = SupabaseParsing.textOr(primary['label']);
+    final variantLabelAr = SupabaseParsing.textOr(
+      primary['label_ar'],
+      variantLabel,
     );
 
-    final rawImageUrl = (row['image_url'] ?? '').toString().trim();
-    final imagePath =
-        rawImageUrl.isNotEmpty ? rawImageUrl : AppAssets.prodBuffaloMilk;
+    final rawTone = SupabaseParsing.nullableText(row['badge_tone']) ?? 'primary';
+    final badgeTone = const {'primary', 'amber', 'softBlue'}.contains(rawTone)
+        ? rawTone
+        : 'primary';
 
-    final stock = (variant['stock'] as num?)?.toInt() ?? 0;
-    final variantLabel = (variant['label'] ?? '').toString().trim();
-    final unitEn = variantLabel.isNotEmpty
-        ? variantLabel
-        : (stock > 0 ? 'In stock ($stock)' : 'Available');
-    final unitAr = variantLabel.isNotEmpty
-        ? variantLabel
-        : (stock > 0 ? 'متوفر ($stock)' : 'متاح');
+    // Rating and reviewCount stay null when absent — never invent fake ratings.
+    final rating = (row['rating'] as num?)?.toDouble();
+    final reviewCount = (row['review_count'] as num?)?.toInt();
 
-    return ProductEntity(
-      id: _remoteId(rawId),
-      name: name.isNotEmpty ? name : AppStrings.brandNameEn,
-      nameAr: nameAr.isNotEmpty ? nameAr : name,
-      subtitle: description.isNotEmpty ? description : AppStrings.brandNameEn,
-      subtitleAr:
-          descriptionAr.isNotEmpty ? descriptionAr : AppStrings.brandNameAr,
+    final product = ProductEntity(
+      id: productId,
+      name: name,
+      nameAr: nameAr,
+      subtitle: subtitle,
+      subtitleAr: subtitleAr,
       description: description,
       descriptionAr: descriptionAr,
-      categoryId: categoryId,
-      brandId: brandId,
-      farmLabel: AppStrings.brandNameEn,
-      farmLabelAr: AppStrings.brandNameAr,
-      unitLabel: unitEn,
-      unitLabelAr: unitAr,
+      categoryId: _resolveRemoteFk(
+        rawId: row['category_id']?.toString(),
+        validIds: validCategoryIds,
+        fallbackId: defaultCategoryId,
+      ),
+      brandId: _resolveRemoteFk(
+        rawId: row['brand_id']?.toString(),
+        validIds: validBrandIds,
+        fallbackId: defaultBrandId,
+      ),
+      farmLabel: SupabaseParsing.textOr(
+        row['farm_label_en'],
+        null,
+        AppStrings.brandNameEn,
+      ),
+      farmLabelAr: SupabaseParsing.textOr(
+        row['farm_label_ar'],
+        null,
+        AppStrings.brandNameAr,
+      ),
+      unitLabel: variantLabel.isNotEmpty
+          ? variantLabel
+          : (stock > 0 ? 'In stock ($stock)' : 'Available'),
+      unitLabelAr: variantLabelAr.isNotEmpty
+          ? variantLabelAr
+          : (stock > 0 ? 'متوفر ($stock)' : 'متاح'),
       pricePiasters: pricePiasters,
       originalPricePiasters: originalPricePiasters,
-      badgeText: originalPricePiasters != null ? 'OFFER' : 'NEW',
-      badgeTextAr: originalPricePiasters != null ? 'عرض' : 'جديد',
-      imageAsset: imagePath,
-      rating: 4.9,
-      reviewCount: 12,
+      badgeText: SupabaseParsing.nullableText(row['badge_text_en']),
+      badgeTextAr: SupabaseParsing.nullableText(row['badge_text_ar']),
+      badgeTone: badgeTone,
+      imageAsset: SupabaseParsing.textOr(
+        row['image_url'],
+        null,
+        AppAssets.prodBuffaloMilk,
+      ),
+      rating: rating,
+      reviewCount: reviewCount,
       stockCount: stock,
-      isSpotlight: true,
-      isSpecialOffer: originalPricePiasters != null,
-      isNewArrival: true,
-      isPopular: true,
-      isPairingSuggestion: false,
+      isSpotlight: SupabaseParsing.boolOr(row['is_spotlight'], false),
+      isSpecialOffer: SupabaseParsing.boolOr(
+        row['is_special_offer'],
+        originalPricePiasters != null,
+      ),
+      isNewArrival: SupabaseParsing.boolOr(row['is_new_arrival'], false),
+      isPopular: SupabaseParsing.boolOr(row['is_popular'], false),
+      isPairingSuggestion:
+          SupabaseParsing.boolOr(row['is_pairing_suggestion'], false),
     );
+
+    return _MappedProduct(product: product, variants: variantCompanions);
   }
 
-  // TODO(checkout): Support multi-variant selection before checkout instead of
-  // selecting a single default variant per product.
-  static Map<String, dynamic>? _selectPrimaryVariant(dynamic rawVariants) {
-    if (rawVariants is! List) return null;
+  static List<Map<String, dynamic>> _sortedActiveVariants(dynamic rawVariants) {
+    if (rawVariants is! List) return const [];
     final active = rawVariants
         .whereType<Map<dynamic, dynamic>>()
         .map((v) => Map<String, dynamic>.from(v))
         .where((v) => v['is_active'] != false)
         .toList();
-    if (active.isEmpty) return null;
     active.sort((a, b) {
+      final aDefault = a['is_default'] == true ? 0 : 1;
+      final bDefault = b['is_default'] == true ? 0 : 1;
+      if (aDefault != bDefault) return aDefault.compareTo(bDefault);
+      final aOrder = (a['sort_order'] as num?)?.toInt() ?? 0;
+      final bOrder = (b['sort_order'] as num?)?.toInt() ?? 0;
+      if (aOrder != bOrder) return aOrder.compareTo(bOrder);
       final aPrice = (a['price'] as num?) ?? double.infinity;
       final bPrice = (b['price'] as num?) ?? double.infinity;
       return aPrice.compareTo(bPrice);
     });
-    return active.first;
+    return active;
   }
 
   static String _resolveRemoteFk({
@@ -259,12 +352,26 @@ class SupabaseProductsService {
     required String fallbackId,
   }) {
     if (rawId == null || rawId.isEmpty) return fallbackId;
-    final prefixed = _remoteId(rawId);
+    final prefixed = SupabaseParsing.remoteId(rawId);
     if (validIds.contains(prefixed)) return prefixed;
     if (validIds.contains(rawId)) return rawId;
     return fallbackId;
   }
+}
 
-  static String _remoteId(String rawId) =>
-      rawId.startsWith(_idPrefix) ? rawId : '$_idPrefix$rawId';
+class _FetchedCatalogProducts {
+  const _FetchedCatalogProducts({
+    required this.products,
+    required this.variants,
+  });
+
+  final List<ProductEntity> products;
+  final List<ProductVariantsCompanion> variants;
+}
+
+class _MappedProduct {
+  const _MappedProduct({required this.product, required this.variants});
+
+  final ProductEntity product;
+  final List<ProductVariantsCompanion> variants;
 }

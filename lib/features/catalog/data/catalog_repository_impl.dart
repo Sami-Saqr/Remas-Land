@@ -4,6 +4,7 @@ import 'package:remas_land/features/catalog/data/catalog_mapper.dart';
 import 'package:remas_land/features/catalog/domain/catalog_repository.dart';
 import 'package:remas_land/features/catalog/domain/category_entity.dart';
 import 'package:remas_land/features/catalog/domain/product_entity.dart';
+import 'package:remas_land/features/catalog/domain/product_variant_entity.dart';
 
 /// Drift-backed implementation of [CatalogRepository].
 class CatalogRepositoryImpl implements CatalogRepository {
@@ -45,6 +46,14 @@ class CatalogRepositoryImpl implements CatalogRepository {
     return guardDatabaseCall(() async {
       final row = await _dao.getProductById(id);
       return row == null ? null : CatalogMapper.productToEntity(row);
+    });
+  }
+
+  @override
+  Future<List<ProductVariantEntity>> getVariantsForProduct(String productId) {
+    return guardDatabaseCall(() async {
+      final rows = await _dao.getVariantsForProduct(productId);
+      return rows.map(CatalogMapper.variantToEntity).toList();
     });
   }
 

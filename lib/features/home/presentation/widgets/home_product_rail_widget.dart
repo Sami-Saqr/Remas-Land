@@ -7,8 +7,11 @@ import 'package:remas_land/core/constants/app_strings.dart';
 import 'package:remas_land/core/widgets/widgets.dart';
 import 'package:remas_land/features/cart/presentation/bloc/cart_bloc.dart';
 import 'package:remas_land/features/catalog/domain/product_entity.dart';
+import 'package:remas_land/features/catalog/presentation/bloc/catalog_bloc.dart';
 
-/// Horizontal product rail for "Top Rated Items" matching Figma node 2:706.
+/// Horizontal product rail for "Top Rated Items" matching Figma node 147:647 /
+/// 221:5674 (card bg #E6EAEC, 100x100 image with favorite heart, title, desc,
+/// price + circular #012E45 "+" button).
 class HomeProductRailSection extends StatelessWidget {
   const HomeProductRailSection({
     required this.title,
@@ -38,53 +41,43 @@ class HomeProductRailSection extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Padding(
-          padding: AppSpacing.screenHorizontal,
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xxl),
           child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Expanded(
-                child: Text(
-                  title,
-                  style: AppTypography.sectionTitle.copyWith(
-                    fontSize: AppSpacing.lg,
-                    fontWeight: FontWeight.w700,
-                    color: colors.inkPrimary,
-                  ),
+              Text(
+                title,
+                style: AppTypography.bodySemiBold.copyWith(
+                  fontSize: 14,
+                  color: context.isDarkMode
+                      ? colors.inkPrimary
+                      : AppColors.authGreen300,
                 ),
               ),
               GestureDetector(
                 onTap: onSeeAll,
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
-                      strings.seeAll,
-                      style: AppTypography.caption.copyWith(
-                        color: colors.inkMuted,
-                      ),
-                    ),
-                    const SizedBox(width: AppSpacing.xxs),
-                    Icon(
-                      Icons.chevron_right,
-                      size: AppSpacing.iconSizeSm,
-                      color: colors.inkMuted,
-                    ),
-                  ],
+                child: Text(
+                  strings.seeAll,
+                  style: AppTypography.caption.copyWith(
+                    fontSize: 12,
+                    color: AppColors.authGreen200,
+                  ),
                 ),
               ),
             ],
           ),
         ),
-        const SizedBox(height: AppSpacing.sm),
+        const SizedBox(height: 10),
         SizedBox(
-          height: AppSpacing.productRailHeight,
+          height: 224,
           child: ListView.separated(
             scrollDirection: Axis.horizontal,
-            padding: AppSpacing.screenHorizontal,
+            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xxl),
             itemCount: products.length,
-            separatorBuilder: (_, _) => const SizedBox(width: AppSpacing.md),
+            separatorBuilder: (_, _) => const SizedBox(width: 12),
             itemBuilder: (context, index) {
               final product = products[index];
-              return _RailProductCard(
+              return _FigmaRailProductCard(
                 product: product,
                 onTap: () => onProductTap(product),
                 onAddToCart: () {
@@ -109,8 +102,8 @@ class HomeProductRailSection extends StatelessWidget {
   }
 }
 
-class _RailProductCard extends StatelessWidget {
-  const _RailProductCard({
+class _FigmaRailProductCard extends StatelessWidget {
+  const _FigmaRailProductCard({
     required this.product,
     required this.onTap,
     required this.onAddToCart,
@@ -122,113 +115,125 @@ class _RailProductCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final priceEgp =
-        (product.pricePiasters / AppConstants.piastersPerEgp).round();
     final colors = context.colors;
-    final strings = context.strings;
+    final isDark = context.isDarkMode;
     final isArabic = context.isArabic;
-
+    final isFav = context.select(
+      (CatalogBloc bloc) => bloc.state.favoriteIds.contains(product.id),
+    );
+    final priceText =
+        '${(product.pricePiasters / AppConstants.piastersPerEgp).toStringAsFixed(2)} EGP';
     final name = product.localizedName(isArabic);
     final desc = product.localizedDescription(isArabic);
-    final unit = product.localizedUnitLabel(isArabic);
 
     return GestureDetector(
       onTap: onTap,
       child: Container(
-        width: AppSpacing.productRailCardWidth,
-        padding: const EdgeInsets.symmetric(
-          horizontal: AppSpacing.md,
-          vertical: AppSpacing.sm,
-        ),
+        width: 165,
+        padding: const EdgeInsets.all(10),
         decoration: BoxDecoration(
-          color: colors.surface,
-          borderRadius: AppRadii.radiusCard,
-          boxShadow: colors.softShadow,
+          color: isDark ? colors.surface : AppColors.figmaCardBg,
+          borderRadius: BorderRadius.circular(12),
         ),
         child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Row(
+            Stack(
               children: [
-                const Icon(
-                  Icons.star_rounded,
-                  size: AppSpacing.iconSizeSm,
-                  color: AppColors.accentAmber,
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(10),
+                  child: SizedBox(
+                    width: 100,
+                    height: 100,
+                    child: AppProductImage(
+                      imagePath: product.imageAsset,
+                      width: 100,
+                      height: 100,
+                      fit: BoxFit.cover,
+                    ),
+                  ),
                 ),
-                const SizedBox(width: AppSpacing.xs),
-                Text(
-                  product.rating.toStringAsFixed(1),
-                  style: AppTypography.caption.copyWith(
-                    color: colors.inkPrimary,
+                Positioned(
+                  top: 4,
+                  right: 4,
+                  child: GestureDetector(
+                    onTap: () => context
+                        .read<CatalogBloc>()
+                        .add(CatalogFavoriteToggled(product.id)),
+                    child: Container(
+                      width: 24,
+                      height: 24,
+                      decoration: BoxDecoration(
+                        color: AppColors.authGreen500.withValues(alpha: 0.25),
+                        shape: BoxShape.circle,
+                      ),
+                      alignment: Alignment.center,
+                      child: Icon(
+                        isFav
+                            ? Icons.favorite_rounded
+                            : Icons.favorite_border_rounded,
+                        size: 14,
+                        color: isFav
+                            ? AppColors.authForgotRed
+                            : AppColors.onPrimary,
+                      ),
+                    ),
                   ),
                 ),
               ],
             ),
-            const SizedBox(height: AppSpacing.xs),
-            Center(
-              child: SizedBox(
-                height: 76,
-                child: AppProductImage(
-                  imagePath: product.imageAsset,
-                  height: 76,
-                ),
+            const SizedBox(height: 8),
+            Text(
+              name,
+              textAlign: TextAlign.center,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: AppTypography.bodySemiBold.copyWith(
+                fontSize: 13,
+                color: isDark ? colors.inkPrimary : AppColors.authGreen500,
               ),
             ),
-            const SizedBox(height: AppSpacing.tight),
-            Center(
+            const SizedBox(height: 3),
+            Expanded(
               child: Text(
-                name,
+                desc.isNotEmpty ? desc : product.localizedUnitLabel(isArabic),
                 textAlign: TextAlign.center,
-                style: AppTypography.bodySemiBold.copyWith(
-                  fontSize: 15,
-                  fontWeight: FontWeight.w700,
-                  color: colors.inkPrimary,
-                ),
-                maxLines: 1,
+                maxLines: 3,
                 overflow: TextOverflow.ellipsis,
-              ),
-            ),
-            Center(
-              child: Text(
-                desc.isNotEmpty ? desc : unit,
-                textAlign: TextAlign.center,
                 style: AppTypography.micro.copyWith(
-                  fontSize: AppSpacing.compact,
-                  color: colors.inkMuted,
+                  fontSize: 8.5,
+                  color: isDark ? colors.inkMuted : AppColors.authGreen500,
+                  height: 1.3,
                 ),
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
               ),
             ),
-            const Spacer(),
+            const SizedBox(height: 6),
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                RichText(
-                  text: TextSpan(
-                    children: [
-                      TextSpan(
-                        text: '$priceEgp.',
-                        style: AppTypography.bodySemiBold.copyWith(
-                          color: AppColors.navTeal,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                      TextSpan(
-                        text:
-                            '${AppStrings.decimalZeroZero}${strings.shortCurrencySuffix}',
-                        style: AppTypography.micro.copyWith(
-                          fontSize: AppSpacing.compact,
-                          fontWeight: FontWeight.w600,
-                          color: AppColors.navTeal,
-                        ),
-                      ),
-                    ],
+                Text(
+                  priceText,
+                  style: AppTypography.micro.copyWith(
+                    fontSize: 10,
+                    fontWeight: FontWeight.w500,
+                    color: isDark ? colors.inkPrimary : AppColors.figmaPriceInk,
                   ),
                 ),
-                AddToCartButton(
+                GestureDetector(
                   onTap: onAddToCart,
-                  size: 26,
+                  child: Container(
+                    width: 25,
+                    height: 25,
+                    decoration: const BoxDecoration(
+                      color: AppColors.authGreen500,
+                      shape: BoxShape.circle,
+                    ),
+                    alignment: Alignment.center,
+                    child: const Icon(
+                      Icons.add_rounded,
+                      size: 15,
+                      color: AppColors.authGreen50,
+                    ),
+                  ),
                 ),
               ],
             ),

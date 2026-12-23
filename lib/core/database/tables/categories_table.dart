@@ -3,6 +3,7 @@ import 'package:drift/drift.dart';
 /// Product categories and aisle metadata table.
 class Categories extends Table {
   TextColumn get id => text()();
+  TextColumn get slug => text().withDefault(const Constant(''))();
   TextColumn get name => text()();
   TextColumn get nameAr => text().withDefault(const Constant(''))();
   TextColumn get subtitle => text()();

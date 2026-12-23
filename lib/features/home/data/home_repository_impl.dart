@@ -30,7 +30,11 @@ class HomeRepositoryImpl implements HomeRepository {
         }
         final categoryEntities =
             categories!.map(CatalogMapper.categoryToEntity).toList();
-        final bannerEntities = banners!.map(_bannerToEntity).toList();
+        final now = DateTime.now();
+        final bannerEntities = banners!
+            .map(_bannerToEntity)
+            .where((b) => b.isWithinWindow(now))
+            .toList();
         final productEntities =
             products!.map(CatalogMapper.productToEntity).toList();
         final brandEntities =
@@ -40,8 +44,13 @@ class HomeRepositoryImpl implements HomeRepository {
           HomeFeedEntity(
             heroBanners:
                 bannerEntities.where((b) => b.bannerType == 'hero').toList(),
+            coverBanners:
+                bannerEntities.where((b) => b.bannerType == 'cover').toList(),
             dealBanners:
                 bannerEntities.where((b) => b.bannerType == 'deal').toList(),
+            offerCardBanners: bannerEntities
+                .where((b) => b.bannerType == 'offer_card')
+                .toList(),
             exploreCategories:
                 categoryEntities.where((c) => c.isExploreFeatured).toList(),
             allCategories: categoryEntities,
@@ -103,12 +112,20 @@ class HomeRepositoryImpl implements HomeRepository {
       ctaLabel: row.ctaLabel,
       ctaLabelAr: row.ctaLabelAr,
       targetCategoryId: row.targetCategoryId,
+      productId: row.productId,
       imageAsset: row.imageAsset,
+      backgroundImageAsset: row.backgroundImageAsset,
+      priceText: row.priceText,
+      priceTextAr: row.priceTextAr,
       gradientStartHex: row.gradientStartHex,
       gradientEndHex: row.gradientEndHex,
       ctaTextColorHex: row.ctaTextColorHex,
+      discountColorHex: row.discountColorHex,
+      rating: row.rating,
       bannerType: row.bannerType,
       sortOrder: row.sortOrder,
+      startsAt: row.startsAt,
+      endsAt: row.endsAt,
     );
   }
 }

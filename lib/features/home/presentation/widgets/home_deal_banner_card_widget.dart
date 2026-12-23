@@ -5,7 +5,9 @@ import 'package:flutter_svg/flutter_svg.dart';
 
 import 'package:remas_land/app/theme/app_theme.dart';
 import 'package:remas_land/core/constants/app_assets.dart';
+import 'package:remas_land/core/constants/app_constants.dart';
 import 'package:remas_land/core/constants/app_strings.dart';
+import 'package:remas_land/core/widgets/app_product_image.dart';
 
 /// Visual specification for a single promotional deal card in [HomeCoverCarousel].
 class HomeBannerCardSpec {
@@ -13,11 +15,21 @@ class HomeBannerCardSpec {
     required this.backgroundAsset,
     required this.productAsset,
     required this.discountColor,
+    this.headline,
+    this.discountText,
+    this.description,
+    this.ctaLabel,
+    this.targetCategorySlug = AppConstants.categorySlugAll,
   });
 
   final String backgroundAsset;
   final String productAsset;
   final Color discountColor;
+  final String? headline;
+  final String? discountText;
+  final String? description;
+  final String? ctaLabel;
+  final String targetCategorySlug;
 }
 
 /// Promotional banner card matching Figma node 56:961 with protruding 3D product tub.
@@ -52,9 +64,13 @@ class HomeDealBannerCard extends StatelessWidget {
                 child: Stack(
                   children: [
                     Positioned.fill(
-                      child: Image.asset(
-                        spec.backgroundAsset,
+                      child: AppProductImage(
+                        imagePath: spec.backgroundAsset,
                         fit: BoxFit.cover,
+                        fallback: Image.asset(
+                          AppAssets.bannerGreenBg,
+                          fit: BoxFit.cover,
+                        ),
                       ),
                     ),
                     PositionedDirectional(
@@ -91,43 +107,59 @@ class HomeDealBannerCard extends StatelessWidget {
                         child: Column(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
-                            FittedBox(
-                              fit: BoxFit.scaleDown,
-                              child: Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Text(
-                                    strings.bannerDealsPrefix,
-                                    style: AppTypography.authInput.copyWith(
-                                      color: AppColors.authGreen500,
+                            if (spec.headline != null &&
+                                spec.headline!.isNotEmpty)
+                              FittedBox(
+                                fit: BoxFit.scaleDown,
+                                child: Text(
+                                  spec.headline!,
+                                  style: AppTypography.authInput.copyWith(
+                                    color: AppColors.authGreen50,
+                                  ),
+                                ),
+                              )
+                            else
+                              FittedBox(
+                                fit: BoxFit.scaleDown,
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Text(
+                                      strings.bannerDealsPrefix,
+                                      style: AppTypography.authInput.copyWith(
+                                        color: AppColors.authGreen500,
+                                      ),
                                     ),
-                                  ),
-                                  Stack(
-                                    clipBehavior: Clip.none,
-                                    alignment: Alignment.bottomCenter,
-                                    children: [
-                                      Text(
-                                        strings.bannerDealsHighlight,
-                                        style: AppTypography.authInput.copyWith(
-                                          color: AppColors.authGreen50,
+                                    Stack(
+                                      clipBehavior: Clip.none,
+                                      alignment: Alignment.bottomCenter,
+                                      children: [
+                                        Text(
+                                          strings.bannerDealsHighlight,
+                                          style: AppTypography.authInput
+                                              .copyWith(
+                                                color: AppColors.authGreen50,
+                                              ),
                                         ),
-                                      ),
-                                      Positioned(
-                                        bottom: -7,
-                                        child: SvgPicture.asset(
-                                          AppAssets.bannerUnderline,
-                                          width: 52,
-                                          height: 9,
+                                        Positioned(
+                                          bottom: -7,
+                                          child: SvgPicture.asset(
+                                            AppAssets.bannerUnderline,
+                                            width: 52,
+                                            height: 9,
+                                          ),
                                         ),
-                                      ),
-                                    ],
-                                  ),
-                                ],
+                                      ],
+                                    ),
+                                  ],
+                                ),
                               ),
-                            ),
                             const SizedBox(height: AppSpacing.xs),
                             Text(
-                              strings.bannerDiscountBadge,
+                              (spec.discountText != null &&
+                                      spec.discountText!.isNotEmpty)
+                                  ? spec.discountText!
+                                  : strings.bannerDiscountBadge,
                               textAlign: TextAlign.center,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
@@ -143,7 +175,10 @@ class HomeDealBannerCard extends StatelessWidget {
                                 horizontal: AppSpacing.xl,
                               ),
                               child: Text(
-                                strings.bannerDealsDescription,
+                                (spec.description != null &&
+                                        spec.description!.isNotEmpty)
+                                    ? spec.description!
+                                    : strings.bannerDealsDescription,
                                 textAlign: TextAlign.center,
                                 maxLines: 2,
                                 overflow: TextOverflow.ellipsis,
@@ -164,7 +199,10 @@ class HomeDealBannerCard extends StatelessWidget {
                                 borderRadius: AppRadii.radiusAuthButton,
                               ),
                               child: Text(
-                                strings.buyNow,
+                                (spec.ctaLabel != null &&
+                                        spec.ctaLabel!.isNotEmpty)
+                                    ? spec.ctaLabel!
+                                    : strings.buyNow,
                                 style: AppTypography.authMicro.copyWith(
                                   fontWeight: FontWeight.w500,
                                   color: AppColors.onPrimary,
@@ -190,11 +228,11 @@ class HomeDealBannerCard extends StatelessWidget {
             Positioned(
               top: -40,
               child: IgnorePointer(
-                child: Image.asset(
-                  spec.productAsset,
+                child: AppProductImage(
+                  imagePath: spec.productAsset,
                   width: 84,
                   height: 58,
-                  fit: BoxFit.contain,
+                  fallback: const SizedBox.shrink(),
                 ),
               ),
             ),
