@@ -32,12 +32,14 @@ class CheckoutScreen extends StatelessWidget {
     final strings = context.strings;
     final colors = context.colors;
     final isDark = context.isDarkMode;
+    final isAr = context.isArabic;
     final cartState = context.watch<CartBloc>().state;
     final accountState = context.watch<AccountBloc>().state;
     final address = accountState.defaultAddress;
     final addressSummary =
         address?.shortDisplay ?? strings.defaultAddressFallback;
-    final profileName = accountState.profile?.fullName ?? 'UI ELEMENT';
+    final profileName =
+        accountState.profile?.fullName ?? strings.guestDisplayName;
 
     return BlocConsumer<OrdersBloc, OrdersState>(
       listenWhen: (previous, current) =>
@@ -123,22 +125,22 @@ class CheckoutScreen extends StatelessWidget {
                             child: Column(
                               children: [
                                 _OrderSummaryRow(
-                                  label: 'Subtotal',
+                                  label: strings.subtotalLabel,
                                   value: fmt(subtotal),
-                                  suffix: 'EGP',
+                                  suffix: strings.currencyCode,
                                 ),
                                 const SizedBox(height: 10),
                                 _OrderSummaryRow(
-                                  label: 'Discount',
+                                  label: strings.discountLabel,
                                   value: discountPiasters > 0
                                       ? '-${fmt(discountPiasters)}'
                                       : '0.00',
-                                  suffix: 'EGP',
+                                  suffix: strings.currencyCode,
                                 ),
                                 const SizedBox(height: 10),
-                                const _OrderSummaryRow(
-                                  label: 'Shipping',
-                                  value: 'Free',
+                                _OrderSummaryRow(
+                                  label: isAr ? 'الشحن' : 'Shipping',
+                                  value: isAr ? 'مجاني' : 'Free',
                                 ),
                                 Padding(
                                   padding: const EdgeInsets.symmetric(
@@ -151,9 +153,9 @@ class CheckoutScreen extends StatelessWidget {
                                   ),
                                 ),
                                 _OrderSummaryRow(
-                                  label: 'Total',
+                                  label: strings.totalLabel,
                                   value: fmt(total),
-                                  suffix: 'EGP',
+                                  suffix: strings.currencyCode,
                                   isBold: true,
                                 ),
                               ],
@@ -161,7 +163,9 @@ class CheckoutScreen extends StatelessWidget {
                           ),
                           const SizedBox(height: 18),
                           Text(
-                            'Please Confirm and submit your order',
+                            isAr
+                                ? 'يرجى تأكيد وتقديم طلبك'
+                                : 'Please Confirm and submit your order',
                             style: AppTypography.bodySemiBold.copyWith(
                               fontSize: 14,
                               color: isDark
@@ -171,7 +175,9 @@ class CheckoutScreen extends StatelessWidget {
                           ),
                           const SizedBox(height: 3),
                           Text(
-                            'By clicking submit order, you agree to Terms of Use and Privacy Policy',
+                            isAr
+                                ? 'بالضغط على تأكيد الطلب، فإنك توافق على الشروط والأحكام وسياسة الخصوصية'
+                                : 'By clicking submit order, you agree to Terms of Use and Privacy Policy',
                             style: AppTypography.micro.copyWith(
                               fontSize: 9.5,
                               color: isDark
@@ -200,7 +206,7 @@ class CheckoutScreen extends StatelessWidget {
                                       MainAxisAlignment.spaceBetween,
                                   children: [
                                     Text(
-                                      'Payment',
+                                      isAr ? 'طريقة الدفع' : 'Payment',
                                       style: AppTypography.caption.copyWith(
                                         fontSize: 12,
                                         color: isDark
@@ -218,7 +224,7 @@ class CheckoutScreen extends StatelessWidget {
                                         ),
                                       ),
                                       child: Text(
-                                        'Edit',
+                                        isAr ? 'تعديل' : 'Edit',
                                         style: AppTypography.bodySemiBold
                                             .copyWith(
                                           fontSize: 12,
@@ -287,7 +293,7 @@ class CheckoutScreen extends StatelessWidget {
                                       ),
                                       const SizedBox(width: 10),
                                       Text(
-                                        'Cash on Delivery',
+                                        strings.paymentCashOnDelivery,
                                         style:
                                             AppTypography.bodyMedium.copyWith(
                                           fontSize: 13,
@@ -322,7 +328,9 @@ class CheckoutScreen extends StatelessWidget {
                                       MainAxisAlignment.spaceBetween,
                                   children: [
                                     Text(
-                                      'Shipping Address',
+                                      isAr
+                                          ? 'عنوان التوصيل'
+                                          : 'Shipping Address',
                                       style: AppTypography.caption.copyWith(
                                         fontSize: 12,
                                         color: isDark
@@ -334,7 +342,7 @@ class CheckoutScreen extends StatelessWidget {
                                       onTap: () => context
                                           .push(AppConstants.routeAddresses),
                                       child: Text(
-                                        'Edit',
+                                        isAr ? 'تعديل' : 'Edit',
                                         style: AppTypography.bodySemiBold
                                             .copyWith(
                                           fontSize: 12,
@@ -352,7 +360,7 @@ class CheckoutScreen extends StatelessWidget {
                                       MainAxisAlignment.spaceBetween,
                                   children: [
                                     Text(
-                                      'Name',
+                                      isAr ? 'الاسم' : 'Name',
                                       style: AppTypography.caption.copyWith(
                                         fontSize: 12,
                                         color: AppColors.authGreen300,
@@ -376,7 +384,7 @@ class CheckoutScreen extends StatelessWidget {
                                       MainAxisAlignment.spaceBetween,
                                   children: [
                                     Text(
-                                      'Street',
+                                      isAr ? 'الشارع' : 'Street',
                                       style: AppTypography.caption.copyWith(
                                         fontSize: 12,
                                         color: AppColors.authGreen300,
@@ -438,7 +446,7 @@ class CheckoutScreen extends StatelessWidget {
                                       ),
                                     )
                                   : Text(
-                                      'Submit Order',
+                                      isAr ? 'تأكيد الطلب' : 'Submit Order',
                                       style: AppTypography.bodySemiBold
                                           .copyWith(
                                         fontSize: 15,

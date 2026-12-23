@@ -37,8 +37,12 @@ class _CartFilledViewWidgetState extends State<CartFilledViewWidget> {
     if (_promoController.text.trim().isEmpty) return;
     setState(() => _discountPiasters = 500);
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('Promo applied: -5.00 EGP'),
+      SnackBar(
+        content: Text(
+          context.isArabic
+              ? 'تم تطبيق الكود: خصم ٥.٠٠ ج.م'
+              : 'Promo applied: -5.00 EGP',
+        ),
         duration: AppConstants.snackbarShortDuration,
       ),
     );
@@ -46,6 +50,7 @@ class _CartFilledViewWidgetState extends State<CartFilledViewWidget> {
 
   @override
   Widget build(BuildContext context) {
+    final strings = context.strings;
     final colors = context.colors;
     final isDark = context.isDarkMode;
     final isArabic = context.isArabic;
@@ -71,7 +76,7 @@ class _CartFilledViewWidgetState extends State<CartFilledViewWidget> {
             size: 20,
             color: isDark ? colors.inkPrimary : AppColors.inkPureBlack,
           ),
-          label: 'Cash on Delivery',
+          label: strings.paymentCashOnDelivery,
           selected: !_useVisa,
           onTap: () => setState(() => _useVisa = false),
         ),
@@ -93,7 +98,7 @@ class _CartFilledViewWidgetState extends State<CartFilledViewWidget> {
               ),
             ),
           ),
-          label: 'Visa',
+          label: isArabic ? 'فيزا / بطاقة بنكية' : 'Visa',
           selected: _useVisa,
           onTap: () => setState(() => _useVisa = true),
         ),
@@ -137,7 +142,9 @@ class _CartFilledViewWidgetState extends State<CartFilledViewWidget> {
                     decoration: InputDecoration(
                       isDense: true,
                       border: InputBorder.none,
-                      hintText: 'Enter Promo Code',
+                      hintText: isArabic
+                          ? 'أدخل كود الخصم'
+                          : 'Enter Promo Code',
                       hintStyle: AppTypography.caption.copyWith(
                         fontSize: 12,
                         color: AppColors.authGreen200,
@@ -157,7 +164,7 @@ class _CartFilledViewWidgetState extends State<CartFilledViewWidget> {
                   ),
                   alignment: Alignment.center,
                   child: Text(
-                    'Apply',
+                    strings.apply,
                     style: AppTypography.bodySemiBold.copyWith(
                       fontSize: 13,
                       color: AppColors.figmaBg,
@@ -169,15 +176,22 @@ class _CartFilledViewWidgetState extends State<CartFilledViewWidget> {
           ),
         ),
         const SizedBox(height: 18),
-        _SummaryRow(label: 'Subtotal', value: fmt(subtotal), suffix: 'EGP'),
-        const SizedBox(height: 10),
         _SummaryRow(
-          label: 'Discount',
-          value: _discountPiasters > 0 ? '-${fmt(_discountPiasters)}' : '0.00',
-          suffix: 'EGP',
+          label: strings.subtotalLabel,
+          value: fmt(subtotal),
+          suffix: strings.currencyCode,
         ),
         const SizedBox(height: 10),
-        const _SummaryRow(label: 'Shipping', value: 'Free'),
+        _SummaryRow(
+          label: strings.discountLabel,
+          value: _discountPiasters > 0 ? '-${fmt(_discountPiasters)}' : '0.00',
+          suffix: strings.currencyCode,
+        ),
+        const SizedBox(height: 10),
+        _SummaryRow(
+          label: isArabic ? 'الشحن' : 'Shipping',
+          value: isArabic ? 'مجاني' : 'Free',
+        ),
         Padding(
           padding: const EdgeInsets.symmetric(vertical: 12),
           child: Divider(
@@ -186,14 +200,14 @@ class _CartFilledViewWidgetState extends State<CartFilledViewWidget> {
           ),
         ),
         _SummaryRow(
-          label: 'Total',
+          label: strings.totalLabel,
           value: fmt(total),
-          suffix: 'EGP',
+          suffix: strings.currencyCode,
           isTotal: true,
         ),
         const SizedBox(height: 18),
         Text(
-          'Instructions',
+          isArabic ? 'ملاحظات التوصيل' : 'Instructions',
           style: AppTypography.bodySemiBold.copyWith(
             fontSize: 14,
             color: isDark ? colors.inkPrimary : AppColors.authGreen500,
@@ -221,7 +235,9 @@ class _CartFilledViewWidgetState extends State<CartFilledViewWidget> {
             decoration: InputDecoration(
               isDense: true,
               border: InputBorder.none,
-              hintText: 'enter your instructions',
+              hintText: isArabic
+                  ? 'أضف ملاحظاتك للمندوب...'
+                  : 'enter your instructions',
               hintStyle: AppTypography.caption.copyWith(
                 fontSize: 12,
                 color: AppColors.authGreen200,
@@ -255,7 +271,7 @@ class _CartFilledViewWidgetState extends State<CartFilledViewWidget> {
                 elevation: 0,
               ),
               child: Text(
-                'Proceed to Checkout',
+                strings.goToCheckout,
                 style: AppTypography.bodySemiBold.copyWith(
                   fontSize: 14,
                   color: AppColors.figmaBg,
@@ -365,7 +381,7 @@ class _CartItemCard extends StatelessWidget {
     final colors = context.colors;
     final isDark = context.isDarkMode;
     final priceText =
-        '${(item.product.pricePiasters / AppConstants.piastersPerEgp).toStringAsFixed(2)} EGP';
+        '${(item.product.pricePiasters / AppConstants.piastersPerEgp).toStringAsFixed(2)} ${context.strings.currencyCode}';
     final desc = item.product.localizedDescription(isArabic);
 
     return Container(

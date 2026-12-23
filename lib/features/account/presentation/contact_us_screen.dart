@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'package:remas_land/app/theme/app_theme.dart';
+import 'package:remas_land/core/constants/app_strings.dart';
 import 'package:remas_land/core/widgets/widgets.dart';
 
 /// Contact Us screen matching Figma node 268:4589.
@@ -19,8 +20,18 @@ class _ContactUsScreenState extends State<ContactUsScreen> {
     'Something else',
   ];
 
+  String _topicLabel(String topic, bool isAr) {
+    if (!isAr) return topic;
+    return switch (topic) {
+      'Order Issue' => 'مشكلة في الطلب',
+      'Payment' => 'الدفع',
+      'Product' => 'المنتج',
+      _ => 'موضوع آخر',
+    };
+  }
+
   String _selectedTopic = _topics.first;
-  final _nameController = TextEditingController(text: 'UI ELEMENT');
+  final _nameController = TextEditingController();
   final _emailController = TextEditingController(text: 'example@example.com');
   final _messageController = TextEditingController();
 
@@ -34,9 +45,15 @@ class _ContactUsScreenState extends State<ContactUsScreen> {
 
   void _send() {
     FocusScope.of(context).unfocus();
+    final isAr = context.isArabic;
+    final topicLabel = _topicLabel(_selectedTopic, isAr);
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text('Message sent regarding $_selectedTopic. We will reply within one working day.'),
+        content: Text(
+          isAr
+              ? 'تم إرسال رسالتك بخصوص «$topicLabel». سنرد عليك خلال يوم عمل واحد.'
+              : 'Message sent regarding $_selectedTopic. We will reply within one working day.',
+        ),
       ),
     );
     _messageController.clear();
@@ -47,6 +64,7 @@ class _ContactUsScreenState extends State<ContactUsScreen> {
     final colors = context.colors;
     final isDark = context.isDarkMode;
 
+    final isAr = context.isArabic;
     return Scaffold(
       backgroundColor: isDark ? colors.scaffoldBg : AppColors.figmaBg,
       body: SafeArea(
@@ -63,7 +81,7 @@ class _ContactUsScreenState extends State<ContactUsScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Contact Us',
+                      isAr ? 'تواصل معنا' : 'Contact Us',
                       style: AppTypography.sectionTitle.copyWith(
                         fontSize: 16,
                         fontWeight: FontWeight.w700,
@@ -74,7 +92,9 @@ class _ContactUsScreenState extends State<ContactUsScreen> {
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      'We reply within one working day',
+                      isAr
+                          ? 'نرد عليك خلال يوم عمل واحد'
+                          : 'We reply within one working day',
                       style: AppTypography.micro.copyWith(
                         fontSize: 10.5,
                         color: isDark ? colors.inkMuted : AppColors.authGreen300,
@@ -82,7 +102,7 @@ class _ContactUsScreenState extends State<ContactUsScreen> {
                     ),
                     const SizedBox(height: 14),
                     Text(
-                      'What is this about?',
+                      isAr ? 'ما هو موضوع رسالتك؟' : 'What is this about?',
                       style: AppTypography.caption.copyWith(
                         fontSize: 12,
                         color: AppColors.authGreen300,
@@ -95,7 +115,7 @@ class _ContactUsScreenState extends State<ContactUsScreen> {
                         children: _topics.map((topic) {
                           final selected = _selectedTopic == topic;
                           return Padding(
-                            padding: const EdgeInsets.only(right: 8),
+                            padding: const EdgeInsetsDirectional.only(end: 8),
                             child: GestureDetector(
                               onTap: () =>
                                   setState(() => _selectedTopic = topic),
@@ -114,7 +134,7 @@ class _ContactUsScreenState extends State<ContactUsScreen> {
                                 ),
                                 alignment: Alignment.center,
                                 child: Text(
-                                  topic,
+                                  _topicLabel(topic, isAr),
                                   style: AppTypography.caption.copyWith(
                                     fontSize: 11.5,
                                     fontWeight: FontWeight.w500,
@@ -133,27 +153,31 @@ class _ContactUsScreenState extends State<ContactUsScreen> {
                     ),
                     const SizedBox(height: 16),
                     _ContactField(
-                      label: 'Name',
+                      label: isAr ? 'الاسم' : 'Name',
                       controller: _nameController,
-                      hint: 'Your name',
+                      hint: context.strings.yourNameHint,
                     ),
                     const SizedBox(height: 12),
                     _ContactField(
-                      label: 'Email',
+                      label: context.strings.emailAddressLabel,
                       controller: _emailController,
                       hint: 'example@example.com',
                       keyboardType: TextInputType.emailAddress,
                     ),
                     const SizedBox(height: 12),
                     _ContactField(
-                      label: 'Message',
+                      label: isAr ? 'الرسالة' : 'Message',
                       controller: _messageController,
-                      hint: 'Tell us what happen and we will sort it out....',
+                      hint: isAr
+                          ? 'أخبرنا بما حدث وسنساعدك فوراً...'
+                          : 'Tell us what happen and we will sort it out....',
                       maxLines: 3,
                     ),
                     const SizedBox(height: 18),
                     Text(
-                      'Other Ways To Reach Us',
+                      isAr
+                          ? 'طرق أخرى للتواصل معنا'
+                          : 'Other Ways To Reach Us',
                       style: AppTypography.bodySemiBold.copyWith(
                         fontSize: 14,
                         color: isDark
@@ -197,7 +221,7 @@ class _ContactUsScreenState extends State<ContactUsScreen> {
                                   ),
                                   const SizedBox(width: 4),
                                   Text(
-                                    'Call Us',
+                                    isAr ? 'اتصل بنا' : 'Call Us',
                                     style: AppTypography.caption.copyWith(
                                       fontSize: 11,
                                       fontWeight: FontWeight.w600,
@@ -223,7 +247,9 @@ class _ContactUsScreenState extends State<ContactUsScreen> {
                                 ),
                                 const SizedBox(width: 4),
                                 Icon(
-                                  Icons.chevron_right_rounded,
+                                  isAr
+                                      ? Icons.chevron_left_rounded
+                                      : Icons.chevron_right_rounded,
                                   size: 18,
                                   color: isDark
                                       ? colors.inkPrimary
@@ -238,9 +264,11 @@ class _ContactUsScreenState extends State<ContactUsScreen> {
                           ),
                           ListTile(
                             leading: Padding(
-                              padding: const EdgeInsets.only(left: 8),
+                              padding: const EdgeInsetsDirectional.only(
+                                start: 8,
+                              ),
                               child: Text(
-                                'Email',
+                                context.strings.emailAddressLabel,
                                 style: AppTypography.bodySemiBold.copyWith(
                                   fontSize: 12.5,
                                   color: isDark
@@ -263,7 +291,9 @@ class _ContactUsScreenState extends State<ContactUsScreen> {
                                 ),
                                 const SizedBox(width: 4),
                                 Icon(
-                                  Icons.chevron_right_rounded,
+                                  isAr
+                                      ? Icons.chevron_left_rounded
+                                      : Icons.chevron_right_rounded,
                                   size: 18,
                                   color: isDark
                                       ? colors.inkPrimary
@@ -290,7 +320,7 @@ class _ContactUsScreenState extends State<ContactUsScreen> {
                           elevation: 0,
                         ),
                         child: Text(
-                          'Send Message',
+                          isAr ? 'إرسال الرسالة' : 'Send Message',
                           style: AppTypography.bodySemiBold.copyWith(
                             fontSize: 15,
                             color: AppColors.figmaBg,

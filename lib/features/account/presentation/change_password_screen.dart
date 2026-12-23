@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'package:remas_land/app/theme/app_theme.dart';
 import 'package:remas_land/core/constants/app_constants.dart';
+import 'package:remas_land/core/constants/app_strings.dart';
 import 'package:remas_land/core/widgets/widgets.dart';
 
 /// Change Password screen matching Figma node 281:5725.
@@ -42,23 +43,32 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
 
   void _updatePassword() {
     FocusScope.of(context).unfocus();
+    final isAr = context.isArabic;
     if (_metCount < 4) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Please satisfy all password requirements'),
+        SnackBar(
+          content: Text(
+            isAr
+                ? 'يرجى استيفاء جميع متطلبات كلمة المرور'
+                : 'Please satisfy all password requirements',
+          ),
         ),
       );
       return;
     }
     if (_newController.text != _confirmController.text) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Passwords do not match')),
+        SnackBar(content: Text(context.strings.passwordsDoNotMatch)),
       );
       return;
     }
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('Password updated successfully'),
+      SnackBar(
+        content: Text(
+          isAr
+              ? 'تم تحديث كلمة المرور بنجاح'
+              : 'Password updated successfully',
+        ),
         duration: AppConstants.snackbarShortDuration,
       ),
     );
@@ -70,11 +80,12 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
     final colors = context.colors;
     final isDark = context.isDarkMode;
 
+    final isAr = context.isArabic;
     final strengthLabel = switch (_metCount) {
-      4 => 'Strong',
-      3 => 'Good',
-      2 => 'Fair',
-      _ => 'Weak',
+      4 => isAr ? 'قوية' : 'Strong',
+      3 => isAr ? 'جيدة' : 'Good',
+      2 => isAr ? 'متوسطة' : 'Fair',
+      _ => isAr ? 'ضعيفة' : 'Weak',
     };
     final strengthColor = switch (_metCount) {
       4 => const Color(0xFF2E7D32),
@@ -105,7 +116,7 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Change Password',
+                      isAr ? 'تغيير كلمة المرور' : 'Change Password',
                       style: AppTypography.sectionTitle.copyWith(
                         fontSize: 16,
                         fontWeight: FontWeight.w700,
@@ -116,7 +127,9 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      'Use at least 8 characters with one number',
+                      isAr
+                          ? 'استخدم ٨ أحرف على الأقل مع رقم واحد'
+                          : 'Use at least 8 characters with one number',
                       style: AppTypography.micro.copyWith(
                         fontSize: 10.5,
                         color: isDark ? colors.inkMuted : AppColors.authGreen300,
@@ -124,7 +137,7 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
                     ),
                     const SizedBox(height: 16),
                     _PasswordField(
-                      label: 'Current password',
+                      label: isAr ? 'كلمة المرور الحالية' : 'Current password',
                       controller: _currentController,
                       obscure: _obscureCurrent,
                       onToggle: () =>
@@ -133,7 +146,7 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
                     ),
                     const SizedBox(height: 14),
                     _PasswordField(
-                      label: 'New password',
+                      label: isAr ? 'كلمة المرور الجديدة' : 'New password',
                       controller: _newController,
                       obscure: _obscureNew,
                       onToggle: () =>
@@ -142,7 +155,9 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
                     ),
                     const SizedBox(height: 14),
                     _PasswordField(
-                      label: 'Confirm new password',
+                      label: isAr
+                          ? 'تأكيد كلمة المرور الجديدة'
+                          : 'Confirm new password',
                       controller: _confirmController,
                       obscure: _obscureConfirm,
                       onToggle: () =>
@@ -155,7 +170,7 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         Text(
-                          'Password strength',
+                          isAr ? 'قوة كلمة المرور' : 'Password strength',
                           style: AppTypography.micro.copyWith(
                             fontSize: 10.5,
                             color: isDark
@@ -179,7 +194,9 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
                         return Expanded(
                           child: Container(
                             height: 5,
-                            margin: EdgeInsets.only(right: i < 2 ? 6 : 0),
+                            margin: EdgeInsetsDirectional.only(
+                              end: i < 2 ? 6 : 0,
+                            ),
                             decoration: BoxDecoration(
                               color: i < activeBars
                                   ? strengthColor
@@ -192,7 +209,7 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
                     ),
                     const SizedBox(height: 22),
                     Text(
-                      'Must Include',
+                      isAr ? 'يجب أن تحتوي على' : 'Must Include',
                       style: AppTypography.bodySemiBold.copyWith(
                         fontSize: 13,
                         color: isDark
@@ -219,22 +236,26 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
                       child: Column(
                         children: [
                           _RequirementRow(
-                            label: 'At least 8 characters',
+                            label: isAr
+                                ? '٨ أحرف على الأقل'
+                                : 'At least 8 characters',
                             met: _hasMinLength,
                           ),
                           const _SoftDivider(),
                           _RequirementRow(
-                            label: 'One number',
+                            label: isAr ? 'رقم واحد على الأقل' : 'One number',
                             met: _hasNumber,
                           ),
                           const _SoftDivider(),
                           _RequirementRow(
-                            label: 'One capital letter',
+                            label: isAr
+                                ? 'حرف كبير واحد'
+                                : 'One capital letter',
                             met: _hasCapital,
                           ),
                           const _SoftDivider(),
                           _RequirementRow(
-                            label: 'One symbol',
+                            label: isAr ? 'رمز خاص واحد' : 'One symbol',
                             met: _hasSymbol,
                           ),
                         ],
@@ -255,7 +276,7 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
                           elevation: 0,
                         ),
                         child: Text(
-                          'Update Password',
+                          context.strings.updatePasswordButton,
                           style: AppTypography.bodySemiBold.copyWith(
                             fontSize: 15,
                             color: AppColors.figmaBg,

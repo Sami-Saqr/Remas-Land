@@ -53,7 +53,7 @@ class CartEmptyViewWidget extends StatelessWidget {
                 elevation: 0,
               ),
               child: Text(
-                'Explore our Products',
+                context.strings.exploreProductsCta,
                 style: AppTypography.bodySemiBold.copyWith(
                   fontSize: 13,
                   color: AppColors.figmaBg,
@@ -63,7 +63,9 @@ class CartEmptyViewWidget extends StatelessWidget {
           ),
           const SizedBox(height: 12),
           Text(
-            'Nothing To Show Yet! Explore Our Products.',
+            isArabic
+                ? 'لا يوجد شيء هنا بعد! استكشف منتجاتنا الطازجة.'
+                : 'Nothing To Show Yet! Explore Our Products.',
             textAlign: TextAlign.center,
             style: AppTypography.bodySemiBold.copyWith(
               fontSize: 13,
@@ -75,7 +77,7 @@ class CartEmptyViewWidget extends StatelessWidget {
             Align(
               alignment: AlignmentDirectional.centerStart,
               child: Text(
-                'You Might Like',
+                isArabic ? 'قد يعجبك أيضاً' : 'You Might Like',
                 style: AppTypography.bodySemiBold.copyWith(
                   fontSize: 14,
                   color: isDark ? colors.inkPrimary : AppColors.inkPureBlack,
@@ -96,7 +98,7 @@ class CartEmptyViewWidget extends StatelessWidget {
               itemBuilder: (context, index) {
                 final product = suggestions[index];
                 final priceText =
-                    '${(product.pricePiasters / AppConstants.piastersPerEgp).toStringAsFixed(2)} EGP';
+                    '${(product.pricePiasters / AppConstants.piastersPerEgp).toStringAsFixed(2)} ${context.strings.currencyCode}';
                 final desc = product.localizedDescription(isArabic);
 
                 return GestureDetector(

@@ -122,7 +122,7 @@ class _FigmaRailProductCard extends StatelessWidget {
       (CatalogBloc bloc) => bloc.state.favoriteIds.contains(product.id),
     );
     final priceText =
-        '${(product.pricePiasters / AppConstants.piastersPerEgp).toStringAsFixed(2)} EGP';
+        '${(product.pricePiasters / AppConstants.piastersPerEgp).toStringAsFixed(2)} ${context.strings.currencyCode}';
     final name = product.localizedName(isArabic);
     final desc = product.localizedDescription(isArabic);
 

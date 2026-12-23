@@ -329,7 +329,7 @@ class _CategoryProductCard extends StatelessWidget {
     final isDark = context.isDarkMode;
     final isArabic = context.isArabic;
     final priceText =
-        '${(product.pricePiasters / AppConstants.piastersPerEgp).toStringAsFixed(2)} EGP';
+        '${(product.pricePiasters / AppConstants.piastersPerEgp).toStringAsFixed(2)} ${context.strings.currencyCode}';
     final desc = product.localizedDescription(isArabic);
 
     return GestureDetector(

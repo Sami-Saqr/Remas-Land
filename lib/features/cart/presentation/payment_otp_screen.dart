@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import 'package:remas_land/app/theme/app_theme.dart';
+import 'package:remas_land/core/constants/app_strings.dart';
 import 'package:remas_land/features/cart/presentation/checkout_screen.dart';
 import 'package:remas_land/features/cart/presentation/payment_failed_screen.dart';
 
@@ -72,6 +73,7 @@ class _PaymentOtpScreenState extends State<PaymentOtpScreen> {
     final colors = context.colors;
     final isDark = context.isDarkMode;
 
+    final isAr = context.isArabic;
     return Scaffold(
       backgroundColor: isDark ? colors.scaffoldBg : AppColors.figmaBg,
       appBar: AppBar(
@@ -79,7 +81,7 @@ class _PaymentOtpScreenState extends State<PaymentOtpScreen> {
         elevation: 0,
         leading: IconButton(
           icon: Icon(
-            Icons.chevron_left_rounded,
+            isAr ? Icons.chevron_right_rounded : Icons.chevron_left_rounded,
             size: 28,
             color: isDark ? colors.inkPrimary : AppColors.authGreen500,
           ),
@@ -109,7 +111,7 @@ class _PaymentOtpScreenState extends State<PaymentOtpScreen> {
               ),
               const SizedBox(height: 16),
               Text(
-                'Enter The 6-Digit Code',
+                isAr ? 'أدخل الرمز المكون من ٦ أرقام' : 'Enter The 6-Digit Code',
                 style: AppTypography.sectionTitle.copyWith(
                   fontSize: 20,
                   fontWeight: FontWeight.w700,
@@ -118,7 +120,9 @@ class _PaymentOtpScreenState extends State<PaymentOtpScreen> {
               ),
               const SizedBox(height: 8),
               Text(
-                'your bank sent it to the phone ending 2244 to confirm payment',
+                isAr
+                    ? 'أرسله البنك إلى الرقم المنتهي بـ 2244 لتأكيد الدفع'
+                    : 'your bank sent it to the phone ending 2244 to confirm payment',
                 textAlign: TextAlign.center,
                 style: AppTypography.caption.copyWith(
                   fontSize: 12,
@@ -126,57 +130,61 @@ class _PaymentOtpScreenState extends State<PaymentOtpScreen> {
                 ),
               ),
               const SizedBox(height: 28),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: List.generate(6, (index) {
-                  return SizedBox(
-                    width: 48,
-                    height: 52,
-                    child: TextField(
-                      controller: _controllers[index],
-                      focusNode: _nodes[index],
-                      textAlign: TextAlign.center,
-                      keyboardType: TextInputType.number,
-                      inputFormatters: [
-                        LengthLimitingTextInputFormatter(1),
-                        FilteringTextInputFormatter.digitsOnly,
-                      ],
-                      onChanged: (value) {
-                        if (value.isNotEmpty && index < 5) {
-                          _nodes[index + 1].requestFocus();
-                        } else if (value.isEmpty && index > 0) {
-                          _nodes[index - 1].requestFocus();
-                        }
-                      },
-                      style: AppTypography.bodySemiBold.copyWith(
-                        fontSize: 16,
-                        color:
-                            isDark ? colors.inkPrimary : AppColors.authGreen500,
-                      ),
-                      decoration: InputDecoration(
-                        filled: true,
-                        fillColor:
-                            isDark ? colors.surface : Colors.transparent,
-                        contentPadding: EdgeInsets.zero,
-                        enabledBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(12),
-                          borderSide: BorderSide(
-                            color: _controllers[index].text.isNotEmpty
-                                ? AppColors.authGreen500
-                                : AppColors.authGreen200,
+              Directionality(
+                textDirection: TextDirection.ltr,
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: List.generate(6, (index) {
+                    return SizedBox(
+                      width: 48,
+                      height: 52,
+                      child: TextField(
+                        controller: _controllers[index],
+                        focusNode: _nodes[index],
+                        textAlign: TextAlign.center,
+                        keyboardType: TextInputType.number,
+                        inputFormatters: [
+                          LengthLimitingTextInputFormatter(1),
+                          FilteringTextInputFormatter.digitsOnly,
+                        ],
+                        onChanged: (value) {
+                          if (value.isNotEmpty && index < 5) {
+                            _nodes[index + 1].requestFocus();
+                          } else if (value.isEmpty && index > 0) {
+                            _nodes[index - 1].requestFocus();
+                          }
+                        },
+                        style: AppTypography.bodySemiBold.copyWith(
+                          fontSize: 16,
+                          color: isDark
+                              ? colors.inkPrimary
+                              : AppColors.authGreen500,
+                        ),
+                        decoration: InputDecoration(
+                          filled: true,
+                          fillColor:
+                              isDark ? colors.surface : Colors.transparent,
+                          contentPadding: EdgeInsets.zero,
+                          enabledBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(12),
+                            borderSide: BorderSide(
+                              color: _controllers[index].text.isNotEmpty
+                                  ? AppColors.authGreen500
+                                  : AppColors.authGreen200,
+                            ),
+                          ),
+                          focusedBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(12),
+                            borderSide: const BorderSide(
+                              color: AppColors.authGreen500,
+                              width: 1.5,
+                            ),
                           ),
                         ),
-                        focusedBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(12),
-                          borderSide: const BorderSide(
-                            color: AppColors.authGreen500,
-                            width: 1.5,
-                          ),
-                        ),
                       ),
-                    ),
-                  );
-                }),
+                    );
+                  }),
+                ),
               ),
               const SizedBox(height: 24),
               SizedBox(
@@ -193,7 +201,7 @@ class _PaymentOtpScreenState extends State<PaymentOtpScreen> {
                     elevation: 0,
                   ),
                   child: Text(
-                    'Confirm Payment',
+                    isAr ? 'تأكيد الدفع' : 'Confirm Payment',
                     style: AppTypography.bodySemiBold.copyWith(
                       fontSize: 15,
                       color: AppColors.figmaBg,
@@ -221,7 +229,9 @@ class _PaymentOtpScreenState extends State<PaymentOtpScreen> {
                     const SizedBox(width: 12),
                     Expanded(
                       child: Text(
-                        'Never share this code with anyone , including a driver or a caller claiming to be from us',
+                        isAr
+                            ? 'لا تشارك هذا الرمز مع أي شخص، بما في ذلك المندوب أو أي متصل يدّعي أنه من فريقنا.'
+                            : 'Never share this code with anyone , including a driver or a caller claiming to be from us',
                         style: AppTypography.micro.copyWith(
                           fontSize: 10.5,
                           color: AppColors.authGreen200,

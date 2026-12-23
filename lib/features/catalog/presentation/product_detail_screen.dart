@@ -40,11 +40,11 @@ class _ProductDetailView extends StatefulWidget {
 }
 
 class _ProductDetailViewState extends State<_ProductDetailView> {
-  static const List<({String label, double multiplier})> _defaultSizes = [
-    (label: '500 ml', multiplier: 1.0),
-    (label: '1L', multiplier: 1.8),
-    (label: '2L', multiplier: 3.3),
-  ];
+  static List<({String label, double multiplier})> _defaultSizes(bool isAr) => [
+        (label: isAr ? '٥٠٠ مل' : '500 ml', multiplier: 1.0),
+        (label: isAr ? '١ لتر' : '1L', multiplier: 1.8),
+        (label: isAr ? '٢ لتر' : '2L', multiplier: 3.3),
+      ];
 
   int _selectedSizeIndex = 0;
   int _quantity = 1;
@@ -162,7 +162,7 @@ class _ProductDetailViewState extends State<_ProductDetailView> {
                                 elevation: 0,
                               ),
                               child: Text(
-                                'Add To Cart',
+                                context.isArabic ? 'أضف للسلة' : 'Add To Cart',
                                 style: AppTypography.bodySemiBold.copyWith(
                                   fontSize: 15,
                                   color: AppColors.figmaBg,
@@ -192,16 +192,18 @@ class _ProductDetailViewState extends State<_ProductDetailView> {
     final colors = context.colors;
     final isDark = context.isDarkMode;
 
+    final defaultSizes = _defaultSizes(isArabic);
     final sizeLabels = variants.length > 1
         ? variants.map((v) => v.label).toList()
-        : _defaultSizes.map((s) => s.label).toList();
+        : defaultSizes.map((s) => s.label).toList();
     final safeIdx = _selectedSizeIndex.clamp(0, sizeLabels.length - 1);
 
     final unitPiasters = variants.length > 1
         ? variants[safeIdx].pricePiasters
-        : (product.pricePiasters * _defaultSizes[safeIdx].multiplier).round();
+        : (product.pricePiasters * defaultSizes[safeIdx].multiplier).round();
+    final currency = context.strings.currencyCode;
     final priceText =
-        '${(unitPiasters / AppConstants.piastersPerEgp).toStringAsFixed(2)} EGP';
+        '${(unitPiasters / AppConstants.piastersPerEgp).toStringAsFixed(2)} $currency';
     final desc = product.localizedDescription(isArabic);
     final recommended = allProducts
         .where((p) => p.id != product.id)
@@ -238,7 +240,9 @@ class _ProductDetailViewState extends State<_ProductDetailView> {
         Text(
           desc.isNotEmpty
               ? desc
-              : 'Enjoy fresh, high-quality dairy with a naturally delicious taste. Perfect for your daily needs, from breakfast to your favorite recipes.',
+              : (isArabic
+                  ? 'استمتع بمنتجات ألبان طازجة عالية الجودة بطعم طبيعي لذيذ. مثالية لاحتياجاتك اليومية من الإفطار حتى أشهى وصفاتك.'
+                  : 'Enjoy fresh, high-quality dairy with a naturally delicious taste. Perfect for your daily needs, from breakfast to your favorite recipes.'),
           style: AppTypography.caption.copyWith(
             fontSize: 11,
             height: 1.45,
@@ -309,7 +313,7 @@ class _ProductDetailViewState extends State<_ProductDetailView> {
         ),
         const SizedBox(height: 14),
         Text(
-          'Size',
+          isArabic ? 'الحجم' : 'Size',
           style: AppTypography.caption.copyWith(
             fontSize: 12,
             color: isDark ? colors.inkMuted : AppColors.authGreen300,
@@ -349,7 +353,7 @@ class _ProductDetailViewState extends State<_ProductDetailView> {
         ),
         const SizedBox(height: 14),
         Text(
-          'Product Facts',
+          isArabic ? 'حقائق المنتج' : 'Product Facts',
           style: AppTypography.caption.copyWith(
             fontSize: 12,
             color: isDark ? colors.inkMuted : AppColors.authGreen300,
@@ -371,21 +375,33 @@ class _ProductDetailViewState extends State<_ProductDetailView> {
                 width: 0.7,
               ),
             ),
-            child: const Column(
+            child: Column(
               children: [
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    _FactCell(label: 'Fat', value: '3.5%'),
-                    _FactCell(label: 'Protein', value: '3.2%'),
+                    _FactCell(
+                      label: isArabic ? 'الدهون' : 'Fat',
+                      value: '3.5%',
+                    ),
+                    _FactCell(
+                      label: isArabic ? 'البروتين' : 'Protein',
+                      value: '3.2%',
+                    ),
                   ],
                 ),
-                SizedBox(height: 10),
+                const SizedBox(height: 10),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    _FactCell(label: 'Storage', value: '2 - 6 °C'),
-                    _FactCell(label: 'Origin', value: 'Egypt'),
+                    _FactCell(
+                      label: isArabic ? 'الحفظ' : 'Storage',
+                      value: '2 - 6 °C',
+                    ),
+                    _FactCell(
+                      label: isArabic ? 'المنشأ' : 'Origin',
+                      value: isArabic ? 'مصر' : 'Egypt',
+                    ),
                   ],
                 ),
               ],
@@ -397,14 +413,14 @@ class _ProductDetailViewState extends State<_ProductDetailView> {
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             Text(
-              'Production / best before',
+              isArabic ? 'الإنتاج / الصلاحية' : 'Production / best before',
               style: AppTypography.caption.copyWith(
                 fontSize: 11.5,
                 color: isDark ? colors.inkMuted : AppColors.authGreen300,
               ),
             ),
             Text(
-              '20-27 Dec 2026',
+              isArabic ? '٢٠-٢٧ ديسمبر ٢٠٢٦' : '20-27 Dec 2026',
               style: AppTypography.bodySemiBold.copyWith(
                 fontSize: 12,
                 color: isDark ? colors.inkPrimary : AppColors.inkPureBlack,
@@ -418,7 +434,7 @@ class _ProductDetailViewState extends State<_ProductDetailView> {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
-                'Recommended For You',
+                context.strings.recommendedForYouTitle,
                 style: AppTypography.bodySemiBold.copyWith(
                   fontSize: 14,
                   color: isDark ? colors.inkPrimary : AppColors.authGreen300,
@@ -427,7 +443,7 @@ class _ProductDetailViewState extends State<_ProductDetailView> {
               GestureDetector(
                 onTap: () => context.push(AppConstants.routeTopRated),
                 child: Text(
-                  'See All',
+                  context.strings.seeAll,
                   style: AppTypography.caption.copyWith(
                     fontSize: 12,
                     color: AppColors.authGreen200,
@@ -500,7 +516,7 @@ class _ProductDetailViewState extends State<_ProductDetailView> {
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         Text(
-                          '${(rec.pricePiasters / AppConstants.piastersPerEgp).toStringAsFixed(2)} EGP',
+                          '${(rec.pricePiasters / AppConstants.piastersPerEgp).toStringAsFixed(2)} $currency',
                           style: AppTypography.micro.copyWith(
                             fontSize: 10,
                             fontWeight: FontWeight.w500,
@@ -511,7 +527,9 @@ class _ProductDetailViewState extends State<_ProductDetailView> {
                         ),
                         const SizedBox(width: 2),
                         Icon(
-                          Icons.chevron_right_rounded,
+                          isArabic
+                              ? Icons.chevron_left_rounded
+                              : Icons.chevron_right_rounded,
                           size: 16,
                           color: isDark
                               ? colors.inkSecondary

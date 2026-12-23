@@ -6,6 +6,7 @@ import 'package:remas_land/app/theme/app_settings_cubit.dart';
 import 'package:remas_land/app/theme/app_theme.dart';
 import 'package:remas_land/core/constants/app_assets.dart';
 import 'package:remas_land/core/constants/app_constants.dart';
+import 'package:remas_land/core/constants/app_strings.dart';
 import 'package:remas_land/core/widgets/app_avatar_image.dart';
 
 /// Top brand header matching Figma Home (48:1921), Offers (165:2473), and
@@ -52,7 +53,9 @@ class AppBrandHeader extends StatelessWidget {
                       child: Padding(
                         padding: const EdgeInsetsDirectional.only(end: 8),
                         child: Icon(
-                          Icons.chevron_left_rounded,
+                          context.isArabic
+                              ? Icons.chevron_right_rounded
+                              : Icons.chevron_left_rounded,
                           size: 26,
                           color: iconColor,
                         ),

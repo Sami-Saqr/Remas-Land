@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 
 import 'package:remas_land/app/theme/app_theme.dart';
 import 'package:remas_land/core/constants/app_constants.dart';
+import 'package:remas_land/core/constants/app_strings.dart';
 import 'package:remas_land/core/widgets/widgets.dart';
 import 'package:remas_land/features/account/presentation/track_order_screen.dart';
 import 'package:remas_land/features/cart/domain/order_entity.dart';
@@ -17,6 +18,7 @@ class OrderDetailsScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.colors;
     final isDark = context.isDarkMode;
+    final isAr = context.isArabic;
     final totalEgp =
         (order.totalPiasters / AppConstants.piastersPerEgp).toStringAsFixed(2);
 
@@ -48,7 +50,7 @@ class OrderDetailsScreen extends StatelessWidget {
               ),
               const SizedBox(height: 16),
               Text(
-                'Order placed',
+                isAr ? 'تم تقديم الطلب' : 'Order placed',
                 style: AppTypography.sectionTitle.copyWith(
                   fontSize: 18,
                   fontWeight: FontWeight.w700,
@@ -57,7 +59,9 @@ class OrderDetailsScreen extends StatelessWidget {
               ),
               const SizedBox(height: 4),
               Text(
-                'Thanks! We are packing your dairy now.',
+                isAr
+                    ? 'شكراً لك! نقوم بتجهيز منتجاتك الطازجة الآن.'
+                    : 'Thanks! We are packing your dairy now.',
                 style: AppTypography.micro.copyWith(
                   fontSize: 11,
                   color: isDark ? colors.inkMuted : AppColors.authGreen300,
@@ -80,28 +84,35 @@ class OrderDetailsScreen extends StatelessWidget {
                       ),
                       child: Column(
                         children: [
-                          _DetailRow(label: 'Order ID', value: order.orderNumber),
-                          const _ThinDivider(),
-                          const _DetailRow(
-                            label: 'Delivery',
-                            value: 'Tue 22 Dec . 7-9 AM',
+                          _DetailRow(
+                            label: isAr ? 'رقم الطلب' : 'Order ID',
+                            value: order.orderNumber,
                           ),
                           const _ThinDivider(),
                           _DetailRow(
-                            label: 'Address',
+                            label: isAr ? 'التوصيل' : 'Delivery',
+                            value: isAr
+                                ? 'الثلاثاء ٢٢ ديسمبر • ٧-٩ ص'
+                                : 'Tue 22 Dec . 7-9 AM',
+                          ),
+                          const _ThinDivider(),
+                          _DetailRow(
+                            label: isAr ? 'العنوان' : 'Address',
                             value: order.addressSummary,
                             mutedValue: true,
                           ),
                           const _ThinDivider(),
                           _DetailRow(
-                            label: 'Payment',
-                            value: order.paymentMethod,
+                            label: isAr ? 'طريقة الدفع' : 'Payment',
+                            value: context.strings.localizedPaymentMethod(
+                              order.paymentMethod,
+                            ),
                           ),
                           const _ThinDivider(),
                           _DetailRow(
-                            label: 'Total',
+                            label: context.strings.totalLabel,
                             value: totalEgp,
-                            suffix: 'EGP',
+                            suffix: context.strings.currencyCode,
                           ),
                         ],
                       ),
@@ -127,7 +138,7 @@ class OrderDetailsScreen extends StatelessWidget {
                           elevation: 0,
                         ),
                         child: Text(
-                          'Track Order',
+                          isAr ? 'تتبع الطلب' : 'Track Order',
                           style: AppTypography.bodySemiBold.copyWith(
                             fontSize: 15,
                             color: AppColors.figmaBg,
@@ -139,7 +150,7 @@ class OrderDetailsScreen extends StatelessWidget {
                     GestureDetector(
                       onTap: () => context.go(AppConstants.routeHome),
                       child: Text(
-                        'Continue shopping',
+                        isAr ? 'متابعة التسوق' : 'Continue shopping',
                         style: AppTypography.caption.copyWith(
                           fontSize: 12,
                           color: isDark

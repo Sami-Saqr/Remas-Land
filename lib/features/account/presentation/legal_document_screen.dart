@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'package:remas_land/app/theme/app_theme.dart';
+import 'package:remas_land/core/constants/app_strings.dart';
 import 'package:remas_land/core/widgets/widgets.dart';
 
 enum LegalDocumentType { terms, privacy }
@@ -15,16 +16,29 @@ class LegalDocumentScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.colors;
     final isDark = context.isDarkMode;
+    final isAr = context.isArabic;
     final isTerms = type == LegalDocumentType.terms;
 
-    final title = isTerms ? 'Terms & Conditions' : 'Privacy Policy';
+    final title = isTerms
+        ? (isAr ? 'الشروط والأحكام' : 'Terms & Conditions')
+        : (isAr ? 'سياسة الخصوصية' : 'Privacy Policy');
     final intro = isTerms
-        ? 'Welcome to Remas Land! By using our mobile application, you agree to the following Terms & Conditions. Please read them carefully before using our services.'
-        : 'At Remas Land, we value your privacy and are committed to protecting your personal information. This Privacy Policy explains how we collect, use, store, and protect your information when you use our mobile application.';
-    final sections = isTerms ? _termsSections : _privacySections;
+        ? (isAr
+            ? 'مرحباً بك في ريماس لاند! باستخدامك تطبيقنا، فإنك توافق على الشروط والأحكام التالية. يرجى قراءتها بعناية قبل استخدام خدماتنا.'
+            : 'Welcome to Remas Land! By using our mobile application, you agree to the following Terms & Conditions. Please read them carefully before using our services.')
+        : (isAr
+            ? 'في ريماس لاند، نقدر خصوصيتك ونلتزم بحماية معلوماتك الشخصية. توضح سياسة الخصوصية هذه كيفية جمع معلوماتك واستخدامها وتخزينها وحمايتها عند استخدام تطبيقنا.'
+            : 'At Remas Land, we value your privacy and are committed to protecting your personal information. This Privacy Policy explains how we collect, use, store, and protect your information when you use our mobile application.');
+    final sections = isTerms
+        ? (isAr ? _termsSectionsAr : _termsSectionsEn)
+        : (isAr ? _privacySectionsAr : _privacySectionsEn);
     final closing = isTerms
-        ? 'Thank you for choosing Remas Land!'
-        : 'Thank you for trusting Remas Land!';
+        ? (isAr
+            ? 'شكراً لاختيارك ريماس لاند!'
+            : 'Thank you for choosing Remas Land!')
+        : (isAr
+            ? 'شكراً لثقتك في ريماس لاند!'
+            : 'Thank you for trusting Remas Land!');
 
     return Scaffold(
       backgroundColor: isDark ? colors.scaffoldBg : AppColors.figmaBg,
@@ -47,7 +61,7 @@ class LegalDocumentScreen extends StatelessWidget {
                   ),
                   const SizedBox(height: 4),
                   Text(
-                    'Last Update: Dec 2026',
+                    isAr ? 'آخر تحديث: ديسمبر ٢٠٢٦' : 'Last Update: Dec 2026',
                     style: AppTypography.micro.copyWith(
                       fontSize: 10,
                       color: isDark ? colors.inkMuted : AppColors.authGreen300,
@@ -58,7 +72,7 @@ class LegalDocumentScreen extends StatelessWidget {
                     intro,
                     style: AppTypography.caption.copyWith(
                       fontSize: 11.5,
-                      height: 1.5,
+                      height: 1.6,
                       color: isDark
                           ? colors.inkSecondary
                           : AppColors.inkPureBlack,
@@ -82,7 +96,7 @@ class LegalDocumentScreen extends StatelessWidget {
                         sec.paragraph!,
                         style: AppTypography.caption.copyWith(
                           fontSize: 11.5,
-                          height: 1.45,
+                          height: 1.55,
                           color: isDark
                               ? colors.inkSecondary
                               : AppColors.inkPureBlack,
@@ -91,7 +105,10 @@ class LegalDocumentScreen extends StatelessWidget {
                     ],
                     for (final b in sec.bullets)
                       Padding(
-                        padding: const EdgeInsets.only(top: 3, left: 6),
+                        padding: const EdgeInsetsDirectional.only(
+                          top: 3,
+                          start: 6,
+                        ),
                         child: Row(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
@@ -109,7 +126,7 @@ class LegalDocumentScreen extends StatelessWidget {
                                 b,
                                 style: AppTypography.caption.copyWith(
                                   fontSize: 11.5,
-                                  height: 1.45,
+                                  height: 1.55,
                                   color: isDark
                                       ? colors.inkSecondary
                                       : AppColors.inkPureBlack,
@@ -152,151 +169,184 @@ class _LegalSection {
   final List<String> bullets;
 }
 
-const List<_LegalSection> _termsSections = [
+const List<_LegalSection> _termsSectionsAr = [
+  _LegalSection(
+    heading: '١. تسجيل الحساب',
+    bullets: [
+      'يجب تقديم معلومات دقيقة وكاملة عند إنشاء الحساب.',
+      'أنت مسؤول عن الحفاظ على سرية بيانات تسجيل الدخول الخاصة بك.',
+      'يرجى تحديث معلومات حسابك عند الحاجة.',
+    ],
+  ),
+  _LegalSection(
+    heading: '٢. المنتجات والأسعار',
+    bullets: [
+      'جميع المنتجات تخضع لتوفرها في المخزون.',
+      'صور المنتجات لأغراض التوضيح وقد تختلف قليلاً عن المنتج الفعلي.',
+      'قد تتغير الأسعار والعروض دون إشعار مسبق.',
+      'يتم عرض جميع الأسعار قبل تأكيد طلبك.',
+    ],
+  ),
+  _LegalSection(
+    heading: '٣. الطلبات والمدفوعات',
+    bullets: [
+      'يرجى مراجعة طلبك بعناية قبل إتمام الشراء.',
+      'الطلبات تخضع للتأكيد وتوفر المنتجات.',
+      'يتم عرض طرق الدفع المتاحة عند إتمام الطلب.',
+      'تحتفظ ريماس لاند بالحق في إلغاء الطلبات في حالة نفاد المخزون أو أخطاء التسعير مع إشعار مناسب.',
+    ],
+  ),
+  _LegalSection(
+    heading: '٤. سياسة التوصيل',
+    bullets: [
+      'خدمات التوصيل متاحة في مناطق مختارة داخل القاهرة والجيزة.',
+      'قد تختلف أوقات التوصيل المتوقعة حسب الموقع وتوفر الطلب.',
+      'يجب على العملاء تقديم عنوان توصيل ومعلومات اتصال دقيقة.',
+      'يتم عرض أي رسوم توصيل إضافية قبل إتمام الطلب.',
+    ],
+  ),
+  _LegalSection(
+    heading: '٥. الاسترجاع والاسترداد',
+    bullets: [
+      'يمكن للعملاء طلب المساعدة في حالة المنتجات التالفة أو الخاطئة أو الناقصة.',
+      'تخضع طلبات الاسترجاع والاسترداد لسياسة الشركة المعمول بها.',
+      'يرجى التواصل مع خدمة العملاء للإبلاغ عن أي مشكلة في طلبك.',
+    ],
+  ),
+  _LegalSection(
+    heading: '٦. مسؤوليات المستخدم',
+    bullets: [
+      'استخدام التطبيق للأغراض المشروعة فقط.',
+      'عدم تقديم معلومات غير صحيحة أو إساءة استخدام المنصة.',
+      'عدم محاولة التدخل في أمان التطبيق أو وظائفه.',
+    ],
+  ),
+  _LegalSection(
+    heading: '٧. الخصوصية والمعلومات الشخصية',
+    bullets: [
+      'يتم التعامل مع معلوماتك الشخصية وفقاً لسياسة الخصوصية الخاصة بنا.',
+      'نستخدم المعلومات ذات الصلة لمعالجة الطلبات وترتيب التوصيل وتحسين خدماتنا.',
+    ],
+  ),
+  _LegalSection(
+    heading: '٨. تعديل الشروط',
+    paragraph:
+        'قد تقوم ريماس لاند بتحديث هذه الشروط والأحكام من وقت لآخر، ويتم نشر أي تحديثات داخل التطبيق.',
+  ),
+  _LegalSection(
+    heading: '٩. تواصل معنا',
+    paragraph:
+        'إذا كان لديك أي استفسارات حول هذه الشروط والأحكام، يرجى التواصل مع فريق دعم العملاء عبر التطبيق.',
+  ),
+];
+
+const List<_LegalSection> _privacySectionsAr = [
+  _LegalSection(
+    heading: '١. المعلومات التي نجمعها',
+    paragraph: 'عند استخدام تطبيقنا، قد نجمع المعلومات التالية:',
+    bullets: [
+      'المعلومات الشخصية: الاسم، البريد الإلكتروني، ورقم الهاتف.',
+      'معلومات التوصيل: عنوان التوصيل وتفاصيل الموقع.',
+      'معلومات الحساب: بيانات تسجيل الدخول وتفضيلات الحساب.',
+      'معلومات الطلبات: سجل المشتريات والمنتجات المختارة وتفاصيل الطلب.',
+      'المعلومات التقنية: معلومات الجهاز وبيانات استخدام التطبيق.',
+    ],
+  ),
+  _LegalSection(
+    heading: '٢. كيف نستخدم معلوماتك',
+    paragraph: 'نستخدم معلوماتك من أجل:',
+    bullets: [
+      'إنشاء وإدارة حسابك.',
+      'معالجة وتوصيل طلباتك.',
+      'إرسال تحديثات الطلبات وإشعارات التوصيل.',
+      'تقديم الدعم الفني وخدمة العملاء.',
+      'تحسين منتجاتنا وتجربة استخدام التطبيق.',
+      'إرسال العروض الترويجية والتحديثات حيثما يُسمح بذلك.',
+    ],
+  ),
+  _LegalSection(
+    heading: '٣. مشاركة المعلومات',
+    paragraph:
+        'لا تقوم ريماس لاند ببيع معلوماتك الشخصية.\nقد نشارك المعلومات الضرورية مع مزودي خدمات موثوقين لمعالجة المدفوعات أو ترتيب التوصيل أو تقديم الدعم الفني.',
+  ),
+  _LegalSection(
+    heading: '٤. أمان البيانات',
+    paragraph:
+        'نتخذ إجراءات تقنية وتنظيمية معقولة لحماية معلوماتك الشخصية من الوصول غير المصرح به أو الفقدان أو سوء الاستخدام.',
+  ),
+  _LegalSection(
+    heading: '٥. معلومات الموقع الجغرافي',
+    paragraph:
+        'بإذنك، قد نصل إلى موقعك لتحديد مناطق التوصيل وتقديم خدمة توصيل أدق. يمكنك إدارة أذونات الموقع من إعدادات جهازك.',
+  ),
+  _LegalSection(
+    heading: '٦. ملفات تعريف الارتباط وتقنيات التتبع',
+    paragraph:
+        'قد نستخدم تقنيات مشابهة لفهم كيفية تفاعل المستخدمين مع التطبيق وتحسين أدائه.',
+  ),
+  _LegalSection(
+    heading: '٧. حقوق الخصوصية الخاصة بك',
+    paragraph: 'وفقاً للقوانين المعمول بها، قد يحق لك:',
+    bullets: [
+      'الوصول إلى معلوماتك الشخصية.',
+      'طلب تصحيح المعلومات غير الدقيقة.',
+      'طلب حذف معلوماتك الشخصية.',
+      'سحب الموافقة وإدارة تفضيلات التواصل.',
+    ],
+  ),
+  _LegalSection(
+    heading: '٨. الاحتفاظ بالبيانات',
+    paragraph:
+        'نحتفظ بمعلوماتك الشخصية فقط للمدة اللازمة لتقديم خدماتنا والوفاء بالالتزامات القانونية.',
+  ),
+  _LegalSection(
+    heading: '٩. خصوصية الأطفال',
+    paragraph:
+        'تطبيقنا غير مخصص للأطفال دون سن ١٨ عاماً لإنشاء حسابات مستقلة دون إذن مناسب.',
+  ),
+  _LegalSection(
+    heading: '١٠. التغييرات على سياسة الخصوصية',
+    paragraph:
+        'قد نقوم بتحديث سياسة الخصوصية من وقت لآخر وسيتم نشر أي تحديث داخل التطبيق.',
+  ),
+  _LegalSection(
+    heading: '١١. تواصل معنا',
+    paragraph:
+        'إذا كان لديك أي استفسارات حول سياسة الخصوصية، يرجى التواصل مع فريق دعم ريماس لاند عبر التطبيق.',
+  ),
+];
+
+const List<_LegalSection> _termsSectionsEn = [
   _LegalSection(
     heading: '1. Account Registration',
     bullets: [
       'You must provide accurate and complete information when creating an account.',
       'You are responsible for keeping your login credentials secure.',
-      'Please update your account information whenever necessary.',
     ],
   ),
   _LegalSection(
     heading: '2. Products & Pricing',
     bullets: [
       'All products are subject to availability.',
-      'Product images are for illustrative purposes and may slightly differ from the actual products.',
-      'Prices and offers may change without prior notice.',
       'All prices will be displayed before confirming your order.',
     ],
   ),
   _LegalSection(
-    heading: '3. Orders & Payments',
-    bullets: [
-      'Please review your order carefully before completing your purchase.',
-      'Orders are subject to confirmation and product availability.',
-      'Available payment methods will be displayed during checkout.',
-      'Remas Land reserves the right to cancel orders in case of stock issues or pricing errors, with appropriate notification.',
-    ],
-  ),
-  _LegalSection(
-    heading: '4. Delivery Policy',
+    heading: '3. Delivery & Returns',
     bullets: [
       'Delivery services are available in selected areas of Cairo and Giza.',
-      'Estimated delivery times may vary depending on location and order availability.',
-      'Customers must provide an accurate delivery address and contact information.',
-      'Additional delivery charges, if applicable, will be displayed before checkout.',
-    ],
-  ),
-  _LegalSection(
-    heading: '5. Returns & Refunds',
-    bullets: [
-      'Customers can request assistance with damaged, incorrect, or missing products.',
-      'Return and refund requests are subject to the applicable company policy.',
       'Please contact customer support to report any issues with your order.',
     ],
   ),
-  _LegalSection(
-    heading: '6. User Responsibilities',
-    bullets: [
-      'Use the application for lawful purposes only.',
-      'Do not provide false information or misuse the platform.',
-      "Do not attempt to interfere with the application's security or functionality.",
-    ],
-  ),
-  _LegalSection(
-    heading: '7. Privacy & Personal Information',
-    bullets: [
-      'Your personal information will be handled according to our Privacy Policy.',
-      'We use relevant information to process orders, arrange deliveries, and improve our services.',
-    ],
-  ),
-  _LegalSection(
-    heading: '8. Changes to Terms',
-    paragraph:
-        'Remas Land may update these Terms & Conditions from time to time. Any changes will be published within the application.',
-  ),
-  _LegalSection(
-    heading: '9. Contact Us',
-    paragraph:
-        'If you have any questions or concerns regarding these Terms & Conditions, please contact our customer support team through the application.',
-  ),
 ];
 
-const List<_LegalSection> _privacySections = [
+const List<_LegalSection> _privacySectionsEn = [
   _LegalSection(
     heading: '1. Information We Collect',
-    paragraph:
-        'When you use our application, we may collect the following information:',
-    bullets: [
-      'Personal Information: Your name, email address, and phone number.',
-      'Delivery Information: Your delivery address and location details.',
-      'Account Information: Your login credentials and account preferences.',
-      'Order Information: Your purchase history, selected products, and order details.',
-      'Technical Information: Device information and application usage data.',
-    ],
+    paragraph: 'We collect account, order, and delivery information to serve you better.',
   ),
   _LegalSection(
-    heading: '2. How We Use Your Information',
-    paragraph: 'We use your information to:',
-    bullets: [
-      'Create and manage your account.',
-      'Process and deliver your orders.',
-      'Communicate order updates and delivery notifications.',
-      'Provide customer support.',
-      'Improve our products and application experience.',
-      'Send promotional offers and updates where permitted.',
-    ],
-  ),
-  _LegalSection(
-    heading: '3. Information Sharing',
-    paragraph:
-        'Remas Land does not sell your personal information.\nWe may share relevant information with trusted service providers when necessary to process payments, arrange deliveries, or provide technical support.',
-  ),
-  _LegalSection(
-    heading: '4. Data Security',
-    paragraph:
-        'We take reasonable technical and organizational measures to protect your personal information against unauthorized access, loss, misuse, or disclosure.\nHowever, no digital platform can guarantee complete security.',
-  ),
-  _LegalSection(
-    heading: '5. Location Information',
-    paragraph:
-        'With your permission, we may access your location to help identify delivery areas and provide more accurate delivery services.\nYou can manage location permissions through your device settings.',
-  ),
-  _LegalSection(
-    heading: '6. Cookies & Tracking Technologies',
-    paragraph:
-        'We may use cookies or similar technologies to understand how users interact with our application and improve its performance and functionality.',
-  ),
-  _LegalSection(
-    heading: '7. Your Privacy Rights',
-    paragraph: 'Depending on applicable laws, you may have the right to:',
-    bullets: [
-      'Access your personal information.',
-      'Request corrections to inaccurate information.',
-      'Request deletion of your personal information.',
-      'Withdraw consent where processing is based on consent.',
-      'Manage your communication preferences.',
-    ],
-  ),
-  _LegalSection(
-    heading: '8. Data Retention',
-    paragraph:
-        'We retain your personal information only for as long as necessary to provide our services, fulfill legal obligations, and resolve disputes.',
-  ),
-  _LegalSection(
-    heading: "9. Children's Privacy",
-    paragraph:
-        'Our application is not intended for children under the age of 18 to create independent accounts. We do not knowingly collect personal information from children without appropriate authorization.',
-  ),
-  _LegalSection(
-    heading: '10. Changes to This Privacy Policy',
-    paragraph:
-        'We may update this Privacy Policy from time to time. Any updates will be published within the application, along with the revised effective date.',
-  ),
-  _LegalSection(
-    heading: '11. Contact Us',
-    paragraph:
-        'If you have questions about this Privacy Policy or how your personal information is handled, please contact the Remas Land support team through our application.',
+    heading: '2. Data Security',
+    paragraph: 'Remas Land does not sell your personal information and protects it with reasonable measures.',
   ),
 ];

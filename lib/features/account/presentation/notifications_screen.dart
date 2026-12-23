@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'package:remas_land/app/theme/app_theme.dart';
 import 'package:remas_land/core/constants/app_assets.dart';
+import 'package:remas_land/core/constants/app_strings.dart';
 import 'package:remas_land/core/widgets/widgets.dart';
 
 /// Notifications screen matching Figma nodes 221:6645 (filled) and
@@ -14,56 +15,71 @@ class NotificationsScreen extends StatefulWidget {
 }
 
 class _NotificationsScreenState extends State<NotificationsScreen> {
-  final List<_NotificationItem> _items = [
-    const _NotificationItem(
-      title: 'Order Confirmation',
-      body: 'you have submitted your order successful',
-      timeAgo: '2 Min ago',
-      unread: true,
-    ),
-    const _NotificationItem(
-      title: 'Shipping Update',
-      body: 'your package is on its way and expected to arrive tomorrow',
-      timeAgo: '15 Min ago',
-      unread: false,
-    ),
-    const _NotificationItem(
-      title: 'Delivery Scheduled',
-      body: 'your order is out for delivery and should arrive by 6 PM',
-      timeAgo: '32 Min ago',
-      unread: false,
-    ),
-    const _NotificationItem(
-      title: 'Payment Received',
-      body: 'your payment has been processed successfully',
-      timeAgo: '1 Hour ago',
-      unread: true,
-    ),
-    const _NotificationItem(
-      title: 'Package Received',
-      body: 'your parcel has arrived at the local distribution center',
-      timeAgo: '1 Hour ago',
-      unread: false,
-    ),
-    const _NotificationItem(
-      title: 'Order Confirmed',
-      body: "we've received your order and are preparing it for shipment",
-      timeAgo: '3 Hours ago',
-      unread: false,
-    ),
-    const _NotificationItem(
-      title: 'Shipment Delayed',
-      body:
-          "your delivery is taking longer than expected; we'll share an updated estimate soon",
-      timeAgo: 'Yesterday',
-      unread: true,
-    ),
-  ];
+  List<_NotificationItem> _buildItems(bool isAr) => [
+        _NotificationItem(
+          title: isAr ? 'تأكيد الطلب' : 'Order Confirmation',
+          body: isAr
+              ? 'تم إرسال طلبك بنجاح'
+              : 'you have submitted your order successful',
+          timeAgo: isAr ? 'منذ دقيقتين' : '2 Min ago',
+          unread: true,
+        ),
+        _NotificationItem(
+          title: isAr ? 'تحديث الشحن' : 'Shipping Update',
+          body: isAr
+              ? 'طلبك في الطريق ومن المتوقع وصوله غداً'
+              : 'your package is on its way and expected to arrive tomorrow',
+          timeAgo: isAr ? 'منذ ١٥ دقيقة' : '15 Min ago',
+          unread: false,
+        ),
+        _NotificationItem(
+          title: isAr ? 'تم جدولة التوصيل' : 'Delivery Scheduled',
+          body: isAr
+              ? 'طلبك خرج للتوصيل ومن المتوقع وصوله قبل ٦ مساءً'
+              : 'your order is out for delivery and should arrive by 6 PM',
+          timeAgo: isAr ? 'منذ ٣٢ دقيقة' : '32 Min ago',
+          unread: false,
+        ),
+        _NotificationItem(
+          title: isAr ? 'تم استلام الدفع' : 'Payment Received',
+          body: isAr
+              ? 'تمت معالجة عملية الدفع بنجاح'
+              : 'your payment has been processed successfully',
+          timeAgo: isAr ? 'منذ ساعة' : '1 Hour ago',
+          unread: true,
+        ),
+        _NotificationItem(
+          title: isAr ? 'تم استلام الشحنة' : 'Package Received',
+          body: isAr
+              ? 'وصلت شحنتك إلى مركز التوزيع المحلي'
+              : 'your parcel has arrived at the local distribution center',
+          timeAgo: isAr ? 'منذ ساعة' : '1 Hour ago',
+          unread: false,
+        ),
+        _NotificationItem(
+          title: isAr ? 'تم تأكيد الطلب' : 'Order Confirmed',
+          body: isAr
+              ? 'استلمنا طلبك وجارٍ تجهيزه للشحن'
+              : "we've received your order and are preparing it for shipment",
+          timeAgo: isAr ? 'منذ ٣ ساعات' : '3 Hours ago',
+          unread: false,
+        ),
+        _NotificationItem(
+          title: isAr ? 'تأخير بسيط في التوصيل' : 'Shipment Delayed',
+          body: isAr
+              ? 'التوصيل يستغرق وقتاً أطول قليلاً؛ سنشاركك موعداً محدثاً قريباً'
+              : "your delivery is taking longer than expected; we'll share an updated estimate soon",
+          timeAgo: isAr ? 'أمس' : 'Yesterday',
+          unread: true,
+        ),
+      ];
 
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
     final isDark = context.isDarkMode;
+    final isAr = context.isArabic;
+    final items = _buildItems(isAr);
 
     return Scaffold(
       backgroundColor: isDark ? colors.scaffoldBg : AppColors.figmaBg,
@@ -74,7 +90,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
             const AppBrandHeader(showBackButton: true),
             const SizedBox(height: 6),
             Text(
-              'Notification',
+              isAr ? 'الإشعارات' : 'Notification',
               style: AppTypography.sectionTitle.copyWith(
                 fontSize: 16,
                 fontWeight: FontWeight.w700,
@@ -83,22 +99,26 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
             ),
             const SizedBox(height: 12),
             Expanded(
-              child: _items.isEmpty
+              child: items.isEmpty
                   ? _EmptyNotificationsView(
                       onTurnOnAlerts: () {
                         ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(
-                            content: Text('Offer alerts enabled!'),
+                          SnackBar(
+                            content: Text(
+                              isAr
+                                  ? 'تم تفعيل تنبيهات العروض!'
+                                  : 'Offer alerts enabled!',
+                            ),
                           ),
                         );
                       },
                     )
                   : ListView.separated(
                       padding: const EdgeInsets.fromLTRB(24, 4, 24, 36),
-                      itemCount: _items.length,
+                      itemCount: items.length,
                       separatorBuilder: (_, _) => const SizedBox(height: 10),
                       itemBuilder: (context, index) {
-                        final item = _items[index];
+                        final item = items[index];
                         return _NotificationCard(item: item);
                       },
                     ),
@@ -141,8 +161,8 @@ class _NotificationCard extends StatelessWidget {
             : (isDark ? colors.surface : Colors.transparent),
         borderRadius: BorderRadius.circular(14),
         border: item.unread
-            ? const Border(
-                left: BorderSide(color: AppColors.authGreen500, width: 3.5),
+            ? const BorderDirectional(
+                start: BorderSide(color: AppColors.authGreen500, width: 3.5),
               )
             : Border.all(
                 color: isDark
@@ -258,7 +278,7 @@ class _EmptyNotificationsView extends StatelessWidget {
           ),
           const SizedBox(height: 20),
           Text(
-            'No Notification Yet',
+            context.isArabic ? 'لا توجد إشعارات بعد' : 'No Notification Yet',
             style: AppTypography.sectionTitle.copyWith(
               fontSize: 16,
               fontWeight: FontWeight.w700,
@@ -267,7 +287,9 @@ class _EmptyNotificationsView extends StatelessWidget {
           ),
           const SizedBox(height: 6),
           Text(
-            'Order updates and offers will show up here. we only send what is worth reading',
+            context.isArabic
+                ? 'ستظهر هنا تحديثات الطلبات والعروض. نرسل لك الأهم فقط'
+                : 'Order updates and offers will show up here. we only send what is worth reading',
             textAlign: TextAlign.center,
             style: AppTypography.micro.copyWith(
               fontSize: 10.5,
@@ -290,7 +312,9 @@ class _EmptyNotificationsView extends StatelessWidget {
                 ),
               ),
               child: Text(
-                'Turn on offers alerts',
+                context.isArabic
+                    ? 'تفعيل تنبيهات العروض'
+                    : 'Turn on offers alerts',
                 style: AppTypography.bodySemiBold.copyWith(
                   fontSize: 13,
                   color: isDark ? colors.inkPrimary : AppColors.authGreen500,

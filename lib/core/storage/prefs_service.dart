@@ -84,7 +84,7 @@ class PrefsService {
     }
   }
 
-  String getLanguageCode() => _prefs.getString(_keyLanguageCode) ?? 'en';
+  String getLanguageCode() => _prefs.getString(_keyLanguageCode) ?? 'ar';
 
   Future<void> setLanguageCode(String code) async {
     try {

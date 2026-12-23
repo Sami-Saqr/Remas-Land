@@ -20,6 +20,15 @@ class AddAddressScreen extends StatefulWidget {
 class _AddAddressScreenState extends State<AddAddressScreen> {
   static const List<String> _labels = ['Home', 'work', 'Other'];
 
+  String _labelText(String label, bool isAr) {
+    if (!isAr) return label;
+    return switch (label) {
+      'Home' => 'المنزل',
+      'work' => 'العمل',
+      _ => 'أخرى',
+    };
+  }
+
   late String _selectedLabel;
   late final TextEditingController _nameController;
   late final TextEditingController _mobileController;
@@ -84,6 +93,7 @@ class _AddAddressScreenState extends State<AddAddressScreen> {
     final colors = context.colors;
     final isDark = context.isDarkMode;
 
+    final isAr = context.isArabic;
     return Scaffold(
       backgroundColor: isDark ? colors.scaffoldBg : AppColors.figmaBg,
       body: SafeArea(
@@ -97,7 +107,7 @@ class _AddAddressScreenState extends State<AddAddressScreen> {
               const SizedBox(height: 6),
               Center(
                 child: Text(
-                  'Add address',
+                  isAr ? 'إضافة عنوان' : 'Add address',
                   style: AppTypography.sectionTitle.copyWith(
                     fontSize: 16,
                     fontWeight: FontWeight.w700,
@@ -115,7 +125,7 @@ class _AddAddressScreenState extends State<AddAddressScreen> {
                       children: _labels.map((label) {
                         final selected = _selectedLabel == label;
                         return Padding(
-                          padding: const EdgeInsets.only(right: 10),
+                          padding: const EdgeInsetsDirectional.only(end: 10),
                           child: GestureDetector(
                             onTap: () => setState(() => _selectedLabel = label),
                             child: Container(
@@ -132,7 +142,7 @@ class _AddAddressScreenState extends State<AddAddressScreen> {
                               ),
                               alignment: Alignment.center,
                               child: Text(
-                                label,
+                                _labelText(label, isAr),
                                 style: AppTypography.caption.copyWith(
                                   fontSize: 12,
                                   fontWeight: FontWeight.w500,
@@ -150,21 +160,25 @@ class _AddAddressScreenState extends State<AddAddressScreen> {
                     ),
                     const SizedBox(height: 16),
                     _LabeledPillField(
-                      label: 'full name',
-                      hint: 'your name',
+                      label: isAr ? 'الاسم بالكامل' : 'full name',
+                      hint: context.strings.yourNameHint,
                       controller: _nameController,
                     ),
                     const SizedBox(height: 12),
                     _LabeledPillField(
-                      label: 'mobile number',
+                      label: context.strings.phoneNumberLabel,
                       hint: '010*******',
                       controller: _mobileController,
                       keyboardType: TextInputType.phone,
                     ),
                     const SizedBox(height: 12),
                     _LabeledPillField(
-                      label: 'street and building',
-                      hint: '26th of July st, Building 12',
+                      label: isAr
+                          ? 'الشارع والمبنى'
+                          : 'street and building',
+                      hint: isAr
+                          ? 'شارع ٢٦ يوليو، مبنى ١٢'
+                          : '26th of July st, Building 12',
                       controller: _streetController,
                     ),
                     const SizedBox(height: 12),
@@ -172,7 +186,7 @@ class _AddAddressScreenState extends State<AddAddressScreen> {
                       children: [
                         Expanded(
                           child: _LabeledPillField(
-                            label: 'floor / apt',
+                            label: isAr ? 'الدور / الشقة' : 'floor / apt',
                             hint: '2/7',
                             controller: _floorController,
                           ),
@@ -180,8 +194,8 @@ class _AddAddressScreenState extends State<AddAddressScreen> {
                         const SizedBox(width: 12),
                         Expanded(
                           child: _LabeledPillField(
-                            label: 'Area',
-                            hint: 'cairo',
+                            label: isAr ? 'المنطقة' : 'Area',
+                            hint: isAr ? 'القاهرة' : 'cairo',
                             controller: _areaController,
                           ),
                         ),
@@ -189,8 +203,10 @@ class _AddAddressScreenState extends State<AddAddressScreen> {
                     ),
                     const SizedBox(height: 12),
                     _LabeledPillField(
-                      label: 'Notes for the deliver (Optional)',
-                      hint: 'your notes',
+                      label: isAr
+                          ? 'ملاحظات للمندوب (اختياري)'
+                          : 'Notes for the deliver (Optional)',
+                      hint: isAr ? 'ملاحظاتك' : 'your notes',
                       controller: _notesController,
                     ),
                     const SizedBox(height: 14),
@@ -218,7 +234,7 @@ class _AddAddressScreenState extends State<AddAddressScreen> {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(
-                                  'set as default',
+                                  isAr ? 'تعيين كافتراضي' : 'set as default',
                                   style: AppTypography.bodySemiBold.copyWith(
                                     fontSize: 13,
                                     color: isDark
@@ -228,7 +244,9 @@ class _AddAddressScreenState extends State<AddAddressScreen> {
                                 ),
                                 const SizedBox(height: 2),
                                 Text(
-                                  'Used first at checkout',
+                                  isAr
+                                      ? 'يُستخدم أولاً عند إتمام الطلب'
+                                      : 'Used first at checkout',
                                   style: AppTypography.micro.copyWith(
                                     fontSize: 10,
                                     color: isDark
@@ -263,7 +281,7 @@ class _AddAddressScreenState extends State<AddAddressScreen> {
                           elevation: 0,
                         ),
                         child: Text(
-                          'Save Address',
+                          isAr ? 'حفظ العنوان' : 'Save Address',
                           style: AppTypography.bodySemiBold.copyWith(
                             fontSize: 15,
                             color: AppColors.figmaBg,
@@ -323,7 +341,7 @@ class _LabeledPillField extends StatelessWidget {
               width: 0.7,
             ),
           ),
-          alignment: Alignment.centerLeft,
+          alignment: AlignmentDirectional.centerStart,
           child: TextField(
             controller: controller,
             keyboardType: keyboardType,

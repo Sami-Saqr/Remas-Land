@@ -94,14 +94,14 @@ abstract class AppStrings {
   static Locale localeOf(BuildContext context) {
     final scope = context.dependOnInheritedWidgetOfExactType<AppStringsScope>();
     if (scope != null) return scope.locale;
-    return Localizations.maybeLocaleOf(context) ?? const Locale('en');
+    return Localizations.maybeLocaleOf(context) ?? const Locale('ar');
   }
 
   /// Returns localized [AppStrings] for the active [BuildContext] and subscribes to locale changes.
   static AppStrings of(BuildContext context) =>
       forLanguageCode(localeOf(context).languageCode);
 
-  static AppStrings forLanguageCode(String code) => code == 'ar' ? ar : en;
+  static AppStrings forLanguageCode(String code) => code == 'en' ? en : ar;
 
   // Brand identity
   String get brandName;

@@ -6,6 +6,7 @@ import 'package:remas_land/app/theme/app_settings_cubit.dart';
 import 'package:remas_land/app/theme/app_theme.dart';
 import 'package:remas_land/core/constants/app_assets.dart';
 import 'package:remas_land/core/constants/app_constants.dart';
+import 'package:remas_land/core/constants/app_strings.dart';
 import 'package:remas_land/core/widgets/widgets.dart';
 
 /// Profile & Account hub screen matching Figma nodes 218:3193 (Profile) and
@@ -43,7 +44,7 @@ class MoreScreen extends StatelessWidget {
               ),
               const SizedBox(height: 12),
               Text(
-                'LogOut',
+                context.strings.logOut,
                 style: AppTypography.bodySemiBold.copyWith(
                   fontSize: 16,
                   color: isDark ? colors.inkPrimary : AppColors.inkPureBlack,
@@ -51,7 +52,9 @@ class MoreScreen extends StatelessWidget {
               ),
               const SizedBox(height: 6),
               Text(
-                'Are You Sure To Logout?',
+                context.isArabic
+                    ? 'هل أنت متأكد من تسجيل الخروج؟'
+                    : 'Are You Sure To Logout?',
                 style: AppTypography.caption.copyWith(
                   fontSize: 12,
                   color: isDark ? colors.inkMuted : AppColors.authGreen300,
@@ -74,7 +77,7 @@ class MoreScreen extends StatelessWidget {
                           color: Colors.white,
                         ),
                         label: Text(
-                          'Logout',
+                          context.strings.logOut,
                           style: AppTypography.bodySemiBold.copyWith(
                             fontSize: 13,
                             color: Colors.white,
@@ -103,7 +106,7 @@ class MoreScreen extends StatelessWidget {
                           ),
                         ),
                         child: Text(
-                          'Cancel',
+                          context.strings.cancel,
                           style: AppTypography.bodyMedium.copyWith(
                             fontSize: 13,
                             color: isDark
@@ -128,50 +131,51 @@ class MoreScreen extends StatelessWidget {
     final colors = context.colors;
     final isDark = context.isDarkMode;
 
+    final isAr = context.isArabic;
     final menuItems = [
       _ProfileMenuItem(
         icon: Icons.person_outline_rounded,
-        label: 'Profile',
+        label: isAr ? 'الملف الشخصي' : 'Profile',
         onTap: () => context.push(AppConstants.routeProfile),
       ),
       _ProfileMenuItem(
         icon: Icons.format_list_bulleted_rounded,
-        label: 'Orders',
+        label: isAr ? 'طلباتي' : 'Orders',
         onTap: () => context.push(AppConstants.routeOrders),
       ),
       _ProfileMenuItem(
         icon: Icons.favorite_border_rounded,
-        label: 'Favorite',
+        label: isAr ? 'المفضلة' : 'Favorite',
         onTap: () => context.push(AppConstants.routeFavorites),
       ),
       _ProfileMenuItem(
         icon: Icons.settings_outlined,
-        label: 'Setting',
+        label: context.strings.settingsTitle,
         onTap: () => context.push(AppConstants.routeSettings),
       ),
       _ProfileMenuItem(
         icon: Icons.smartphone_outlined,
-        label: 'Contact Us',
+        label: isAr ? 'تواصل معنا' : 'Contact Us',
         onTap: () => context.push(AppConstants.routeContactUs),
       ),
       _ProfileMenuItem(
         icon: Icons.info_outline_rounded,
-        label: 'About Us',
+        label: isAr ? 'من نحن' : 'About Us',
         onTap: () => context.push(AppConstants.routeAboutUs),
       ),
       _ProfileMenuItem(
         icon: Icons.help_outline_rounded,
-        label: 'FAQs',
+        label: isAr ? 'الأسئلة الشائعة' : 'FAQs',
         onTap: () => context.push(AppConstants.routeFaqs),
       ),
       _ProfileMenuItem(
         icon: Icons.assignment_outlined,
-        label: 'Terms & Conditions',
+        label: isAr ? 'الشروط والأحكام' : 'Terms & Conditions',
         onTap: () => context.push(AppConstants.routeTerms),
       ),
       _ProfileMenuItem(
         icon: Icons.security_outlined,
-        label: 'Privacy Policy',
+        label: isAr ? 'سياسة الخصوصية' : 'Privacy Policy',
         onTap: () => context.push(AppConstants.routePrivacy),
       ),
     ];
@@ -221,7 +225,7 @@ class MoreScreen extends StatelessWidget {
                           const SizedBox(width: 14),
                           Expanded(
                             child: Text(
-                              'Remas Land',
+                              context.strings.brandName,
                               style: AppTypography.sectionTitle.copyWith(
                                 fontSize: 16,
                                 fontWeight: FontWeight.w500,
@@ -232,7 +236,9 @@ class MoreScreen extends StatelessWidget {
                             ),
                           ),
                           Icon(
-                            Icons.chevron_right_rounded,
+                            isAr
+                                ? Icons.chevron_left_rounded
+                                : Icons.chevron_right_rounded,
                             size: 22,
                             color: isDark
                                 ? colors.inkPrimary
@@ -271,7 +277,7 @@ class MoreScreen extends StatelessWidget {
                           ),
                           const SizedBox(width: 8),
                           Text(
-                            'Log Out',
+                            context.strings.logOut,
                             style: AppTypography.bodyMedium.copyWith(
                               fontSize: 13.5,
                               color: AppColors.authForgotRed,
@@ -344,7 +350,9 @@ class _MenuRowTile extends StatelessWidget {
               ),
             ),
             Icon(
-              Icons.chevron_right_rounded,
+              context.isArabic
+                  ? Icons.chevron_left_rounded
+                  : Icons.chevron_right_rounded,
               size: 20,
               color: isDark ? colors.inkPrimary : AppColors.inkPureBlack,
             ),

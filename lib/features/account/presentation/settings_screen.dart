@@ -6,6 +6,7 @@ import 'package:remas_land/app/theme/app_settings_cubit.dart';
 import 'package:remas_land/app/theme/app_theme.dart';
 import 'package:remas_land/core/constants/app_assets.dart';
 import 'package:remas_land/core/constants/app_constants.dart';
+import 'package:remas_land/core/constants/app_strings.dart';
 import 'package:remas_land/core/widgets/widgets.dart';
 
 /// Settings screen matching Figma nodes 221:6176 (Setting), 221:6245
@@ -48,7 +49,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Text(
-                    'Choose Language',
+                    context.isArabic ? 'اختر اللغة' : 'Choose Language',
                     style: AppTypography.sectionTitle.copyWith(
                       fontSize: 18,
                       fontWeight: FontWeight.w500,
@@ -88,7 +89,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         elevation: 0,
                       ),
                       child: Text(
-                        'Save',
+                        context.strings.save,
                         style: AppTypography.bodySemiBold.copyWith(
                           fontSize: 14,
                           color: AppColors.figmaBg,
@@ -134,7 +135,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
               ),
               const SizedBox(height: 12),
               Text(
-                'Delete Account',
+                context.isArabic ? 'حذف الحساب' : 'Delete Account',
                 style: AppTypography.bodySemiBold.copyWith(
                   fontSize: 16,
                   color: AppColors.authForgotRed,
@@ -142,7 +143,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
               ),
               const SizedBox(height: 6),
               Text(
-                'Are You Sure You Need To Delete Your Account',
+                context.isArabic
+                    ? 'هل أنت متأكد أنك تريد حذف حسابك؟'
+                    : 'Are You Sure You Need To Delete Your Account',
                 textAlign: TextAlign.center,
                 style: AppTypography.caption.copyWith(
                   fontSize: 12,
@@ -168,7 +171,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                           elevation: 0,
                         ),
                         child: Text(
-                          'Delete Account',
+                          context.isArabic ? 'حذف الحساب' : 'Delete Account',
                           style: AppTypography.bodySemiBold.copyWith(
                             fontSize: 13,
                             color: Colors.white,
@@ -191,7 +194,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                           elevation: 0,
                         ),
                         child: Text(
-                          'Cancel',
+                          context.strings.cancel,
                           style: AppTypography.bodyMedium.copyWith(
                             fontSize: 13,
                             color: Colors.white,
@@ -257,7 +260,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                             const SizedBox(width: 14),
                             Expanded(
                               child: Text(
-                                'Remas Land',
+                                context.strings.brandName,
                                 style: AppTypography.sectionTitle.copyWith(
                                   fontSize: 16,
                                   fontWeight: FontWeight.w500,
@@ -268,7 +271,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
                               ),
                             ),
                             Icon(
-                              Icons.chevron_right_rounded,
+                              context.isArabic
+                                  ? Icons.chevron_left_rounded
+                                  : Icons.chevron_right_rounded,
                               size: 22,
                               color: isDark
                                   ? colors.inkPrimary
@@ -279,14 +284,16 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       ),
                     ),
                     const SizedBox(height: 18),
-                    const _SettingGroupLabel('Notification'),
+                    _SettingGroupLabel(
+                      context.isArabic ? 'الإشعارات' : 'Notification',
+                    ),
                     const SizedBox(height: 10),
                     _SettingCard(
                       icon: Icons.notifications_active_outlined,
                       iconColor: isDark
                           ? colors.inkPrimary
                           : AppColors.inkPureBlack,
-                      label: 'Notification',
+                      label: context.isArabic ? 'الإشعارات' : 'Notification',
                       trailing: Switch.adaptive(
                         value: _notificationsEnabled,
                         activeTrackColor: AppColors.authGreen500,
@@ -296,14 +303,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       ),
                     ),
                     const SizedBox(height: 18),
-                    const _SettingGroupLabel('Language'),
+                    _SettingGroupLabel(context.strings.languageTitle),
                     const SizedBox(height: 10),
                     _SettingCard(
                       icon: Icons.language_rounded,
                       iconColor: isDark
                           ? colors.inkPrimary
                           : AppColors.inkPureBlack,
-                      label: 'App Language',
+                      label: context.isArabic ? 'لغة التطبيق' : 'App Language',
                       onTap: () => _showLanguageSheet(context, langCode),
                       trailing: Container(
                         padding: const EdgeInsets.symmetric(
@@ -324,7 +331,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                             ),
                             const SizedBox(width: 4),
                             Text(
-                              langCode.toUpperCase(),
+                              langCode == 'ar' ? 'العربية' : 'EN',
                               style: AppTypography.caption.copyWith(
                                 fontSize: 11,
                                 fontWeight: FontWeight.w600,
@@ -336,12 +343,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       ),
                     ),
                     const SizedBox(height: 18),
-                    const _SettingGroupLabel('Delete Account'),
+                    _SettingGroupLabel(
+                      context.isArabic ? 'حذف الحساب' : 'Delete Account',
+                    ),
                     const SizedBox(height: 10),
                     _SettingCard(
                       icon: Icons.delete_outline_rounded,
                       iconColor: AppColors.authForgotRed,
-                      label: 'Delete Account',
+                      label: context.isArabic ? 'حذف الحساب' : 'Delete Account',
                       labelColor: AppColors.authForgotRed,
                       onTap: () => _showDeleteAccountSheet(context),
                       trailing: const Icon(

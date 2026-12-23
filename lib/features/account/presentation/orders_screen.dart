@@ -109,19 +109,32 @@ class _FigmaOrderCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.colors;
     final isDark = context.isDarkMode;
+    final isAr = context.isArabic;
     final totalEgp =
         (order.totalPiasters / AppConstants.piastersPerEgp).toStringAsFixed(2);
     final itemCount = order.items.fold<int>(0, (sum, i) => sum + i.quantity);
 
     final (badgeLabel, badgeBg, badgeFg) = switch (order.status) {
-      'delivered' => ('Delivered', AppColors.authGreen500, AppColors.figmaBg),
+      'delivered' => (
+          context.strings.statusDelivered,
+          AppColors.authGreen500,
+          AppColors.figmaBg,
+        ),
       'on_the_way' => (
-          'Out for Delivery',
+          isAr ? 'في الطريق للتوصيل' : 'Out for Delivery',
           AppColors.authGreen300,
           AppColors.figmaBg,
         ),
-      'preparing' => ('Processing', AppColors.authGreen300, AppColors.figmaBg),
-      _ => ('In transit', AppColors.authGreen100, AppColors.authGreen500),
+      'preparing' => (
+          isAr ? 'جارٍ التجهيز' : 'Processing',
+          AppColors.authGreen300,
+          AppColors.figmaBg,
+        ),
+      _ => (
+          isAr ? 'قيد التوصيل' : 'In transit',
+          AppColors.authGreen100,
+          AppColors.authGreen500,
+        ),
     };
 
     return GestureDetector(
@@ -177,14 +190,14 @@ class _FigmaOrderCard extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text(
-                  '${AppFormatters.formatDateTime(order.createdAt)} . $itemCount Items',
+                  '${AppFormatters.formatDateTime(order.createdAt, isArabic: isAr)} • ${context.strings.itemsCountLabel(itemCount)}',
                   style: AppTypography.micro.copyWith(
                     fontSize: 10.5,
                     color: isDark ? colors.inkMuted : AppColors.authGreen300,
                   ),
                 ),
                 Text(
-                  '$totalEgp EGP',
+                  '$totalEgp ${context.strings.currencyCode}',
                   style: AppTypography.bodySemiBold.copyWith(
                     fontSize: 13.5,
                     color: isDark ? colors.inkPrimary : AppColors.inkPureBlack,

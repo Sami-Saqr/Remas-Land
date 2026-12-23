@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:remas_land/app/theme/app_theme.dart';
 import 'package:remas_land/core/constants/app_assets.dart';
 import 'package:remas_land/core/constants/app_constants.dart';
+import 'package:remas_land/core/constants/app_strings.dart';
 
 /// Floating Remo AI chatbot button matching Figma node 256:5218.
 ///
@@ -37,7 +38,9 @@ class _RemoFloatingButtonState extends State<RemoFloatingButton> {
             curve: Curves.easeOutCubic,
             child: AnimatedScale(
               scale: _showBubble ? 1.0 : 0.85,
-              alignment: Alignment.bottomRight,
+              alignment: context.isArabic
+                  ? Alignment.bottomLeft
+                  : Alignment.bottomRight,
               duration: const Duration(milliseconds: 180),
               curve: Curves.easeOutCubic,
               child: Padding(
@@ -56,7 +59,7 @@ class _RemoFloatingButtonState extends State<RemoFloatingButton> {
                         boxShadow: AppShadows.shadowXs,
                       ),
                       child: Text(
-                        'Ask Remo!',
+                        context.isArabic ? 'اسأل ريمو!' : 'Ask Remo!',
                         style: AppTypography.micro.copyWith(
                           color: AppColors.authGreen50,
                           fontSize: 10,
@@ -65,7 +68,7 @@ class _RemoFloatingButtonState extends State<RemoFloatingButton> {
                       ),
                     ),
                     const Padding(
-                      padding: EdgeInsets.only(right: 14),
+                      padding: EdgeInsetsDirectional.only(end: 14),
                       child: CustomPaint(
                         size: Size(10, 6),
                         painter: _BubblePointerPainter(

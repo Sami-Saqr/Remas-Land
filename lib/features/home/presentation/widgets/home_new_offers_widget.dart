@@ -22,48 +22,66 @@ class HomeNewOffersSection extends StatelessWidget {
   final void Function(BannerEntity offer)? onBannerTap;
   final VoidCallback onSeeAll;
 
-  static const List<_OfferBundleData> _defaultBundles = [
-    _OfferBundleData(
-      title: 'Light & Healthy Bundle!',
-      bullets: [
-        '250g Light Low-Salt Cheese',
-        '¼ kg Fat-Free Cottage Cheese',
-        '850ml Fat-Free Pasteurized Milk',
-        '2 Large Fat-Free Yogurts',
-      ],
-      imageAsset: AppAssets.offerHealthawiya,
-      hotline: '15446',
-      rating: 4.5,
-      backgroundColor: AppColors.figmaOfferPink,
-      alignLeft: true,
-    ),
-    _OfferBundleData(
-      title: 'School Break Bundle!',
-      bullets: [
-        '¼ kg Natural Low-Salt Cheese',
-        '¼ kg Natural Full-Fat Qareesh Cheese',
-        '¼ kg Natural Spread',
-        "850 ml Full-Fat Pasteurized Cow's Milk",
-      ],
-      imageAsset: AppAssets.offerGarasElfosha,
-      hotline: '15446',
-      rating: 4.5,
-      backgroundColor: AppColors.figmaOfferBlue,
-      alignLeft: false,
-    ),
-  ];
+  static List<_OfferBundleData> _defaultBundles(bool isAr) => [
+        _OfferBundleData(
+          title: isAr ? 'باقة اللايت والصحي!' : 'Light & Healthy Bundle!',
+          bullets: isAr
+              ? const [
+                  '٢٥٠ جم جبنة لايت قليلة الملح',
+                  '¼ كجم جبنة قريش خالية الدسم',
+                  '٨٥٠ مل حليب مبستر خالي الدسم',
+                  '٢ زبادي كبير خالي الدسم',
+                ]
+              : const [
+                  '250g Light Low-Salt Cheese',
+                  '¼ kg Fat-Free Cottage Cheese',
+                  '850ml Fat-Free Pasteurized Milk',
+                  '2 Large Fat-Free Yogurts',
+                ],
+          imageAsset: AppAssets.offerHealthawiya,
+          hotline: '15446',
+          rating: 4.5,
+          backgroundColor: AppColors.figmaOfferPink,
+          alignLeft: true,
+        ),
+        _OfferBundleData(
+          title: isAr ? 'باقة جرس الفسحة!' : 'School Break Bundle!',
+          bullets: isAr
+              ? const [
+                  '¼ كجم جبنة طبيعية قليلة الملح',
+                  '¼ كجم جبنة قريش طبيعية كاملة الدسم',
+                  '¼ كجم جبنة كريمي سبريد طبيعية',
+                  '٨٥٠ مل حليب بقري مبستر كامل الدسم',
+                ]
+              : const [
+                  '¼ kg Natural Low-Salt Cheese',
+                  '¼ kg Natural Full-Fat Qareesh Cheese',
+                  '¼ kg Natural Spread',
+                  "850 ml Full-Fat Pasteurized Cow's Milk",
+                ],
+          imageAsset: AppAssets.offerGarasElfosha,
+          hotline: '15446',
+          rating: 4.5,
+          backgroundColor: AppColors.figmaOfferBlue,
+          alignLeft: false,
+        ),
+      ];
 
   @override
   Widget build(BuildContext context) {
     final strings = context.strings;
     final colors = context.colors;
+    final isAr = context.isArabic;
+    final defaults = _defaultBundles(isAr);
 
-    final bundles = List.generate(_defaultBundles.length, (i) {
-      final base = _defaultBundles[i];
+    final bundles = List.generate(defaults.length, (i) {
+      final base = defaults[i];
       if (i < offerCards.length) {
         final remote = offerCards[i];
         return _OfferBundleData(
-          title: remote.title.isNotEmpty ? remote.title : base.title,
+          title: remote.localizedTitle(isAr).isNotEmpty
+              ? remote.localizedTitle(isAr)
+              : base.title,
           bullets: base.bullets,
           imageAsset:
               remote.imageAsset.isNotEmpty ? remote.imageAsset : base.imageAsset,
@@ -139,18 +157,18 @@ class _AsymmetricOfferCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final radius = bundle.alignLeft
-        ? const BorderRadius.only(
-            topRight: Radius.circular(48),
-            bottomRight: Radius.circular(48),
+        ? const BorderRadiusDirectional.only(
+            topEnd: Radius.circular(48),
+            bottomEnd: Radius.circular(48),
           )
-        : const BorderRadius.only(
-            topLeft: Radius.circular(48),
-            bottomLeft: Radius.circular(48),
+        : const BorderRadiusDirectional.only(
+            topStart: Radius.circular(48),
+            bottomStart: Radius.circular(48),
           );
 
     final margin = bundle.alignLeft
-        ? const EdgeInsets.only(right: 52)
-        : const EdgeInsets.only(left: 52);
+        ? const EdgeInsetsDirectional.only(end: 52)
+        : const EdgeInsetsDirectional.only(start: 52);
 
     final textBlock = Expanded(
       child: Column(
@@ -217,10 +235,10 @@ class _AsymmetricOfferCard extends StatelessWidget {
               ),
             ),
           ),
-          Positioned(
+          PositionedDirectional(
             bottom: 0,
-            left: bundle.alignLeft ? -10 : null,
-            right: bundle.alignLeft ? null : -6,
+            start: bundle.alignLeft ? -10 : null,
+            end: bundle.alignLeft ? null : -6,
             child: Container(
               height: 22,
               padding: const EdgeInsets.symmetric(horizontal: 8),
@@ -298,7 +316,7 @@ class _AsymmetricOfferCard extends StatelessWidget {
       onTap: onTap,
       child: Container(
         margin: margin,
-        padding: EdgeInsets.fromLTRB(
+        padding: EdgeInsetsDirectional.fromSTEB(
           bundle.alignLeft ? 24 : 18,
           12,
           bundle.alignLeft ? 18 : 24,

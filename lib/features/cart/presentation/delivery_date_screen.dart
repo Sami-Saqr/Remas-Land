@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'package:remas_land/app/theme/app_theme.dart';
 import 'package:remas_land/core/constants/app_constants.dart';
+import 'package:remas_land/core/constants/app_strings.dart';
 import 'package:remas_land/core/widgets/widgets.dart';
 import 'package:remas_land/features/cart/presentation/available_cards_screen.dart';
 import 'package:remas_land/features/cart/presentation/checkout_screen.dart';
@@ -53,9 +54,22 @@ class _DeliveryDateScreenState extends State<DeliveryDateScreen> {
   Widget build(BuildContext context) {
     final colors = context.colors;
     final isDark = context.isDarkMode;
+    final isAr = context.isArabic;
+    String dayLabel(String d) {
+      if (!isAr) return d;
+      return switch (d) {
+        'Sun' => 'الأحد',
+        'Mon' => 'الاثنين',
+        'Tue' => 'الثلاثاء',
+        'Wed' => 'الأربعاء',
+        'Thu' => 'الخميس',
+        _ => d,
+      };
+    }
     final day = _days[_selectedDayIndex];
     final totalEgp =
         (widget.totalPiasters / AppConstants.piastersPerEgp).toStringAsFixed(2);
+    final currency = context.strings.currencyCode;
 
     return Scaffold(
       backgroundColor: isDark ? colors.scaffoldBg : AppColors.figmaBg,
@@ -74,7 +88,7 @@ class _DeliveryDateScreenState extends State<DeliveryDateScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'When should we deliver?',
+                      isAr ? 'متى تفضل التوصيل؟' : 'When should we deliver?',
                       style: AppTypography.bodySemiBold.copyWith(
                         fontSize: 15,
                         color: isDark
@@ -84,7 +98,9 @@ class _DeliveryDateScreenState extends State<DeliveryDateScreen> {
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      'Order ID:213215412354',
+                      isAr
+                          ? 'رقم الطلب: 213215412354'
+                          : 'Order ID:213215412354',
                       style: AppTypography.micro.copyWith(
                         fontSize: 10,
                         color: isDark ? colors.inkMuted : AppColors.authGreen300,
@@ -113,7 +129,7 @@ class _DeliveryDateScreenState extends State<DeliveryDateScreen> {
                               mainAxisAlignment: MainAxisAlignment.center,
                               children: [
                                 Text(
-                                  item.day,
+                                  dayLabel(item.day),
                                   style: AppTypography.micro.copyWith(
                                     fontSize: 10,
                                     color: selected
@@ -143,7 +159,7 @@ class _DeliveryDateScreenState extends State<DeliveryDateScreen> {
                     ),
                     const SizedBox(height: 18),
                     Text(
-                      'Morning',
+                      isAr ? 'صباحاً' : 'Morning',
                       style: AppTypography.bodySemiBold.copyWith(
                         fontSize: 14,
                         color: isDark
@@ -159,7 +175,7 @@ class _DeliveryDateScreenState extends State<DeliveryDateScreen> {
                     ),
                     const SizedBox(height: 18),
                     Text(
-                      'Afternoon',
+                      isAr ? 'مساءً' : 'Afternoon',
                       style: AppTypography.bodySemiBold.copyWith(
                         fontSize: 14,
                         color: isDark
@@ -207,7 +223,9 @@ class _DeliveryDateScreenState extends State<DeliveryDateScreen> {
                           elevation: 0,
                         ),
                         child: Text(
-                          'confirm ${day.day} ${day.num} Dec , $_selectedSlot . $totalEgp EGP',
+                          isAr
+                              ? 'تأكيد ${dayLabel(day.day)} ${day.num} ديسمبر • $totalEgp $currency'
+                              : 'confirm ${day.day} ${day.num} Dec , $_selectedSlot . $totalEgp EGP',
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: AppTypography.bodySemiBold.copyWith(
@@ -282,7 +300,9 @@ class _SlotGrid extends StatelessWidget {
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  selected ? 'Selected' : 'Available',
+                  selected
+                      ? (context.isArabic ? 'محدد' : 'Selected')
+                      : (context.isArabic ? 'متاح' : 'Available'),
                   style: AppTypography.micro.copyWith(
                     fontSize: 10,
                     color: selected

@@ -14,61 +14,53 @@ import 'package:remas_land/features/home/presentation/widgets/home_search_bar_wi
 class OffersScreen extends StatelessWidget {
   const OffersScreen({super.key});
 
-  static const List<_OfferGridItem> _defaultOffers = [
-    _OfferGridItem(
-      title: 'Light & Healthy Bundle!',
-      imageAsset: AppAssets.offerHealthawiya,
-      bullets: [
-        '250g Light Low-Salt Cheese',
-        '¼ kg Fat-Free Cottage Cheese',
-        '850ml Fat-Free Pasteurized Milk',
-        '2 Large Fat-Free Yogurts',
-      ],
-      rating: 4.5,
-      targetSlug: AppConstants.categorySlugOffers,
-    ),
-    _OfferGridItem(
-      title: 'School Break Bundle!',
-      imageAsset: AppAssets.offerGarasElfosha,
-      bullets: [
-        '¼ kg Natural Low-Salt Cheese',
-        '¼ kg Natural Full-Fat Qareesh Cheese',
-        '¼ kg Natural Spread',
-        "850ml Full-Fat Pasteurized Cow's Milk",
-      ],
-      rating: 4.5,
-      targetSlug: AppConstants.categorySlugOffers,
-    ),
-    _OfferGridItem(
-      title: 'Light & Healthy Bundle!',
-      imageAsset: AppAssets.offerHealthawiya,
-      bullets: [
-        '250g Light Low-Salt Cheese',
-        '¼ kg Fat-Free Cottage Cheese',
-        '850ml Fat-Free Pasteurized Milk',
-        '2 Large Fat-Free Yogurts',
-      ],
-      rating: 4.5,
-      targetSlug: AppConstants.categorySlugOffers,
-    ),
-    _OfferGridItem(
-      title: 'School Break Bundle!',
-      imageAsset: AppAssets.offerGarasElfosha,
-      bullets: [
-        '¼ kg Natural Low-Salt Cheese',
-        '¼ kg Natural Full-Fat Qareesh Cheese',
-        '¼ kg Natural Spread',
-        "850ml Full-Fat Pasteurized Cow's Milk",
-      ],
-      rating: 4.5,
-      targetSlug: AppConstants.categorySlugOffers,
-    ),
-  ];
+  static List<_OfferGridItem> _defaultOffers(bool isAr) => [
+        _OfferGridItem(
+          title: isAr ? 'باقة اللايت والصحي!' : 'Light & Healthy Bundle!',
+          imageAsset: AppAssets.offerHealthawiya,
+          bullets: isAr
+              ? const [
+                  '٢٥٠ جم جبنة لايت قليلة الملح',
+                  '¼ كجم جبنة قريش خالية الدسم',
+                  '٨٥٠ مل حليب مبستر خالي الدسم',
+                  '٢ زبادي كبير خالي الدسم',
+                ]
+              : const [
+                  '250g Light Low-Salt Cheese',
+                  '¼ kg Fat-Free Cottage Cheese',
+                  '850ml Fat-Free Pasteurized Milk',
+                  '2 Large Fat-Free Yogurts',
+                ],
+          rating: 4.5,
+          targetSlug: AppConstants.categorySlugOffers,
+        ),
+        _OfferGridItem(
+          title: isAr ? 'باقة جرس الفسحة!' : 'School Break Bundle!',
+          imageAsset: AppAssets.offerGarasElfosha,
+          bullets: isAr
+              ? const [
+                  '¼ كجم جبنة طبيعية قليلة الملح',
+                  '¼ كجم جبنة قريش طبيعية كاملة الدسم',
+                  '¼ كجم جبنة كريمي سبريد طبيعية',
+                  '٨٥٠ مل حليب بقري مبستر كامل الدسم',
+                ]
+              : const [
+                  '¼ kg Natural Low-Salt Cheese',
+                  '¼ kg Natural Full-Fat Qareesh Cheese',
+                  '¼ kg Natural Spread',
+                  "850ml Full-Fat Pasteurized Cow's Milk",
+                ],
+          rating: 4.5,
+          targetSlug: AppConstants.categorySlugOffers,
+        ),
+      ];
 
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
     final isDark = context.isDarkMode;
+    final isAr = context.isArabic;
+    final defaults = _defaultOffers(isAr);
     final remoteOffers = context.select(
       (HomeBloc bloc) => bloc.state.feed?.offerCardBanners ?? const [],
     );
@@ -77,20 +69,22 @@ class OffersScreen extends StatelessWidget {
         ? [
             ...remoteOffers.map(
               (b) => _OfferGridItem(
-                title: b.title.isNotEmpty ? b.title : 'Light & Healthy Bundle!',
+                title: b.localizedTitle(isAr).isNotEmpty
+                    ? b.localizedTitle(isAr)
+                    : defaults.first.title,
                 imageAsset: b.imageAsset.isNotEmpty
                     ? b.imageAsset
                     : AppAssets.offerHealthawiya,
-                bullets: _defaultOffers.first.bullets,
+                bullets: defaults.first.bullets,
                 rating: b.rating ?? 4.5,
                 targetSlug: b.targetCategoryId.isNotEmpty
                     ? b.targetCategoryId
                     : AppConstants.categorySlugOffers,
               ),
             ),
-            ..._defaultOffers.take(2),
+            ...defaults,
           ]
-        : _defaultOffers;
+        : [...defaults, ...defaults];
 
     return Scaffold(
       backgroundColor: isDark ? colors.scaffoldBg : AppColors.figmaBg,

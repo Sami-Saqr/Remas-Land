@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 
 import 'package:remas_land/app/theme/app_theme.dart';
 import 'package:remas_land/core/constants/app_constants.dart';
+import 'package:remas_land/core/constants/app_strings.dart';
 import 'package:remas_land/core/widgets/widgets.dart';
 import 'package:remas_land/features/cart/presentation/available_cards_screen.dart';
 import 'package:remas_land/features/cart/presentation/checkout_screen.dart';
@@ -24,6 +25,7 @@ class PaymentFailedScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.colors;
     final isDark = context.isDarkMode;
+    final isAr = context.isArabic;
     final totalEgp =
         (totalPiasters / AppConstants.piastersPerEgp).toStringAsFixed(2);
 
@@ -67,7 +69,9 @@ class PaymentFailedScreen extends StatelessWidget {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(
-                                  "Payment Didn't Go Through",
+                                  isAr
+                                      ? 'لم تتم عملية الدفع'
+                                      : "Payment Didn't Go Through",
                                   style: AppTypography.bodySemiBold.copyWith(
                                     fontSize: 14,
                                     color: const Color(0xFFB71C1C),
@@ -75,7 +79,9 @@ class PaymentFailedScreen extends StatelessWidget {
                                 ),
                                 const SizedBox(height: 4),
                                 Text(
-                                  'your bank declined the card ending $cardLast4. No money was taken and your cart is saved.',
+                                  isAr
+                                      ? 'رفض البنك البطاقة المنتهية بـ $cardLast4. لم يتم خصم أي مبلغ وتم حفظ سلتك.'
+                                      : 'your bank declined the card ending $cardLast4. No money was taken and your cart is saved.',
                                   style: AppTypography.micro.copyWith(
                                     fontSize: 10.5,
                                     color: const Color(0xFFB71C1C),
@@ -90,7 +96,7 @@ class PaymentFailedScreen extends StatelessWidget {
                     ),
                     const SizedBox(height: 18),
                     Text(
-                      'What you can do',
+                      isAr ? 'ماذا يمكنك أن تفعل؟' : 'What you can do',
                       style: AppTypography.bodySemiBold.copyWith(
                         fontSize: 14,
                         color: isDark
@@ -100,14 +106,20 @@ class PaymentFailedScreen extends StatelessWidget {
                     ),
                     const SizedBox(height: 10),
                     _RecoveryTile(
-                      title: 'Try the same card again',
-                      subtitle: 'Most Declines are a temporary bank check',
+                      title: isAr
+                          ? 'إعادة المحاولة بنفس البطاقة'
+                          : 'Try the same card again',
+                      subtitle: isAr
+                          ? 'معظم حالات الرفض تكون تحققاً مؤقتاً من البنك'
+                          : 'Most Declines are a temporary bank check',
                       onTap: () => Navigator.of(context).pop(),
                     ),
                     const SizedBox(height: 8),
                     _RecoveryTile(
-                      title: 'Use another card',
-                      subtitle: 'visa or master card',
+                      title: isAr
+                          ? 'استخدام بطاقة أخرى'
+                          : 'Use another card',
+                      subtitle: isAr ? 'فيزا أو ماستركارد' : 'visa or master card',
                       onTap: () => Navigator.of(context).pushReplacement(
                         MaterialPageRoute<void>(
                           builder: (_) => AvailableCardsScreen(
@@ -119,8 +131,12 @@ class PaymentFailedScreen extends StatelessWidget {
                     ),
                     const SizedBox(height: 8),
                     _RecoveryTile(
-                      title: 'pay cash on delivery',
-                      subtitle: 'pay the driver when the box arrives',
+                      title: isAr
+                          ? 'الدفع نقداً عند الاستلام'
+                          : 'pay cash on delivery',
+                      subtitle: isAr
+                          ? 'ادفع للمندوب عند وصول الطلب'
+                          : 'pay the driver when the box arrives',
                       onTap: () => Navigator.of(context).pushReplacement(
                         MaterialPageRoute<void>(
                           builder: (_) => CheckoutScreen(
@@ -146,7 +162,7 @@ class PaymentFailedScreen extends StatelessWidget {
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
                           Text(
-                            'Order Total',
+                            isAr ? 'إجمالي الطلب' : 'Order Total',
                             style: AppTypography.caption.copyWith(
                               fontSize: 12,
                               color: isDark
@@ -170,7 +186,7 @@ class PaymentFailedScreen extends StatelessWidget {
                               ),
                               const SizedBox(width: 3),
                               Text(
-                                'EGP',
+                                context.strings.currencyCode,
                                 style: AppTypography.micro.copyWith(
                                   fontSize: 9,
                                   color: AppColors.authGreen300,
@@ -196,7 +212,7 @@ class PaymentFailedScreen extends StatelessWidget {
                           elevation: 0,
                         ),
                         child: Text(
-                          'Try Again',
+                          isAr ? 'إعادة المحاولة' : 'Try Again',
                           style: AppTypography.bodySemiBold.copyWith(
                             fontSize: 15,
                             color: AppColors.figmaBg,
@@ -209,7 +225,7 @@ class PaymentFailedScreen extends StatelessWidget {
                       child: GestureDetector(
                         onTap: () => context.push(AppConstants.routeHelp),
                         child: Text(
-                          'Contact support',
+                          isAr ? 'تواصل مع الدعم' : 'Contact support',
                           style: AppTypography.caption.copyWith(
                             fontSize: 12,
                             color: isDark
@@ -286,7 +302,9 @@ class _RecoveryTile extends StatelessWidget {
               ),
             ),
             Icon(
-              Icons.chevron_right_rounded,
+              context.isArabic
+                  ? Icons.chevron_left_rounded
+                  : Icons.chevron_right_rounded,
               size: 20,
               color: isDark ? colors.inkPrimary : AppColors.authGreen500,
             ),

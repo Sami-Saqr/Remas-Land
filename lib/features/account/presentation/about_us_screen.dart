@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'package:remas_land/app/theme/app_theme.dart';
+import 'package:remas_land/core/constants/app_strings.dart';
 import 'package:remas_land/core/widgets/widgets.dart';
 
 /// About Us screen matching Figma node 268:4779.
@@ -12,6 +13,7 @@ class AboutUsScreen extends StatelessWidget {
     final colors = context.colors;
     final isDark = context.isDarkMode;
 
+    final isAr = context.isArabic;
     return Scaffold(
       backgroundColor: isDark ? colors.scaffoldBg : AppColors.figmaBg,
       body: SafeArea(
@@ -28,7 +30,7 @@ class AboutUsScreen extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'About Remas Land',
+                      isAr ? 'عن ريماس لاند' : 'About Remas Land',
                       style: AppTypography.sectionTitle.copyWith(
                         fontSize: 16,
                         fontWeight: FontWeight.w700,
@@ -39,10 +41,12 @@ class AboutUsScreen extends StatelessWidget {
                     ),
                     const SizedBox(height: 8),
                     Text(
-                      'Remas Land is an Egyptian dairy house. We started in 2019 with one herd, one small pasteuriser and a promise: milk that reaches your kitchen the same day it leaves the farm.\nToday we make fresh milk, yogurt, white cheese and feta in Egypt and deliver across Cairo, Giza and the Delta, cold and on the same day.',
+                      isAr
+                          ? 'ريماس لاند بيت ألبان مصري أصيل. بدأنا عام ٢٠١٩ بقطيع واحد ووحدة بسترة صغيرة ووعد واضح: حليب طازج يصل إلى مطبخك في نفس يوم مغادرته المزرعة.\nاليوم ننتج الحليب الطازج والزبادي والجبن الأبيض والفيتا في مصر، ونوصلها مبردة في نفس اليوم إلى القاهرة والجيزة والدلتا.'
+                          : 'Remas Land is an Egyptian dairy house. We started in 2019 with one herd, one small pasteuriser and a promise: milk that reaches your kitchen the same day it leaves the farm.\nToday we make fresh milk, yogurt, white cheese and feta in Egypt and deliver across Cairo, Giza and the Delta, cold and on the same day.',
                       style: AppTypography.caption.copyWith(
                         fontSize: 11.5,
-                        height: 1.5,
+                        height: 1.6,
                         color: isDark
                             ? colors.inkSecondary
                             : AppColors.authGreen500,
@@ -63,10 +67,10 @@ class AboutUsScreen extends StatelessWidget {
                       child: IntrinsicHeight(
                         child: Row(
                           children: [
-                            const Expanded(
+                            Expanded(
                               child: _StatColumn(
                                 value: '2008',
-                                label: 'Founded',
+                                label: isAr ? 'سنة التأسيس' : 'Founded',
                               ),
                             ),
                             VerticalDivider(
@@ -74,10 +78,10 @@ class AboutUsScreen extends StatelessWidget {
                               color:
                                   AppColors.authGreen200.withValues(alpha: 0.5),
                             ),
-                            const Expanded(
+                            Expanded(
                               child: _StatColumn(
                                 value: '12,000+',
-                                label: 'Families',
+                                label: isAr ? 'عائلة' : 'Families',
                               ),
                             ),
                             VerticalDivider(
@@ -85,10 +89,10 @@ class AboutUsScreen extends StatelessWidget {
                               color:
                                   AppColors.authGreen200.withValues(alpha: 0.5),
                             ),
-                            const Expanded(
+                            Expanded(
                               child: _StatColumn(
                                 value: '230',
-                                label: 'Products',
+                                label: isAr ? 'منتج' : 'Products',
                               ),
                             ),
                           ],
@@ -97,7 +101,7 @@ class AboutUsScreen extends StatelessWidget {
                     ),
                     const SizedBox(height: 20),
                     Text(
-                      'What We Stand For',
+                      isAr ? 'قيمنا ومبادئنا' : 'What We Stand For',
                       style: AppTypography.sectionTitle.copyWith(
                         fontSize: 15,
                         fontWeight: FontWeight.w700,
@@ -122,29 +126,34 @@ class AboutUsScreen extends StatelessWidget {
                       ),
                       child: Column(
                         children: [
-                          const _ValueRow(
+                          _ValueRow(
                             icon: Icons.eco_outlined,
-                            title: 'Fresh every day',
-                            trailingText: 'Bottled at 5 AM',
+                            title: isAr ? 'طازج يومياً' : 'Fresh every day',
+                            trailingText:
+                                isAr ? 'تعبئة ٥ صباحاً' : 'Bottled at 5 AM',
                           ),
                           Divider(
                             height: 1,
                             color:
                                 AppColors.authGreen200.withValues(alpha: 0.4),
                           ),
-                          const _ValueRow(
+                          _ValueRow(
                             icon: Icons.home_outlined,
-                            title: 'Own farm, Own herd',
-                            trailingText: 'Egypt',
+                            title: isAr
+                                ? 'مزرعتنا وقطيعنا'
+                                : 'Own farm, Own herd',
+                            trailingText: isAr ? 'مصر' : 'Egypt',
                           ),
                           Divider(
                             height: 1,
                             color:
                                 AppColors.authGreen200.withValues(alpha: 0.4),
                           ),
-                          const _ValueRow(
+                          _ValueRow(
                             icon: Icons.ac_unit_rounded,
-                            title: 'Cold chain to the door',
+                            title: isAr
+                                ? 'سلسلة تبريد حتى الباب'
+                                : 'Cold chain to the door',
                             trailingText: '2 - 6 °C',
                           ),
                         ],
@@ -153,7 +162,9 @@ class AboutUsScreen extends StatelessWidget {
                     const SizedBox(height: 16),
                     Center(
                       child: Text(
-                        'Egypt  •  Info@remasland.com',
+                        isAr
+                            ? 'مصر  •  Info@remasland.com'
+                            : 'Egypt  •  Info@remasland.com',
                         style: AppTypography.micro.copyWith(
                           fontSize: 10.5,
                           color: AppColors.authGreen200,
@@ -254,8 +265,10 @@ class _ValueRow extends StatelessWidget {
             ),
           ),
           const SizedBox(width: 4),
-          const Icon(
-            Icons.chevron_right_rounded,
+          Icon(
+            context.isArabic
+                ? Icons.chevron_left_rounded
+                : Icons.chevron_right_rounded,
             size: 18,
             color: AppColors.authGreen200,
           ),

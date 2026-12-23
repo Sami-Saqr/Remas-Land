@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'package:remas_land/app/theme/app_theme.dart';
+import 'package:remas_land/core/constants/app_strings.dart';
 
 /// Filter parameters returned from [SearchFilterSheet].
 class SearchFilterOptions {
@@ -102,10 +103,22 @@ class _SearchFilterSheetState extends State<SearchFilterSheet> {
     setState(() => _current = const SearchFilterOptions());
   }
 
+  String _catLabel(String cat, bool isAr) {
+    if (!isAr) return cat;
+    return switch (cat) {
+      'Milk' => 'حليب',
+      'Rayeb' => 'رايب',
+      'Cheese' => 'أجبان',
+      'Yogurt' => 'زبادي',
+      _ => cat,
+    };
+  }
+
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
     final isDark = context.isDarkMode;
+    final isAr = context.isArabic;
     final resultCount = widget.resultCountCalculator(_current);
 
     return ConstrainedBox(
@@ -145,7 +158,7 @@ class _SearchFilterSheetState extends State<SearchFilterSheet> {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
-                'Filter',
+                isAr ? 'تصفية النتائج' : 'Filter',
                 style: AppTypography.sectionTitle.copyWith(
                   fontSize: 16,
                   fontWeight: FontWeight.w700,
@@ -155,7 +168,7 @@ class _SearchFilterSheetState extends State<SearchFilterSheet> {
               GestureDetector(
                 onTap: _reset,
                 child: Text(
-                  'Reset',
+                  isAr ? 'إعادة ضبط' : 'Reset',
                   style: AppTypography.caption.copyWith(
                     fontSize: 12,
                     fontWeight: FontWeight.w500,
@@ -167,7 +180,7 @@ class _SearchFilterSheetState extends State<SearchFilterSheet> {
           ),
           const SizedBox(height: 14),
           Text(
-            'Category',
+            isAr ? 'القسم' : 'Category',
             style: AppTypography.caption.copyWith(
               fontSize: 12,
               fontWeight: FontWeight.w600,
@@ -181,7 +194,7 @@ class _SearchFilterSheetState extends State<SearchFilterSheet> {
             children: _categories.map((cat) {
               final selected = _current.category == cat;
               return _FilterOptionChip(
-                label: cat,
+                label: _catLabel(cat, isAr),
                 selected: selected,
                 onTap: () => setState(() {
                   _current = _current.copyWith(
@@ -194,7 +207,7 @@ class _SearchFilterSheetState extends State<SearchFilterSheet> {
           ),
           const SizedBox(height: 16),
           Text(
-            'Price Range',
+            isAr ? 'نطاق السعر' : 'Price Range',
             style: AppTypography.caption.copyWith(
               fontSize: 12,
               fontWeight: FontWeight.w600,
@@ -214,7 +227,7 @@ class _SearchFilterSheetState extends State<SearchFilterSheet> {
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 12),
                 child: Text(
-                  'to',
+                  isAr ? 'إلى' : 'to',
                   style: AppTypography.caption.copyWith(
                     fontWeight: FontWeight.w600,
                     color: isDark ? colors.inkPrimary : AppColors.authGreen500,
@@ -232,7 +245,7 @@ class _SearchFilterSheetState extends State<SearchFilterSheet> {
           ),
           const SizedBox(height: 16),
           Text(
-            'sorted by',
+            isAr ? 'الترتيب حسب' : 'sorted by',
             style: AppTypography.caption.copyWith(
               fontSize: 12,
               fontWeight: FontWeight.w600,
@@ -245,7 +258,7 @@ class _SearchFilterSheetState extends State<SearchFilterSheet> {
             runSpacing: 8,
             children: [
               _FilterOptionChip(
-                label: 'Popular',
+                label: isAr ? 'الأكثر طلباً' : 'Popular',
                 selected: _current.sortBy == SearchSortOption.popular,
                 onTap: () => setState(
                   () => _current =
@@ -253,7 +266,9 @@ class _SearchFilterSheetState extends State<SearchFilterSheet> {
                 ),
               ),
               _FilterOptionChip(
-                label: 'Price: low to high',
+                label: isAr
+                    ? 'السعر: من الأقل للأعلى'
+                    : 'Price: low to high',
                 selected: _current.sortBy == SearchSortOption.priceLowToHigh,
                 onTap: () => setState(
                   () => _current = _current.copyWith(
@@ -262,7 +277,7 @@ class _SearchFilterSheetState extends State<SearchFilterSheet> {
                 ),
               ),
               _FilterOptionChip(
-                label: 'Newest',
+                label: isAr ? 'الأحدث' : 'Newest',
                 selected: _current.sortBy == SearchSortOption.newest,
                 onTap: () => setState(
                   () => _current =
@@ -286,7 +301,7 @@ class _SearchFilterSheetState extends State<SearchFilterSheet> {
                 elevation: 0,
               ),
               child: Text(
-                'Show $resultCount results',
+                isAr ? 'عرض $resultCount نتيجة' : 'Show $resultCount results',
                 style: AppTypography.bodySemiBold.copyWith(
                   color: AppColors.figmaBg,
                   fontSize: 14,
@@ -377,7 +392,7 @@ class _PriceInputPill extends StatelessWidget {
           width: 0.8,
         ),
       ),
-      alignment: Alignment.centerLeft,
+      alignment: AlignmentDirectional.centerStart,
       child: TextField(
         controller: controller,
         keyboardType: TextInputType.number,

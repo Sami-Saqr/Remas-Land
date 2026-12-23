@@ -11,6 +11,7 @@ import 'package:remas_land/app/theme/app_settings_cubit.dart';
 import 'package:remas_land/app/theme/app_theme.dart';
 import 'package:remas_land/core/constants/app_assets.dart';
 import 'package:remas_land/core/constants/app_constants.dart';
+import 'package:remas_land/core/constants/app_strings.dart';
 import 'package:remas_land/core/widgets/widgets.dart';
 import 'package:remas_land/features/account/presentation/bloc/account_bloc.dart';
 
@@ -76,16 +77,24 @@ class _ProfileScreenState extends State<ProfileScreen> {
       await context.read<AppSettingsCubit>().setAvatarAsset(savedPath);
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Profile photo updated'),
+        SnackBar(
+          content: Text(
+            context.isArabic
+                ? 'تم تحديث الصورة الشخصية'
+                : 'Profile photo updated',
+          ),
           duration: AppConstants.snackbarShortDuration,
         ),
       );
     } catch (_) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Could not access camera or gallery. Check permissions.'),
+        SnackBar(
+          content: Text(
+            context.isArabic
+                ? 'تعذّر الوصول إلى الكاميرا أو المعرض. تحقق من الأذونات.'
+                : 'Could not access camera or gallery. Check permissions.',
+          ),
         ),
       );
     }
@@ -126,7 +135,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
               ),
               const SizedBox(height: 16),
               Text(
-                'Change Profile Photo',
+                context.isArabic
+                    ? 'تغيير الصورة الشخصية'
+                    : 'Change Profile Photo',
                 style: AppTypography.sectionTitle.copyWith(
                   fontSize: 16,
                   fontWeight: FontWeight.w700,
@@ -136,7 +147,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
               const SizedBox(height: 16),
               _PhotoSourceTile(
                 icon: Icons.photo_camera_outlined,
-                label: 'Take Photo',
+                label: context.isArabic ? 'التقاط صورة' : 'Take Photo',
                 onTap: () {
                   Navigator.of(sheetContext).pop();
                   _pickPhoto(ImageSource.camera);
@@ -145,7 +156,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
               const SizedBox(height: 10),
               _PhotoSourceTile(
                 icon: Icons.photo_library_outlined,
-                label: 'Choose from Gallery',
+                label: context.isArabic
+                    ? 'الاختيار من المعرض'
+                    : 'Choose from Gallery',
                 onTap: () {
                   Navigator.of(sheetContext).pop();
                   _pickPhoto(ImageSource.gallery);
@@ -155,7 +168,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 const SizedBox(height: 10),
                 _PhotoSourceTile(
                   icon: Icons.delete_outline_rounded,
-                  label: 'Remove Current Photo',
+                  label: context.isArabic
+                      ? 'إزالة الصورة الحالية'
+                      : 'Remove Current Photo',
                   isDanger: true,
                   onTap: () {
                     Navigator.of(sheetContext).pop();
@@ -180,10 +195,16 @@ class _ProfileScreenState extends State<ProfileScreen> {
       lastDate: DateTime.now(),
     );
     if (picked != null && mounted) {
-      const months = [
+      final isAr = context.isArabic;
+      const monthsEn = [
         'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
         'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
       ];
+      const monthsAr = [
+        'يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو',
+        'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر',
+      ];
+      final months = isAr ? monthsAr : monthsEn;
       setState(() {
         _dobController.text =
             '${picked.day} ${months[picked.month - 1]} ${picked.year}';
@@ -202,8 +223,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
           ),
         );
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('Profile updated successfully'),
+      SnackBar(
+        content: Text(
+          context.isArabic
+              ? 'تم تحديث الملف الشخصي بنجاح'
+              : 'Profile updated successfully',
+        ),
         duration: AppConstants.snackbarShortDuration,
       ),
     );
@@ -217,6 +242,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
       (AppSettingsCubit c) => c.state.avatarAsset,
     );
 
+    final isAr = context.isArabic;
     return Scaffold(
       backgroundColor: isDark ? colors.scaffoldBg : AppColors.figmaBg,
       body: SafeArea(
@@ -240,8 +266,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         fallbackAsset: AppAssets.remasCreamy,
                       ),
                     ),
-                    Positioned(
-                      right: -2,
+                    PositionedDirectional(
+                      end: -2,
                       bottom: 0,
                       child: Container(
                         width: 28,
@@ -271,7 +297,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
               GestureDetector(
                 onTap: _showPhotoSourceSheet,
                 child: Text(
-                  'Change Photo',
+                  isAr ? 'تغيير الصورة' : 'Change Photo',
                   style: AppTypography.caption.copyWith(
                     fontSize: 12,
                     fontWeight: FontWeight.w500,
@@ -286,24 +312,24 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     _ProfileField(
-                      label: 'Full Name',
+                      label: isAr ? 'الاسم بالكامل' : 'Full Name',
                       controller: _nameController,
                     ),
                     const SizedBox(height: 14),
                     _ProfileField(
-                      label: 'Phone Number',
+                      label: context.strings.phoneNumberLabel,
                       controller: _phoneController,
                       keyboardType: TextInputType.phone,
                     ),
                     const SizedBox(height: 14),
                     _ProfileField(
-                      label: 'Email',
+                      label: context.strings.emailAddressLabel,
                       controller: _emailController,
                       keyboardType: TextInputType.emailAddress,
                     ),
                     const SizedBox(height: 14),
                     Text(
-                      'GENDER',
+                      isAr ? 'النوع' : 'GENDER',
                       style: AppTypography.caption.copyWith(
                         fontSize: 12,
                         fontWeight: FontWeight.w700,
@@ -316,8 +342,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     Row(
                       children: ['Male', 'Female'].map((g) {
                         final selected = _gender == g;
+                        final gLabel = isAr
+                            ? (g == 'Male' ? 'ذكر' : 'أنثى')
+                            : g;
                         return Padding(
-                          padding: const EdgeInsets.only(right: 10),
+                          padding: const EdgeInsetsDirectional.only(end: 10),
                           child: GestureDetector(
                             onTap: () => setState(() => _gender = g),
                             child: Container(
@@ -334,7 +363,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                               ),
                               alignment: Alignment.center,
                               child: Text(
-                                g,
+                                gLabel,
                                 style: AppTypography.caption.copyWith(
                                   fontSize: 12,
                                   fontWeight: FontWeight.w500,
@@ -352,7 +381,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     ),
                     const SizedBox(height: 14),
                     _ProfileField(
-                      label: 'Date of Birth',
+                      label: isAr ? 'تاريخ الميلاد' : 'Date of Birth',
                       controller: _dobController,
                       readOnly: true,
                       onTap: _pickDate,
@@ -372,7 +401,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                           elevation: 0,
                         ),
                         child: Text(
-                          'Save Changes',
+                          isAr ? 'حفظ التغييرات' : 'Save Changes',
                           style: AppTypography.bodySemiBold.copyWith(
                             fontSize: 15,
                             color: AppColors.figmaBg,
@@ -386,7 +415,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         onTap: () =>
                             context.push(AppConstants.routeChangePassword),
                         child: Text(
-                          'Change Password',
+                          isAr ? 'تغيير كلمة المرور' : 'Change Password',
                           style: AppTypography.caption.copyWith(
                             fontSize: 12.5,
                             fontWeight: FontWeight.w600,
@@ -496,7 +525,7 @@ class _ProfileField extends StatelessWidget {
             color: isDark ? colors.surface : AppColors.figmaCardBg,
             borderRadius: BorderRadius.circular(12),
           ),
-          alignment: Alignment.centerLeft,
+          alignment: AlignmentDirectional.centerStart,
           child: TextField(
             controller: controller,
             keyboardType: keyboardType,

@@ -44,10 +44,12 @@ class TopRatedScreen extends StatelessWidget {
               ),
             ),
             if (sorted.isEmpty)
-              const SliverFillRemaining(
+              SliverFillRemaining(
                 child: AppEmptyView(
                   icon: Icons.star_outline_rounded,
-                  title: 'No top rated items yet',
+                  title: isArabic
+                      ? 'لا توجد منتجات أعلى تقييماً بعد'
+                      : 'No top rated items yet',
                 ),
               )
             else
@@ -115,7 +117,7 @@ class _TopRatedProductCard extends StatelessWidget {
     final isDark = context.isDarkMode;
     final isArabic = context.isArabic;
     final priceText =
-        '${(product.pricePiasters / AppConstants.piastersPerEgp).toStringAsFixed(2)} EGP';
+        '${(product.pricePiasters / AppConstants.piastersPerEgp).toStringAsFixed(2)} ${context.strings.currencyCode}';
     final desc = product.localizedDescription(isArabic);
 
     return GestureDetector(

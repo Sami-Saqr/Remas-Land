@@ -62,8 +62,8 @@ class FavoritesScreen extends StatelessWidget {
                                     ? colors.surfaceTint
                                     : const Color(0xFFC8C8C8),
                               ),
-                              Positioned(
-                                right: -2,
+                              PositionedDirectional(
+                                end: -2,
                                 top: 2,
                                 child: Container(
                                   width: 26,
@@ -84,7 +84,7 @@ class FavoritesScreen extends StatelessWidget {
                           ),
                           const SizedBox(height: 18),
                           Text(
-                            'Empty',
+                            isArabic ? 'فارغة' : 'Empty',
                             style: AppTypography.sectionTitle.copyWith(
                               fontSize: 18,
                               fontWeight: FontWeight.w500,
@@ -95,7 +95,9 @@ class FavoritesScreen extends StatelessWidget {
                           ),
                           const SizedBox(height: 6),
                           Text(
-                            "You didn't add any favorite items",
+                            isArabic
+                                ? 'لم تقم بإضافة أي منتجات إلى المفضلة بعد'
+                                : "You didn't add any favorite items",
                             style: AppTypography.caption.copyWith(
                               fontSize: 12,
                               color: isDark
@@ -119,7 +121,7 @@ class FavoritesScreen extends StatelessWidget {
                                 elevation: 0,
                               ),
                               child: Text(
-                                'Explore Our Products',
+                                strings.exploreProductsCta,
                                 style: AppTypography.bodySemiBold.copyWith(
                                   fontSize: 14,
                                   color: AppColors.figmaBg,
@@ -147,7 +149,7 @@ class FavoritesScreen extends StatelessWidget {
                       final name = product.localizedName(isArabic);
                       final desc = product.localizedDescription(isArabic);
                       final priceText =
-                          '${(product.pricePiasters / AppConstants.piastersPerEgp).toStringAsFixed(2)} EGP';
+                          '${(product.pricePiasters / AppConstants.piastersPerEgp).toStringAsFixed(2)} ${strings.currencyCode}';
 
                       return GestureDetector(
                         onTap: () => context
@@ -176,9 +178,9 @@ class FavoritesScreen extends StatelessWidget {
                                       ),
                                     ),
                                   ),
-                                  Positioned(
+                                  PositionedDirectional(
                                     top: 4,
-                                    right: 4,
+                                    end: 4,
                                     child: GestureDetector(
                                       onTap: () => context
                                           .read<CatalogBloc>()

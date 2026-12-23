@@ -68,7 +68,7 @@ class HomeRecommendedGridSection extends StatelessWidget {
           itemBuilder: (context, index) {
             final product = items[index];
             final priceText =
-                '${(product.pricePiasters / AppConstants.piastersPerEgp).toStringAsFixed(2)} EGP';
+                '${(product.pricePiasters / AppConstants.piastersPerEgp).toStringAsFixed(2)} ${strings.currencyCode}';
             final desc = product.localizedDescription(isArabic);
 
             return GestureDetector(
@@ -145,7 +145,9 @@ class HomeRecommendedGridSection extends StatelessWidget {
                         ),
                         const SizedBox(width: 2),
                         Icon(
-                          Icons.chevron_right_rounded,
+                          isArabic
+                              ? Icons.chevron_left_rounded
+                              : Icons.chevron_right_rounded,
                           size: 16,
                           color: isDark
                               ? colors.inkSecondary

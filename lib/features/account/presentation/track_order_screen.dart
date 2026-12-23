@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:remas_land/app/theme/app_theme.dart';
 import 'package:remas_land/core/constants/app_assets.dart';
 import 'package:remas_land/core/constants/app_constants.dart';
+import 'package:remas_land/core/constants/app_strings.dart';
 import 'package:remas_land/core/widgets/widgets.dart';
 import 'package:remas_land/features/cart/domain/order_entity.dart';
 import 'package:remas_land/features/catalog/presentation/bloc/catalog_bloc.dart';
@@ -37,12 +38,21 @@ class TrackOrderScreen extends StatelessWidget {
             .toStringAsFixed(2);
     final step = _activeStep;
 
-    const steps = [
-      (title: 'Order placed', time: '21 Dec, 6:40 PM'),
-      (title: 'Preparing', time: '21 Dec, 6:50 PM'),
-      (title: 'Out for delivery', time: '21 Dec, 7:00 PM'),
-      (title: 'Delivered', time: '21 Dec, 7:05 PM'),
-    ];
+    final isAr = context.isArabic;
+    final steps = isAr
+        ? const [
+            (title: 'تم استلام الطلب', time: '٢١ ديسمبر، ٦:٤٠ م'),
+            (title: 'جارٍ التجهيز', time: '٢١ ديسمبر، ٦:٥٠ م'),
+            (title: 'في الطريق للتوصيل', time: '٢١ ديسمبر، ٧:٠٠ م'),
+            (title: 'تم التوصيل', time: '٢١ ديسمبر، ٧:٠٥ م'),
+          ]
+        : const [
+            (title: 'Order placed', time: '21 Dec, 6:40 PM'),
+            (title: 'Preparing', time: '21 Dec, 6:50 PM'),
+            (title: 'Out for delivery', time: '21 Dec, 7:00 PM'),
+            (title: 'Delivered', time: '21 Dec, 7:05 PM'),
+          ];
+    final currency = context.strings.currencyCode;
 
     return Scaffold(
       backgroundColor: isDark ? colors.scaffoldBg : AppColors.figmaBg,
@@ -55,7 +65,9 @@ class TrackOrderScreen extends StatelessWidget {
               const AppBrandHeader(showBackButton: true),
               const SizedBox(height: 6),
               Text(
-                'Order ID : ${order.orderNumber}',
+                isAr
+                    ? 'رقم الطلب : ${order.orderNumber}'
+                    : 'Order ID : ${order.orderNumber}',
                 style: AppTypography.bodySemiBold.copyWith(
                   fontSize: 15,
                   color: isDark ? colors.inkPrimary : AppColors.inkPureBlack,
@@ -76,7 +88,7 @@ class TrackOrderScreen extends StatelessWidget {
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
                               Text(
-                                'Status',
+                                isAr ? 'الحالة' : 'Status',
                                 style: AppTypography.bodySemiBold.copyWith(
                                   fontSize: 13,
                                   color: isDark
@@ -95,8 +107,10 @@ class TrackOrderScreen extends StatelessWidget {
                                 ),
                                 child: Text(
                                   order.status == 'delivered'
-                                      ? 'Delivered'
-                                      : 'Out for Delivery',
+                                      ? (isAr ? 'تم التوصيل' : 'Delivered')
+                                      : (isAr
+                                          ? 'في الطريق للتوصيل'
+                                          : 'Out for Delivery'),
                                   style: AppTypography.micro.copyWith(
                                     fontSize: 10,
                                     color: AppColors.figmaBg,
@@ -185,7 +199,7 @@ class TrackOrderScreen extends StatelessWidget {
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
                               Text(
-                                'Items',
+                                isAr ? 'المنتجات' : 'Items',
                                 style: AppTypography.bodySemiBold.copyWith(
                                   fontSize: 13,
                                   color: isDark
@@ -194,7 +208,7 @@ class TrackOrderScreen extends StatelessWidget {
                                 ),
                               ),
                               Text(
-                                '${order.items.length} Items',
+                                context.strings.itemsCountLabel(order.items.length),
                                 style: AppTypography.micro.copyWith(
                                   fontSize: 11,
                                   color: AppColors.authGreen300,
@@ -229,7 +243,7 @@ class TrackOrderScreen extends StatelessWidget {
                                         CrossAxisAlignment.start,
                                     children: [
                                       Text(
-                                        item.productName,
+                                        item.localizedProductName(isAr),
                                         maxLines: 1,
                                         overflow: TextOverflow.ellipsis,
                                         style:
@@ -241,7 +255,9 @@ class TrackOrderScreen extends StatelessWidget {
                                         ),
                                       ),
                                       Text(
-                                        'qty * ${item.quantity}',
+                                        isAr
+                                            ? 'الكمية × ${item.quantity}'
+                                            : 'qty * ${item.quantity}',
                                         style: AppTypography.micro.copyWith(
                                           fontSize: 10,
                                           color: AppColors.authGreen300,
@@ -278,9 +294,15 @@ class TrackOrderScreen extends StatelessWidget {
                             ),
                             child: Column(
                               children: [
-                                _MiniRow('Subtotal', '$subtotalEgp EGP'),
+                                _MiniRow(
+                                  context.strings.subtotalLabel,
+                                  '$subtotalEgp $currency',
+                                ),
                                 const SizedBox(height: 6),
-                                const _MiniRow('Shipping', 'Free'),
+                                _MiniRow(
+                                  isAr ? 'الشحن' : 'Shipping',
+                                  isAr ? 'مجاني' : 'Free',
+                                ),
                                 Padding(
                                   padding: const EdgeInsets.symmetric(
                                     vertical: 8,
@@ -291,7 +313,11 @@ class TrackOrderScreen extends StatelessWidget {
                                         .withValues(alpha: 0.5),
                                   ),
                                 ),
-                                _MiniRow('Total', '$totalEgp EGP', bold: true),
+                                _MiniRow(
+                                  context.strings.totalLabel,
+                                  '$totalEgp $currency',
+                                  bold: true,
+                                ),
                               ],
                             ),
                           ),
@@ -300,7 +326,7 @@ class TrackOrderScreen extends StatelessWidget {
                     ),
                     const SizedBox(height: 14),
                     Text(
-                      'Your courier',
+                      isAr ? 'مندوب التوصيل' : 'Your courier',
                       style: AppTypography.bodySemiBold.copyWith(
                         fontSize: 13,
                         color:
@@ -320,7 +346,7 @@ class TrackOrderScreen extends StatelessWidget {
                             ),
                             alignment: Alignment.center,
                             child: Text(
-                              'MS',
+                              isAr ? 'م س' : 'MS',
                               style: AppTypography.bodySemiBold.copyWith(
                                 color: AppColors.figmaBg,
                                 fontSize: 13,
@@ -333,7 +359,7 @@ class TrackOrderScreen extends StatelessWidget {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(
-                                  'Mahmoud s.',
+                                  isAr ? 'محمود س.' : 'Mahmoud s.',
                                   style: AppTypography.bodySemiBold.copyWith(
                                     fontSize: 13,
                                     color: isDark
@@ -342,7 +368,9 @@ class TrackOrderScreen extends StatelessWidget {
                                   ),
                                 ),
                                 Text(
-                                  'remas van . 4.9 rating',
+                                  isAr
+                                      ? 'سيارة ريماس . تقييم ٤.٩'
+                                      : 'remas van . 4.9 rating',
                                   style: AppTypography.micro.copyWith(
                                     fontSize: 10,
                                     color: AppColors.authGreen300,
@@ -354,8 +382,12 @@ class TrackOrderScreen extends StatelessWidget {
                           OutlinedButton.icon(
                             onPressed: () {
                               ScaffoldMessenger.of(context).showSnackBar(
-                                const SnackBar(
-                                  content: Text('Calling courier 15446...'),
+                                SnackBar(
+                                  content: Text(
+                                    isAr
+                                        ? 'جارٍ الاتصال بالمندوب 15446...'
+                                        : 'Calling courier 15446...',
+                                  ),
                                 ),
                               );
                             },
@@ -367,7 +399,7 @@ class TrackOrderScreen extends StatelessWidget {
                                   : AppColors.authGreen500,
                             ),
                             label: Text(
-                              'Call',
+                              isAr ? 'اتصال' : 'Call',
                               style: AppTypography.caption.copyWith(
                                 fontWeight: FontWeight.w600,
                                 color: isDark
@@ -400,7 +432,7 @@ class TrackOrderScreen extends StatelessWidget {
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
                               Text(
-                                'Delivery address',
+                                context.strings.deliveryAddressTitle,
                                 style: AppTypography.bodySemiBold.copyWith(
                                   fontSize: 13,
                                   color: isDark
@@ -412,7 +444,7 @@ class TrackOrderScreen extends StatelessWidget {
                                 onTap: () =>
                                     context.push(AppConstants.routeAddresses),
                                 child: Text(
-                                  'Edit',
+                                  isAr ? 'تعديل' : 'Edit',
                                   style: AppTypography.caption.copyWith(
                                     fontSize: 11.5,
                                     color: AppColors.authGreen300,
@@ -433,7 +465,9 @@ class TrackOrderScreen extends StatelessWidget {
                           ),
                           const SizedBox(height: 2),
                           Text(
-                            order.paymentMethod,
+                            context.strings.localizedPaymentMethod(
+                              order.paymentMethod,
+                            ),
                             style: AppTypography.micro.copyWith(
                               fontSize: 10.5,
                               color: isDark

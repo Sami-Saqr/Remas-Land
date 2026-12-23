@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'package:remas_land/app/theme/app_theme.dart';
+import 'package:remas_land/core/constants/app_strings.dart';
 import 'package:remas_land/core/widgets/widgets.dart';
 import 'package:remas_land/features/cart/presentation/payment_otp_screen.dart';
 
@@ -81,6 +82,7 @@ class _AddCardScreenState extends State<AddCardScreen> {
     final showNumberError = _submitted && !_isNumberValid;
     final showCvcError = _submitted && !_isCvcValid;
 
+    final isAr = context.isArabic;
     return Scaffold(
       backgroundColor: isDark ? colors.scaffoldBg : AppColors.figmaBg,
       body: SafeArea(
@@ -185,19 +187,21 @@ class _AddCardScreenState extends State<AddCardScreen> {
                     ),
                     const SizedBox(height: 22),
                     _CardInputField(
-                      label: 'Card Number',
+                      label: isAr ? 'رقم البطاقة' : 'Card Number',
                       controller: _numberController,
                       hint: '**** **** **** 5435',
                       keyboardType: TextInputType.number,
                       hasError: showNumberError,
-                      errorText: 'card number must be 16 digit',
+                      errorText: isAr
+                          ? 'رقم البطاقة يجب أن يكون ١٦ رقماً'
+                          : 'card number must be 16 digit',
                       onChanged: (_) => setState(() {}),
                     ),
                     const SizedBox(height: 12),
                     _CardInputField(
-                      label: 'Card Holder Name',
+                      label: isAr ? 'اسم حامل البطاقة' : 'Card Holder Name',
                       controller: _holderController,
-                      hint: 'UI ELEMENT',
+                      hint: isAr ? 'الاسم كما يظهر على البطاقة' : 'CARD HOLDER',
                       onChanged: (_) => setState(() {}),
                     ),
                     const SizedBox(height: 12),
@@ -206,7 +210,7 @@ class _AddCardScreenState extends State<AddCardScreen> {
                       children: [
                         Expanded(
                           child: _CardInputField(
-                            label: 'Expire Date',
+                            label: isAr ? 'تاريخ الانتهاء' : 'Expire Date',
                             controller: _expiryController,
                             hint: '07/30',
                             onChanged: (_) => setState(() {}),
@@ -221,7 +225,7 @@ class _AddCardScreenState extends State<AddCardScreen> {
                             obscureText: true,
                             keyboardType: TextInputType.number,
                             hasError: showCvcError,
-                            errorText: '3 digit',
+                            errorText: isAr ? '٣ أرقام' : '3 digit',
                             onChanged: (_) => setState(() {}),
                           ),
                         ),
@@ -248,7 +252,9 @@ class _AddCardScreenState extends State<AddCardScreen> {
                           const SizedBox(width: 8),
                           Expanded(
                             child: Text(
-                              "Save Your Card Information , It's Confidential.",
+                              isAr
+                                  ? 'حفظ بيانات بطاقتك، جميع المعلومات سرية وآمنة.'
+                                  : "Save Your Card Information , It's Confidential.",
                               style: AppTypography.micro.copyWith(
                                 fontSize: 10.5,
                                 fontWeight: FontWeight.w600,
@@ -278,7 +284,7 @@ class _AddCardScreenState extends State<AddCardScreen> {
                           elevation: 0,
                         ),
                         child: Text(
-                          'Confirm',
+                          context.strings.confirm,
                           style: AppTypography.bodySemiBold.copyWith(
                             fontSize: 15,
                             color: AppColors.figmaBg,
@@ -347,7 +353,7 @@ class _CardInputField extends StatelessWidget {
                 ? Border.all(color: AppColors.authForgotRed)
                 : null,
           ),
-          alignment: Alignment.centerLeft,
+          alignment: AlignmentDirectional.centerStart,
           child: TextField(
             controller: controller,
             keyboardType: keyboardType,

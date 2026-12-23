@@ -37,11 +37,23 @@ class _SearchView extends StatefulWidget {
 
 class _SearchViewState extends State<_SearchView> {
   final _controller = TextEditingController();
-  final List<String> _history = ['yogurt', 'Cheese'];
+  final List<String> _history = ['زبادي', 'جبنة'];
   String _selectedChip = 'All';
   SearchFilterOptions _filter = const SearchFilterOptions();
 
   static const List<String> _quickChips = ['All', 'Milk', 'Cheese', 'Yogurt'];
+
+  String _chipLabel(String key, bool isAr) {
+    if (!isAr) return key;
+    return switch (key) {
+      'All' => 'الكل',
+      'Milk' => 'حليب',
+      'Cheese' => 'أجبان',
+      'Yogurt' => 'زبادي',
+      'Rayeb' => 'رايب',
+      _ => key,
+    };
+  }
 
   @override
   void dispose() {
@@ -185,7 +197,7 @@ class _SearchViewState extends State<_SearchView> {
                             decoration: InputDecoration(
                               isDense: true,
                               border: InputBorder.none,
-                              hintText: 'search...',
+                              hintText: isArabic ? 'ابحث...' : 'search...',
                               hintStyle: AppTypography.caption.copyWith(
                                 fontSize: 12,
                                 fontWeight: FontWeight.w500,
@@ -209,7 +221,7 @@ class _SearchViewState extends State<_SearchView> {
                                   .add(const SearchCleared());
                             },
                             child: Padding(
-                              padding: const EdgeInsets.only(right: 6),
+                              padding: const EdgeInsetsDirectional.only(end: 6),
                               child: Icon(
                                 Icons.close_rounded,
                                 size: 18,
@@ -264,7 +276,7 @@ class _SearchViewState extends State<_SearchView> {
                                 ),
                                 const SizedBox(width: 6),
                                 Text(
-                                  'History',
+                                  isArabic ? 'سجل البحث' : 'History',
                                   style: AppTypography.caption.copyWith(
                                     fontSize: 12,
                                     fontWeight: FontWeight.w500,
@@ -339,7 +351,7 @@ class _SearchViewState extends State<_SearchView> {
                                   elevation: 0,
                                 ),
                                 child: Text(
-                                  'Explore our Products',
+                                  strings.exploreProductsCta,
                                   style: AppTypography.bodySemiBold.copyWith(
                                     fontSize: 13,
                                     color: AppColors.figmaBg,
@@ -383,7 +395,7 @@ class _SearchViewState extends State<_SearchView> {
                             ),
                             alignment: Alignment.center,
                             child: Text(
-                              label,
+                              _chipLabel(label, isArabic),
                               style: AppTypography.caption.copyWith(
                                 fontSize: 12,
                                 fontWeight: FontWeight.w500,
@@ -493,7 +505,7 @@ class _SearchGridCard extends StatelessWidget {
     final isDark = context.isDarkMode;
     final isArabic = context.isArabic;
     final priceText =
-        '${(product.pricePiasters / AppConstants.piastersPerEgp).toStringAsFixed(2)} EGP';
+        '${(product.pricePiasters / AppConstants.piastersPerEgp).toStringAsFixed(2)} ${context.strings.currencyCode}';
     final desc = product.localizedDescription(isArabic);
 
     return GestureDetector(

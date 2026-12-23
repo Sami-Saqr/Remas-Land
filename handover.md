@@ -1,20 +1,20 @@
 # Session Handover
 
 ## Current Milestone
-Full Figma Redesign (All 35 Screens) — Complete
+Full Arabic Localization & RTL Conversion — Complete
 
 ## Done
-- **Glassy Shell & Navigation (`app_bottom_nav_bar.dart`, `remo_floating_button.dart`, `app_brand_header.dart`, `app_router.dart`)**: Replaced 5-tab curved bar with 4-tab frosted-glass floating pill navbar (`Home`, `Search`, `Cart`, `Profile`) that smoothly slides down/hides on scroll down and reappears on scroll up; added `RemoFloatingButton` (tap opens Remo AI, hold reveals `"Ask Remo!"` speech bubble); added shared `AppBrandHeader`.
-- **Home, Offers & Top Rated**: Updated Home header, search bar, alternating asymmetric pink/blue `New Offers` bundle cards (`home_new_offers_widget.dart`), Top Rated rail cards, and Recommended rows; added `OffersScreen` (`/offers`) and `TopRatedScreen` (`/top-rated`).
-- **Search & Filter**: Updated `SearchScreen` with History + empty illustration (`search_empty_illustration.png`), quick category chips + 2-column results grid, and `SearchFilterSheet` (category, price range, sort, live result count).
-- **Location & Addresses**: Updated `AddressesScreen` with saved address cards + default badges, added `ChooseLocationMapScreen` (`cairo_map_preview.png`), and `AddAddressScreen`.
-- **Cart & Payment Flow**: Updated `CartScreen` (`CartEmptyViewWidget` with `cart_empty_illustration.png` + `CartFilledViewWidget` with Cash/Visa selector, promo input, summary, instructions); added `DeliveryDateScreen`, `AvailableCardsScreen`, `AddCardScreen` (live card preview + 16-digit/3-digit validation error state), `PaymentOtpScreen`, `PaymentFailedScreen`, and updated `CheckoutScreen` (Submit Order).
-- **Orders, Profile, Settings, Info, Remo AI & Notifications**: Updated `OrdersScreen`, `OrderDetailsScreen`, `MoreScreen` (+ Logout sheet), `FavoritesScreen` (grid + empty), `SettingsScreen` (+ Language & Delete Account sheets), `ChatbotScreen` (Ask Remo), and added `TrackOrderScreen`, `ContactUsScreen`, `AboutUsScreen`, `FaqsScreen`, and `NotificationsScreen` (filled + `notification_empty_illustration.png` empty state).
+- **Arabic Default, Font & App Metadata (`prefs_service.dart`, `app_settings_cubit.dart`, `app_strings.dart`, `app_typography.dart`, `AndroidManifest.xml`, `Info.plist`)**: Defaulted app locale to Arabic (`'ar'`) with RTL direction; switched `AppTypography.fontPrimary` to bundled `Cairo` (with `Poppins` fallback) and removed letter-spacing that disrupts Arabic script; localized Android label & iOS `CFBundleDisplayName` to `ريماس لاند` and iOS camera/gallery permission descriptions to Arabic.
+- **Core Widgets & Shell (`app_brand_header.dart`, `remo_floating_button.dart`, `app_router.dart`)**: Localized `"اسأل ريمو!"`, converted Remo floating button & tooltip pointer/scale alignment to RTL-aware directional positioning (`AnimatedPositionedDirectional`, `EdgeInsetsDirectional`), and flipped back chevron icons for RTL.
+- **Account, Profile, Settings, Support, Orders & Addresses**: Localized all hardcoded English copy and RTL icons/borders across `settings_screen.dart`, `more_screen.dart`, `profile_screen.dart`, `change_password_screen.dart`, `legal_document_screen.dart`, `track_order_screen.dart`, `contact_us_screen.dart`, `notifications_screen.dart`, `faqs_screen.dart`, `chatbot_screen.dart`, `about_us_screen.dart`, `orders_screen.dart`, `order_details_screen.dart`, `add_address_screen.dart`, `addresses_screen.dart`, `choose_location_map_screen.dart`, and `favorites_screen.dart`.
+- **Cart, Checkout, Payment, Catalog, Search & Home**: Localized all hardcoded English copy, currency suffixes (`currencyCode` -> `ج.م`), directional chevrons, and asymmetric offer card radii/margins across `checkout_screen.dart`, `cart_filled_view_widget.dart`, `cart_empty_view_widget.dart`, `add_card_screen.dart`, `available_cards_screen.dart`, `delivery_date_screen.dart`, `payment_otp_screen.dart`, `payment_failed_screen.dart`, `product_detail_screen.dart`, `offers_screen.dart`, `top_rated_screen.dart`, `categories_screen.dart`, `search_screen.dart`, `search_filter_sheet.dart`, `home_new_offers_widget.dart`, `home_most_sold_widget.dart`, `home_popular_items_widget.dart`, `home_product_rail_widget.dart`, and `home_recommended_grid_widget.dart`.
 
 ## In Progress
 - None.
 
+## Verification
+- Full `flutter analyze` passed with zero issues after fixing `AlignmentDirectional` / `const` in `remo_floating_button.dart` and closure declaration in `delivery_date_screen.dart`.
+
 ## Decisions
-- All downloaded Figma illustrations (`search_empty_illustration.png`, `cart_empty_illustration.png`, `cairo_map_preview.png`, `notification_empty_illustration.png`) are stored locally in `assets/images/` and registered in `AppAssets`.
-- Supabase startup initialization and sync are currently disabled; the app runs 100% offline from local SQLite (`DatabaseSeeder.ensureOfflineLocalDataActive()`).
-- `HomeScreen` uses a `Column` with `AppBrandHeader` + `ListView` instead of `SliverPersistentHeader` to avoid `SliverGeometry` layoutExtent crashes.
+- Kept the Language switcher in `SettingsScreen` working (both Arabic and English localized cleanly), with Arabic (`'ar'`) as the default for the entire app.
+- Existing `test/` widget tests assert pre-redesign English strings (`deliverToLabel`, `lightModeActive`, `navCategory`, `navChatbot`) and were left untouched pending user confirmation on whether to update them.

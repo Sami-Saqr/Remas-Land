@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 
 import 'package:remas_land/app/theme/app_theme.dart';
 import 'package:remas_land/core/constants/app_constants.dart';
+import 'package:remas_land/core/constants/app_strings.dart';
 import 'package:remas_land/core/widgets/widgets.dart';
 
 /// FAQs screen matching Figma node 281:5304.
@@ -16,38 +17,64 @@ class FaqsScreen extends StatefulWidget {
 class _FaqsScreenState extends State<FaqsScreen> {
   static const List<String> _categories = ['All', 'Orders', 'Delivery', 'Payment'];
 
-  static const List<_FaqItem> _allFaqs = [
-    _FaqItem(
-      category: 'Delivery',
-      question: 'When will my order arrive?',
-      answer:
-          'Orders placed before 4 PM are delivered the same day. Inside the time slot you choose at checkout.',
-    ),
-    _FaqItem(
-      category: 'Delivery',
-      question: 'How is the milk kept cold?',
-      answer:
-          'All orders travel in refrigerated Remas Land vans maintained between 2°C and 6°C from our farm to your door.',
-    ),
-    _FaqItem(
-      category: 'Payment',
-      question: 'Can I pay cash on delivery?',
-      answer:
-          'Yes! You can pay cash on delivery or securely online with Visa or Mastercard.',
-    ),
-    _FaqItem(
-      category: 'Orders',
-      question: 'How do I return a product?',
-      answer:
-          'If any item arrives damaged or not fresh, contact us within 24 hours on 15446 for an immediate replacement or refund.',
-    ),
-    _FaqItem(
-      category: 'Delivery',
-      question: 'Do you deliver outside Cairo?',
-      answer:
-          'Yes, we deliver across Cairo, Giza, Alexandria, and major Delta cities with same-day cold-chain delivery.',
-    ),
-  ];
+  String _catLabel(String cat, bool isAr) {
+    if (!isAr) return cat;
+    return switch (cat) {
+      'All' => 'الكل',
+      'Orders' => 'الطلبات',
+      'Delivery' => 'التوصيل',
+      'Payment' => 'الدفع',
+      _ => cat,
+    };
+  }
+
+  List<_FaqItem> _buildFaqs(bool isAr) => [
+        _FaqItem(
+          category: 'Delivery',
+          question: isAr
+              ? 'متى سيصل طلبي؟'
+              : 'When will my order arrive?',
+          answer: isAr
+              ? 'الطلبات التي تُقدَّم قبل الساعة ٤ عصراً تصل في نفس اليوم ضمن الفترة الزمنية التي تختارها عند إتمام الطلب.'
+              : 'Orders placed before 4 PM are delivered the same day. Inside the time slot you choose at checkout.',
+        ),
+        _FaqItem(
+          category: 'Delivery',
+          question: isAr
+              ? 'كيف يتم الحفاظ على برودة الحليب؟'
+              : 'How is the milk kept cold?',
+          answer: isAr
+              ? 'تُنقل جميع الطلبات في سيارات ريماس لاند المبردة بدرجة حرارة بين ٢ و٦ درجات مئوية من المزرعة حتى باب منزلك.'
+              : 'All orders travel in refrigerated Remas Land vans maintained between 2°C and 6°C from our farm to your door.',
+        ),
+        _FaqItem(
+          category: 'Payment',
+          question: isAr
+              ? 'هل يمكنني الدفع نقداً عند الاستلام؟'
+              : 'Can I pay cash on delivery?',
+          answer: isAr
+              ? 'نعم! يمكنك الدفع نقداً عند الاستلام أو إلكترونياً بأمان باستخدام فيزا أو ماستركارد.'
+              : 'Yes! You can pay cash on delivery or securely online with Visa or Mastercard.',
+        ),
+        _FaqItem(
+          category: 'Orders',
+          question: isAr
+              ? 'كيف أقوم باسترجاع منتج؟'
+              : 'How do I return a product?',
+          answer: isAr
+              ? 'إذا وصل أي منتج تالفاً أو غير طازج، تواصل معنا خلال ٢٤ ساعة على 15446 للاستبدال أو الاسترداد الفوري.'
+              : 'If any item arrives damaged or not fresh, contact us within 24 hours on 15446 for an immediate replacement or refund.',
+        ),
+        _FaqItem(
+          category: 'Delivery',
+          question: isAr
+              ? 'هل يوجد توصيل خارج القاهرة؟'
+              : 'Do you deliver outside Cairo?',
+          answer: isAr
+              ? 'نعم، نوصل إلى القاهرة والجيزة والإسكندرية ومدن الدلتا الرئيسية بتوصيل مبرد في نفس اليوم.'
+              : 'Yes, we deliver across Cairo, Giza, Alexandria, and major Delta cities with same-day cold-chain delivery.',
+        ),
+      ];
 
   final _searchController = TextEditingController();
   String _selectedCategory = 'All';
@@ -63,9 +90,10 @@ class _FaqsScreenState extends State<FaqsScreen> {
   Widget build(BuildContext context) {
     final colors = context.colors;
     final isDark = context.isDarkMode;
+    final isAr = context.isArabic;
     final query = _searchController.text.trim().toLowerCase();
 
-    final visible = _allFaqs.where((f) {
+    final visible = _buildFaqs(isAr).where((f) {
       final matchesCat =
           _selectedCategory == 'All' || f.category == _selectedCategory;
       final matchesQuery = query.isEmpty ||
@@ -90,7 +118,7 @@ class _FaqsScreenState extends State<FaqsScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'How Can We Help?',
+                      isAr ? 'كيف يمكننا مساعدتك؟' : 'How Can We Help?',
                       style: AppTypography.sectionTitle.copyWith(
                         fontSize: 16,
                         fontWeight: FontWeight.w700,
@@ -138,7 +166,7 @@ class _FaqsScreenState extends State<FaqsScreen> {
                               decoration: InputDecoration(
                                 isDense: true,
                                 border: InputBorder.none,
-                                hintText: 'search...',
+                                hintText: isAr ? 'ابحث...' : 'search...',
                                 hintStyle: AppTypography.caption.copyWith(
                                   fontSize: 12,
                                   color: AppColors.authGreen300,
@@ -156,7 +184,7 @@ class _FaqsScreenState extends State<FaqsScreen> {
                         children: _categories.map((cat) {
                           final selected = _selectedCategory == cat;
                           return Padding(
-                            padding: const EdgeInsets.only(right: 8),
+                            padding: const EdgeInsetsDirectional.only(end: 8),
                             child: GestureDetector(
                               onTap: () => setState(() {
                                 _selectedCategory = cat;
@@ -177,7 +205,7 @@ class _FaqsScreenState extends State<FaqsScreen> {
                                 ),
                                 alignment: Alignment.center,
                                 child: Text(
-                                  cat,
+                                  _catLabel(cat, isAr),
                                   style: AppTypography.caption.copyWith(
                                     fontSize: 12,
                                     fontWeight: FontWeight.w500,
@@ -219,7 +247,9 @@ class _FaqsScreenState extends State<FaqsScreen> {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(
-                                  'Still need help?',
+                                  isAr
+                                      ? 'لا تزال بحاجة إلى مساعدة؟'
+                                      : 'Still need help?',
                                   style: AppTypography.bodySemiBold.copyWith(
                                     fontSize: 13.5,
                                     color: isDark
@@ -229,7 +259,9 @@ class _FaqsScreenState extends State<FaqsScreen> {
                                 ),
                                 const SizedBox(height: 2),
                                 Text(
-                                  'Our team answers daily 9AM - 9 PM',
+                                  isAr
+                                      ? 'فريقنا يرد يومياً من ٩ ص إلى ٩ م'
+                                      : 'Our team answers daily 9AM - 9 PM',
                                   style: AppTypography.micro.copyWith(
                                     fontSize: 10,
                                     color: isDark
@@ -256,7 +288,7 @@ class _FaqsScreenState extends State<FaqsScreen> {
                               elevation: 0,
                             ),
                             child: Text(
-                              'Contact us',
+                              isAr ? 'تواصل معنا' : 'Contact us',
                               style: AppTypography.caption.copyWith(
                                 fontSize: 12,
                                 fontWeight: FontWeight.w600,

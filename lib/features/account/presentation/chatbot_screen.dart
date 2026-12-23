@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 
 import 'package:remas_land/app/theme/app_theme.dart';
 import 'package:remas_land/core/constants/app_assets.dart';
+import 'package:remas_land/core/constants/app_strings.dart';
 
 /// Remo AI chatbot screen matching Figma node 251:4711.
 class ChatbotScreen extends StatefulWidget {
@@ -16,29 +17,37 @@ class _ChatbotScreenState extends State<ChatbotScreen> {
   final _controller = TextEditingController();
   final _scrollController = ScrollController();
 
-  final List<_ChatMsg> _messages = [
-    const _ChatMsg(
-      isUser: false,
-      text:
-          'Hi Ahmed, I am Remo, your dairy assistant. Ask me anything about our products , freshness or your order',
-    ),
-    const _ChatMsg(
-      isUser: true,
-      text:
-          "Need a hand with your order or choosing a dairy favorite? I'm here to help.",
-    ),
-    const _ChatMsg(
-      isUser: false,
-      text:
-          "Need a hand with your order or choosing a dairy favorite? I'm here to help.",
-    ),
-  ];
+  final List<_ChatMsg> _messages = [];
+  bool _initialized = false;
 
-  static const List<String> _quickReplies = [
-    'Delivery time?',
-    'Is it fresh ?',
-    'Track my order',
-  ];
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (!_initialized) {
+      _initialized = true;
+      final isAr = context.isArabic;
+      _messages.add(
+        _ChatMsg(
+          isUser: false,
+          text: isAr
+              ? 'أهلاً بك، أنا ريمو مساعدك للألبان الطازجة. اسألني أي شيء عن منتجاتنا أو جودتها أو طلبك!'
+              : 'Hi! I am Remo, your dairy assistant. Ask me anything about our products, freshness, or your order.',
+        ),
+      );
+    }
+  }
+
+  List<String> _quickReplies(bool isAr) => isAr
+      ? const [
+          'موعد التوصيل؟',
+          'هل المنتجات طازجة؟',
+          'تتبع طلبي',
+        ]
+      : const [
+          'Delivery time?',
+          'Is it fresh ?',
+          'Track my order',
+        ];
 
   @override
   void dispose() {
@@ -51,17 +60,33 @@ class _ChatbotScreenState extends State<ChatbotScreen> {
     final text = raw.trim();
     if (text.isEmpty) return;
     _controller.clear();
+    final isAr = context.isArabic;
+    final lower = text.toLowerCase();
 
-    final reply = switch (text.toLowerCase()) {
-      final s when s.contains('delivery') || s.contains('time') =>
-        'Orders placed before 4 PM arrive the same day in your selected 2-hour cold-chain slot!',
-      final s when s.contains('fresh') =>
-        'Yes! All our milk and cheeses are bottled at 5 AM and kept at 2–6°C all the way to your door.',
-      final s when s.contains('track') || s.contains('order') =>
-        'You can track your live delivery status anytime from Profile -> Orders.',
-      _ =>
-        'Thanks for asking! Our fresh dairy team recommends trying our Light & Healthy Bundle today.',
-    };
+    final String reply;
+    if (lower.contains('delivery') ||
+        lower.contains('time') ||
+        text.contains('توصيل') ||
+        text.contains('موعد')) {
+      reply = isAr
+          ? 'الطلبات المقدمة قبل الساعة ٤ عصراً تصل في نفس اليوم ضمن الفترة الزمنية المبردة التي تختارها!'
+          : 'Orders placed before 4 PM arrive the same day in your selected 2-hour cold-chain slot!';
+    } else if (lower.contains('fresh') || text.contains('طازج')) {
+      reply = isAr
+          ? 'نعم بالتأكيد! تُعبأ جميع منتجاتنا في الساعة ٥ صباحاً وتُحفظ مبردة بين ٢ و٦ درجات مئوية حتى باب منزلك.'
+          : 'Yes! All our milk and cheeses are bottled at 5 AM and kept at 2–6°C all the way to your door.';
+    } else if (lower.contains('track') ||
+        lower.contains('order') ||
+        text.contains('تتبع') ||
+        text.contains('طلب')) {
+      reply = isAr
+          ? 'يمكنك تتبع حالة التوصيل مباشرة في أي وقت من خلال: الملف الشخصي ← طلباتي.'
+          : 'You can track your live delivery status anytime from Profile -> Orders.';
+    } else {
+      reply = isAr
+          ? 'شكراً لسؤالك! ننصحك اليوم بتجربة باقة اللايت والصحي الطازجة من مزارع ريماس لاند.'
+          : 'Thanks for asking! Our fresh dairy team recommends trying our Light & Healthy Bundle today.';
+    }
 
     setState(() {
       _messages.add(_ChatMsg(isUser: true, text: text));
@@ -84,6 +109,7 @@ class _ChatbotScreenState extends State<ChatbotScreen> {
     final colors = context.colors;
     final isDark = context.isDarkMode;
 
+    final isAr = context.isArabic;
     return Scaffold(
       backgroundColor: isDark ? colors.scaffoldBg : AppColors.figmaBg,
       body: SafeArea(
@@ -100,7 +126,9 @@ class _ChatbotScreenState extends State<ChatbotScreen> {
                     child: Padding(
                       padding: const EdgeInsets.all(6),
                       child: Icon(
-                        Icons.chevron_left_rounded,
+                        isAr
+                            ? Icons.chevron_right_rounded
+                            : Icons.chevron_left_rounded,
                         size: 26,
                         color:
                             isDark ? colors.inkPrimary : AppColors.authGreen500,
@@ -128,7 +156,7 @@ class _ChatbotScreenState extends State<ChatbotScreen> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Ask Remo',
+                        isAr ? 'اسأل ريمو' : 'Ask Remo',
                         style: AppTypography.sectionTitle.copyWith(
                           fontSize: 16,
                           fontWeight: FontWeight.w700,
@@ -138,7 +166,7 @@ class _ChatbotScreenState extends State<ChatbotScreen> {
                         ),
                       ),
                       Text(
-                        'Online',
+                        isAr ? 'متصل الآن' : 'Online',
                         style: AppTypography.micro.copyWith(
                           fontSize: 10.5,
                           fontWeight: FontWeight.w500,
@@ -167,7 +195,7 @@ class _ChatbotScreenState extends State<ChatbotScreen> {
                   Wrap(
                     spacing: 8,
                     runSpacing: 8,
-                    children: _quickReplies.map((label) {
+                    children: _quickReplies(isAr).map((label) {
                       return GestureDetector(
                         onTap: () => _sendMessage(label),
                         child: Container(
@@ -219,7 +247,7 @@ class _ChatbotScreenState extends State<ChatbotScreen> {
                           width: 0.7,
                         ),
                       ),
-                      alignment: Alignment.centerLeft,
+                      alignment: AlignmentDirectional.centerStart,
                       child: TextField(
                         controller: _controller,
                         onSubmitted: _sendMessage,
@@ -232,7 +260,7 @@ class _ChatbotScreenState extends State<ChatbotScreen> {
                         decoration: InputDecoration(
                           isDense: true,
                           border: InputBorder.none,
-                          hintText: 'Type your Question....',
+                          hintText: context.strings.chatbotHint,
                           hintStyle: AppTypography.caption.copyWith(
                             fontSize: 12,
                             color: AppColors.authGreen200,
@@ -252,8 +280,10 @@ class _ChatbotScreenState extends State<ChatbotScreen> {
                         shape: BoxShape.circle,
                       ),
                       alignment: Alignment.center,
-                      child: const Icon(
-                        Icons.arrow_forward_rounded,
+                      child: Icon(
+                        isAr
+                            ? Icons.arrow_back_rounded
+                            : Icons.arrow_forward_rounded,
                         size: 20,
                         color: AppColors.figmaBg,
                       ),
@@ -294,11 +324,11 @@ class _ChatBubbleRow extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
           decoration: const BoxDecoration(
             color: AppColors.authGreen500,
-            borderRadius: BorderRadius.only(
-              topLeft: Radius.circular(14),
-              topRight: Radius.circular(14),
-              bottomLeft: Radius.circular(14),
-              bottomRight: Radius.circular(4),
+            borderRadius: BorderRadiusDirectional.only(
+              topStart: Radius.circular(14),
+              topEnd: Radius.circular(14),
+              bottomStart: Radius.circular(14),
+              bottomEnd: Radius.circular(4),
             ),
           ),
           child: Text(
@@ -333,11 +363,11 @@ class _ChatBubbleRow extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
             decoration: BoxDecoration(
               color: isDark ? colors.surface : AppColors.onPrimary,
-              borderRadius: const BorderRadius.only(
-                topLeft: Radius.circular(4),
-                topRight: Radius.circular(14),
-                bottomLeft: Radius.circular(14),
-                bottomRight: Radius.circular(14),
+              borderRadius: const BorderRadiusDirectional.only(
+                topStart: Radius.circular(4),
+                topEnd: Radius.circular(14),
+                bottomStart: Radius.circular(14),
+                bottomEnd: Radius.circular(14),
               ),
               border: Border.all(
                 color: AppColors.authGreen200.withValues(alpha: 0.4),

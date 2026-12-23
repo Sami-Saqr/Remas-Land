@@ -114,7 +114,9 @@ class AddressesScreen extends StatelessWidget {
                               elevation: 0,
                             ),
                             child: Text(
-                              'Add New Address',
+                              context.isArabic
+                                  ? 'إضافة عنوان جديد'
+                                  : 'Add New Address',
                               style: AppTypography.bodySemiBold.copyWith(
                                 fontSize: 15,
                                 color: AppColors.figmaBg,
@@ -124,7 +126,9 @@ class AddressesScreen extends StatelessWidget {
                         ),
                         const SizedBox(height: 12),
                         Text(
-                          'we deliver everywhere in Egypt',
+                          context.isArabic
+                              ? 'نوصل إلى جميع أنحاء مصر'
+                              : 'we deliver everywhere in Egypt',
                           textAlign: TextAlign.center,
                           style: AppTypography.micro.copyWith(
                             fontSize: 10,
@@ -135,7 +139,9 @@ class AddressesScreen extends StatelessWidget {
                         ),
                         const SizedBox(height: 4),
                         Text(
-                          'Cold chain kept from our fridge to your door.',
+                          context.isArabic
+                              ? 'سلسلة تبريد محفوظة من ثلاجتنا حتى باب منزلك.'
+                              : 'Cold chain kept from our fridge to your door.',
                           textAlign: TextAlign.center,
                           style: AppTypography.micro.copyWith(
                             fontSize: 10,
@@ -250,7 +256,7 @@ class _SavedAddressCard extends StatelessWidget {
                             borderRadius: BorderRadius.circular(16),
                           ),
                           child: Text(
-                            'default',
+                            context.strings.defaultBadgeLabel,
                             style: AppTypography.micro.copyWith(
                               fontSize: 9,
                               color: AppColors.figmaBg,

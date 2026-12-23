@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'package:remas_land/app/theme/app_theme.dart';
+import 'package:remas_land/core/constants/app_strings.dart';
 import 'package:remas_land/core/widgets/widgets.dart';
 import 'package:remas_land/features/cart/presentation/add_card_screen.dart';
 import 'package:remas_land/features/cart/presentation/checkout_screen.dart';
@@ -43,6 +44,7 @@ class _AvailableCardsScreenState extends State<AvailableCardsScreen> {
     final colors = context.colors;
     final isDark = context.isDarkMode;
 
+    final isAr = context.isArabic;
     return Scaffold(
       backgroundColor: isDark ? colors.scaffoldBg : AppColors.figmaBg,
       body: SafeArea(
@@ -55,7 +57,7 @@ class _AvailableCardsScreenState extends State<AvailableCardsScreen> {
                 padding: const EdgeInsets.fromLTRB(24, 14, 24, 24),
                 children: [
                   Text(
-                    'Payment Method',
+                    context.strings.paymentMethodTitle,
                     style: AppTypography.bodySemiBold.copyWith(
                       fontSize: 15,
                       color: isDark ? colors.inkPrimary : AppColors.inkPureBlack,
@@ -63,7 +65,9 @@ class _AvailableCardsScreenState extends State<AvailableCardsScreen> {
                   ),
                   const SizedBox(height: 2),
                   Text(
-                    'Cards saved on this account',
+                    isAr
+                        ? 'البطاقات المحفوظة على هذا الحساب'
+                        : 'Cards saved on this account',
                     style: AppTypography.micro.copyWith(
                       fontSize: 10,
                       color: isDark ? colors.inkMuted : AppColors.authGreen300,
@@ -92,8 +96,12 @@ class _AvailableCardsScreenState extends State<AvailableCardsScreen> {
                           ),
                         ),
                       ),
-                      title: 'Card **** **** **** ${card.last4}',
-                      subtitle: 'Expires ${card.expiry}',
+                      title: isAr
+                          ? 'بطاقة **** ${card.last4}'
+                          : 'Card **** **** **** ${card.last4}',
+                      subtitle: isAr
+                          ? 'تنتهي في ${card.expiry}'
+                          : 'Expires ${card.expiry}',
                       showDefaultBadge: card.isDefault,
                     ),
                     const SizedBox(height: 10),
@@ -136,7 +144,7 @@ class _AvailableCardsScreenState extends State<AvailableCardsScreen> {
                           ),
                           const SizedBox(width: 6),
                           Text(
-                            'Add New Card',
+                            isAr ? 'إضافة بطاقة جديدة' : 'Add New Card',
                             style: AppTypography.bodyMedium.copyWith(
                               fontSize: 14,
                               color: isDark
@@ -150,7 +158,7 @@ class _AvailableCardsScreenState extends State<AvailableCardsScreen> {
                   ),
                   const SizedBox(height: 16),
                   Text(
-                    'Also Available',
+                    isAr ? 'متاح أيضاً' : 'Also Available',
                     style: AppTypography.bodySemiBold.copyWith(
                       fontSize: 13,
                       color: isDark ? colors.inkPrimary : AppColors.inkPureBlack,
@@ -165,7 +173,7 @@ class _AvailableCardsScreenState extends State<AvailableCardsScreen> {
                       size: 20,
                       color: isDark ? colors.inkPrimary : AppColors.inkPureBlack,
                     ),
-                    title: 'Cash on Delivery',
+                    title: context.strings.paymentCashOnDelivery,
                   ),
                 ],
               ),
@@ -207,7 +215,11 @@ class _AvailableCardsScreenState extends State<AvailableCardsScreen> {
                     elevation: 0,
                   ),
                   child: Text(
-                    'Use This Card',
+                    isAr
+                        ? (_selectedId == 'cod'
+                            ? 'المتابعة بالدفع عند الاستلام'
+                            : 'استخدام هذه البطاقة')
+                        : 'Use This Card',
                     style: AppTypography.bodySemiBold.copyWith(
                       fontSize: 15,
                       color: AppColors.figmaBg,
@@ -306,7 +318,7 @@ class _SelectableCardTile extends StatelessWidget {
                             borderRadius: BorderRadius.circular(16),
                           ),
                           child: Text(
-                            'default',
+                            context.strings.defaultBadgeLabel,
                             style: AppTypography.micro.copyWith(
                               fontSize: 9,
                               color: AppColors.figmaBg,

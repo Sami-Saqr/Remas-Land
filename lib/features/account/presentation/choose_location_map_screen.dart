@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'package:remas_land/app/theme/app_theme.dart';
 import 'package:remas_land/core/constants/app_assets.dart';
+import 'package:remas_land/core/constants/app_strings.dart';
 import 'package:remas_land/core/widgets/widgets.dart';
 import 'package:remas_land/features/account/presentation/add_address_screen.dart';
 
@@ -87,7 +88,9 @@ class _ChooseLocationMapScreenState extends State<ChooseLocationMapScreen> {
                                 color: AppColors.figmaBg,
                               ),
                               label: Text(
-                                'Choose your location',
+                                context.isArabic
+                                    ? 'اختر موقعك'
+                                    : 'Choose your location',
                                 style: AppTypography.bodySemiBold.copyWith(
                                   fontSize: 13,
                                   color: AppColors.figmaBg,

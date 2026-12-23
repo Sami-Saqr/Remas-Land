@@ -7,7 +7,7 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
 	<key>CFBundleDisplayName</key>
-	<string>Remas Land</string>
+	<string>ريماس لاند</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>
@@ -27,9 +27,9 @@
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<key>NSCameraUsageDescription</key>
-	<string>Remas Land needs camera access to take a profile photo.</string>
+	<string>يحتاج تطبيق ريماس لاند إلى إذن الكاميرا لالتقاط صورة الملف الشخصي.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
-	<string>Remas Land needs photo library access to choose a profile photo.</string>
+	<string>يحتاج تطبيق ريماس لاند إلى إذن مكتبة الصور لاختيار صورة الملف الشخصي.</string>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>

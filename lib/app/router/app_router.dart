@@ -371,10 +371,10 @@ class _AppShellScaffoldState extends State<_AppShellScaffold> {
             children: [
               widget.navigationShell,
               // Floating Remo AI button above the glassy navbar (hidden when keyboard opens)
-              AnimatedPositioned(
+              AnimatedPositionedDirectional(
                 duration: const Duration(milliseconds: 240),
                 curve: Curves.easeOutCubic,
-                right: 20,
+                end: 20,
                 bottom: showNav
                     ? (bottomPadding > 0 ? bottomPadding + 72 : 78)
                     : (bottomPadding > 0 ? bottomPadding + 16 : 20),
