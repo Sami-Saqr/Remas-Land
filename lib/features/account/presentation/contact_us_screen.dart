@@ -113,7 +113,9 @@ class _ContactUsScreenState extends State<ContactUsScreen> {
                           : 'We reply within one working day',
                       style: AppTypography.micro.copyWith(
                         fontSize: 10.5,
-                        color: isDark ? colors.inkMuted : AppColors.authGreen300,
+                        color: isDark
+                            ? colors.inkMuted
+                            : AppColors.authGreen300,
                       ),
                     ),
                     const SizedBox(height: 14),
@@ -144,8 +146,8 @@ class _ContactUsScreenState extends State<ContactUsScreen> {
                                   color: selected
                                       ? AppColors.authGreen500
                                       : (isDark
-                                          ? colors.surface
-                                          : AppColors.figmaCardBg),
+                                            ? colors.surface
+                                            : AppColors.figmaCardBg),
                                   borderRadius: BorderRadius.circular(10),
                                 ),
                                 alignment: Alignment.center,
@@ -157,8 +159,8 @@ class _ContactUsScreenState extends State<ContactUsScreen> {
                                     color: selected
                                         ? AppColors.figmaBg
                                         : (isDark
-                                            ? colors.inkPrimary
-                                            : AppColors.authGreen500),
+                                              ? colors.inkPrimary
+                                              : AppColors.authGreen500),
                                   ),
                                 ),
                               ),
@@ -191,9 +193,7 @@ class _ContactUsScreenState extends State<ContactUsScreen> {
                     ),
                     const SizedBox(height: 18),
                     Text(
-                      isAr
-                          ? 'طرق أخرى للتواصل معنا'
-                          : 'Other Ways To Reach Us',
+                      isAr ? 'طرق أخرى للتواصل معنا' : 'Other Ways To Reach Us',
                       style: AppTypography.bodySemiBold.copyWith(
                         fontSize: 14,
                         color: isDark
@@ -207,7 +207,9 @@ class _ContactUsScreenState extends State<ContactUsScreen> {
                         color: isDark ? colors.surface : Colors.transparent,
                         borderRadius: BorderRadius.circular(14),
                         border: Border.all(
-                          color: isDark ? colors.border : AppColors.authGreen200,
+                          color: isDark
+                              ? colors.border
+                              : AppColors.authGreen200,
                           width: 0.7,
                         ),
                       ),
@@ -276,7 +278,9 @@ class _ContactUsScreenState extends State<ContactUsScreen> {
                           ),
                           Divider(
                             height: 1,
-                            color: AppColors.authGreen200.withValues(alpha: 0.5),
+                            color: AppColors.authGreen200.withValues(
+                              alpha: 0.5,
+                            ),
                           ),
                           ListTile(
                             leading: Padding(
