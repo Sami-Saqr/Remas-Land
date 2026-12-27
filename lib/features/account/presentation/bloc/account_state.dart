@@ -6,6 +6,9 @@ class AccountState extends Equatable {
   const AccountState({
     this.status = AccountStatus.initial,
     this.profile,
+    this.email = '',
+    this.gender = 'Male',
+    this.dateOfBirth = '',
     this.addresses = const [],
     this.defaultAddress,
     this.errorMessage,
@@ -13,6 +16,9 @@ class AccountState extends Equatable {
 
   final AccountStatus status;
   final UserProfileEntity? profile;
+  final String email;
+  final String gender;
+  final String dateOfBirth;
   final List<AddressEntity> addresses;
   final AddressEntity? defaultAddress;
   final String? errorMessage;
@@ -20,6 +26,9 @@ class AccountState extends Equatable {
   AccountState copyWith({
     AccountStatus? status,
     UserProfileEntity? profile,
+    String? email,
+    String? gender,
+    String? dateOfBirth,
     List<AddressEntity>? addresses,
     AddressEntity? defaultAddress,
     bool clearDefaultAddress = false,
@@ -28,6 +37,9 @@ class AccountState extends Equatable {
     return AccountState(
       status: status ?? this.status,
       profile: profile ?? this.profile,
+      email: email ?? this.email,
+      gender: gender ?? this.gender,
+      dateOfBirth: dateOfBirth ?? this.dateOfBirth,
       addresses: addresses ?? this.addresses,
       defaultAddress: clearDefaultAddress
           ? null
@@ -40,6 +52,9 @@ class AccountState extends Equatable {
   List<Object?> get props => [
         status,
         profile,
+        email,
+        gender,
+        dateOfBirth,
         addresses,
         defaultAddress,
         errorMessage,

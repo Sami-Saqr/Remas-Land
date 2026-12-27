@@ -139,6 +139,99 @@ class AppStringsEn extends AppStrings {
   String otpResentEmail(String target) => 'Verification email resent to $target';
 
   @override
+  String get onboardingTitle1 => 'Everything You Need, Just a Tap Away.';
+  @override
+  String get onboardingSubtitle1 =>
+      'Browse a wide selection of fresh dairy products and find your favorites effortlessly.';
+  @override
+  String get onboardingTitle2 => 'Freshness delivered to your door';
+  @override
+  String get onboardingSubtitle2 =>
+      'Get your favorite dairy products delivered quickly, wherever you are.';
+  @override
+  String get onboardingTitle3 => 'Quality in every product';
+  @override
+  String get onboardingSubtitle3 =>
+      'Enjoy carefully selected dairy products with the freshness and quality you deserve.';
+  @override
+  String get nextButton => 'Next';
+  @override
+  String get startNowButton => 'Start Now';
+  @override
+  String get freshnessStartWithYou => 'Freshness Start With You!';
+  @override
+  String get freshnessJustATapAway => 'Freshness Is Just a Tap Away.';
+  @override
+  String get mailTab => 'Mail';
+  @override
+  String get phoneTab => 'Phone';
+  @override
+  String get userNameHint => 'User name';
+  @override
+  String get emailAddressOrUsernameHint => 'Email Address or User Name';
+  @override
+  String get yourPasswordHint => 'Your Password';
+  @override
+  String get confirmYourPasswordHint => 'Confirm Your Password';
+  @override
+  String get loginButton => 'Login';
+  @override
+  String get signUpCtaButton => 'Sign Up';
+  @override
+  String get dontHaveAccountPrompt => 'Don’t have an account? ';
+  @override
+  String get signUpShort => 'Sign Up';
+  @override
+  String get forgetPasswordLink => 'Forget your password?';
+  @override
+  String get continueWithFacebook => 'Continue with Facebook';
+  @override
+  String get continueWithGoogle => 'Continue with Google';
+  @override
+  String get enterEmailToReset => 'Enter your email to reset your password';
+  @override
+  String get enterPhoneToReset =>
+      'Enter your Phone Number to reset your password';
+  @override
+  String get enterYourEmailHint => 'Enter your email';
+  @override
+  String get sendVerificationCodeButton => 'Send Verification Code';
+  @override
+  String get confirmYourEmailTitle => 'Confirm Your Email';
+  @override
+  String get confirmYourPhoneTitle => 'Confirm Your Phone Number';
+  @override
+  String get sentCodeToEmailSubtitle =>
+      'We have sent a verification code to your email';
+  @override
+  String get sentCodeToPhoneSubtitle =>
+      'We have sent a validation code to your Phone Number';
+  @override
+  String get resendCodeAfter => 'Resend Code After';
+  @override
+  String get enterSixDigitCodeError =>
+      'Please enter the 6-digit verification code.';
+  @override
+  String get enterYourNewPasswordSubtitle => 'Enter your new password';
+  @override
+  String get passwordMustContainLabel => 'Password Must contain!';
+  @override
+  String get ruleEightChars => '8 characters minimum';
+  @override
+  String get ruleUppercase => 'One uppercase letter';
+  @override
+  String get ruleLowercase => 'One lowercase letter';
+  @override
+  String get ruleNumber => 'One number';
+  @override
+  String get ruleSpecialChar => 'One special character';
+  @override
+  String get passwordRequirementsError =>
+      'Please meet all password requirements.';
+  @override
+  String get changeYourPasswordButton => 'Change Your Password';
+
+  @override
   String get currencyCode => 'EGP';
   @override
   String get shortCurrencySuffix => ' Eg';
@@ -213,6 +306,15 @@ class AppStringsEn extends AppStrings {
   String get discoverTagline => 'We are here with the best Cheese in town.';
   @override
   String get buyNow => 'Buy Now';
+  @override
+  String get bannerDealsPrefix => 'Fresh Deals , ';
+  @override
+  String get bannerDealsHighlight => 'Fresh Savings!';
+  @override
+  String get bannerDiscountBadge => 'Up To 10% Off';
+  @override
+  String get bannerDealsDescription =>
+      'Enjoy exclusive deals on your favorite dairy products.';
   @override
   String get popularTitle => 'Popular ';
   @override
@@ -719,5 +821,21 @@ class AppStringsEn extends AppStrings {
       return 'You can view all your recent and active orders anytime under Profile → My Orders.';
     }
     return 'Thanks for reaching out! Browse our Categories tab for fresh milk, yogurt, cheese, and Sheklata desserts.';
+  }
+
+  @override
+  String get accountTypeCustomerTitle => 'Customer';
+  @override
+  String get accountTypeCustomerSubtitle => 'Home & family';
+  @override
+  String get accountTypeMarketTitle => 'Market';
+  @override
+  String get accountTypeMarketSubtitle => 'Shops & Bulk';
+  @override
+  String get wholesalePriceListTitle => 'Wholesale price list';
+  @override
+  String cartonsCountLabel(int count) {
+    if (count <= 0) return 'Add Carton';
+    return count == 1 ? '1 Carton' : '$count Cartons';
   }
 }

@@ -16,10 +16,14 @@ class AppSettingsState extends Equatable {
   factory AppSettingsState.fromPrefs(PrefsService prefs) {
     final mode = prefs.getThemeMode();
     final code = prefs.getLanguageCode();
+    var avatar = prefs.getAvatarAsset() ?? AppAssets.userAvatar;
+    if (avatar.startsWith('assets/images/') && avatar.endsWith('.png')) {
+      avatar = '${avatar.substring(0, avatar.length - 4)}.webp';
+    }
     return AppSettingsState(
       themeMode: mode == 'dark' ? ThemeMode.dark : ThemeMode.light,
-      locale: Locale(code == 'ar' ? 'ar' : 'en'),
-      avatarAsset: prefs.getAvatarAsset() ?? AppAssets.userAvatar,
+      locale: Locale(code == 'en' ? 'en' : 'ar'),
+      avatarAsset: avatar,
     );
   }
 
@@ -55,7 +59,7 @@ class AppSettingsCubit extends Cubit<AppSettingsState> {
   }
 
   Future<void> setLanguageCode(String code) async {
-    final normalized = code == 'ar' ? 'ar' : 'en';
+    final normalized = code == 'en' ? 'en' : 'ar';
     emit(state.copyWith(locale: Locale(normalized)));
     await _prefs.setLanguageCode(normalized);
   }

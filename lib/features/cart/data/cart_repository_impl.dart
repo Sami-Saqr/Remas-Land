@@ -1,10 +1,10 @@
 import 'dart:async';
 
-import 'package:remas_land/core/constants/app_constants.dart';
 import 'package:remas_land/core/database/daos/cart_dao.dart';
 import 'package:remas_land/core/database/daos/catalog_dao.dart';
 import 'package:remas_land/core/errors/failures.dart';
 import 'package:remas_land/core/storage/prefs_service.dart';
+import 'package:remas_land/core/supabase/app_settings_reader.dart';
 import 'package:remas_land/features/cart/data/cart_mapper.dart';
 import 'package:remas_land/features/cart/domain/cart_item_entity.dart';
 import 'package:remas_land/features/cart/domain/cart_repository.dart';
@@ -58,9 +58,19 @@ class CartRepositoryImpl implements CartRepository {
         unawaited(emitSummary());
       });
 
+      final deliveryFeeSub = catalogDao
+          .watchSettingValue('delivery_fee_piasters')
+          .listen((_) => unawaited(emitSummary()));
+
+      final packagingFeeSub = catalogDao
+          .watchSettingValue('cold_packaging_fee_piasters')
+          .listen((_) => unawaited(emitSummary()));
+
       controller.onCancel = () async {
         await cartSub.cancel();
         await promoSub.cancel();
+        await deliveryFeeSub.cancel();
+        await packagingFeeSub.cancel();
       };
     });
   }
@@ -104,8 +114,12 @@ class CartRepositoryImpl implements CartRepository {
       }
     }
 
-    const deliveryFee = AppConstants.standardDeliveryFeePiasters;
-    const packagingFee = AppConstants.coldPackagingFeePiasters;
+    // Display-only fees & promos from local/Supabase cache; authoritative totals
+    // and promo validation must be computed on the server at checkout.
+    final deliveryFee =
+        await AppSettingsReader.getDisplayDeliveryFeePiasters(catalogDao);
+    final packagingFee =
+        await AppSettingsReader.getDisplayColdPackagingFeePiasters(catalogDao);
     final total =
         (subtotal + deliveryFee + packagingFee - promoDiscount).clamp(0, 1 << 30);
 

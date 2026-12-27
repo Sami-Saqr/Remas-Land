@@ -25,6 +25,15 @@ final class ProductDetailWeightSelected extends ProductDetailEvent {
   List<Object?> get props => [index];
 }
 
+final class ProductDetailVariantSelected extends ProductDetailEvent {
+  const ProductDetailVariantSelected(this.index);
+
+  final int index;
+
+  @override
+  List<Object?> get props => [index];
+}
+
 final class ProductDetailCountIncremented extends ProductDetailEvent {
   const ProductDetailCountIncremented();
 }

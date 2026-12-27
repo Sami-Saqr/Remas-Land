@@ -32,7 +32,15 @@ class AccountBloc extends Bloc<AccountEvent, AccountState> {
     AccountStarted event,
     Emitter<AccountState> emit,
   ) async {
-    emit(state.copyWith(status: AccountStatus.loading));
+    final extras = _repository.getProfileExtras();
+    emit(
+      state.copyWith(
+        status: AccountStatus.loading,
+        email: extras.email,
+        gender: extras.gender,
+        dateOfBirth: extras.dateOfBirth,
+      ),
+    );
     await _cancelSubscriptions();
 
     _profileSub = _repository.watchProfile().listen(
@@ -56,6 +64,20 @@ class AccountBloc extends Bloc<AccountEvent, AccountState> {
     await _repository.updateProfile(
       fullName: event.fullName,
       phone: event.phone,
+      email: event.email,
+      gender: event.gender,
+      dateOfBirth: event.dateOfBirth,
+    );
+    emit(
+      state.copyWith(
+        profile: state.profile?.copyWith(
+          fullName: event.fullName.trim(),
+          phone: event.phone.trim(),
+        ),
+        email: event.email?.trim() ?? state.email,
+        gender: event.gender ?? state.gender,
+        dateOfBirth: event.dateOfBirth?.trim() ?? state.dateOfBirth,
+      ),
     );
   }
 

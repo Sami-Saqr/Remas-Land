@@ -10,6 +10,7 @@ import 'package:remas_land/core/constants/app_strings.dart';
 import 'package:remas_land/core/widgets/add_to_cart_button.dart';
 import 'package:remas_land/core/widgets/app_badges.dart';
 import 'package:remas_land/core/widgets/app_price_text.dart';
+import 'package:remas_land/core/widgets/app_product_image.dart';
 import 'package:remas_land/features/catalog/domain/product_entity.dart';
 
 class HomeSpecialOffers extends StatefulWidget {
@@ -201,10 +202,10 @@ class _SpecialOfferCard extends StatelessWidget {
                   child: SizedBox(
                     height: 110,
                     width: double.infinity,
-                    child: Image.asset(
-                      product.imageAsset,
+                    child: AppProductImage(
+                      imagePath: product.imageAsset,
                       fit: BoxFit.cover,
-                      errorBuilder: (_, _, _) => ColoredBox(
+                      fallback: ColoredBox(
                         color: colors.surfaceTint,
                         child: const SizedBox(height: 110),
                       ),

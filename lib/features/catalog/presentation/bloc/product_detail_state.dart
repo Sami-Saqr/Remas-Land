@@ -6,6 +6,8 @@ class ProductDetailState extends Equatable {
   const ProductDetailState({
     this.status = ProductDetailStatus.initial,
     this.product,
+    this.variants = const [],
+    this.selectedVariantIndex = 0,
     this.selectedWeightIndex = 1,
     this.count = 1,
     this.errorMessage,
@@ -13,6 +15,8 @@ class ProductDetailState extends Equatable {
 
   final ProductDetailStatus status;
   final ProductEntity? product;
+  final List<ProductVariantEntity> variants;
+  final int selectedVariantIndex;
   final int selectedWeightIndex;
   final int count;
   final String? errorMessage;
@@ -20,6 +24,8 @@ class ProductDetailState extends Equatable {
   ProductDetailState copyWith({
     ProductDetailStatus? status,
     ProductEntity? product,
+    List<ProductVariantEntity>? variants,
+    int? selectedVariantIndex,
     bool clearProduct = false,
     int? selectedWeightIndex,
     int? count,
@@ -28,6 +34,8 @@ class ProductDetailState extends Equatable {
     return ProductDetailState(
       status: status ?? this.status,
       product: clearProduct ? null : (product ?? this.product),
+      variants: variants ?? this.variants,
+      selectedVariantIndex: selectedVariantIndex ?? this.selectedVariantIndex,
       selectedWeightIndex: selectedWeightIndex ?? this.selectedWeightIndex,
       count: count ?? this.count,
       errorMessage: errorMessage,
@@ -38,6 +46,8 @@ class ProductDetailState extends Equatable {
   List<Object?> get props => [
         status,
         product,
+        variants,
+        selectedVariantIndex,
         selectedWeightIndex,
         count,
         errorMessage,

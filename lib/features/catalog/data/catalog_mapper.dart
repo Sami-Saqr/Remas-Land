@@ -2,12 +2,14 @@ import 'package:remas_land/core/database/app_database.dart' as db;
 import 'package:remas_land/features/catalog/domain/brand_entity.dart';
 import 'package:remas_land/features/catalog/domain/category_entity.dart';
 import 'package:remas_land/features/catalog/domain/product_entity.dart';
+import 'package:remas_land/features/catalog/domain/product_variant_entity.dart';
 
 /// Maps Drift catalog rows to pure domain entities.
 abstract final class CatalogMapper {
   static CategoryEntity categoryToEntity(db.Category row) {
     return CategoryEntity(
       id: row.id,
+      slug: row.slug.isNotEmpty ? row.slug : row.id,
       name: row.name,
       nameAr: row.nameAr,
       subtitle: row.subtitle,
@@ -69,6 +71,21 @@ abstract final class CatalogMapper {
       isNewArrival: row.isNewArrival,
       isPopular: row.isPopular,
       isPairingSuggestion: row.isPairingSuggestion,
+    );
+  }
+
+  static ProductVariantEntity variantToEntity(db.ProductVariant row) {
+    return ProductVariantEntity(
+      id: row.id,
+      productId: row.productId,
+      label: row.label,
+      labelAr: row.labelAr,
+      pricePiasters: row.pricePiasters,
+      oldPricePiasters: row.oldPricePiasters,
+      stock: row.stock,
+      sortOrder: row.sortOrder,
+      isDefault: row.isDefault,
+      isActive: row.isActive,
     );
   }
 }

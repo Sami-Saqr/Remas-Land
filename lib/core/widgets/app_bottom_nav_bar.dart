@@ -1,13 +1,14 @@
+import 'dart:ui';
+
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 
 import 'package:remas_land/app/theme/app_theme.dart';
-import 'package:remas_land/core/constants/app_assets.dart';
 import 'package:remas_land/core/constants/app_constants.dart';
 import 'package:remas_land/core/constants/app_strings.dart';
 
-/// Curved bottom navigation bar with 5 tabs:
-/// Home, Category, Cart, Chatbot, Profile.
+/// Glassy floating pill bottom navigation bar matching Figma node 117:2272.
+///
+/// 4 tabs: Home, Search, Cart, Profile.
 class AppBottomNavBar extends StatelessWidget {
   const AppBottomNavBar({
     required this.currentIndex,
@@ -20,278 +21,172 @@ class AppBottomNavBar extends StatelessWidget {
   final ValueChanged<int> onTap;
   final int cartItemCount;
 
-  static const double _barHeight = 72;
-  static const double _fabSize = 56;
-  static const double _fabTopOffset = 28;
-  static const double _horizontalPadding = AppSpacing.md;
-
-  static List<_NavTabConfig> _buildTabs(AppStrings strings) => [
-        _NavTabConfig(
-          branchIndex: 0,
-          label: strings.navHome,
-          iconAsset: AppAssets.navHomeLine,
-        ),
-        _NavTabConfig(
-          branchIndex: 1,
-          label: strings.navCategory,
-          iconAsset: AppAssets.navShop,
-        ),
-        _NavTabConfig(
-          branchIndex: 2,
-          label: strings.navCart,
-          iconAsset: AppAssets.navCartLine,
-          isCart: true,
-        ),
-        _NavTabConfig(
-          branchIndex: 3,
-          label: strings.navChatbot,
-          iconData: Icons.smart_toy_outlined,
-        ),
-        _NavTabConfig(
-          branchIndex: 4,
-          label: strings.navProfile,
-          iconAsset: AppAssets.navProfileBold,
-        ),
-      ];
-
-  int _visualIndexForBranch(List<_NavTabConfig> tabs, int branchIndex) {
-    final tabIndex = tabs.indexWhere((tab) => tab.branchIndex == branchIndex);
-    return tabIndex >= 0 ? tabIndex : 0;
-  }
-
   @override
   Widget build(BuildContext context) {
     final strings = context.strings;
     final colors = context.colors;
-    final tabs = _buildTabs(strings);
+    final isDark = context.isDarkMode;
     final bottomPadding = MediaQuery.paddingOf(context).bottom;
-    final totalHeight = _fabTopOffset + _barHeight + bottomPadding;
-    final activeVisualIndex = _visualIndexForBranch(tabs, currentIndex);
-    final isRtl = Directionality.of(context) == TextDirection.rtl;
-    final targetSlotIndex =
-        isRtl ? (tabs.length - 1 - activeVisualIndex) : activeVisualIndex;
 
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final width = constraints.maxWidth;
-        final contentWidth = width - (_horizontalPadding * 2);
-        final slotWidth = contentWidth / tabs.length;
+    final tabs = [
+      _GlassNavTab(
+        branchIndex: 0,
+        label: strings.navHome,
+        icon: Icons.home_outlined,
+        activeIcon: Icons.home_rounded,
+      ),
+      _GlassNavTab(
+        branchIndex: 1,
+        label: strings.navSearch,
+        icon: Icons.search_rounded,
+        activeIcon: Icons.search_rounded,
+      ),
+      _GlassNavTab(
+        branchIndex: 2,
+        label: strings.navCart,
+        icon: Icons.shopping_cart_outlined,
+        activeIcon: Icons.shopping_cart_rounded,
+        isCart: true,
+      ),
+      _GlassNavTab(
+        branchIndex: 3,
+        label: strings.navProfile,
+        icon: Icons.person_outline_rounded,
+        activeIcon: Icons.person_rounded,
+      ),
+    ];
 
-        return TweenAnimationBuilder<double>(
-          tween: Tween<double>(end: targetSlotIndex.toDouble()),
-          duration: AppConstants.indicatorAnimationDuration,
-          curve: Curves.easeOutCubic,
-          builder: (context, animatedPosition, _) {
-            final notchCenterX =
-                _horizontalPadding + slotWidth * (animatedPosition + 0.5);
-            final activeTab = tabs[activeVisualIndex];
+    final glassBg =
+        isDark ? AppColors.figmaNavGlassDark : AppColors.figmaNavGlassLight;
+    final borderColor = isDark
+        ? colors.border.withValues(alpha: 0.6)
+        : AppColors.onPrimary.withValues(alpha: 0.65);
+    final iconColor =
+        isDark ? AppColors.darkInkPrimary : AppColors.authGreen500;
+    final pillColor = isDark
+        ? AppColors.darkSurfaceTint.withValues(alpha: 0.85)
+        : AppColors.figmaNavActivePill;
 
-            return SizedBox(
-              height: totalHeight,
-              child: Stack(
-                clipBehavior: Clip.none,
-                alignment: Alignment.bottomCenter,
-                children: [
-                  Positioned(
-                    left: 0,
-                    right: 0,
-                    bottom: 0,
-                    height: _barHeight + bottomPadding,
-                    child: CustomPaint(
-                      painter: _CurvedNavBarPainter(
-                        color: colors.navBarBg,
-                        notchCenterX: notchCenterX,
-                      ),
-                    ),
-                  ),
-                  Positioned(
-                    left: _horizontalPadding,
-                    right: _horizontalPadding,
-                    bottom: bottomPadding,
-                    height: _barHeight,
-                    child: Row(
-                      children: List.generate(tabs.length, (tabIndex) {
-                        final tab = tabs[tabIndex];
-                        final isSelected = tabIndex == activeVisualIndex;
-                        return Expanded(
-                          child: _NavTabItem(
-                            label: tab.label,
-                            iconAsset: tab.iconAsset,
-                            iconData: tab.iconData,
-                            isSelected: isSelected,
-                            badgeCount: tab.isCart ? cartItemCount : 0,
-                            onTap: () => onTap(tab.branchIndex),
-                          ),
-                        );
-                      }),
-                    ),
-                  ),
-                  Positioned(
-                    left: notchCenterX - (_fabSize / 2),
-                    top: 0,
-                    child: GestureDetector(
-                      onTap: () => onTap(activeTab.branchIndex),
-                      child: Container(
-                        width: _fabSize,
-                        height: _fabSize,
+    return Padding(
+      padding: EdgeInsets.only(
+        left: AppSpacing.xxl,
+        right: AppSpacing.xxl,
+        bottom: bottomPadding > 0 ? bottomPadding + 6 : AppSpacing.md,
+      ),
+      child: Center(
+        heightFactor: 1,
+        child: Container(
+          constraints: const BoxConstraints(maxWidth: 300),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(24),
+            boxShadow: [
+              BoxShadow(
+                color: AppColors.authGreen500.withValues(
+                  alpha: isDark ? 0.35 : 0.12,
+                ),
+                blurRadius: 24,
+                offset: const Offset(0, 8),
+              ),
+            ],
+          ),
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(24),
+            child: BackdropFilter(
+              filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
+              child: Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 18,
+                  vertical: 10,
+                ),
+                decoration: BoxDecoration(
+                  color: glassBg,
+                  borderRadius: BorderRadius.circular(24),
+                  border: Border.all(color: borderColor),
+                ),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: tabs.map((tab) {
+                    final isSelected = tab.branchIndex == currentIndex;
+                    return GestureDetector(
+                      onTap: () => onTap(tab.branchIndex),
+                      behavior: HitTestBehavior.opaque,
+                      child: AnimatedContainer(
+                        duration: AppConstants.indicatorAnimationDuration,
+                        curve: Curves.easeOutCubic,
+                        height: 34,
+                        padding: EdgeInsets.symmetric(
+                          horizontal: isSelected ? 12 : 8,
+                        ),
                         decoration: BoxDecoration(
-                          color: colors.navBarBg,
-                          shape: BoxShape.circle,
-                          boxShadow: AppShadows.shadowNav,
+                          color: isSelected ? pillColor : Colors.transparent,
+                          borderRadius: BorderRadius.circular(32),
                         ),
-                        alignment: Alignment.center,
-                        child: _IconWithBadge(
-                          iconAsset: activeTab.iconAsset,
-                          iconData: activeTab.iconData,
-                          color: AppColors.navTeal,
-                          badgeCount: activeTab.isCart ? cartItemCount : 0,
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            _NavIconWithBadge(
+                              icon: isSelected ? tab.activeIcon : tab.icon,
+                              color: iconColor,
+                              badgeCount: tab.isCart ? cartItemCount : 0,
+                            ),
+                            AnimatedSize(
+                              duration: AppConstants.indicatorAnimationDuration,
+                              curve: Curves.easeOutCubic,
+                              child: isSelected
+                                  ? Padding(
+                                      padding: const EdgeInsetsDirectional.only(
+                                        start: 6,
+                                      ),
+                                      child: Text(
+                                        tab.label,
+                                        style: AppTypography.micro.copyWith(
+                                          fontSize: 11,
+                                          fontWeight: FontWeight.w500,
+                                          color: iconColor,
+                                        ),
+                                      ),
+                                    )
+                                  : const SizedBox.shrink(),
+                            ),
+                          ],
                         ),
                       ),
-                    ),
-                  ),
-                ],
+                    );
+                  }).toList(),
+                ),
               ),
-            );
-          },
-        );
-      },
-    );
-  }
-}
-
-class _NavTabConfig {
-  const _NavTabConfig({
-    required this.branchIndex,
-    required this.label,
-    this.iconAsset,
-    this.iconData,
-    this.isCart = false,
-  });
-
-  final int branchIndex;
-  final String label;
-  final String? iconAsset;
-  final IconData? iconData;
-  final bool isCart;
-}
-
-class _CurvedNavBarPainter extends CustomPainter {
-  const _CurvedNavBarPainter({
-    required this.color,
-    required this.notchCenterX,
-  });
-
-  final Color color;
-  final double notchCenterX;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final paint = Paint()
-      ..color = color
-      ..style = PaintingStyle.fill;
-
-    const notchHalfWidth = 44.0;
-    const notchDepth = 34.0;
-
-    final path = Path()
-      ..moveTo(0, 0)
-      ..lineTo(notchCenterX - notchHalfWidth, 0)
-      ..cubicTo(
-        notchCenterX - notchHalfWidth * 0.55,
-        0,
-        notchCenterX - notchHalfWidth * 0.52,
-        notchDepth,
-        notchCenterX,
-        notchDepth,
-      )
-      ..cubicTo(
-        notchCenterX + notchHalfWidth * 0.52,
-        notchDepth,
-        notchCenterX + notchHalfWidth * 0.55,
-        0,
-        notchCenterX + notchHalfWidth,
-        0,
-      )
-      ..lineTo(size.width, 0)
-      ..lineTo(size.width, size.height)
-      ..lineTo(0, size.height)
-      ..close();
-
-    canvas.drawPath(path, paint);
-  }
-
-  @override
-  bool shouldRepaint(_CurvedNavBarPainter oldDelegate) =>
-      oldDelegate.color != color || oldDelegate.notchCenterX != notchCenterX;
-}
-
-class _NavTabItem extends StatelessWidget {
-  const _NavTabItem({
-    required this.label,
-    required this.isSelected,
-    required this.onTap,
-    this.iconAsset,
-    this.iconData,
-    this.badgeCount = 0,
-  });
-
-  final String label;
-  final String? iconAsset;
-  final IconData? iconData;
-  final bool isSelected;
-  final int badgeCount;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final labelColor = isSelected ? AppColors.navTeal : AppColors.onPrimary;
-
-    return InkWell(
-      onTap: onTap,
-      borderRadius: AppRadii.radiusMd,
-      child: Padding(
-        padding: const EdgeInsets.only(bottom: 8),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.end,
-          children: [
-            if (!isSelected)
-              _IconWithBadge(
-                iconAsset: iconAsset,
-                iconData: iconData,
-                color: AppColors.onPrimary,
-                badgeCount: badgeCount,
-              )
-            else
-              const SizedBox(height: 24),
-            const SizedBox(height: 4),
-            Text(
-              label,
-              style: AppTypography.overline.copyWith(
-                color: labelColor,
-                fontSize: 11,
-                fontWeight: isSelected ? FontWeight.w600 : FontWeight.w400,
-                letterSpacing: 0,
-              ),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
             ),
-          ],
+          ),
         ),
       ),
     );
   }
 }
 
-class _IconWithBadge extends StatelessWidget {
-  const _IconWithBadge({
+class _GlassNavTab {
+  const _GlassNavTab({
+    required this.branchIndex,
+    required this.label,
+    required this.icon,
+    required this.activeIcon,
+    this.isCart = false,
+  });
+
+  final int branchIndex;
+  final String label;
+  final IconData icon;
+  final IconData activeIcon;
+  final bool isCart;
+}
+
+class _NavIconWithBadge extends StatelessWidget {
+  const _NavIconWithBadge({
+    required this.icon,
     required this.color,
-    this.iconAsset,
-    this.iconData,
     this.badgeCount = 0,
   });
 
-  final String? iconAsset;
-  final IconData? iconData;
+  final IconData icon;
   final Color color;
   final int badgeCount;
 
@@ -300,25 +195,14 @@ class _IconWithBadge extends StatelessWidget {
     return Stack(
       clipBehavior: Clip.none,
       children: [
-        if (iconAsset != null)
-          SvgPicture.asset(
-            iconAsset!,
-            width: 24,
-            height: 24,
-            colorFilter: ColorFilter.mode(color, BlendMode.srcIn),
-          )
-        else
-          Icon(iconData ?? Icons.circle, size: 24, color: color),
+        Icon(icon, size: 22, color: color),
         if (badgeCount > 0)
           PositionedDirectional(
-            end: -8,
-            top: -4,
+            end: -7,
+            top: -5,
             child: Container(
-              constraints: const BoxConstraints(
-                minWidth: 16,
-                minHeight: 16,
-              ),
-              padding: const EdgeInsets.symmetric(horizontal: 4),
+              constraints: const BoxConstraints(minWidth: 15, minHeight: 15),
+              padding: const EdgeInsets.symmetric(horizontal: 3),
               decoration: const BoxDecoration(
                 color: AppColors.accentAmber,
                 borderRadius: AppRadii.radiusPill,
@@ -328,7 +212,8 @@ class _IconWithBadge extends StatelessWidget {
                 badgeCount > 99 ? '99+' : '$badgeCount',
                 style: AppTypography.overline.copyWith(
                   color: AppColors.onPrimary,
-                  height: 1.2,
+                  fontSize: 9,
+                  height: 1.1,
                 ),
               ),
             ),

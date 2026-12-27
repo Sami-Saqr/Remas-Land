@@ -10,6 +10,9 @@ class PromoCodes extends Table {
   TextColumn get discountType => text()(); // 'fixed' or 'percent'
   IntColumn get discountValue => integer()();
   IntColumn get minOrderPiasters => integer().withDefault(const Constant(0))();
+  DateTimeColumn get startsAt => dateTime().nullable()();
+  DateTimeColumn get endsAt => dateTime().nullable()();
+  BoolColumn get isRemote => boolean().withDefault(const Constant(false))();
   BoolColumn get isActive => boolean().withDefault(const Constant(true))();
 
   @override

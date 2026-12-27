@@ -7,6 +7,7 @@ part 'category_entity.freezed.dart';
 abstract class CategoryEntity with _$CategoryEntity {
   const factory CategoryEntity({
     required String id,
+    @Default('') String slug,
     required String name,
     @Default('') String nameAr,
     required String subtitle,

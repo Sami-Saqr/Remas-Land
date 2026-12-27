@@ -15,7 +15,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$HomeFeedEntity {
 
- List<BannerEntity> get heroBanners; List<BannerEntity> get dealBanners; List<CategoryEntity> get exploreCategories; List<CategoryEntity> get allCategories; List<ProductEntity> get spotlightProducts; List<ProductEntity> get specialOffers; List<BrandEntity> get brands;
+ List<BannerEntity> get heroBanners; List<BannerEntity> get coverBanners; List<BannerEntity> get dealBanners; List<BannerEntity> get offerCardBanners; List<CategoryEntity> get exploreCategories; List<CategoryEntity> get allCategories; List<ProductEntity> get spotlightProducts; List<ProductEntity> get specialOffers; List<BrandEntity> get brands;
 /// Create a copy of HomeFeedEntity
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -27,20 +27,20 @@ $HomeFeedEntityCopyWith<HomeFeedEntity> get copyWith => _$HomeFeedEntityCopyWith
 @override
 bool operator ==(Object other) {
   final _this = this as HomeFeedEntity;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is HomeFeedEntity&&const DeepCollectionEquality().equals(other.heroBanners, _this.heroBanners)&&const DeepCollectionEquality().equals(other.dealBanners, _this.dealBanners)&&const DeepCollectionEquality().equals(other.exploreCategories, _this.exploreCategories)&&const DeepCollectionEquality().equals(other.allCategories, _this.allCategories)&&const DeepCollectionEquality().equals(other.spotlightProducts, _this.spotlightProducts)&&const DeepCollectionEquality().equals(other.specialOffers, _this.specialOffers)&&const DeepCollectionEquality().equals(other.brands, _this.brands));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is HomeFeedEntity&&const DeepCollectionEquality().equals(other.heroBanners, _this.heroBanners)&&const DeepCollectionEquality().equals(other.coverBanners, _this.coverBanners)&&const DeepCollectionEquality().equals(other.dealBanners, _this.dealBanners)&&const DeepCollectionEquality().equals(other.offerCardBanners, _this.offerCardBanners)&&const DeepCollectionEquality().equals(other.exploreCategories, _this.exploreCategories)&&const DeepCollectionEquality().equals(other.allCategories, _this.allCategories)&&const DeepCollectionEquality().equals(other.spotlightProducts, _this.spotlightProducts)&&const DeepCollectionEquality().equals(other.specialOffers, _this.specialOffers)&&const DeepCollectionEquality().equals(other.brands, _this.brands));
 }
 
 
 @override
 int get hashCode {
   final _this = this as HomeFeedEntity;
-  return Object.hash(runtimeType,const DeepCollectionEquality().hash(_this.heroBanners),const DeepCollectionEquality().hash(_this.dealBanners),const DeepCollectionEquality().hash(_this.exploreCategories),const DeepCollectionEquality().hash(_this.allCategories),const DeepCollectionEquality().hash(_this.spotlightProducts),const DeepCollectionEquality().hash(_this.specialOffers),const DeepCollectionEquality().hash(_this.brands));
+  return Object.hash(runtimeType,const DeepCollectionEquality().hash(_this.heroBanners),const DeepCollectionEquality().hash(_this.coverBanners),const DeepCollectionEquality().hash(_this.dealBanners),const DeepCollectionEquality().hash(_this.offerCardBanners),const DeepCollectionEquality().hash(_this.exploreCategories),const DeepCollectionEquality().hash(_this.allCategories),const DeepCollectionEquality().hash(_this.spotlightProducts),const DeepCollectionEquality().hash(_this.specialOffers),const DeepCollectionEquality().hash(_this.brands));
 }
 
 @override
 String toString() {
   final _this = this as HomeFeedEntity;
-  return 'HomeFeedEntity(heroBanners: ${_this.heroBanners}, dealBanners: ${_this.dealBanners}, exploreCategories: ${_this.exploreCategories}, allCategories: ${_this.allCategories}, spotlightProducts: ${_this.spotlightProducts}, specialOffers: ${_this.specialOffers}, brands: ${_this.brands})';
+  return 'HomeFeedEntity(heroBanners: ${_this.heroBanners}, coverBanners: ${_this.coverBanners}, dealBanners: ${_this.dealBanners}, offerCardBanners: ${_this.offerCardBanners}, exploreCategories: ${_this.exploreCategories}, allCategories: ${_this.allCategories}, spotlightProducts: ${_this.spotlightProducts}, specialOffers: ${_this.specialOffers}, brands: ${_this.brands})';
 }
 
 
@@ -51,7 +51,7 @@ abstract mixin class $HomeFeedEntityCopyWith<$Res>  {
   factory $HomeFeedEntityCopyWith(HomeFeedEntity value, $Res Function(HomeFeedEntity) _then) = _$HomeFeedEntityCopyWithImpl;
 @useResult
 $Res call({
- List<BannerEntity> heroBanners, List<BannerEntity> dealBanners, List<CategoryEntity> exploreCategories, List<CategoryEntity> allCategories, List<ProductEntity> spotlightProducts, List<ProductEntity> specialOffers, List<BrandEntity> brands
+ List<BannerEntity> heroBanners, List<BannerEntity> coverBanners, List<BannerEntity> dealBanners, List<BannerEntity> offerCardBanners, List<CategoryEntity> exploreCategories, List<CategoryEntity> allCategories, List<ProductEntity> spotlightProducts, List<ProductEntity> specialOffers, List<BrandEntity> brands
 });
 
 
@@ -68,10 +68,12 @@ class _$HomeFeedEntityCopyWithImpl<$Res>
 
 /// Create a copy of HomeFeedEntity
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? heroBanners = null,Object? dealBanners = null,Object? exploreCategories = null,Object? allCategories = null,Object? spotlightProducts = null,Object? specialOffers = null,Object? brands = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? heroBanners = null,Object? coverBanners = null,Object? dealBanners = null,Object? offerCardBanners = null,Object? exploreCategories = null,Object? allCategories = null,Object? spotlightProducts = null,Object? specialOffers = null,Object? brands = null,}) {
   return _then(HomeFeedEntity(
 heroBanners: null == heroBanners ? _self.heroBanners : heroBanners // ignore: cast_nullable_to_non_nullable
+as List<BannerEntity>,coverBanners: null == coverBanners ? _self.coverBanners : coverBanners // ignore: cast_nullable_to_non_nullable
 as List<BannerEntity>,dealBanners: null == dealBanners ? _self.dealBanners : dealBanners // ignore: cast_nullable_to_non_nullable
+as List<BannerEntity>,offerCardBanners: null == offerCardBanners ? _self.offerCardBanners : offerCardBanners // ignore: cast_nullable_to_non_nullable
 as List<BannerEntity>,exploreCategories: null == exploreCategories ? _self.exploreCategories : exploreCategories // ignore: cast_nullable_to_non_nullable
 as List<CategoryEntity>,allCategories: null == allCategories ? _self.allCategories : allCategories // ignore: cast_nullable_to_non_nullable
 as List<CategoryEntity>,spotlightProducts: null == spotlightProducts ? _self.spotlightProducts : spotlightProducts // ignore: cast_nullable_to_non_nullable
@@ -162,10 +164,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( List<BannerEntity> heroBanners,  List<BannerEntity> dealBanners,  List<CategoryEntity> exploreCategories,  List<CategoryEntity> allCategories,  List<ProductEntity> spotlightProducts,  List<ProductEntity> specialOffers,  List<BrandEntity> brands)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( List<BannerEntity> heroBanners,  List<BannerEntity> coverBanners,  List<BannerEntity> dealBanners,  List<BannerEntity> offerCardBanners,  List<CategoryEntity> exploreCategories,  List<CategoryEntity> allCategories,  List<ProductEntity> spotlightProducts,  List<ProductEntity> specialOffers,  List<BrandEntity> brands)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _HomeFeedEntity() when $default != null:
-return $default(_that.heroBanners,_that.dealBanners,_that.exploreCategories,_that.allCategories,_that.spotlightProducts,_that.specialOffers,_that.brands);case _:
+return $default(_that.heroBanners,_that.coverBanners,_that.dealBanners,_that.offerCardBanners,_that.exploreCategories,_that.allCategories,_that.spotlightProducts,_that.specialOffers,_that.brands);case _:
   return orElse();
 
 }
@@ -183,10 +185,10 @@ return $default(_that.heroBanners,_that.dealBanners,_that.exploreCategories,_tha
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( List<BannerEntity> heroBanners,  List<BannerEntity> dealBanners,  List<CategoryEntity> exploreCategories,  List<CategoryEntity> allCategories,  List<ProductEntity> spotlightProducts,  List<ProductEntity> specialOffers,  List<BrandEntity> brands)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( List<BannerEntity> heroBanners,  List<BannerEntity> coverBanners,  List<BannerEntity> dealBanners,  List<BannerEntity> offerCardBanners,  List<CategoryEntity> exploreCategories,  List<CategoryEntity> allCategories,  List<ProductEntity> spotlightProducts,  List<ProductEntity> specialOffers,  List<BrandEntity> brands)  $default,) {final _that = this;
 switch (_that) {
 case _HomeFeedEntity():
-return $default(_that.heroBanners,_that.dealBanners,_that.exploreCategories,_that.allCategories,_that.spotlightProducts,_that.specialOffers,_that.brands);case _:
+return $default(_that.heroBanners,_that.coverBanners,_that.dealBanners,_that.offerCardBanners,_that.exploreCategories,_that.allCategories,_that.spotlightProducts,_that.specialOffers,_that.brands);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -203,10 +205,10 @@ return $default(_that.heroBanners,_that.dealBanners,_that.exploreCategories,_tha
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( List<BannerEntity> heroBanners,  List<BannerEntity> dealBanners,  List<CategoryEntity> exploreCategories,  List<CategoryEntity> allCategories,  List<ProductEntity> spotlightProducts,  List<ProductEntity> specialOffers,  List<BrandEntity> brands)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( List<BannerEntity> heroBanners,  List<BannerEntity> coverBanners,  List<BannerEntity> dealBanners,  List<BannerEntity> offerCardBanners,  List<CategoryEntity> exploreCategories,  List<CategoryEntity> allCategories,  List<ProductEntity> spotlightProducts,  List<ProductEntity> specialOffers,  List<BrandEntity> brands)?  $default,) {final _that = this;
 switch (_that) {
 case _HomeFeedEntity() when $default != null:
-return $default(_that.heroBanners,_that.dealBanners,_that.exploreCategories,_that.allCategories,_that.spotlightProducts,_that.specialOffers,_that.brands);case _:
+return $default(_that.heroBanners,_that.coverBanners,_that.dealBanners,_that.offerCardBanners,_that.exploreCategories,_that.allCategories,_that.spotlightProducts,_that.specialOffers,_that.brands);case _:
   return null;
 
 }
@@ -218,7 +220,7 @@ return $default(_that.heroBanners,_that.dealBanners,_that.exploreCategories,_tha
 
 
 class _HomeFeedEntity implements HomeFeedEntity {
-  const _HomeFeedEntity({required  List<BannerEntity> heroBanners, required  List<BannerEntity> dealBanners, required  List<CategoryEntity> exploreCategories, required  List<CategoryEntity> allCategories, required  List<ProductEntity> spotlightProducts, required  List<ProductEntity> specialOffers, required  List<BrandEntity> brands}): _heroBanners = heroBanners,_dealBanners = dealBanners,_exploreCategories = exploreCategories,_allCategories = allCategories,_spotlightProducts = spotlightProducts,_specialOffers = specialOffers,_brands = brands;
+  const _HomeFeedEntity({required  List<BannerEntity> heroBanners,  List<BannerEntity> coverBanners = const [], required  List<BannerEntity> dealBanners,  List<BannerEntity> offerCardBanners = const [], required  List<CategoryEntity> exploreCategories, required  List<CategoryEntity> allCategories, required  List<ProductEntity> spotlightProducts, required  List<ProductEntity> specialOffers, required  List<BrandEntity> brands}): _heroBanners = heroBanners,_coverBanners = coverBanners,_dealBanners = dealBanners,_offerCardBanners = offerCardBanners,_exploreCategories = exploreCategories,_allCategories = allCategories,_spotlightProducts = spotlightProducts,_specialOffers = specialOffers,_brands = brands;
   
 
  final  List<BannerEntity> _heroBanners;
@@ -228,11 +230,25 @@ class _HomeFeedEntity implements HomeFeedEntity {
   return EqualUnmodifiableListView(_heroBanners);
 }
 
+ final  List<BannerEntity> _coverBanners;
+@override@JsonKey() List<BannerEntity> get coverBanners {
+  if (_coverBanners is EqualUnmodifiableListView) return _coverBanners;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(_coverBanners);
+}
+
  final  List<BannerEntity> _dealBanners;
 @override List<BannerEntity> get dealBanners {
   if (_dealBanners is EqualUnmodifiableListView) return _dealBanners;
   // ignore: implicit_dynamic_type
   return EqualUnmodifiableListView(_dealBanners);
+}
+
+ final  List<BannerEntity> _offerCardBanners;
+@override@JsonKey() List<BannerEntity> get offerCardBanners {
+  if (_offerCardBanners is EqualUnmodifiableListView) return _offerCardBanners;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(_offerCardBanners);
 }
 
  final  List<CategoryEntity> _exploreCategories;
@@ -281,18 +297,18 @@ _$HomeFeedEntityCopyWith<_HomeFeedEntity> get copyWith => __$HomeFeedEntityCopyW
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _HomeFeedEntity&&const DeepCollectionEquality().equals(other.heroBanners, _heroBanners)&&const DeepCollectionEquality().equals(other.dealBanners, _dealBanners)&&const DeepCollectionEquality().equals(other.exploreCategories, _exploreCategories)&&const DeepCollectionEquality().equals(other.allCategories, _allCategories)&&const DeepCollectionEquality().equals(other.spotlightProducts, _spotlightProducts)&&const DeepCollectionEquality().equals(other.specialOffers, _specialOffers)&&const DeepCollectionEquality().equals(other.brands, _brands));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _HomeFeedEntity&&const DeepCollectionEquality().equals(other.heroBanners, _heroBanners)&&const DeepCollectionEquality().equals(other.coverBanners, _coverBanners)&&const DeepCollectionEquality().equals(other.dealBanners, _dealBanners)&&const DeepCollectionEquality().equals(other.offerCardBanners, _offerCardBanners)&&const DeepCollectionEquality().equals(other.exploreCategories, _exploreCategories)&&const DeepCollectionEquality().equals(other.allCategories, _allCategories)&&const DeepCollectionEquality().equals(other.spotlightProducts, _spotlightProducts)&&const DeepCollectionEquality().equals(other.specialOffers, _specialOffers)&&const DeepCollectionEquality().equals(other.brands, _brands));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,const DeepCollectionEquality().hash(_heroBanners),const DeepCollectionEquality().hash(_dealBanners),const DeepCollectionEquality().hash(_exploreCategories),const DeepCollectionEquality().hash(_allCategories),const DeepCollectionEquality().hash(_spotlightProducts),const DeepCollectionEquality().hash(_specialOffers),const DeepCollectionEquality().hash(_brands));
+    return Object.hash(runtimeType,const DeepCollectionEquality().hash(_heroBanners),const DeepCollectionEquality().hash(_coverBanners),const DeepCollectionEquality().hash(_dealBanners),const DeepCollectionEquality().hash(_offerCardBanners),const DeepCollectionEquality().hash(_exploreCategories),const DeepCollectionEquality().hash(_allCategories),const DeepCollectionEquality().hash(_spotlightProducts),const DeepCollectionEquality().hash(_specialOffers),const DeepCollectionEquality().hash(_brands));
 }
 
 @override
 String toString() {
-    return 'HomeFeedEntity(heroBanners: $heroBanners, dealBanners: $dealBanners, exploreCategories: $exploreCategories, allCategories: $allCategories, spotlightProducts: $spotlightProducts, specialOffers: $specialOffers, brands: $brands)';
+    return 'HomeFeedEntity(heroBanners: $heroBanners, coverBanners: $coverBanners, dealBanners: $dealBanners, offerCardBanners: $offerCardBanners, exploreCategories: $exploreCategories, allCategories: $allCategories, spotlightProducts: $spotlightProducts, specialOffers: $specialOffers, brands: $brands)';
 }
 
 
@@ -303,7 +319,7 @@ abstract mixin class _$HomeFeedEntityCopyWith<$Res> implements $HomeFeedEntityCo
   factory _$HomeFeedEntityCopyWith(_HomeFeedEntity value, $Res Function(_HomeFeedEntity) _then) = __$HomeFeedEntityCopyWithImpl;
 @override @useResult
 $Res call({
- List<BannerEntity> heroBanners, List<BannerEntity> dealBanners, List<CategoryEntity> exploreCategories, List<CategoryEntity> allCategories, List<ProductEntity> spotlightProducts, List<ProductEntity> specialOffers, List<BrandEntity> brands
+ List<BannerEntity> heroBanners, List<BannerEntity> coverBanners, List<BannerEntity> dealBanners, List<BannerEntity> offerCardBanners, List<CategoryEntity> exploreCategories, List<CategoryEntity> allCategories, List<ProductEntity> spotlightProducts, List<ProductEntity> specialOffers, List<BrandEntity> brands
 });
 
 
@@ -320,10 +336,12 @@ class __$HomeFeedEntityCopyWithImpl<$Res>
 
 /// Create a copy of HomeFeedEntity
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? heroBanners = null,Object? dealBanners = null,Object? exploreCategories = null,Object? allCategories = null,Object? spotlightProducts = null,Object? specialOffers = null,Object? brands = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? heroBanners = null,Object? coverBanners = null,Object? dealBanners = null,Object? offerCardBanners = null,Object? exploreCategories = null,Object? allCategories = null,Object? spotlightProducts = null,Object? specialOffers = null,Object? brands = null,}) {
   return _then(_HomeFeedEntity(
 heroBanners: null == heroBanners ? _self._heroBanners : heroBanners // ignore: cast_nullable_to_non_nullable
+as List<BannerEntity>,coverBanners: null == coverBanners ? _self._coverBanners : coverBanners // ignore: cast_nullable_to_non_nullable
 as List<BannerEntity>,dealBanners: null == dealBanners ? _self._dealBanners : dealBanners // ignore: cast_nullable_to_non_nullable
+as List<BannerEntity>,offerCardBanners: null == offerCardBanners ? _self._offerCardBanners : offerCardBanners // ignore: cast_nullable_to_non_nullable
 as List<BannerEntity>,exploreCategories: null == exploreCategories ? _self._exploreCategories : exploreCategories // ignore: cast_nullable_to_non_nullable
 as List<CategoryEntity>,allCategories: null == allCategories ? _self._allCategories : allCategories // ignore: cast_nullable_to_non_nullable
 as List<CategoryEntity>,spotlightProducts: null == spotlightProducts ? _self._spotlightProducts : spotlightProducts // ignore: cast_nullable_to_non_nullable

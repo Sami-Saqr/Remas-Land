@@ -49,10 +49,40 @@ class DatabaseSeeder {
         await _seedWalletAndCards();
         await _seedFavorites();
         await _seedInitialCartAndOrders();
+      } else {
+        await _normalizeLegacyOrderNumbers();
+        await _migrateImageExtensionsToWebp();
       }
     });
 
     await prefs?.setSeedVersion(AppConstants.currentSeedVersion);
+  }
+
+  /// Ensures local offline seed rows are active and hides stale remote `sb_*`
+  /// rows when running in offline mode without Supabase.
+  Future<void> ensureOfflineLocalDataActive() async {
+    await db.transaction(() async {
+      await (db.update(db.products)
+            ..where((t) => t.id.like('sb_%')))
+          .write(const ProductsCompanion(isActive: Value(false)));
+      await (db.update(db.products)
+            ..where((t) => t.id.like('sb_%').not()))
+          .write(const ProductsCompanion(isActive: Value(true)));
+
+      await (db.update(db.categories)
+            ..where((t) => t.id.like('sb_%')))
+          .write(const CategoriesCompanion(isActive: Value(false)));
+      await (db.update(db.categories)
+            ..where((t) => t.id.like('sb_%').not()))
+          .write(const CategoriesCompanion(isActive: Value(true)));
+
+      await (db.update(db.banners)
+            ..where((t) => t.id.like('sb_%')))
+          .write(const BannersCompanion(isActive: Value(false)));
+      await (db.update(db.banners)
+            ..where((t) => t.id.like('sb_%').not()))
+          .write(const BannersCompanion(isActive: Value(true)));
+    });
   }
 
   Future<void> _seedUserAndAddresses() async {
@@ -239,7 +269,7 @@ class DatabaseSeeder {
     await db.into(db.orders).insertOnConflictUpdate(
           OrdersCompanion(
             id: const Value('ord_4821'),
-            orderNumber: const Value('#RM-4821'),
+            orderNumber: const Value('213215412354'),
             status: const Value('on_the_way'),
             addressSummary: const Value('Zamalek, 26th of July St, Cairo'),
             paymentMethod: const Value('Remas Wallet'),
@@ -282,7 +312,7 @@ class DatabaseSeeder {
     await db.into(db.orders).insertOnConflictUpdate(
           OrdersCompanion(
             id: const Value('ord_4819'),
-            orderNumber: const Value('#RM-4819'),
+            orderNumber: const Value('213215412355'),
             status: const Value('preparing'),
             addressSummary: const Value('Zamalek, 26th of July St, Cairo'),
             paymentMethod: const Value('Cash on Delivery'),
@@ -309,5 +339,42 @@ class DatabaseSeeder {
             quantity: 1,
           ),
         );
+  }
+
+  /// Converts any legacy non-numeric order numbers (e.g. `#RM-4821`) to
+  /// unique 12-digit numeric order IDs.
+  Future<void> _normalizeLegacyOrderNumbers() async {
+    final existing = await db.select(db.orders).get();
+    final digitsOnly = RegExp(r'^\d{8,}$');
+    final used = existing
+        .map((o) => o.orderNumber)
+        .where(digitsOnly.hasMatch)
+        .toSet();
+    var counter = 213215412354;
+    for (final order in existing) {
+      if (digitsOnly.hasMatch(order.orderNumber)) continue;
+      while (used.contains(counter.toString())) {
+        counter++;
+      }
+      final nextNumber = counter.toString();
+      used.add(nextNumber);
+      counter++;
+      await (db.update(db.orders)..where((t) => t.id.equals(order.id))).write(
+        OrdersCompanion(orderNumber: Value(nextNumber)),
+      );
+    }
+  }
+
+  /// Rewrites stored local `assets/images/*.png` paths to `.webp` on existing
+  /// installs after Batch 2 image optimization.
+  Future<void> _migrateImageExtensionsToWebp() async {
+    await db.customStatement(
+      "UPDATE order_items SET image_asset = REPLACE(image_asset, '.png', '.webp') "
+      "WHERE image_asset LIKE 'assets/images/%.png'",
+    );
+    await db.customStatement(
+      "UPDATE user_profiles SET avatar_asset = REPLACE(avatar_asset, '.png', '.webp') "
+      "WHERE avatar_asset LIKE 'assets/images/%.png'",
+    );
   }
 }

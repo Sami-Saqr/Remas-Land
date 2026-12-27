@@ -9,6 +9,7 @@ import 'package:remas_land/core/constants/app_assets.dart';
 import 'package:remas_land/core/constants/app_constants.dart';
 import 'package:remas_land/core/constants/app_strings.dart';
 import 'package:remas_land/core/widgets/app_buttons.dart';
+import 'package:remas_land/core/widgets/app_product_image.dart';
 import 'package:remas_land/features/home/domain/banner_entity.dart';
 
 class HomeBannerCarousel extends StatefulWidget {
@@ -166,10 +167,10 @@ class _BannerCard extends StatelessWidget {
                   borderRadius: AppRadii.radiusMd,
                   boxShadow: AppShadows.shadowXs,
                 ),
-                child: Image.asset(
-                  imageAsset,
+                child: AppProductImage(
+                  imagePath: imageAsset,
                   fit: BoxFit.cover,
-                  errorBuilder: (_, _, _) => const SizedBox.shrink(),
+                  fallback: const SizedBox.shrink(),
                 ),
               ),
             ),

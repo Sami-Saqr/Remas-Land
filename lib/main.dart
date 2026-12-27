@@ -1,48 +1,30 @@
-import 'dart:async';
-
 import 'package:flutter/material.dart';
 import 'package:remas_land/app/app.dart';
 import 'package:remas_land/core/database/app_database.dart';
 import 'package:remas_land/core/database/seed/database_seeder.dart';
 import 'package:remas_land/core/storage/prefs_service.dart';
-import 'package:remas_land/core/supabase/supabase_config.dart';
-import 'package:remas_land/core/supabase/supabase_sync_service.dart';
-import 'package:remas_land/features/catalog/data/supabase_products_service.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
 
-/// Application entrypoint for Remas Land.
+/// Application entrypoint for Remas Land (Offline-first SQLite mode).
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  await Supabase.initialize(
-    url: SupabaseConfig.url,
-    publishableKey: SupabaseConfig.publishableKey,
-  );
+  // Bound decoded image cache to avoid unbounded RAM growth on image-heavy screens.
+  PaintingBinding.instance.imageCache
+    ..maximumSize = 100
+    ..maximumSizeBytes = 50 << 20; // 50 MB
 
   final sharedPrefs = await SharedPreferences.getInstance();
   final prefsService = PrefsService(sharedPrefs);
   final database = AppDatabase();
-  await DatabaseSeeder(db: database, prefs: prefsService).seedIfNeeded();
-
-  // Merge remote Supabase data into local SQLite while preserving local test data.
-  final supabaseClient = Supabase.instance.client;
-  unawaited(
-    SupabaseSyncService(
-      client: supabaseClient,
-      db: database,
-      productsService: SupabaseProductsService(
-        client: supabaseClient,
-        db: database,
-      ),
-    ).syncAll(),
-  );
+  final seeder = DatabaseSeeder(db: database, prefs: prefsService);
+  await seeder.seedIfNeeded();
+  await seeder.ensureOfflineLocalDataActive();
 
   runApp(
     RemasLandApp(
       database: database,
       sharedPreferences: sharedPrefs,
-      supabaseClient: supabaseClient,
     ),
   );
 }

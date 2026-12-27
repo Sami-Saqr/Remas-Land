@@ -31,6 +31,19 @@ class AppThemeColors extends ThemeExtension<AppThemeColors> {
     required this.coverGradientStart,
     required this.coverGradientEnd,
     required this.navBarBg,
+    required this.authPrimary,
+    required this.authLink,
+    required this.authHeading,
+    required this.authInputBg,
+    required this.authInputBorder,
+    required this.authInputFocusedBorder,
+    required this.authInputText,
+    required this.authSocialBg,
+    required this.authSocialBorder,
+    required this.authInactiveTab,
+    required this.authDotInactive,
+    required this.authMutedLink,
+    required this.authDangerLink,
     required this.cardShadow,
     required this.softShadow,
     required this.xsShadow,
@@ -61,6 +74,19 @@ class AppThemeColors extends ThemeExtension<AppThemeColors> {
   final Color coverGradientStart;
   final Color coverGradientEnd;
   final Color navBarBg;
+  final Color authPrimary;
+  final Color authLink;
+  final Color authHeading;
+  final Color authInputBg;
+  final Color authInputBorder;
+  final Color authInputFocusedBorder;
+  final Color authInputText;
+  final Color authSocialBg;
+  final Color authSocialBorder;
+  final Color authInactiveTab;
+  final Color authDotInactive;
+  final Color authMutedLink;
+  final Color authDangerLink;
   final List<BoxShadow> cardShadow;
   final List<BoxShadow> softShadow;
   final List<BoxShadow> xsShadow;
@@ -91,6 +117,19 @@ class AppThemeColors extends ThemeExtension<AppThemeColors> {
     coverGradientStart: AppColors.coverCardGradientStart,
     coverGradientEnd: AppColors.coverCardGradientEnd,
     navBarBg: AppColors.primary,
+    authPrimary: AppColors.authGreen500,
+    authLink: AppColors.authGreen500,
+    authHeading: AppColors.authNeutral800,
+    authInputBg: AppColors.authGreen200Bg,
+    authInputBorder: AppColors.authGreen200,
+    authInputFocusedBorder: AppColors.authGreen400,
+    authInputText: AppColors.authGreen300,
+    authSocialBg: AppColors.authGreen100Bg,
+    authSocialBorder: AppColors.authGreen100,
+    authInactiveTab: AppColors.authGreen100,
+    authDotInactive: AppColors.authGreen50,
+    authMutedLink: AppColors.authNeutralMuted,
+    authDangerLink: AppColors.authForgotRed,
     cardShadow: AppShadows.shadowCard,
     softShadow: AppShadows.shadowSoftCard,
     xsShadow: AppShadows.shadowXs,
@@ -122,6 +161,19 @@ class AppThemeColors extends ThemeExtension<AppThemeColors> {
     coverGradientStart: AppColors.darkCoverCardGradientStart,
     coverGradientEnd: AppColors.darkCoverCardGradientEnd,
     navBarBg: AppColors.darkNavBg,
+    authPrimary: AppColors.morningPassGradientMid,
+    authLink: AppColors.navTeal,
+    authHeading: AppColors.darkInkPrimary,
+    authInputBg: Color(0xFF182B40),
+    authInputBorder: AppColors.darkBorder,
+    authInputFocusedBorder: AppColors.navTeal,
+    authInputText: AppColors.darkInkSecondary,
+    authSocialBg: AppColors.darkSurfaceTint,
+    authSocialBorder: AppColors.darkBorder,
+    authInactiveTab: AppColors.darkInkMuted,
+    authDotInactive: AppColors.darkBorder,
+    authMutedLink: AppColors.darkInkMuted,
+    authDangerLink: AppColors.darkError,
     cardShadow: [
       BoxShadow(
         color: Color(0x33000000),
@@ -172,6 +224,19 @@ class AppThemeColors extends ThemeExtension<AppThemeColors> {
     Color? coverGradientStart,
     Color? coverGradientEnd,
     Color? navBarBg,
+    Color? authPrimary,
+    Color? authLink,
+    Color? authHeading,
+    Color? authInputBg,
+    Color? authInputBorder,
+    Color? authInputFocusedBorder,
+    Color? authInputText,
+    Color? authSocialBg,
+    Color? authSocialBorder,
+    Color? authInactiveTab,
+    Color? authDotInactive,
+    Color? authMutedLink,
+    Color? authDangerLink,
     List<BoxShadow>? cardShadow,
     List<BoxShadow>? softShadow,
     List<BoxShadow>? xsShadow,
@@ -202,6 +267,20 @@ class AppThemeColors extends ThemeExtension<AppThemeColors> {
       coverGradientStart: coverGradientStart ?? this.coverGradientStart,
       coverGradientEnd: coverGradientEnd ?? this.coverGradientEnd,
       navBarBg: navBarBg ?? this.navBarBg,
+      authPrimary: authPrimary ?? this.authPrimary,
+      authLink: authLink ?? this.authLink,
+      authHeading: authHeading ?? this.authHeading,
+      authInputBg: authInputBg ?? this.authInputBg,
+      authInputBorder: authInputBorder ?? this.authInputBorder,
+      authInputFocusedBorder:
+          authInputFocusedBorder ?? this.authInputFocusedBorder,
+      authInputText: authInputText ?? this.authInputText,
+      authSocialBg: authSocialBg ?? this.authSocialBg,
+      authSocialBorder: authSocialBorder ?? this.authSocialBorder,
+      authInactiveTab: authInactiveTab ?? this.authInactiveTab,
+      authDotInactive: authDotInactive ?? this.authDotInactive,
+      authMutedLink: authMutedLink ?? this.authMutedLink,
+      authDangerLink: authDangerLink ?? this.authDangerLink,
       cardShadow: cardShadow ?? this.cardShadow,
       softShadow: softShadow ?? this.softShadow,
       xsShadow: xsShadow ?? this.xsShadow,
@@ -240,6 +319,21 @@ class AppThemeColors extends ThemeExtension<AppThemeColors> {
       coverGradientEnd:
           Color.lerp(coverGradientEnd, other.coverGradientEnd, t)!,
       navBarBg: Color.lerp(navBarBg, other.navBarBg, t)!,
+      authPrimary: Color.lerp(authPrimary, other.authPrimary, t)!,
+      authLink: Color.lerp(authLink, other.authLink, t)!,
+      authHeading: Color.lerp(authHeading, other.authHeading, t)!,
+      authInputBg: Color.lerp(authInputBg, other.authInputBg, t)!,
+      authInputBorder: Color.lerp(authInputBorder, other.authInputBorder, t)!,
+      authInputFocusedBorder:
+          Color.lerp(authInputFocusedBorder, other.authInputFocusedBorder, t)!,
+      authInputText: Color.lerp(authInputText, other.authInputText, t)!,
+      authSocialBg: Color.lerp(authSocialBg, other.authSocialBg, t)!,
+      authSocialBorder:
+          Color.lerp(authSocialBorder, other.authSocialBorder, t)!,
+      authInactiveTab: Color.lerp(authInactiveTab, other.authInactiveTab, t)!,
+      authDotInactive: Color.lerp(authDotInactive, other.authDotInactive, t)!,
+      authMutedLink: Color.lerp(authMutedLink, other.authMutedLink, t)!,
+      authDangerLink: Color.lerp(authDangerLink, other.authDangerLink, t)!,
       cardShadow: t < 0.5 ? cardShadow : other.cardShadow,
       softShadow: t < 0.5 ? softShadow : other.softShadow,
       xsShadow: t < 0.5 ? xsShadow : other.xsShadow,

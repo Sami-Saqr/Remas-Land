@@ -94,14 +94,14 @@ abstract class AppStrings {
   static Locale localeOf(BuildContext context) {
     final scope = context.dependOnInheritedWidgetOfExactType<AppStringsScope>();
     if (scope != null) return scope.locale;
-    return Localizations.maybeLocaleOf(context) ?? const Locale('en');
+    return Localizations.maybeLocaleOf(context) ?? const Locale('ar');
   }
 
   /// Returns localized [AppStrings] for the active [BuildContext] and subscribes to locale changes.
   static AppStrings of(BuildContext context) =>
       forLanguageCode(localeOf(context).languageCode);
 
-  static AppStrings forLanguageCode(String code) => code == 'ar' ? ar : en;
+  static AppStrings forLanguageCode(String code) => code == 'en' ? en : ar;
 
   // Brand identity
   String get brandName;
@@ -170,6 +170,50 @@ abstract class AppStrings {
   String otpResentSms(String target);
   String otpResentEmail(String target);
 
+  // Onboarding & updated Auth copy
+  String get onboardingTitle1;
+  String get onboardingSubtitle1;
+  String get onboardingTitle2;
+  String get onboardingSubtitle2;
+  String get onboardingTitle3;
+  String get onboardingSubtitle3;
+  String get nextButton;
+  String get startNowButton;
+  String get freshnessStartWithYou;
+  String get freshnessJustATapAway;
+  String get mailTab;
+  String get phoneTab;
+  String get userNameHint;
+  String get emailAddressOrUsernameHint;
+  String get yourPasswordHint;
+  String get confirmYourPasswordHint;
+  String get loginButton;
+  String get signUpCtaButton;
+  String get dontHaveAccountPrompt;
+  String get signUpShort;
+  String get forgetPasswordLink;
+  String get continueWithFacebook;
+  String get continueWithGoogle;
+  String get enterEmailToReset;
+  String get enterPhoneToReset;
+  String get enterYourEmailHint;
+  String get sendVerificationCodeButton;
+  String get confirmYourEmailTitle;
+  String get confirmYourPhoneTitle;
+  String get sentCodeToEmailSubtitle;
+  String get sentCodeToPhoneSubtitle;
+  String get resendCodeAfter;
+  String get enterSixDigitCodeError;
+  String get enterYourNewPasswordSubtitle;
+  String get passwordMustContainLabel;
+  String get ruleEightChars;
+  String get ruleUppercase;
+  String get ruleLowercase;
+  String get ruleNumber;
+  String get ruleSpecialChar;
+  String get passwordRequirementsError;
+  String get changeYourPasswordButton;
+
   // Currency & formatting
   String get currencyCode;
   String get shortCurrencySuffix;
@@ -210,6 +254,10 @@ abstract class AppStrings {
   String get discoverNewProductsTitle;
   String get discoverTagline;
   String get buyNow;
+  String get bannerDealsPrefix;
+  String get bannerDealsHighlight;
+  String get bannerDiscountBadge;
+  String get bannerDealsDescription;
   String get popularTitle;
   String get popularItemsSuffix;
   String get popularItemsTitle;
@@ -412,4 +460,12 @@ abstract class AppStrings {
   String get chatbotGreeting;
   List<String> get chatbotQuickPrompts;
   String chatbotReply(String query);
+
+  // Account role & Market wholesale
+  String get accountTypeCustomerTitle;
+  String get accountTypeCustomerSubtitle;
+  String get accountTypeMarketTitle;
+  String get accountTypeMarketSubtitle;
+  String get wholesalePriceListTitle;
+  String cartonsCountLabel(int count);
 }

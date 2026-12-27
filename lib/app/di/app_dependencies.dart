@@ -95,6 +95,7 @@ class AppDependencies extends StatelessWidget {
             cartDao: ctx.read<CartDao>(),
             cartRepository: ctx.read<CartRepository>(),
             prefs: ctx.read<PrefsService>(),
+            catalogDao: ctx.read<CatalogDao>(),
           ),
         ),
         RepositoryProvider<AccountRepository>(

@@ -2,6 +2,7 @@
 abstract final class AppConstants {
   // Route paths
   static const String routeSplash = '/splash';
+  static const String routeOnboarding = '/onboarding';
   static const String routeLogin = '/login';
   static const String routeRegister = '/register';
   static const String routeForgotPassword = '/forgot-password';
@@ -14,6 +15,18 @@ abstract final class AppConstants {
   static const String routeChatbot = '/chatbot';
   static const String routePay = '/pay';
   static const String routeMore = '/more';
+  static const String routeOffers = '/offers';
+  static const String routeTopRated = '/top-rated';
+  static const String routeNotifications = '/notifications';
+  static const String routeOrderDetails = '/order-details';
+  static const String routeTrackOrder = '/track-order';
+  static const String routeContactUs = '/account/contact-us';
+  static const String routeAboutUs = '/account/about-us';
+  static const String routeFaqs = '/account/faqs';
+  static const String routeTerms = '/account/terms';
+  static const String routePrivacy = '/account/privacy';
+  static const String routeChangePassword = '/account/change-password';
+  static const String routeAddCard = '/checkout/add-card';
   static const String routeCategory = '/category/:slug';
   static const String routeProduct = '/product/:id';
   static const String routeCheckout = '/checkout';
@@ -46,7 +59,9 @@ abstract final class AppConstants {
 
   // Form & pagination limits
   static const int minPasswordLength = 6;
-  static const int otpDigitCount = 4;
+  static const int resetPasswordMinLength = 8;
+  static const int otpDigitCount = 6;
+  static const int otpResendSeconds = 59;
   static const int maxOrderNoteLength = 200;
   static const int recentOrderDetailsLimit = 3;
   static const int maxRatingStars = 5;
@@ -59,7 +74,7 @@ abstract final class AppConstants {
 
   // Local database
   static const String databaseFileName = 'remas_land.sqlite';
-  static const int currentSeedVersion = 3;
+  static const int currentSeedVersion = 7;
 
   // Demo flags
   // TODO(M9): Set seedDemoCart to false before release and clear seeded cart items.

@@ -1,12 +1,18 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:remas_land/app/theme/app_theme.dart';
+import 'package:remas_land/core/constants/app_assets.dart';
 import 'package:remas_land/core/constants/app_constants.dart';
 import 'package:remas_land/core/constants/app_strings.dart';
 import 'package:remas_land/features/auth/presentation/cubit/auth_cubit.dart';
 import 'package:remas_land/features/auth/presentation/widgets/auth_brand_header_widget.dart';
+import 'package:remas_land/features/auth/presentation/widgets/auth_form_widgets.dart';
+import 'package:remas_land/features/auth/presentation/widgets/otp_digit_box_widget.dart';
 
 enum OtpChannel { email, phone }
 
@@ -26,7 +32,7 @@ class OtpVerificationArgs {
   final bool popWithResult;
 }
 
-/// OTP verification screen for email/phone signup, password reset, and phone updates.
+/// 6-digit OTP verification screen matching Figma email/phone confirmation flow.
 class OtpVerificationScreen extends StatefulWidget {
   const OtpVerificationScreen({this.args, super.key});
 
@@ -46,8 +52,24 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
     (_) => FocusNode(),
   );
 
+  Timer? _countdownTimer;
+  int _secondsRemaining = AppConstants.otpResendSeconds;
+  bool _isVerifying = false;
+
+  @override
+  void initState() {
+    super.initState();
+    for (final node in _focusNodes) {
+      node.addListener(() {
+        if (mounted) setState(() {});
+      });
+    }
+    _startCountdown();
+  }
+
   @override
   void dispose() {
+    _countdownTimer?.cancel();
     for (final controller in _controllers) {
       controller.dispose();
     }
@@ -57,17 +79,39 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
     super.dispose();
   }
 
+  void _startCountdown() {
+    _countdownTimer?.cancel();
+    setState(() => _secondsRemaining = AppConstants.otpResendSeconds);
+    _countdownTimer = Timer.periodic(const Duration(seconds: 1), (timer) {
+      if (!mounted) {
+        timer.cancel();
+        return;
+      }
+      if (_secondsRemaining <= 1) {
+        timer.cancel();
+        setState(() => _secondsRemaining = 0);
+      } else {
+        setState(() => _secondsRemaining--);
+      }
+    });
+  }
+
+  String get _currentCode =>
+      _controllers.map((controller) => controller.text.trim()).join();
+
   Future<void> _verify() async {
-    final code = _controllers.map((controller) => controller.text.trim()).join();
+    if (_isVerifying) return;
+    final code = _currentCode;
     if (code.length < AppConstants.otpDigitCount) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(context.strings.enterFourDigitCodeError),
+          content: Text(context.strings.enterSixDigitCodeError),
         ),
       );
       return;
     }
 
+    _isVerifying = true;
     final args = widget.args;
     if (args != null && args.popWithResult) {
       context.pop(true);
@@ -82,7 +126,48 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
       context.go(nextRoute);
     } else {
       await context.push(nextRoute);
+      _isVerifying = false;
     }
+  }
+
+  void _handleDigitChange(int index, String value) {
+    final digits = value.replaceAll(RegExp(r'\D'), '');
+    if (digits.length > 1) {
+      for (var i = 0; i < digits.length && index + i < _controllers.length; i++) {
+        _controllers[index + i].text = digits[i];
+      }
+      final nextIndex =
+          (index + digits.length).clamp(0, AppConstants.otpDigitCount - 1);
+      _focusNodes[nextIndex].requestFocus();
+    } else if (digits.isNotEmpty) {
+      _controllers[index].text = digits;
+      if (index < AppConstants.otpDigitCount - 1) {
+        _focusNodes[index + 1].requestFocus();
+      } else {
+        _focusNodes[index].unfocus();
+      }
+    } else if (index > 0) {
+      _focusNodes[index - 1].requestFocus();
+    }
+
+    setState(() {});
+    if (_currentCode.length == AppConstants.otpDigitCount) {
+      _verify();
+    }
+  }
+
+  void _resendCode(bool isPhone, String target) {
+    if (_secondsRemaining > 0) return;
+    _startCountdown();
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          isPhone
+              ? context.strings.otpResentSms(target)
+              : context.strings.otpResentEmail(target),
+        ),
+      ),
+    );
   }
 
   @override
@@ -96,128 +181,126 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
             ? AppStrings.defaultSamplePhone
             : AppStrings.defaultSampleEmail);
 
+    final timerActive = _secondsRemaining > 0;
+    final formattedTimer = '0:${_secondsRemaining.toString().padLeft(2, '0')}';
+
     return Scaffold(
-      appBar: AppBar(title: Text(strings.verificationTitle)),
+      backgroundColor: colors.surface,
       body: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(AppSpacing.xxl),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              const AuthBrandHeader(mascotSize: 108, logoHeight: 70),
-              const SizedBox(height: AppSpacing.lg),
-              CircleAvatar(
-                radius: AppSpacing.avatarRadiusHero,
-                backgroundColor: colors.surfaceTintStrong,
-                child: Icon(
-                  isPhone ? Icons.sms_outlined : Icons.mark_email_read_outlined,
-                  size: AppSpacing.avatarRadiusHero,
-                  color: colors.accentPrimary,
+        child: Column(
+          children: [
+            const Padding(
+              padding: EdgeInsetsDirectional.only(start: AppSpacing.sm),
+              child: AuthBackButton(),
+            ),
+            Expanded(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: AppSpacing.xxl,
+                  vertical: AppSpacing.lg,
                 ),
-              ),
-              const SizedBox(height: AppSpacing.xl),
-              Text(
-                isPhone ? strings.verifyPhoneTitle : strings.verifyEmailTitle,
-                textAlign: TextAlign.center,
-                style: AppTypography.pageTitle,
-              ),
-              const SizedBox(height: AppSpacing.sm),
-              Text(
-                isPhone
-                    ? strings.otpSentSms(target)
-                    : strings.otpSentEmail(target),
-                textAlign: TextAlign.center,
-                style: AppTypography.bodyMedium.copyWith(
-                  color: colors.inkMuted,
-                ),
-              ),
-              const SizedBox(height: AppSpacing.xxl),
-              Directionality(
-                textDirection: TextDirection.ltr,
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                  children: List.generate(AppConstants.otpDigitCount, (index) {
-                    return SizedBox(
-                      width: AppSpacing.otpBoxWidth,
-                      height: AppSpacing.otpBoxHeight,
-                      child: TextField(
-                        controller: _controllers[index],
-                        focusNode: _focusNodes[index],
-                        keyboardType: TextInputType.number,
-                        textAlign: TextAlign.center,
-                        maxLength: 1,
-                        style: AppTypography.pageTitle.copyWith(
-                          color: colors.inkPrimary,
-                        ),
-                        decoration: InputDecoration(
-                          counterText: '',
-                          filled: true,
-                          fillColor: colors.surfaceTint,
-                          border: const OutlineInputBorder(
-                            borderRadius: AppRadii.radiusMd,
-                            borderSide: BorderSide.none,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    AuthBrandHeader(
+                      title: isPhone
+                          ? strings.confirmYourPhoneTitle
+                          : strings.confirmYourEmailTitle,
+                      subtitle: isPhone
+                          ? strings.sentCodeToPhoneSubtitle
+                          : strings.sentCodeToEmailSubtitle,
+                    ),
+                    const SizedBox(height: AppSpacing.xxxl),
+                    Directionality(
+                      textDirection: TextDirection.ltr,
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: List.generate(
+                          AppConstants.otpDigitCount,
+                          (index) => OtpDigitBox(
+                            controller: _controllers[index],
+                            focusNode: _focusNodes[index],
+                            autofocus: index == 0,
+                            onChanged: (val) => _handleDigitChange(index, val),
+                            onSubmitted: (_) => _verify(),
                           ),
-                          focusedBorder: OutlineInputBorder(
-                            borderRadius: AppRadii.radiusMd,
-                            borderSide: BorderSide(
-                              color: colors.accentPrimary,
-                              width: AppSpacing.xxs,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: AppSpacing.xxl),
+                    InkWell(
+                      onTap: timerActive
+                          ? null
+                          : () => _resendCode(isPhone, target),
+                      borderRadius: AppRadii.radiusAuthButton,
+                      child: AnimatedContainer(
+                        duration: AppConstants.chipAnimationDuration,
+                        height: AppSpacing.authButtonHeight,
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: AppSpacing.lg,
+                        ),
+                        decoration: BoxDecoration(
+                          color: timerActive
+                              ? colors.authSocialBorder
+                              : colors.authPrimary,
+                          borderRadius: AppRadii.radiusAuthButton,
+                        ),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            SvgPicture.asset(
+                              AppAssets.authClock,
+                              width: AppSpacing.authIconSize,
+                              height: AppSpacing.authIconSize,
+                              colorFilter: ColorFilter.mode(
+                                timerActive
+                                    ? colors.authInputText
+                                    : AppColors.onPrimary,
+                                BlendMode.srcIn,
+                              ),
                             ),
-                          ),
+                            const SizedBox(width: AppSpacing.xs),
+                            Flexible(
+                              child: FittedBox(
+                                fit: BoxFit.scaleDown,
+                                child: timerActive
+                                    ? Text.rich(
+                                        TextSpan(
+                                          text: '${strings.resendCodeAfter} ',
+                                          style: AppTypography.authButton
+                                              .copyWith(
+                                            fontSize: 17,
+                                            fontWeight: FontWeight.w400,
+                                            color: colors.authInputText,
+                                          ),
+                                          children: [
+                                            TextSpan(
+                                              text: formattedTimer,
+                                              style: AppTypography.authButton
+                                                  .copyWith(
+                                                fontSize: 17,
+                                                fontWeight: FontWeight.w400,
+                                                color: colors.authLink,
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      )
+                                    : Text(
+                                        strings.resendCodeButton,
+                                        style: AppTypography.authButton,
+                                      ),
+                              ),
+                            ),
+                          ],
                         ),
-                        onChanged: (value) {
-                          if (value.isNotEmpty &&
-                              index < AppConstants.otpDigitCount - 1) {
-                            _focusNodes[index + 1].requestFocus();
-                          } else if (value.isEmpty && index > 0) {
-                            _focusNodes[index - 1].requestFocus();
-                          }
-                        },
-                      ),
-                    );
-                  }),
-                ),
-              ),
-              const SizedBox(height: AppSpacing.xxl),
-              SizedBox(
-                height: AppSpacing.buttonHeightPrimary,
-                child: ElevatedButton(
-                  onPressed: _verify,
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: colors.brandPrimary,
-                    foregroundColor: AppColors.onPrimary,
-                    shape: const RoundedRectangleBorder(
-                      borderRadius: AppRadii.radiusButton,
-                    ),
-                  ),
-                  child: Text(
-                    strings.verifyCodeButton,
-                    style: AppTypography.primaryButton,
-                  ),
-                ),
-              ),
-              const SizedBox(height: AppSpacing.lg),
-              TextButton(
-                onPressed: () {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(
-                      content: Text(
-                        isPhone
-                            ? strings.otpResentSms(target)
-                            : strings.otpResentEmail(target),
                       ),
                     ),
-                  );
-                },
-                child: Text(
-                  strings.resendCodeButton,
-                  style: AppTypography.bodySemiBold.copyWith(
-                    color: colors.accentPrimary,
-                  ),
+                  ],
                 ),
               ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );

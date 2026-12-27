@@ -25,16 +25,29 @@ void main() {
         sharedPreferences: sharedPrefs,
       ),
     );
-    // Splash screen transitions smoothly to Login after 2.2s
+    // Splash screen transitions smoothly to Onboarding on fresh install
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 2300));
     await tester.pumpAndSettle();
-    expect(find.text('SIGN IN'), findsOneWidget);
+    expect(find.text(AppStrings.en.onboardingTitle1), findsOneWidget);
 
-    // Fill required fields & tap SIGN IN
+    // Advance through the 3 onboarding slides to Login
+    await tester.tap(find.text(AppStrings.en.nextButton));
+    await tester.pumpAndSettle();
+    expect(find.text(AppStrings.en.onboardingTitle2), findsOneWidget);
+
+    await tester.tap(find.text(AppStrings.en.nextButton));
+    await tester.pumpAndSettle();
+    expect(find.text(AppStrings.en.onboardingTitle3), findsOneWidget);
+
+    await tester.tap(find.text(AppStrings.en.startNowButton));
+    await tester.pumpAndSettle();
+    expect(find.text(AppStrings.en.loginButton), findsOneWidget);
+
+    // Fill required fields & tap Login
     await tester.enterText(find.byType(TextFormField).at(0), 'user@remas.eg');
     await tester.enterText(find.byType(TextFormField).at(1), 'secret123');
-    await tester.tap(find.text('SIGN IN'));
+    await tester.tap(find.text(AppStrings.en.loginButton));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 800));
     await tester.pump(const Duration(milliseconds: 300));

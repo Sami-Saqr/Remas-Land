@@ -12,12 +12,12 @@ import 'package:remas_land/features/home/domain/home_repository.dart';
 part 'home_event.dart';
 part 'home_state.dart';
 
-/// BLoC managing the Home storefront feed and Supabase sync refresh.
+/// BLoC managing the Home storefront feed (offline SQLite mode).
 class HomeBloc extends Bloc<HomeEvent, HomeState> {
   HomeBloc({
     required this._homeRepository,
-    required this._supabaseProductsService,
-    required this._supabaseSyncService,
+    SupabaseSyncService? supabaseSyncService,
+    SupabaseProductsService? supabaseProductsService,
   }) : super(const HomeState()) {
     on<HomeStarted>(_onStarted);
     on<HomeRefreshed>(_onRefreshed);
@@ -25,15 +25,12 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
   }
 
   final HomeRepository _homeRepository;
-  final SupabaseProductsService _supabaseProductsService;
-  final SupabaseSyncService _supabaseSyncService;
 
   Future<void> _onStarted(
     HomeStarted event,
     Emitter<HomeState> emit,
   ) async {
     emit(state.copyWith(status: HomeStatus.loading));
-    unawaited(_loadSupabaseProducts());
 
     await emit.forEach<HomeFeedEntity>(
       _homeRepository.watchHomeFeed(),
@@ -48,13 +45,6 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
     );
   }
 
-  Future<void> _loadSupabaseProducts() async {
-    final products = await _supabaseProductsService.syncProductsToLocalDb();
-    if (!isClosed) {
-      add(_HomeSupabaseProductsLoaded(products));
-    }
-  }
-
   void _onSupabaseProductsLoaded(
     _HomeSupabaseProductsLoaded event,
     Emitter<HomeState> emit,
@@ -66,12 +56,6 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
     HomeRefreshed event,
     Emitter<HomeState> emit,
   ) async {
-    try {
-      await _supabaseSyncService.syncAll();
-      final products = await _supabaseProductsService.syncProductsToLocalDb();
-      emit(state.copyWith(supabaseProducts: products));
-    } finally {
-      event.completer?.complete();
-    }
+    event.completer?.complete();
   }
 }

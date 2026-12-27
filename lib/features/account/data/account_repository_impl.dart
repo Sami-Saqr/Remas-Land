@@ -37,6 +37,9 @@ class AccountRepositoryImpl implements AccountRepository {
   Future<void> updateProfile({
     required String fullName,
     required String phone,
+    String? email,
+    String? gender,
+    String? dateOfBirth,
   }) {
     return guardDatabaseCall(() async {
       if (fullName.trim().isEmpty) {
@@ -46,7 +49,25 @@ class AccountRepositoryImpl implements AccountRepository {
         fullName: fullName.trim(),
         phone: phone.trim(),
       );
+      if (email != null) {
+        await prefs.setProfileEmail(email.trim());
+      }
+      if (gender != null) {
+        await prefs.setProfileGender(gender);
+      }
+      if (dateOfBirth != null) {
+        await prefs.setProfileDob(dateOfBirth.trim());
+      }
     });
+  }
+
+  @override
+  ({String email, String gender, String dateOfBirth}) getProfileExtras() {
+    return (
+      email: prefs.getProfileEmail(),
+      gender: prefs.getProfileGender(),
+      dateOfBirth: prefs.getProfileDob(),
+    );
   }
 
   @override

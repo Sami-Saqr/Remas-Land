@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:remas_land/app/theme/app_theme.dart';
 import 'package:remas_land/core/constants/app_strings.dart';
 import 'package:remas_land/core/widgets/app_card.dart';
+import 'package:remas_land/core/widgets/app_product_image.dart';
 import 'package:remas_land/features/catalog/domain/category_entity.dart';
 import 'package:remas_land/features/home/presentation/widgets/home_section_header_widget.dart';
 
@@ -89,10 +90,10 @@ class _CategoryTile extends StatelessWidget {
           fit: StackFit.expand,
           children: [
             // Category image
-            Image.asset(
-              category.imageAsset,
+            AppProductImage(
+              imagePath: category.imageAsset,
               fit: BoxFit.cover,
-              errorBuilder: (_, _, _) => ColoredBox(
+              fallback: ColoredBox(
                 color: colors.surfaceTint,
               ),
             ),

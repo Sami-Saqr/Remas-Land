@@ -139,6 +139,98 @@ class AppStringsAr extends AppStrings {
   String otpResentEmail(String target) => 'تمت إعادة إرسال رمز البريد إلى $target';
 
   @override
+  String get onboardingTitle1 => 'كل ما تحتاجه بلمسة واحدة';
+  @override
+  String get onboardingSubtitle1 =>
+      'تصفح تشكيلة واسعة من منتجات الألبان الطازجة واختر ما تفضله بسهولة.';
+  @override
+  String get onboardingTitle2 => 'الطزاجة تصلك حتى باب منزلك';
+  @override
+  String get onboardingSubtitle2 =>
+      'احصل على منتجات الألبان المفضلة لديك بتوصيل سريع أينما كنت.';
+  @override
+  String get onboardingTitle3 => 'جودة في كل منتج';
+  @override
+  String get onboardingSubtitle3 =>
+      'استمتع بمنتجات ألبان مختارة بعناية بالجودة والطزاجة التي تستحقها.';
+  @override
+  String get nextButton => 'التالي';
+  @override
+  String get startNowButton => 'ابدأ الآن';
+  @override
+  String get freshnessStartWithYou => 'الطزاجة تبدأ معك!';
+  @override
+  String get freshnessJustATapAway => 'الطزاجة على بُعد لمسة واحدة.';
+  @override
+  String get mailTab => 'البريد';
+  @override
+  String get phoneTab => 'الهاتف';
+  @override
+  String get userNameHint => 'اسم المستخدم';
+  @override
+  String get emailAddressOrUsernameHint => 'البريد الإلكتروني أو اسم المستخدم';
+  @override
+  String get yourPasswordHint => 'كلمة المرور';
+  @override
+  String get confirmYourPasswordHint => 'تأكيد كلمة المرور';
+  @override
+  String get loginButton => 'تسجيل الدخول';
+  @override
+  String get signUpCtaButton => 'إنشاء حساب';
+  @override
+  String get dontHaveAccountPrompt => 'ليس لديك حساب؟ ';
+  @override
+  String get signUpShort => 'إنشاء حساب';
+  @override
+  String get forgetPasswordLink => 'نسيت كلمة المرور؟';
+  @override
+  String get continueWithFacebook => 'المتابعة عبر فيسبوك';
+  @override
+  String get continueWithGoogle => 'المتابعة عبر جوجل';
+  @override
+  String get enterEmailToReset =>
+      'أدخل بريدك الإلكتروني لإعادة تعيين كلمة المرور';
+  @override
+  String get enterPhoneToReset => 'أدخل رقم هاتفك لإعادة تعيين كلمة المرور';
+  @override
+  String get enterYourEmailHint => 'أدخل بريدك الإلكتروني';
+  @override
+  String get sendVerificationCodeButton => 'إرسال رمز التحقق';
+  @override
+  String get confirmYourEmailTitle => 'تأكيد بريدك الإلكتروني';
+  @override
+  String get confirmYourPhoneTitle => 'تأكيد رقم هاتفك';
+  @override
+  String get sentCodeToEmailSubtitle =>
+      'لقد أرسلنا رمز تحقق إلى بريدك الإلكتروني';
+  @override
+  String get sentCodeToPhoneSubtitle => 'لقد أرسلنا رمز تحقق إلى رقم هاتفك';
+  @override
+  String get resendCodeAfter => 'إعادة إرسال الرمز بعد';
+  @override
+  String get enterSixDigitCodeError =>
+      'من فضلك أدخل رمز التحقق المكون من 6 أرقام.';
+  @override
+  String get enterYourNewPasswordSubtitle => 'أدخل كلمة المرور الجديدة';
+  @override
+  String get passwordMustContainLabel => 'يجب أن تحتوي كلمة المرور على!';
+  @override
+  String get ruleEightChars => '8 أحرف على الأقل';
+  @override
+  String get ruleUppercase => 'حرف كبير واحد على الأقل';
+  @override
+  String get ruleLowercase => 'حرف صغير واحد على الأقل';
+  @override
+  String get ruleNumber => 'رقم واحد على الأقل';
+  @override
+  String get ruleSpecialChar => 'رمز خاص واحد على الأقل';
+  @override
+  String get passwordRequirementsError =>
+      'يرجى استيفاء جميع شروط كلمة المرور.';
+  @override
+  String get changeYourPasswordButton => 'تغيير كلمة المرور';
+
+  @override
   String get currencyCode => 'ج.م';
   @override
   String get shortCurrencySuffix => ' ج.م';
@@ -214,6 +306,15 @@ class AppStringsAr extends AppStrings {
   String get discoverTagline => 'نقدم لك أجود أنواع الأجبان والألبان الطازجة.';
   @override
   String get buyNow => 'اشترِ الآن';
+  @override
+  String get bannerDealsPrefix => 'عروض طازجة ، ';
+  @override
+  String get bannerDealsHighlight => 'توفير طازج!';
+  @override
+  String get bannerDiscountBadge => 'خصم حتى 10%';
+  @override
+  String get bannerDealsDescription =>
+      'استمتع بعروض حصرية على منتجات الألبان المفضلة لديك.';
   @override
   String get popularTitle => 'الأكثر ';
   @override
@@ -739,5 +840,23 @@ class AppStringsAr extends AppStrings {
       return 'يمكنك متابعة جميع طلباتك الحالية والسابقة في أي وقت من خلال حسابي ← طلباتي.';
     }
     return 'شكراً لتواصلك! تصفح قسم الأقسام للاستمتاع بالحليب الطازج والزبادي والأجبان والشيكولاتة.';
+  }
+
+  @override
+  String get accountTypeCustomerTitle => 'عميل';
+  @override
+  String get accountTypeCustomerSubtitle => 'للمنزل والعائلة';
+  @override
+  String get accountTypeMarketTitle => 'ماركت';
+  @override
+  String get accountTypeMarketSubtitle => 'للمحلات والجملة';
+  @override
+  String get wholesalePriceListTitle => 'قائمة أسعار الجملة';
+  @override
+  String cartonsCountLabel(int count) {
+    if (count <= 0) return 'أضف كرتونة';
+    if (count == 1) return 'كرتونة واحدة';
+    if (count == 2) return 'كرتونتان';
+    return '$count كراتين';
   }
 }

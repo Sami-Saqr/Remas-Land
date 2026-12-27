@@ -11,6 +11,8 @@ abstract final class AppRadii {
   static const double button = 14;
   static const double badgePill = 15;
   static const double xl = 16;
+  static const double authInput = 18;
+  static const double authButton = 24;
   static const double pill = 9999;
 
   static const BorderRadius radiusXs = BorderRadius.all(Radius.circular(xs));
@@ -26,6 +28,10 @@ abstract final class AppRadii {
   static const BorderRadius radiusBadgePill =
       BorderRadius.all(Radius.circular(badgePill));
   static const BorderRadius radiusXl = BorderRadius.all(Radius.circular(xl));
+  static const BorderRadius radiusAuthInput =
+      BorderRadius.all(Radius.circular(authInput));
+  static const BorderRadius radiusAuthButton =
+      BorderRadius.all(Radius.circular(authButton));
   static const BorderRadius radiusPill =
       BorderRadius.all(Radius.circular(pill));
 }

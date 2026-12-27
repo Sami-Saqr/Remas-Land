@@ -12,12 +12,21 @@ class Banners extends Table {
   TextColumn get ctaLabel => text()();
   TextColumn get ctaLabelAr => text().withDefault(const Constant(''))();
   TextColumn get targetCategoryId => text()();
+  TextColumn get productId => text().nullable()();
   TextColumn get imageAsset => text()();
+  TextColumn get backgroundImageAsset => text().nullable()();
+  TextColumn get priceText => text().nullable()();
+  TextColumn get priceTextAr => text().nullable()();
   IntColumn get gradientStartHex => integer()();
   IntColumn get gradientEndHex => integer()();
   IntColumn get ctaTextColorHex => integer()();
-  TextColumn get bannerType => text()(); // 'hero' or 'deal'
+  IntColumn get discountColorHex => integer().nullable()();
+  RealColumn get rating => real().nullable()();
+  TextColumn get bannerType => text()(); // 'hero', 'cover', 'deal', 'offer_card'
   IntColumn get sortOrder => integer().withDefault(const Constant(0))();
+  DateTimeColumn get startsAt => dateTime().nullable()();
+  DateTimeColumn get endsAt => dateTime().nullable()();
+  BoolColumn get isActive => boolean().withDefault(const Constant(true))();
 
   @override
   Set<Column<Object>> get primaryKey => {id};

@@ -12,13 +12,22 @@ final class AccountStarted extends AccountEvent {
 }
 
 final class AccountProfileUpdated extends AccountEvent {
-  const AccountProfileUpdated({required this.fullName, required this.phone});
+  const AccountProfileUpdated({
+    required this.fullName,
+    required this.phone,
+    this.email,
+    this.gender,
+    this.dateOfBirth,
+  });
 
   final String fullName;
   final String phone;
+  final String? email;
+  final String? gender;
+  final String? dateOfBirth;
 
   @override
-  List<Object?> get props => [fullName, phone];
+  List<Object?> get props => [fullName, phone, email, gender, dateOfBirth];
 }
 
 final class AccountAddressSaved extends AccountEvent {

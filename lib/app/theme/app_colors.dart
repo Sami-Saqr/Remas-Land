@@ -110,4 +110,31 @@ abstract final class AppColors {
   static const Color brandAlmaraiText = Color(0xFFFEF08A);
   static const Color brandPresident = Color(0xFFB45309);
   static const Color brandNestle = Color(0xFF0284C7);
+
+  // Auth & Onboarding Figma palette
+  static const Color authGreen500 = Color(0xFF012E45);
+  static const Color authGreen400 = Color(0xFF34586A);
+  static const Color authGreen300 = Color(0xFF557382);
+  static const Color authGreen200 = Color(0xFF8A9FA9);
+  static const Color authGreen200Bg = Color(0x338A9FA9);
+  static const Color authGreen100 = Color(0xFFB0BEC5);
+  static const Color authGreen100Bg = Color(0x33B0BEC5);
+  static const Color authGreen50 = Color(0xFFE6EAEC);
+  static const Color authNeutral800 = Color(0xFF172B4D);
+  static const Color authNeutralMuted = Color(0xFF7A869A);
+  static const Color authForgotRed = Color(0xFFDD1C3C);
+  static const Color authCheckError = Color(0xFFCF2D48);
+
+  // Figma Redesign palette tokens
+  static const Color figmaBg = Color(0xFFF5F5F5);
+  static const Color figmaCardBg = Color(0xFFE6EAEC);
+  static const Color figmaInkDeep = Color(0xFF012131);
+  static const Color figmaPriceInk = Color(0xFF00131D);
+  static const Color figmaOfferPink = Color(0xFFF181A9);
+  static const Color figmaOfferBlue = Color(0xFF178ABD);
+  static const Color figmaStarYellow = Color(0xFFFFC107);
+  static const Color figmaNavGlassLight = Color(0xB8E6EAEC);
+  static const Color figmaNavGlassDark = Color(0xCC132234);
+  static const Color figmaNavActivePill = Color(0x598A9FA9);
+  static const Color figmaSuccessGreen = Color(0xFF22C55E);
 }
