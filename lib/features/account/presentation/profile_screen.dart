@@ -31,17 +31,49 @@ class _ProfileScreenState extends State<ProfileScreen> {
   late final TextEditingController _emailController;
   late final TextEditingController _dobController;
   String _gender = 'Male';
+  bool _dirty = false;
 
   @override
   void initState() {
     super.initState();
-    final profile = context.read<AccountBloc>().state.profile;
-    _nameController =
-        TextEditingController(text: profile?.fullName ?? 'UI ELEMENT');
-    _phoneController =
-        TextEditingController(text: profile?.phone ?? '+20105481215');
-    _emailController = TextEditingController(text: 'example@example.com');
-    _dobController = TextEditingController(text: '10 May 2000');
+    final state = context.read<AccountBloc>().state;
+    final profile = state.profile;
+    _nameController = TextEditingController(
+      text: profile?.fullName ?? '',
+    );
+    _phoneController = TextEditingController(
+      text: profile?.phone ?? '',
+    );
+    _emailController = TextEditingController(
+      text: state.email.isNotEmpty ? state.email : 'example@example.com',
+    );
+    _dobController = TextEditingController(
+      text: state.dateOfBirth,
+    );
+    _gender = state.gender;
+  }
+
+  void _syncFromAccountState(AccountState state) {
+    if (_dirty) return;
+    final profile = state.profile;
+    if (profile != null) {
+      if (_nameController.text != profile.fullName) {
+        _nameController.text = profile.fullName;
+      }
+      if (_phoneController.text != profile.phone) {
+        _phoneController.text = profile.phone;
+      }
+    }
+    if (state.email.isNotEmpty && _emailController.text != state.email) {
+      _emailController.text = state.email;
+    }
+    if (state.dateOfBirth.isNotEmpty &&
+        _dobController.text != state.dateOfBirth) {
+      _dobController.text = state.dateOfBirth;
+    }
+    if (_gender != state.gender) {
+      setState(() => _gender = state.gender);
+    }
   }
 
   @override
@@ -174,9 +206,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   isDanger: true,
                   onTap: () {
                     Navigator.of(sheetContext).pop();
-                    context
-                        .read<AppSettingsCubit>()
-                        .setAvatarAsset(AppAssets.userAvatar);
+                    context.read<AppSettingsCubit>().setAvatarAsset(
+                      AppAssets.userAvatar,
+                    );
                   },
                 ),
               ],
@@ -197,12 +229,32 @@ class _ProfileScreenState extends State<ProfileScreen> {
     if (picked != null && mounted) {
       final isAr = context.isArabic;
       const monthsEn = [
-        'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
-        'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
+        'Jan',
+        'Feb',
+        'Mar',
+        'Apr',
+        'May',
+        'Jun',
+        'Jul',
+        'Aug',
+        'Sep',
+        'Oct',
+        'Nov',
+        'Dec',
       ];
       const monthsAr = [
-        'يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو',
-        'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر',
+        'يناير',
+        'فبراير',
+        'مارس',
+        'أبريل',
+        'مايو',
+        'يونيو',
+        'يوليو',
+        'أغسطس',
+        'سبتمبر',
+        'أكتوبر',
+        'نوفمبر',
+        'ديسمبر',
       ];
       final months = isAr ? monthsAr : monthsEn;
       setState(() {
@@ -214,14 +266,29 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
   void _saveChanges() {
     FocusScope.of(context).unfocus();
-    context.read<AccountBloc>().add(
-          AccountProfileUpdated(
-            fullName: _nameController.text.trim().isEmpty
-                ? 'Remas Land'
-                : _nameController.text.trim(),
-            phone: _phoneController.text.trim(),
+    final name = _nameController.text.trim();
+    if (name.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            context.isArabic
+                ? 'يرجى إدخال الاسم بالكامل'
+                : 'Please enter your full name',
           ),
-        );
+        ),
+      );
+      return;
+    }
+    context.read<AccountBloc>().add(
+      AccountProfileUpdated(
+        fullName: name,
+        phone: _phoneController.text.trim(),
+        email: _emailController.text.trim(),
+        gender: _gender,
+        dateOfBirth: _dobController.text.trim(),
+      ),
+    );
+    setState(() => _dirty = false);
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(
@@ -243,7 +310,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
     );
 
     final isAr = context.isArabic;
-    return Scaffold(
+    return BlocListener<AccountBloc, AccountState>(
+      listener: (context, state) => _syncFromAccountState(state),
+      child: Scaffold(
       backgroundColor: isDark ? colors.scaffoldBg : AppColors.figmaBg,
       body: SafeArea(
         bottom: false,
@@ -276,8 +345,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
                           color: isDark ? colors.surface : AppColors.onPrimary,
                           shape: BoxShape.circle,
                           border: Border.all(
-                            color:
-                                AppColors.authGreen200.withValues(alpha: 0.6),
+                            color: AppColors.authGreen200.withValues(
+                              alpha: 0.6,
+                            ),
                           ),
                         ),
                         alignment: Alignment.center,
@@ -314,18 +384,21 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     _ProfileField(
                       label: isAr ? 'الاسم بالكامل' : 'Full Name',
                       controller: _nameController,
+                      onChanged: (_) => _dirty = true,
                     ),
                     const SizedBox(height: 14),
                     _ProfileField(
                       label: context.strings.phoneNumberLabel,
                       controller: _phoneController,
                       keyboardType: TextInputType.phone,
+                      onChanged: (_) => _dirty = true,
                     ),
                     const SizedBox(height: 14),
                     _ProfileField(
                       label: context.strings.emailAddressLabel,
                       controller: _emailController,
                       keyboardType: TextInputType.emailAddress,
+                      onChanged: (_) => _dirty = true,
                     ),
                     const SizedBox(height: 14),
                     Text(
@@ -348,17 +421,21 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         return Padding(
                           padding: const EdgeInsetsDirectional.only(end: 10),
                           child: GestureDetector(
-                            onTap: () => setState(() => _gender = g),
+                            onTap: () => setState(() {
+                              _dirty = true;
+                              _gender = g;
+                            }),
                             child: Container(
                               height: 36,
-                              padding:
-                                  const EdgeInsets.symmetric(horizontal: 18),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 18,
+                              ),
                               decoration: BoxDecoration(
                                 color: selected
                                     ? AppColors.authGreen500
                                     : (isDark
-                                        ? colors.surface
-                                        : AppColors.figmaCardBg),
+                                          ? colors.surface
+                                          : AppColors.figmaCardBg),
                                 borderRadius: BorderRadius.circular(10),
                               ),
                               alignment: Alignment.center,
@@ -370,8 +447,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                   color: selected
                                       ? AppColors.figmaBg
                                       : (isDark
-                                          ? colors.inkPrimary
-                                          : AppColors.authGreen500),
+                                            ? colors.inkPrimary
+                                            : AppColors.authGreen500),
                                 ),
                               ),
                             ),
@@ -383,8 +460,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     _ProfileField(
                       label: isAr ? 'تاريخ الميلاد' : 'Date of Birth',
                       controller: _dobController,
+                      hintText: isAr ? 'تاريخ الميلاد' : 'Date of birth',
                       readOnly: true,
-                      onTap: _pickDate,
+                      onTap: () {
+                        _dirty = true;
+                        _pickDate();
+                      },
                     ),
                     const SizedBox(height: 24),
                     SizedBox(
@@ -433,6 +514,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
             ],
           ),
         ),
+      ),
       ),
     );
   }
@@ -493,6 +575,8 @@ class _ProfileField extends StatelessWidget {
     this.keyboardType,
     this.readOnly = false,
     this.onTap,
+    this.onChanged,
+    this.hintText,
   });
 
   final String label;
@@ -500,6 +584,8 @@ class _ProfileField extends StatelessWidget {
   final TextInputType? keyboardType;
   final bool readOnly;
   final VoidCallback? onTap;
+  final ValueChanged<String>? onChanged;
+  final String? hintText;
 
   @override
   Widget build(BuildContext context) {
@@ -531,13 +617,19 @@ class _ProfileField extends StatelessWidget {
             keyboardType: keyboardType,
             readOnly: readOnly,
             onTap: onTap,
+            onChanged: onChanged,
             style: AppTypography.bodyMedium.copyWith(
               fontSize: 12.5,
               color: isDark ? colors.inkPrimary : AppColors.authGreen500,
             ),
-            decoration: const InputDecoration(
+            decoration: InputDecoration(
               isDense: true,
               border: InputBorder.none,
+              hintText: hintText,
+              hintStyle: AppTypography.bodyMedium.copyWith(
+                fontSize: 12.5,
+                color: isDark ? colors.inkMuted : AppColors.authGreen300,
+              ),
             ),
           ),
         ),

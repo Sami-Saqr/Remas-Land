@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
@@ -41,7 +42,13 @@ class _SearchViewState extends State<_SearchView> {
   String _selectedChip = 'All';
   SearchFilterOptions _filter = const SearchFilterOptions();
 
-  static const List<String> _quickChips = ['All', 'Milk', 'Cheese', 'Yogurt'];
+  static const List<String> _quickChips = [
+    'All',
+    'Milk',
+    'Rayeb',
+    'Cheese',
+    'Yogurt',
+  ];
 
   String _chipLabel(String key, bool isAr) {
     if (!isAr) return key;
@@ -436,6 +443,7 @@ class _SearchViewState extends State<_SearchView> {
                               },
                             )
                           : GridView.builder(
+                              scrollCacheExtent: const ScrollCacheExtent.pixels(500),
                               padding: const EdgeInsets.fromLTRB(
                                 24,
                                 0,
@@ -452,27 +460,30 @@ class _SearchViewState extends State<_SearchView> {
                               itemCount: filtered.length,
                               itemBuilder: (context, index) {
                                 final product = filtered[index];
-                                return _SearchGridCard(
-                                  product: product,
-                                  onTap: () => context.push(
-                                    AppConstants.productPath(product.id),
-                                  ),
-                                  onAddToCart: () {
-                                    context
-                                        .read<CartBloc>()
-                                        .add(CartItemAdded(product.id));
-                                    ScaffoldMessenger.of(context).showSnackBar(
-                                      SnackBar(
-                                        content: Text(
-                                          strings.addedToCartMessage(
-                                            product.localizedName(isArabic),
+                                return RepaintBoundary(
+                                  key: ValueKey(product.id),
+                                  child: _SearchGridCard(
+                                    product: product,
+                                    onTap: () => context.push(
+                                      AppConstants.productPath(product.id),
+                                    ),
+                                    onAddToCart: () {
+                                      context
+                                          .read<CartBloc>()
+                                          .add(CartItemAdded(product.id));
+                                      ScaffoldMessenger.of(context).showSnackBar(
+                                        SnackBar(
+                                          content: Text(
+                                            strings.addedToCartMessage(
+                                              product.localizedName(isArabic),
+                                            ),
                                           ),
+                                          duration: AppConstants
+                                              .snackbarShortDuration,
                                         ),
-                                        duration:
-                                            AppConstants.snackbarShortDuration,
-                                      ),
-                                    );
-                                  },
+                                      );
+                                    },
+                                  ),
                                 );
                               },
                             ),

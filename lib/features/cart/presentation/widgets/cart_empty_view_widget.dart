@@ -36,6 +36,7 @@ class CartEmptyViewWidget extends StatelessWidget {
           Image.asset(
             AppAssets.cartEmptyIllustration,
             height: 220,
+            cacheWidth: 660,
             fit: BoxFit.contain,
           ),
           const SizedBox(height: 16),

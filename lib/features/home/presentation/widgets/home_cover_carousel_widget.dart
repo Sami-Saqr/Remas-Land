@@ -65,7 +65,11 @@ class _HomeCoverCarouselState extends State<HomeCoverCarousel> {
     _activeIndex = _initialPage % _cardCount;
 
     _timer = Timer.periodic(AppConstants.bannerAutoSlideDuration, (_) {
-      if (!mounted || !_controller.hasClients) return;
+      if (!mounted ||
+          !_controller.hasClients ||
+          !TickerMode.valuesOf(context).enabled) {
+        return;
+      }
       final nextPage = (_controller.page?.round() ?? _initialPage) + 1;
       _controller.animateToPage(
         nextPage,
@@ -135,10 +139,12 @@ class _HomeCoverCarouselState extends State<HomeCoverCarousel> {
                   padding: const EdgeInsets.symmetric(
                     horizontal: AppSpacing.tight,
                   ),
-                  child: HomeDealBannerCard(
-                    spec: spec,
-                    cardHeight: _cardHeight,
-                    onTap: () => widget.onBannerTap(spec.targetCategorySlug),
+                  child: RepaintBoundary(
+                    child: HomeDealBannerCard(
+                      spec: spec,
+                      cardHeight: _cardHeight,
+                      onTap: () => widget.onBannerTap(spec.targetCategorySlug),
+                    ),
                   ),
                 ),
               );

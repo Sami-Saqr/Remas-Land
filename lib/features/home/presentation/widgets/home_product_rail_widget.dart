@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import 'package:remas_land/app/theme/app_theme.dart';
@@ -72,27 +73,31 @@ class HomeProductRailSection extends StatelessWidget {
           height: 224,
           child: ListView.separated(
             scrollDirection: Axis.horizontal,
+            scrollCacheExtent: const ScrollCacheExtent.pixels(400),
             padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xxl),
             itemCount: products.length,
             separatorBuilder: (_, _) => const SizedBox(width: 12),
             itemBuilder: (context, index) {
               final product = products[index];
-              return _FigmaRailProductCard(
-                product: product,
-                onTap: () => onProductTap(product),
-                onAddToCart: () {
-                  context.read<CartBloc>().add(CartItemAdded(product.id));
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(
-                      content: Text(
-                        strings.addedToCartMessage(
-                          product.localizedName(isArabic),
+              return RepaintBoundary(
+                key: ValueKey(product.id),
+                child: _FigmaRailProductCard(
+                  product: product,
+                  onTap: () => onProductTap(product),
+                  onAddToCart: () {
+                    context.read<CartBloc>().add(CartItemAdded(product.id));
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(
+                        content: Text(
+                          strings.addedToCartMessage(
+                            product.localizedName(isArabic),
+                          ),
                         ),
+                        duration: AppConstants.snackbarShortDuration,
                       ),
-                      duration: AppConstants.snackbarShortDuration,
-                    ),
-                  );
-                },
+                    );
+                  },
+                ),
               );
             },
           ),

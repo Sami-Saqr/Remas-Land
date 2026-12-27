@@ -97,6 +97,7 @@ class HomePopularItemsSection extends StatelessWidget {
                 AppAssets.popCowBadge,
                 width: AppSpacing.xl,
                 height: AppSpacing.sectionGapLg,
+                cacheWidth: 96,
                 fit: BoxFit.contain,
               ),
               const SizedBox(width: AppSpacing.xs),

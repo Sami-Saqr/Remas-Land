@@ -841,4 +841,22 @@ class AppStringsAr extends AppStrings {
     }
     return 'شكراً لتواصلك! تصفح قسم الأقسام للاستمتاع بالحليب الطازج والزبادي والأجبان والشيكولاتة.';
   }
+
+  @override
+  String get accountTypeCustomerTitle => 'عميل';
+  @override
+  String get accountTypeCustomerSubtitle => 'للمنزل والعائلة';
+  @override
+  String get accountTypeMarketTitle => 'ماركت';
+  @override
+  String get accountTypeMarketSubtitle => 'للمحلات والجملة';
+  @override
+  String get wholesalePriceListTitle => 'قائمة أسعار الجملة';
+  @override
+  String cartonsCountLabel(int count) {
+    if (count <= 0) return 'أضف كرتونة';
+    if (count == 1) return 'كرتونة واحدة';
+    if (count == 2) return 'كرتونتان';
+    return '$count كراتين';
+  }
 }

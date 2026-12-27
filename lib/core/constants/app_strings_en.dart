@@ -822,4 +822,20 @@ class AppStringsEn extends AppStrings {
     }
     return 'Thanks for reaching out! Browse our Categories tab for fresh milk, yogurt, cheese, and Sheklata desserts.';
   }
+
+  @override
+  String get accountTypeCustomerTitle => 'Customer';
+  @override
+  String get accountTypeCustomerSubtitle => 'Home & family';
+  @override
+  String get accountTypeMarketTitle => 'Market';
+  @override
+  String get accountTypeMarketSubtitle => 'Shops & Bulk';
+  @override
+  String get wholesalePriceListTitle => 'Wholesale price list';
+  @override
+  String cartonsCountLabel(int count) {
+    if (count <= 0) return 'Add Carton';
+    return count == 1 ? '1 Carton' : '$count Cartons';
+  }
 }

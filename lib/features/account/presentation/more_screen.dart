@@ -8,6 +8,8 @@ import 'package:remas_land/core/constants/app_assets.dart';
 import 'package:remas_land/core/constants/app_constants.dart';
 import 'package:remas_land/core/constants/app_strings.dart';
 import 'package:remas_land/core/widgets/widgets.dart';
+import 'package:remas_land/features/account/presentation/bloc/account_bloc.dart';
+import 'package:remas_land/features/auth/presentation/cubit/auth_cubit.dart';
 
 /// Profile & Account hub screen matching Figma nodes 218:3193 (Profile) and
 /// 221:5941 (Logout confirmation bottom sheet).
@@ -67,9 +69,12 @@ class MoreScreen extends StatelessWidget {
                     child: SizedBox(
                       height: 46,
                       child: ElevatedButton.icon(
-                        onPressed: () {
+                        onPressed: () async {
+                          final authCubit = context.read<AuthCubit>();
+                          final router = GoRouter.of(context);
                           Navigator.of(sheetContext).pop();
-                          context.go(AppConstants.routeLogin);
+                          await authCubit.logout();
+                          router.go(AppConstants.routeLogin);
                         },
                         icon: const Icon(
                           Icons.logout_rounded,
@@ -224,15 +229,51 @@ class MoreScreen extends StatelessWidget {
                           ),
                           const SizedBox(width: 14),
                           Expanded(
-                            child: Text(
-                              context.strings.brandName,
-                              style: AppTypography.sectionTitle.copyWith(
-                                fontSize: 16,
-                                fontWeight: FontWeight.w500,
-                                color: isDark
-                                    ? colors.inkPrimary
-                                    : AppColors.inkPureBlack,
-                              ),
+                            child: Builder(
+                              builder: (context) {
+                                final accountState =
+                                    context.watch<AccountBloc>().state;
+                                final displayName =
+                                    accountState.profile?.fullName.trim();
+                                final subtitle = accountState.email.isNotEmpty
+                                    ? accountState.email
+                                    : (accountState.profile?.phone ?? '');
+                                return Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      (displayName != null &&
+                                              displayName.isNotEmpty)
+                                          ? displayName
+                                          : context.strings.brandName,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style:
+                                          AppTypography.sectionTitle.copyWith(
+                                        fontSize: 16,
+                                        fontWeight: FontWeight.w600,
+                                        color: isDark
+                                            ? colors.inkPrimary
+                                            : AppColors.inkPureBlack,
+                                      ),
+                                    ),
+                                    if (subtitle.isNotEmpty) ...[
+                                      const SizedBox(height: 2),
+                                      Text(
+                                        subtitle,
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: AppTypography.micro.copyWith(
+                                          fontSize: 11,
+                                          color: isDark
+                                              ? colors.inkMuted
+                                              : AppColors.authGreen300,
+                                        ),
+                                      ),
+                                    ],
+                                  ],
+                                );
+                              },
                             ),
                           ),
                           Icon(

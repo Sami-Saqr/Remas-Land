@@ -48,7 +48,13 @@ class AppBrandHeader extends StatelessWidget {
                 children: [
                   if (showBackButton) ...[
                     GestureDetector(
-                      onTap: () => context.pop(),
+                      onTap: () {
+                        if (context.canPop()) {
+                          context.pop();
+                        } else {
+                          context.go(AppConstants.routeHome);
+                        }
+                      },
                       behavior: HitTestBehavior.opaque,
                       child: Padding(
                         padding: const EdgeInsetsDirectional.only(end: 8),

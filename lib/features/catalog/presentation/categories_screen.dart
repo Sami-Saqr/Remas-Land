@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
@@ -116,6 +117,7 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
                       _filterProducts(state.allProducts, categories);
 
                   return CustomScrollView(
+                    scrollCacheExtent: const ScrollCacheExtent.pixels(500),
                     slivers: [
                       // Horizontal category image strip
                       if (categories.isNotEmpty)
@@ -146,19 +148,32 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
                                         width: 68,
                                         child: Column(
                                           children: [
-                                            Opacity(
-                                              opacity: isSelected ? 1.0 : 0.45,
-                                              child: ClipRRect(
+                                            Container(
+                                              decoration: BoxDecoration(
                                                 borderRadius:
-                                                    BorderRadius.circular(12),
-                                                child: SizedBox(
-                                                  width: 52,
-                                                  height: 52,
-                                                  child: AppProductImage(
-                                                    imagePath: cat.imageAsset,
-                                                    width: 52,
-                                                    height: 52,
-                                                    fit: BoxFit.cover,
+                                                    BorderRadius.circular(13),
+                                                border: Border.all(
+                                                  color: isSelected
+                                                      ? AppColors.authGreen500
+                                                      : Colors.transparent,
+                                                  width: 2,
+                                                ),
+                                              ),
+                                              child: Opacity(
+                                                opacity:
+                                                    isSelected ? 1.0 : 0.65,
+                                                child: ClipRRect(
+                                                  borderRadius:
+                                                      BorderRadius.circular(11),
+                                                  child: SizedBox(
+                                                    width: 50,
+                                                    height: 50,
+                                                    child: AppProductImage(
+                                                      imagePath: cat.imageAsset,
+                                                      width: 50,
+                                                      height: 50,
+                                                      fit: BoxFit.cover,
+                                                    ),
                                                   ),
                                                 ),
                                               ),
@@ -269,27 +284,30 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
                             delegate: SliverChildBuilderDelegate(
                               (context, index) {
                                 final product = products[index];
-                                return _CategoryProductCard(
-                                  product: product,
-                                  onTap: () => context.push(
-                                    AppConstants.productPath(product.id),
-                                  ),
-                                  onAddToCart: () {
-                                    context
-                                        .read<CartBloc>()
-                                        .add(CartItemAdded(product.id));
-                                    ScaffoldMessenger.of(context).showSnackBar(
-                                      SnackBar(
-                                        content: Text(
-                                          strings.addedToCartMessage(
-                                            product.localizedName(isArabic),
+                                return RepaintBoundary(
+                                  key: ValueKey(product.id),
+                                  child: _CategoryProductCard(
+                                    product: product,
+                                    onTap: () => context.push(
+                                      AppConstants.productPath(product.id),
+                                    ),
+                                    onAddToCart: () {
+                                      context
+                                          .read<CartBloc>()
+                                          .add(CartItemAdded(product.id));
+                                      ScaffoldMessenger.of(context).showSnackBar(
+                                        SnackBar(
+                                          content: Text(
+                                            strings.addedToCartMessage(
+                                              product.localizedName(isArabic),
+                                            ),
                                           ),
+                                          duration: AppConstants
+                                              .snackbarShortDuration,
                                         ),
-                                        duration:
-                                            AppConstants.snackbarShortDuration,
-                                      ),
-                                    );
-                                  },
+                                      );
+                                    },
+                                  ),
                                 );
                               },
                               childCount: products.length,

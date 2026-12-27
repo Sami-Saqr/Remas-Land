@@ -68,7 +68,12 @@ class OrdersScreen extends StatelessWidget {
                   }
 
                   return ListView.separated(
-                    padding: const EdgeInsets.fromLTRB(24, 14, 24, 36),
+                    padding: const EdgeInsets.fromLTRB(
+                      24,
+                      14,
+                      24,
+                      AppSpacing.navBarClearanceLg,
+                    ),
                     itemCount: orders.length,
                     separatorBuilder: (_, _) => const SizedBox(height: 10),
                     itemBuilder: (context, index) {

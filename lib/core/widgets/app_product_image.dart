@@ -36,9 +36,16 @@ class AppProductImage extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.colors;
     final accent = colors.accentPrimary;
+    final dpr = MediaQuery.devicePixelRatioOf(context);
+    final decodeW = (width != null && width!.isFinite && width! > 0)
+        ? (width! * dpr).round()
+        : null;
+    final decodeH = (height != null && height!.isFinite && height! > 0)
+        ? (height! * dpr).round()
+        : null;
 
     if (imagePath.isEmpty) {
-      return _buildFallback(accent);
+      return _buildFallback(accent, decodeW, decodeH);
     }
 
     if (_isNetworkUrl) {
@@ -47,6 +54,8 @@ class AppProductImage extends StatelessWidget {
         imageUrl: imagePath,
         width: width,
         height: height,
+        memCacheWidth: decodeW,
+        memCacheHeight: decodeH,
         fit: fit,
         alignment: resolvedAlignment,
         placeholder: (_, _) => ColoredBox(
@@ -62,7 +71,7 @@ class AppProductImage extends StatelessWidget {
             ),
           ),
         ),
-        errorWidget: (_, _, _) => _buildFallback(accent),
+        errorWidget: (_, _, _) => _buildFallback(accent, decodeW, decodeH),
       );
     }
 
@@ -70,18 +79,22 @@ class AppProductImage extends StatelessWidget {
       imagePath,
       width: width,
       height: height,
+      cacheWidth: decodeW,
+      cacheHeight: decodeH,
       fit: fit,
       alignment: alignment,
-      errorBuilder: (_, _, _) => _buildFallback(accent),
+      errorBuilder: (_, _, _) => _buildFallback(accent, decodeW, decodeH),
     );
   }
 
-  Widget _buildFallback(Color accent) {
+  Widget _buildFallback(Color accent, int? decodeW, int? decodeH) {
     if (fallback != null) return fallback!;
     return Image.asset(
       AppAssets.prodBuffaloMilk,
       width: width,
       height: height,
+      cacheWidth: decodeW,
+      cacheHeight: decodeH,
       fit: fit,
       alignment: alignment,
       errorBuilder: (_, _, _) => Center(

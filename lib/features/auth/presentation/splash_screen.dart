@@ -110,6 +110,7 @@ class _SplashScreenState extends State<SplashScreen>
                   child: Image.asset(
                     AppAssets.remasLogoAr,
                     width: 280,
+                    cacheWidth: 768,
                     fit: BoxFit.contain,
                     color: isDark ? AppColors.darkInkPrimary : null,
                   ),
@@ -125,6 +126,7 @@ class _SplashScreenState extends State<SplashScreen>
                     child: Image.asset(
                       AppAssets.cowMascot,
                       height: 230,
+                      cacheHeight: 690,
                       fit: BoxFit.contain,
                     ),
                   ),

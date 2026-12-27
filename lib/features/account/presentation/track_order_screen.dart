@@ -6,6 +6,7 @@ import 'package:remas_land/app/theme/app_theme.dart';
 import 'package:remas_land/core/constants/app_assets.dart';
 import 'package:remas_land/core/constants/app_constants.dart';
 import 'package:remas_land/core/constants/app_strings.dart';
+import 'package:remas_land/core/utils/formatters.dart';
 import 'package:remas_land/core/widgets/widgets.dart';
 import 'package:remas_land/features/cart/domain/order_entity.dart';
 import 'package:remas_land/features/catalog/presentation/bloc/catalog_bloc.dart';
@@ -39,19 +40,34 @@ class TrackOrderScreen extends StatelessWidget {
     final step = _activeStep;
 
     final isAr = context.isArabic;
-    final steps = isAr
-        ? const [
-            (title: 'تم استلام الطلب', time: '٢١ ديسمبر، ٦:٤٠ م'),
-            (title: 'جارٍ التجهيز', time: '٢١ ديسمبر، ٦:٥٠ م'),
-            (title: 'في الطريق للتوصيل', time: '٢١ ديسمبر، ٧:٠٠ م'),
-            (title: 'تم التوصيل', time: '٢١ ديسمبر، ٧:٠٥ م'),
-          ]
-        : const [
-            (title: 'Order placed', time: '21 Dec, 6:40 PM'),
-            (title: 'Preparing', time: '21 Dec, 6:50 PM'),
-            (title: 'Out for delivery', time: '21 Dec, 7:00 PM'),
-            (title: 'Delivered', time: '21 Dec, 7:05 PM'),
-          ];
+    final created = order.createdAt;
+    final steps = [
+      (
+        title: isAr ? 'تم استلام الطلب' : 'Order placed',
+        time: AppFormatters.formatShortDateTime(created, isArabic: isAr),
+      ),
+      (
+        title: isAr ? 'جارٍ التجهيز' : 'Preparing',
+        time: AppFormatters.formatShortDateTime(
+          created.add(const Duration(minutes: 10)),
+          isArabic: isAr,
+        ),
+      ),
+      (
+        title: isAr ? 'في الطريق للتوصيل' : 'Out for delivery',
+        time: AppFormatters.formatShortDateTime(
+          created.add(const Duration(minutes: 25)),
+          isArabic: isAr,
+        ),
+      ),
+      (
+        title: isAr ? 'تم التوصيل' : 'Delivered',
+        time: AppFormatters.formatShortDateTime(
+          created.add(const Duration(minutes: 45)),
+          isArabic: isAr,
+        ),
+      ),
+    ];
     final currency = context.strings.currencyCode;
 
     return Scaffold(
@@ -255,9 +271,9 @@ class TrackOrderScreen extends StatelessWidget {
                                         ),
                                       ),
                                       Text(
-                                        isAr
-                                            ? 'الكمية × ${item.quantity}'
-                                            : 'qty * ${item.quantity}',
+                                        '${item.localizedUnitLabel(isAr)} • ${isAr ? 'الكمية × ${item.quantity}' : 'qty × ${item.quantity}'}',
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
                                         style: AppTypography.micro.copyWith(
                                           fontSize: 10,
                                           color: AppColors.authGreen300,

@@ -17,6 +17,11 @@ class PrefsService {
   static const String _keyAvatarAsset = 'pref_avatar_asset';
   static const String _keyIsLoggedIn = 'pref_is_logged_in';
   static const String _keyHasSeenOnboarding = 'pref_has_seen_onboarding';
+  static const String _keyReadNotificationIds = 'pref_read_notification_ids';
+  static const String _keyProfileEmail = 'pref_profile_email';
+  static const String _keyProfileGender = 'pref_profile_gender';
+  static const String _keyProfileDob = 'pref_profile_dob';
+  static const String _keyAccountType = 'pref_account_type';
 
   int getSeedVersion() => _prefs.getInt(_keySeedVersion) ?? 0;
 
@@ -121,6 +126,58 @@ class PrefsService {
       await _prefs.setBool(_keyHasSeenOnboarding, seen);
     } on Exception catch (error) {
       throw StorageFailure('Unable to save onboarding state: $error');
+    }
+  }
+
+  Set<String> getReadNotificationIds() {
+    return (_prefs.getStringList(_keyReadNotificationIds) ?? const []).toSet();
+  }
+
+  Future<void> setReadNotificationIds(Set<String> ids) async {
+    try {
+      await _prefs.setStringList(_keyReadNotificationIds, ids.toList());
+    } on Exception catch (error) {
+      throw StorageFailure('Unable to save read notifications: $error');
+    }
+  }
+
+  String getProfileEmail() => _prefs.getString(_keyProfileEmail) ?? '';
+
+  Future<void> setProfileEmail(String email) async {
+    try {
+      await _prefs.setString(_keyProfileEmail, email);
+    } on Exception catch (error) {
+      throw StorageFailure('Unable to save profile email: $error');
+    }
+  }
+
+  String getProfileGender() => _prefs.getString(_keyProfileGender) ?? 'Male';
+
+  Future<void> setProfileGender(String gender) async {
+    try {
+      await _prefs.setString(_keyProfileGender, gender);
+    } on Exception catch (error) {
+      throw StorageFailure('Unable to save profile gender: $error');
+    }
+  }
+
+  String getProfileDob() => _prefs.getString(_keyProfileDob) ?? '';
+
+  Future<void> setProfileDob(String dob) async {
+    try {
+      await _prefs.setString(_keyProfileDob, dob);
+    } on Exception catch (error) {
+      throw StorageFailure('Unable to save profile date of birth: $error');
+    }
+  }
+
+  String getAccountType() => _prefs.getString(_keyAccountType) ?? 'customer';
+
+  Future<void> setAccountType(String type) async {
+    try {
+      await _prefs.setString(_keyAccountType, type);
+    } on Exception catch (error) {
+      throw StorageFailure('Unable to save account type: $error');
     }
   }
 }

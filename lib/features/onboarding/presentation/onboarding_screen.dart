@@ -144,6 +144,7 @@ class _OnboardingSlide extends StatelessWidget {
                 height: maxImageSize,
                 child: Image.asset(
                   slide.imageAsset,
+                  cacheWidth: 680,
                   fit: BoxFit.contain,
                 ),
               ),

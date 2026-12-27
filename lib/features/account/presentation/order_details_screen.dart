@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:remas_land/app/theme/app_theme.dart';
 import 'package:remas_land/core/constants/app_constants.dart';
 import 'package:remas_land/core/constants/app_strings.dart';
+import 'package:remas_land/core/utils/formatters.dart';
 import 'package:remas_land/core/widgets/widgets.dart';
 import 'package:remas_land/features/account/presentation/track_order_screen.dart';
 import 'package:remas_land/features/cart/domain/order_entity.dart';
@@ -90,10 +91,21 @@ class OrderDetailsScreen extends StatelessWidget {
                           ),
                           const _ThinDivider(),
                           _DetailRow(
-                            label: isAr ? 'التوصيل' : 'Delivery',
-                            value: isAr
-                                ? 'الثلاثاء ٢٢ ديسمبر • ٧-٩ ص'
-                                : 'Tue 22 Dec . 7-9 AM',
+                            label: isAr ? 'تاريخ الطلب' : 'Order Date',
+                            value: AppFormatters.formatDateTime(
+                              order.createdAt,
+                              isArabic: isAr,
+                            ),
+                          ),
+                          const _ThinDivider(),
+                          _DetailRow(
+                            label: isAr ? 'المنتجات' : 'Items',
+                            value: context.strings.itemsCountLabel(
+                              order.items.fold<int>(
+                                0,
+                                (sum, i) => sum + i.quantity,
+                              ),
+                            ),
                           ),
                           const _ThinDivider(),
                           _DetailRow(

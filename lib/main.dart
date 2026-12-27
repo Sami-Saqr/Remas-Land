@@ -9,6 +9,11 @@ import 'package:shared_preferences/shared_preferences.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
+  // Bound decoded image cache to avoid unbounded RAM growth on image-heavy screens.
+  PaintingBinding.instance.imageCache
+    ..maximumSize = 100
+    ..maximumSizeBytes = 50 << 20; // 50 MB
+
   final sharedPrefs = await SharedPreferences.getInstance();
   final prefsService = PrefsService(sharedPrefs);
   final database = AppDatabase();

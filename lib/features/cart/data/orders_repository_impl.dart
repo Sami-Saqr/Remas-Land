@@ -50,7 +50,7 @@ class OrdersRepositoryImpl implements OrdersRepository {
 
       final now = DateTime.now();
       final orderId = 'ord_${now.microsecondsSinceEpoch}';
-      final orderNumber = '#RM-${1000 + (now.millisecondsSinceEpoch % 9000)}';
+      final orderNumber = _generateUniqueOrderNumber(now);
 
       try {
         final created = await ordersDao.createOrder(
@@ -105,5 +105,17 @@ class OrdersRepositoryImpl implements OrdersRepository {
         await cartDao.addOrIncrement(targetProductId, delta: item.quantity);
       }
     });
+  }
+
+  static int _orderSequence = 0;
+
+  static String _generateUniqueOrderNumber(DateTime now) {
+    _orderSequence = (_orderSequence + 1) % 1000;
+    final micros = now.microsecondsSinceEpoch.toString();
+    final timePart = micros.length > 9
+        ? micros.substring(micros.length - 9)
+        : micros.padLeft(9, '0');
+    final seqPart = _orderSequence.toString().padLeft(3, '0');
+    return '$timePart$seqPart';
   }
 }

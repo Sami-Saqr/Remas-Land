@@ -16,10 +16,14 @@ class AppSettingsState extends Equatable {
   factory AppSettingsState.fromPrefs(PrefsService prefs) {
     final mode = prefs.getThemeMode();
     final code = prefs.getLanguageCode();
+    var avatar = prefs.getAvatarAsset() ?? AppAssets.userAvatar;
+    if (avatar.startsWith('assets/images/') && avatar.endsWith('.png')) {
+      avatar = '${avatar.substring(0, avatar.length - 4)}.webp';
+    }
     return AppSettingsState(
       themeMode: mode == 'dark' ? ThemeMode.dark : ThemeMode.light,
       locale: Locale(code == 'en' ? 'en' : 'ar'),
-      avatarAsset: prefs.getAvatarAsset() ?? AppAssets.userAvatar,
+      avatarAsset: avatar,
     );
   }
 

@@ -74,7 +74,7 @@ abstract final class AppConstants {
 
   // Local database
   static const String databaseFileName = 'remas_land.sqlite';
-  static const int currentSeedVersion = 5;
+  static const int currentSeedVersion = 7;
 
   // Demo flags
   // TODO(M9): Set seedDemoCart to false before release and clear seeded cart items.

@@ -40,11 +40,71 @@ class _ProductDetailView extends StatefulWidget {
 }
 
 class _ProductDetailViewState extends State<_ProductDetailView> {
-  static List<({String label, double multiplier})> _defaultSizes(bool isAr) => [
-        (label: isAr ? '٥٠٠ مل' : '500 ml', multiplier: 1.0),
-        (label: isAr ? '١ لتر' : '1L', multiplier: 1.8),
-        (label: isAr ? '٢ لتر' : '2L', multiplier: 3.3),
+  static List<({String label, double multiplier})> _defaultSizesForProduct(
+    ProductEntity product,
+    bool isAr,
+  ) {
+    final cat = product.categoryId.toLowerCase();
+    final text =
+        '${product.name} ${product.nameAr} ${product.unitLabel} ${product.unitLabelAr}'
+            .toLowerCase();
+
+    final isLiquidDrink =
+        cat == 'milk' ||
+        text.contains('rayeb') ||
+        text.contains('رايب') ||
+        text.contains('milk') ||
+        text.contains('حليب') ||
+        text.contains('ml') ||
+        text.contains('مل') ||
+        text.contains('bottle') ||
+        text.contains('زجاجة');
+
+    if (isLiquidDrink) {
+      if (text.contains('250') || text.contains('mini') || text.contains('ميني')) {
+        return [
+          (label: isAr ? '٢٥٠ مل' : '250 ml', multiplier: 1.0),
+          (label: isAr ? '٥٠٠ مل' : '500 ml', multiplier: 1.8),
+          (label: isAr ? '١ لتر' : '1L', multiplier: 3.2),
+        ];
+      }
+      return [
+        (label: isAr ? '٥٠٠ مل' : '500 ml', multiplier: 0.6),
+        (label: isAr ? '١ لتر' : '1L', multiplier: 1.0),
+        (label: isAr ? '٢ لتر' : '2L', multiplier: 1.85),
       ];
+    }
+
+    if (cat == 'yogurt') {
+      return [
+        (label: isAr ? 'عبوة واحدة' : '1 Pack', multiplier: 1.0),
+        (label: isAr ? 'عبوة ٤ أكواب' : '4-Pack', multiplier: 3.8),
+        (label: isAr ? 'عبوة ٦ أكواب' : '6-Pack', multiplier: 5.5),
+      ];
+    }
+
+    if (cat == 'desserts' || cat == 'ice-cream') {
+      if (text.contains('jar') || text.contains('برطمان')) {
+        return [
+          (label: isAr ? '٣٥٠ جم' : '350g', multiplier: 1.0),
+          (label: isAr ? '٥٠٠ جم' : '500g', multiplier: 1.35),
+          (label: isAr ? '١ كجم' : '1 kg', multiplier: 2.5),
+        ];
+      }
+      return [
+        (label: isAr ? 'عبوة واحدة' : '1 Pack', multiplier: 1.0),
+        (label: isAr ? 'عبوتان' : '2-Pack', multiplier: 1.9),
+        (label: isAr ? 'علبة عائلية' : 'Family Box', multiplier: 3.4),
+      ];
+    }
+
+    // Cheese, butter, qishta, morta, spreads, salads, sauces -> weight units
+    return [
+      (label: isAr ? '٢٥٠ جم' : '250g', multiplier: 1.0),
+      (label: isAr ? '٥٠٠ جم' : '500g', multiplier: 1.85),
+      (label: isAr ? '١ كجم' : '1 kg', multiplier: 3.4),
+    ];
+  }
 
   int _selectedSizeIndex = 0;
   int _quantity = 1;
@@ -192,7 +252,7 @@ class _ProductDetailViewState extends State<_ProductDetailView> {
     final colors = context.colors;
     final isDark = context.isDarkMode;
 
-    final defaultSizes = _defaultSizes(isArabic);
+    final defaultSizes = _defaultSizesForProduct(product, isArabic);
     final sizeLabels = variants.length > 1
         ? variants.map((v) => v.label).toList()
         : defaultSizes.map((s) => s.label).toList();

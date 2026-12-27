@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
@@ -135,6 +136,7 @@ class FavoritesScreen extends StatelessWidget {
                   }
 
                   return GridView.builder(
+                    scrollCacheExtent: const ScrollCacheExtent.pixels(500),
                     padding: const EdgeInsets.fromLTRB(24, 14, 24, 36),
                     gridDelegate:
                         const SliverGridDelegateWithFixedCrossAxisCount(
@@ -151,9 +153,11 @@ class FavoritesScreen extends StatelessWidget {
                       final priceText =
                           '${(product.pricePiasters / AppConstants.piastersPerEgp).toStringAsFixed(2)} ${strings.currencyCode}';
 
-                      return GestureDetector(
-                        onTap: () => context
-                            .push(AppConstants.productPath(product.id)),
+                      return RepaintBoundary(
+                        key: ValueKey(product.id),
+                        child: GestureDetector(
+                          onTap: () => context
+                              .push(AppConstants.productPath(product.id)),
                         child: Container(
                           padding: const EdgeInsets.all(10),
                           decoration: BoxDecoration(
@@ -286,6 +290,7 @@ class FavoritesScreen extends StatelessWidget {
                                 ],
                               ),
                             ],
+                          ),
                           ),
                         ),
                       );

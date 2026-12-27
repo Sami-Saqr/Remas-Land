@@ -8,6 +8,7 @@ import 'package:remas_land/core/constants/app_constants.dart';
 import 'package:remas_land/core/constants/app_strings.dart';
 import 'package:remas_land/features/auth/presentation/cubit/auth_cubit.dart';
 import 'package:remas_land/features/auth/presentation/otp_verification_screen.dart';
+import 'package:remas_land/features/auth/presentation/widgets/auth_account_type_selector_widget.dart';
 import 'package:remas_land/features/auth/presentation/widgets/auth_brand_header_widget.dart';
 import 'package:remas_land/features/auth/presentation/widgets/auth_form_widgets.dart';
 
@@ -25,6 +26,13 @@ class _LoginScreenState extends State<LoginScreen> {
   final _passwordController = TextEditingController();
   bool _isPhoneMode = false;
   bool _obscurePassword = true;
+  late UserAccountType _selectedAccountType;
+
+  @override
+  void initState() {
+    super.initState();
+    _selectedAccountType = context.read<AuthCubit>().state.accountType;
+  }
 
   @override
   void dispose() {
@@ -34,7 +42,7 @@ class _LoginScreenState extends State<LoginScreen> {
   }
 
   Future<void> _completeSignIn() async {
-    await context.read<AuthCubit>().signIn();
+    await context.read<AuthCubit>().signIn(accountType: _selectedAccountType);
     if (mounted) {
       context.go(AppConstants.routeHome);
     }
@@ -76,6 +84,14 @@ class _LoginScreenState extends State<LoginScreen> {
                   title: strings.freshnessStartWithYou,
                   subtitle: strings.freshnessJustATapAway,
                   subtitleFontSize: 12,
+                ),
+                const SizedBox(height: AppSpacing.xxl),
+                AuthAccountTypeSelector(
+                  selectedType: _selectedAccountType,
+                  onChanged: (type) {
+                    setState(() => _selectedAccountType = type);
+                    context.read<AuthCubit>().setAccountType(type);
+                  },
                 ),
                 const SizedBox(height: AppSpacing.xxl),
                 AuthChannelTabs(

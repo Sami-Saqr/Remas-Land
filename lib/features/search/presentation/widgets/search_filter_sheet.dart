@@ -188,22 +188,27 @@ class _SearchFilterSheetState extends State<SearchFilterSheet> {
             ),
           ),
           const SizedBox(height: 8),
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: _categories.map((cat) {
-              final selected = _current.category == cat;
-              return _FilterOptionChip(
-                label: _catLabel(cat, isAr),
-                selected: selected,
-                onTap: () => setState(() {
-                  _current = _current.copyWith(
-                    category: selected ? null : cat,
-                    clearCategory: selected,
-                  );
-                }),
-              );
-            }).toList(),
+          SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: Row(
+              children: [
+                for (int i = 0; i < _categories.length; i++) ...[
+                  if (i > 0) const SizedBox(width: 8),
+                  _FilterOptionChip(
+                    label: _catLabel(_categories[i], isAr),
+                    selected: _current.category == _categories[i],
+                    onTap: () => setState(() {
+                      final cat = _categories[i];
+                      final selected = _current.category == cat;
+                      _current = _current.copyWith(
+                        category: selected ? null : cat,
+                        clearCategory: selected,
+                      );
+                    }),
+                  ),
+                ],
+              ],
+            ),
           ),
           const SizedBox(height: 16),
           Text(
@@ -349,15 +354,19 @@ class _FilterOptionChip extends StatelessWidget {
                 : AppColors.authGreen200.withValues(alpha: 0.6),
           ),
         ),
-        alignment: Alignment.center,
-        child: Text(
-          label,
-          style: AppTypography.caption.copyWith(
-            fontSize: 12,
-            fontWeight: FontWeight.w500,
-            color: selected
-                ? AppColors.figmaBg
-                : (isDark ? colors.inkPrimary : AppColors.authGreen500),
+        child: Center(
+          widthFactor: 1,
+          child: Text(
+            label,
+            maxLines: 1,
+            softWrap: false,
+            style: AppTypography.caption.copyWith(
+              fontSize: 12,
+              fontWeight: FontWeight.w500,
+              color: selected
+                  ? AppColors.figmaBg
+                  : (isDark ? colors.inkPrimary : AppColors.authGreen500),
+            ),
           ),
         ),
       ),

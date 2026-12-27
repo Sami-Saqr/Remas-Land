@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
@@ -8,10 +9,12 @@ import 'package:remas_land/app/theme/app_theme.dart';
 import 'package:remas_land/core/constants/app_constants.dart';
 import 'package:remas_land/core/constants/app_strings.dart';
 import 'package:remas_land/core/widgets/widgets.dart';
+import 'package:remas_land/features/auth/presentation/cubit/auth_cubit.dart';
 import 'package:remas_land/features/catalog/domain/product_entity.dart';
 import 'package:remas_land/features/catalog/presentation/bloc/catalog_bloc.dart';
 import 'package:remas_land/features/home/domain/home_feed_entity.dart';
 import 'package:remas_land/features/home/presentation/bloc/home_bloc.dart';
+import 'package:remas_land/features/home/presentation/market_home_screen.dart';
 import 'package:remas_land/features/home/presentation/widgets/home_category_index_widget.dart';
 import 'package:remas_land/features/home/presentation/widgets/home_cover_carousel_widget.dart';
 import 'package:remas_land/features/home/presentation/widgets/home_new_offers_widget.dart';
@@ -28,6 +31,9 @@ class HomeScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final allProducts = context.select(
       (CatalogBloc bloc) => bloc.state.allProducts,
+    );
+    final isMarket = context.select(
+      (AuthCubit cubit) => cubit.state.isMarket,
     );
     final colors = context.colors;
     final isDark = context.isDarkMode;
@@ -60,11 +66,16 @@ class HomeScreen extends StatelessWidget {
                       context.read<HomeBloc>().add(HomeRefreshed(completer));
                       await completer.future;
                     },
-                    child: _HomeFeedBody(
-                      feed: feed,
-                      allProducts: allProducts,
-                      supabaseProducts: state.supabaseProducts,
-                    ),
+                    child: isMarket
+                        ? MarketHomeFeedBody(
+                            feed: feed,
+                            allProducts: allProducts,
+                          )
+                        : _HomeFeedBody(
+                            feed: feed,
+                            allProducts: allProducts,
+                            supabaseProducts: state.supabaseProducts,
+                          ),
                   );
                 },
               ),
@@ -111,6 +122,7 @@ class _HomeFeedBody extends StatelessWidget {
         combinedBase.where((product) => product.isPopular).toList();
 
     return ListView(
+      scrollCacheExtent: const ScrollCacheExtent.pixels(600),
       padding: EdgeInsets.zero,
       children: [
         // 1. Search Bar

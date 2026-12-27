@@ -6,8 +6,9 @@ import 'package:remas_land/core/constants/app_constants.dart';
 import 'package:remas_land/core/constants/app_strings.dart';
 import 'package:remas_land/core/widgets/widgets.dart';
 import 'package:remas_land/features/cart/domain/cart_item_entity.dart';
+import 'package:remas_land/features/cart/presentation/available_cards_screen.dart';
 import 'package:remas_land/features/cart/presentation/bloc/cart_bloc.dart';
-import 'package:remas_land/features/cart/presentation/delivery_date_screen.dart';
+import 'package:remas_land/features/cart/presentation/checkout_screen.dart';
 
 /// Filled cart view matching Figma nodes 185:837 (Cash on Delivery) and
 /// 268:3898 (Visa).
@@ -252,15 +253,24 @@ class _CartFilledViewWidgetState extends State<CartFilledViewWidget> {
             height: 48,
             child: ElevatedButton(
               onPressed: () {
-                Navigator.of(context).push(
-                  MaterialPageRoute<void>(
-                    builder: (_) => DeliveryDateScreen(
-                      useVisa: _useVisa,
-                      totalPiasters: total,
-                      discountPiasters: _discountPiasters,
+                if (_useVisa) {
+                  Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => AvailableCardsScreen(
+                        totalPiasters: total,
+                        discountPiasters: _discountPiasters,
+                      ),
                     ),
-                  ),
-                );
+                  );
+                } else {
+                  Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => CheckoutScreen(
+                        discountPiasters: _discountPiasters,
+                      ),
+                    ),
+                  );
+                }
               },
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppColors.authGreen500,

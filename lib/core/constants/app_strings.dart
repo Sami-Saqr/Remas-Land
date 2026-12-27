@@ -460,4 +460,12 @@ abstract class AppStrings {
   String get chatbotGreeting;
   List<String> get chatbotQuickPrompts;
   String chatbotReply(String query);
+
+  // Account role & Market wholesale
+  String get accountTypeCustomerTitle;
+  String get accountTypeCustomerSubtitle;
+  String get accountTypeMarketTitle;
+  String get accountTypeMarketSubtitle;
+  String get wholesalePriceListTitle;
+  String cartonsCountLabel(int count);
 }

@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
 import 'package:remas_land/app/theme/app_theme.dart';
 import 'package:remas_land/core/constants/app_strings.dart';
 import 'package:remas_land/core/widgets/widgets.dart';
+import 'package:remas_land/features/account/presentation/bloc/account_bloc.dart';
 
 /// Contact Us screen matching Figma node 268:4589.
 class ContactUsScreen extends StatefulWidget {
@@ -31,9 +33,23 @@ class _ContactUsScreenState extends State<ContactUsScreen> {
   }
 
   String _selectedTopic = _topics.first;
-  final _nameController = TextEditingController();
-  final _emailController = TextEditingController(text: 'example@example.com');
+  late final TextEditingController _nameController;
+  late final TextEditingController _emailController;
   final _messageController = TextEditingController();
+
+  @override
+  void initState() {
+    super.initState();
+    final accountState = context.read<AccountBloc>().state;
+    _nameController = TextEditingController(
+      text: accountState.profile?.fullName ?? '',
+    );
+    _emailController = TextEditingController(
+      text: accountState.email.isNotEmpty
+          ? accountState.email
+          : 'example@example.com',
+    );
+  }
 
   @override
   void dispose() {

@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -175,12 +174,16 @@ GoRouter createAppRouter() {
               ),
             ],
           ),
-          // 3: Profile / More
+          // 3: Profile / More (with Orders nested inside shell so navbar stays visible)
           StatefulShellBranch(
             routes: [
               GoRoute(
                 path: AppConstants.routeMore,
                 builder: (context, state) => const MoreScreen(),
+              ),
+              GoRoute(
+                path: AppConstants.routeOrders,
+                builder: (context, state) => const OrdersScreen(),
               ),
             ],
           ),
@@ -198,11 +201,6 @@ GoRouter createAppRouter() {
         parentNavigatorKey: _rootNavigatorKey,
         path: AppConstants.routeCheckout,
         builder: (context, state) => const CheckoutScreen(),
-      ),
-      GoRoute(
-        parentNavigatorKey: _rootNavigatorKey,
-        path: AppConstants.routeOrders,
-        builder: (context, state) => const OrdersScreen(),
       ),
       GoRoute(
         parentNavigatorKey: _rootNavigatorKey,
@@ -301,20 +299,6 @@ class _AppShellScaffold extends StatefulWidget {
 
 class _AppShellScaffoldState extends State<_AppShellScaffold> {
   DateTime? _lastBackPressed;
-  bool _navVisible = true;
-
-  bool _onScrollNotification(ScrollNotification notification) {
-    if (notification.metrics.axis != Axis.vertical) return false;
-    if (notification is UserScrollNotification) {
-      if (notification.direction == ScrollDirection.reverse && _navVisible) {
-        setState(() => _navVisible = false);
-      } else if (notification.direction == ScrollDirection.forward &&
-          !_navVisible) {
-        setState(() => _navVisible = true);
-      }
-    }
-    return false;
-  }
 
   void _handleBackPress() {
     final router = GoRouter.of(context);
@@ -324,7 +308,6 @@ class _AppShellScaffoldState extends State<_AppShellScaffold> {
     }
 
     if (widget.navigationShell.currentIndex != 0) {
-      setState(() => _navVisible = true);
       widget.navigationShell.goBranch(0);
       return;
     }
@@ -355,7 +338,6 @@ class _AppShellScaffoldState extends State<_AppShellScaffold> {
     );
     final bottomPadding = MediaQuery.paddingOf(context).bottom;
     final isKeyboardOpen = MediaQuery.viewInsetsOf(context).bottom > 0;
-    final showNav = _navVisible && !isKeyboardOpen;
 
     return PopScope(
       canPop: false,
@@ -365,62 +347,39 @@ class _AppShellScaffoldState extends State<_AppShellScaffold> {
       },
       child: Scaffold(
         extendBody: true,
-        body: NotificationListener<ScrollNotification>(
-          onNotification: _onScrollNotification,
-          child: Stack(
-            children: [
-              widget.navigationShell,
-              // Floating Remo AI button above the glassy navbar (hidden when keyboard opens)
-              AnimatedPositionedDirectional(
-                duration: const Duration(milliseconds: 240),
-                curve: Curves.easeOutCubic,
-                end: 20,
-                bottom: showNav
-                    ? (bottomPadding > 0 ? bottomPadding + 72 : 78)
-                    : (bottomPadding > 0 ? bottomPadding + 16 : 20),
-                child: AnimatedOpacity(
-                  duration: const Duration(milliseconds: 180),
-                  opacity: isKeyboardOpen ? 0.0 : 1.0,
-                  child: IgnorePointer(
-                    ignoring: isKeyboardOpen,
-                    child: const RemoFloatingButton(),
-                  ),
-                ),
+        body: Stack(
+          children: [
+            widget.navigationShell,
+            // Floating Remo AI button fixed above the glassy navbar
+            PositionedDirectional(
+              end: 20,
+              bottom: !isKeyboardOpen
+                  ? (bottomPadding > 0 ? bottomPadding + 72 : 78)
+                  : (bottomPadding > 0 ? bottomPadding + 16 : 20),
+              child: Visibility(
+                visible: !isKeyboardOpen,
+                child: const RemoFloatingButton(),
               ),
-              // Smooth scroll-hiding & keyboard-hiding glassy floating bottom navbar
+            ),
+            // Fixed glassy floating bottom navbar (hidden only while keyboard is open)
+            if (!isKeyboardOpen)
               Positioned(
                 left: 0,
                 right: 0,
                 bottom: 0,
-                child: AnimatedSlide(
-                  duration: const Duration(milliseconds: 240),
-                  curve: Curves.easeOutCubic,
-                  offset: showNav ? Offset.zero : const Offset(0, 1.5),
-                  child: AnimatedOpacity(
-                    duration: const Duration(milliseconds: 200),
-                    opacity: showNav ? 1.0 : 0.0,
-                    child: IgnorePointer(
-                      ignoring: !showNav,
-                      child: AppBottomNavBar(
-                        currentIndex: widget.navigationShell.currentIndex,
-                        cartItemCount: cartCount,
-                        onTap: (index) {
-                          if (!_navVisible) {
-                            setState(() => _navVisible = true);
-                          }
-                          widget.navigationShell.goBranch(
-                            index,
-                            initialLocation:
-                                index == widget.navigationShell.currentIndex,
-                          );
-                        },
-                      ),
-                    ),
-                  ),
+                child: AppBottomNavBar(
+                  currentIndex: widget.navigationShell.currentIndex,
+                  cartItemCount: cartCount,
+                  onTap: (index) {
+                    widget.navigationShell.goBranch(
+                      index,
+                      initialLocation:
+                          index == widget.navigationShell.currentIndex,
+                    );
+                  },
                 ),
               ),
-            ],
-          ),
+          ],
         ),
       ),
     );

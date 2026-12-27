@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
@@ -33,6 +34,7 @@ class TopRatedScreen extends StatelessWidget {
       body: SafeArea(
         bottom: false,
         child: CustomScrollView(
+          scrollCacheExtent: const ScrollCacheExtent.pixels(500),
           slivers: [
             const SliverToBoxAdapter(
               child: AppBrandHeader(showBackButton: true),
@@ -65,25 +67,28 @@ class TopRatedScreen extends StatelessWidget {
                   delegate: SliverChildBuilderDelegate(
                     (context, index) {
                       final product = sorted[index];
-                      return _TopRatedProductCard(
-                        product: product,
-                        onTap: () =>
-                            context.push(AppConstants.productPath(product.id)),
-                        onAddToCart: () {
-                          context
-                              .read<CartBloc>()
-                              .add(CartItemAdded(product.id));
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(
-                              content: Text(
-                                strings.addedToCartMessage(
-                                  product.localizedName(isArabic),
+                      return RepaintBoundary(
+                        key: ValueKey(product.id),
+                        child: _TopRatedProductCard(
+                          product: product,
+                          onTap: () => context
+                              .push(AppConstants.productPath(product.id)),
+                          onAddToCart: () {
+                            context
+                                .read<CartBloc>()
+                                .add(CartItemAdded(product.id));
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(
+                                content: Text(
+                                  strings.addedToCartMessage(
+                                    product.localizedName(isArabic),
+                                  ),
                                 ),
+                                duration: AppConstants.snackbarShortDuration,
                               ),
-                              duration: AppConstants.snackbarShortDuration,
-                            ),
-                          );
-                        },
+                            );
+                          },
+                        ),
                       );
                     },
                     childCount: sorted.length,
