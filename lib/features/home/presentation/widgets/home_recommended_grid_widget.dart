@@ -145,9 +145,7 @@ class HomeRecommendedGridSection extends StatelessWidget {
                         ),
                         const SizedBox(width: 2),
                         Icon(
-                          isArabic
-                              ? Icons.chevron_left_rounded
-                              : Icons.chevron_right_rounded,
+                          Icons.chevron_right_rounded,
                           size: 16,
                           color: isDark
                               ? colors.inkSecondary

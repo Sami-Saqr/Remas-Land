@@ -157,9 +157,9 @@ class _FigmaRailProductCard extends StatelessWidget {
                     ),
                   ),
                 ),
-                Positioned(
+                PositionedDirectional(
                   top: 4,
-                  right: 4,
+                  end: 4,
                   child: GestureDetector(
                     onTap: () => context
                         .read<CatalogBloc>()

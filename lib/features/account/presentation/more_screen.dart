@@ -277,9 +277,7 @@ class MoreScreen extends StatelessWidget {
                             ),
                           ),
                           Icon(
-                            isAr
-                                ? Icons.chevron_left_rounded
-                                : Icons.chevron_right_rounded,
+                            Icons.chevron_right_rounded,
                             size: 22,
                             color: isDark
                                 ? colors.inkPrimary
@@ -391,9 +389,7 @@ class _MenuRowTile extends StatelessWidget {
               ),
             ),
             Icon(
-              context.isArabic
-                  ? Icons.chevron_left_rounded
-                  : Icons.chevron_right_rounded,
+              Icons.chevron_right_rounded,
               size: 20,
               color: isDark ? colors.inkPrimary : AppColors.inkPureBlack,
             ),

@@ -53,9 +53,7 @@ class HomeMostSoldSection extends StatelessWidget {
                     ),
                     const SizedBox(width: 2),
                     Icon(
-                      context.isArabic
-                          ? Icons.chevron_left
-                          : Icons.chevron_right,
+                      Icons.chevron_right,
                       size: 16,
                       color: colors.inkSecondary,
                     ),

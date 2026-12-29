@@ -302,9 +302,7 @@ class _RecoveryTile extends StatelessWidget {
               ),
             ),
             Icon(
-              context.isArabic
-                  ? Icons.chevron_left_rounded
-                  : Icons.chevron_right_rounded,
+              Icons.chevron_right_rounded,
               size: 20,
               color: isDark ? colors.inkPrimary : AppColors.authGreen500,
             ),

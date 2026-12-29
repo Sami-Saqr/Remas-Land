@@ -265,9 +265,7 @@ class _ContactUsScreenState extends State<ContactUsScreen> {
                                 ),
                                 const SizedBox(width: 4),
                                 Icon(
-                                  isAr
-                                      ? Icons.chevron_left_rounded
-                                      : Icons.chevron_right_rounded,
+                                  Icons.chevron_right_rounded,
                                   size: 18,
                                   color: isDark
                                       ? colors.inkPrimary
@@ -311,9 +309,7 @@ class _ContactUsScreenState extends State<ContactUsScreen> {
                                 ),
                                 const SizedBox(width: 4),
                                 Icon(
-                                  isAr
-                                      ? Icons.chevron_left_rounded
-                                      : Icons.chevron_right_rounded,
+                                  Icons.chevron_right_rounded,
                                   size: 18,
                                   color: isDark
                                       ? colors.inkPrimary

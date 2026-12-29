@@ -265,10 +265,8 @@ class _ValueRow extends StatelessWidget {
             ),
           ),
           const SizedBox(width: 4),
-          Icon(
-            context.isArabic
-                ? Icons.chevron_left_rounded
-                : Icons.chevron_right_rounded,
+          const Icon(
+            Icons.chevron_right_rounded,
             size: 18,
             color: AppColors.authGreen200,
           ),

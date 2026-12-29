@@ -140,9 +140,7 @@ class HomePopularItemsSection extends StatelessWidget {
                     ),
                     const SizedBox(width: AppSpacing.xxs),
                     Icon(
-                      context.isArabic
-                          ? Icons.chevron_left
-                          : Icons.chevron_right,
+                      Icons.chevron_right,
                       size: AppSpacing.iconSizeSm,
                       color: colors.inkMuted,
                     ),

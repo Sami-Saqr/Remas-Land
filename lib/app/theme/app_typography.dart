@@ -2,16 +2,17 @@ import 'package:flutter/material.dart';
 
 import 'package:remas_land/app/theme/app_colors.dart';
 
-/// Typography tokens for Remas Land using bundled `Cairo` font family
-/// (Arabic-first) with `Poppins` fallback for Latin glyphs.
+/// Typography tokens for Remas Land using bundled `Poppins` font family
+/// (Latin & digits) with `Cairo` fallback for Arabic glyphs (since `Poppins`
+/// does not include Arabic Unicode glyphs).
 ///
 /// Neutral text styles omit hardcoded ink colors so they inherit the active
 /// [ThemeData.textTheme] color across both Light and Dark themes.
 abstract final class AppTypography {
-  static const String fontPrimary = 'Cairo';
-  static const String fontDisplaySerif = 'Cairo';
-  static const String fontMono = 'Cairo';
-  static const String fontFallback = 'Poppins';
+  static const String fontPrimary = 'Poppins';
+  static const String fontDisplaySerif = 'Poppins';
+  static const String fontMono = 'Poppins';
+  static const String fontFallback = 'Cairo';
   static const List<String> fontFallbacks = [fontFallback];
 
   static const TextStyle balanceHero = TextStyle(
