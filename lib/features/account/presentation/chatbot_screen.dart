@@ -126,9 +126,7 @@ class _ChatbotScreenState extends State<ChatbotScreen> {
                     child: Padding(
                       padding: const EdgeInsets.all(6),
                       child: Icon(
-                        isAr
-                            ? Icons.chevron_right_rounded
-                            : Icons.chevron_left_rounded,
+                        Icons.chevron_left_rounded,
                         size: 26,
                         color:
                             isDark ? colors.inkPrimary : AppColors.authGreen500,
@@ -280,10 +278,8 @@ class _ChatbotScreenState extends State<ChatbotScreen> {
                         shape: BoxShape.circle,
                       ),
                       alignment: Alignment.center,
-                      child: Icon(
-                        isAr
-                            ? Icons.arrow_back_rounded
-                            : Icons.arrow_forward_rounded,
+                      child: const Icon(
+                        Icons.arrow_forward_rounded,
                         size: 20,
                         color: AppColors.figmaBg,
                       ),

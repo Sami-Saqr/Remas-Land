@@ -81,7 +81,7 @@ class _PaymentOtpScreenState extends State<PaymentOtpScreen> {
         elevation: 0,
         leading: IconButton(
           icon: Icon(
-            isAr ? Icons.chevron_right_rounded : Icons.chevron_left_rounded,
+            Icons.chevron_left_rounded,
             size: 28,
             color: isDark ? colors.inkPrimary : AppColors.authGreen500,
           ),

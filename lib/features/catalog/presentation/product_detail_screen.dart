@@ -375,115 +375,84 @@ class _ProductDetailViewState extends State<_ProductDetailView> {
         Text(
           isArabic ? 'الحجم' : 'Size',
           style: AppTypography.caption.copyWith(
-            fontSize: 12,
-            color: isDark ? colors.inkMuted : AppColors.authGreen300,
+            fontSize: 11,
+            fontWeight: FontWeight.w500,
+            color: isDark ? colors.inkMuted : AppColors.authGreen400,
           ),
         ),
-        const SizedBox(height: 8),
-        Wrap(
-          spacing: 10,
-          runSpacing: 8,
-          children: List.generate(sizeLabels.length, (i) {
-            final selected = i == safeIdx;
-            return GestureDetector(
-              onTap: () => setState(() => _selectedSizeIndex = i),
-              child: Container(
-                height: 36,
-                padding: const EdgeInsets.symmetric(horizontal: 18),
-                decoration: BoxDecoration(
-                  color: selected
-                      ? AppColors.authGreen500
-                      : (isDark ? colors.surface : AppColors.figmaCardBg),
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                alignment: Alignment.center,
-                child: Text(
-                  sizeLabels[i],
-                  style: AppTypography.caption.copyWith(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w500,
-                    color: selected
-                        ? AppColors.figmaBg
-                        : (isDark ? colors.inkPrimary : AppColors.authGreen500),
+        const SizedBox(height: 6),
+        SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          child: Row(
+            children: [
+              for (int i = 0; i < sizeLabels.length; i++) ...[
+                if (i > 0) const SizedBox(width: 8),
+                GestureDetector(
+                  onTap: () => setState(() => _selectedSizeIndex = i),
+                  child: Container(
+                    height: 32,
+                    constraints: const BoxConstraints(minWidth: 60),
+                    padding: const EdgeInsets.symmetric(horizontal: 14),
+                    decoration: BoxDecoration(
+                      color: i == safeIdx
+                          ? AppColors.authGreen500
+                          : (isDark ? colors.surface : AppColors.figmaCardBg),
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: Center(
+                      widthFactor: 1,
+                      child: Text(
+                        sizeLabels[i],
+                        maxLines: 1,
+                        softWrap: false,
+                        style: AppTypography.micro.copyWith(
+                          fontSize: 10.5,
+                          fontWeight: FontWeight.w500,
+                          color: i == safeIdx
+                              ? AppColors.figmaCardBg
+                              : (isDark
+                                  ? colors.inkPrimary
+                                  : AppColors.authGreen400),
+                        ),
+                      ),
+                    ),
                   ),
                 ),
-              ),
-            );
-          }),
+              ],
+            ],
+          ),
         ),
         const SizedBox(height: 14),
         Text(
-          isArabic ? 'حقائق المنتج' : 'Product Facts',
+          isArabic ? 'معلومات المنتج' : 'Product Facts',
           style: AppTypography.caption.copyWith(
-            fontSize: 12,
-            color: isDark ? colors.inkMuted : AppColors.authGreen300,
+            fontSize: 11,
+            fontWeight: FontWeight.w500,
+            color: isDark ? colors.inkMuted : AppColors.authGreen400,
           ),
         ),
-        const SizedBox(height: 8),
-        Align(
-          alignment: AlignmentDirectional.centerStart,
-          child: Container(
-            width: 230,
-            padding: const EdgeInsets.all(14),
-            decoration: BoxDecoration(
-              color: isDark ? colors.surface : Colors.transparent,
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(
-                color: isDark
-                    ? colors.border
-                    : AppColors.authGreen200.withValues(alpha: 0.7),
-                width: 0.7,
-              ),
-            ),
-            child: Column(
-              children: [
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    _FactCell(
-                      label: isArabic ? 'الدهون' : 'Fat',
-                      value: '3.5%',
-                    ),
-                    _FactCell(
-                      label: isArabic ? 'البروتين' : 'Protein',
-                      value: '3.2%',
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 10),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    _FactCell(
-                      label: isArabic ? 'الحفظ' : 'Storage',
-                      value: '2 - 6 °C',
-                    ),
-                    _FactCell(
-                      label: isArabic ? 'المنشأ' : 'Origin',
-                      value: isArabic ? 'مصر' : 'Egypt',
-                    ),
-                  ],
-                ),
-              ],
-            ),
-          ),
-        ),
+        const SizedBox(height: 6),
+        _ProductFactsCard(isArabic: isArabic),
         const SizedBox(height: 14),
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             Text(
-              isArabic ? 'الإنتاج / الصلاحية' : 'Production / best before',
-              style: AppTypography.caption.copyWith(
-                fontSize: 11.5,
-                color: isDark ? colors.inkMuted : AppColors.authGreen300,
+              isArabic
+                  ? 'الإنتاج / يُفضّل استهلاكه قبل'
+                  : 'Production / best before',
+              style: AppTypography.micro.copyWith(
+                fontSize: 10.5,
+                fontWeight: FontWeight.w500,
+                color: isDark ? colors.inkMuted : AppColors.authGreen200,
               ),
             ),
             Text(
-              isArabic ? '٢٠-٢٧ ديسمبر ٢٠٢٦' : '20-27 Dec 2026',
+              isArabic ? '٢٠–٢٧ ديسمبر ٢٠٢٦' : '20-27 Dec 2026',
               style: AppTypography.bodySemiBold.copyWith(
                 fontSize: 12,
-                color: isDark ? colors.inkPrimary : AppColors.inkPureBlack,
+                fontWeight: FontWeight.w700,
+                color: isDark ? colors.inkPrimary : AppColors.figmaPriceInk,
               ),
             ),
           ],
@@ -587,9 +556,7 @@ class _ProductDetailViewState extends State<_ProductDetailView> {
                         ),
                         const SizedBox(width: 2),
                         Icon(
-                          isArabic
-                              ? Icons.chevron_left_rounded
-                              : Icons.chevron_right_rounded,
+                          Icons.chevron_right_rounded,
                           size: 16,
                           color: isDark
                               ? colors.inkSecondary
@@ -608,36 +575,122 @@ class _ProductDetailViewState extends State<_ProductDetailView> {
   }
 }
 
+class _ProductFactsCard extends StatelessWidget {
+  const _ProductFactsCard({required this.isArabic});
+
+  final bool isArabic;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+    final isDark = context.isDarkMode;
+    final borderColor = isDark ? colors.border : AppColors.authGreen200;
+
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(10),
+      decoration: BoxDecoration(
+        color: isDark ? colors.surface : Colors.transparent,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(
+          color: borderColor,
+          width: 0.5,
+        ),
+      ),
+      child: Column(
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: _FactCell(
+                  label: isArabic ? 'الدهون' : 'Fat',
+                  value: isArabic ? '٣٫٥٪' : '3.5%',
+                  dividerColor: borderColor,
+                ),
+              ),
+              const SizedBox(width: 24),
+              Expanded(
+                child: _FactCell(
+                  label: isArabic ? 'البروتين' : 'Protein',
+                  value: isArabic ? '٣٫٢٪' : '3.2%',
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          Row(
+            children: [
+              Expanded(
+                child: _FactCell(
+                  label: isArabic ? 'التخزين' : 'Storage',
+                  value: isArabic ? '٢–٦°م' : '2 - 6 °c',
+                  dividerColor: borderColor,
+                ),
+              ),
+              const SizedBox(width: 24),
+              Expanded(
+                child: _FactCell(
+                  label: isArabic ? 'المنشأ' : 'Origin',
+                  value: isArabic ? 'مصر' : 'Egypt',
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 class _FactCell extends StatelessWidget {
-  const _FactCell({required this.label, required this.value});
+  const _FactCell({
+    required this.label,
+    required this.value,
+    this.dividerColor,
+  });
 
   final String label;
   final String value;
+  final Color? dividerColor;
 
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
     final isDark = context.isDarkMode;
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          label,
-          style: AppTypography.micro.copyWith(
-            fontSize: 10,
-            color: isDark ? colors.inkMuted : AppColors.authGreen300,
+    return Container(
+      padding: dividerColor != null
+          ? const EdgeInsetsDirectional.only(end: 12)
+          : EdgeInsets.zero,
+      decoration: dividerColor != null
+          ? BoxDecoration(
+              border: BorderDirectional(
+                end: BorderSide(color: dividerColor!, width: 0.5),
+              ),
+            )
+          : null,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            label,
+            style: AppTypography.micro.copyWith(
+              fontSize: 9,
+              fontWeight: FontWeight.w400,
+              color: isDark ? colors.inkMuted : AppColors.authGreen500,
+            ),
           ),
-        ),
-        const SizedBox(height: 2),
-        Text(
-          value,
-          style: AppTypography.bodySemiBold.copyWith(
-            fontSize: 13.5,
-            color: isDark ? colors.inkPrimary : AppColors.inkPureBlack,
+          const SizedBox(height: 4),
+          Text(
+            value,
+            style: AppTypography.bodySemiBold.copyWith(
+              fontSize: 12.5,
+              fontWeight: FontWeight.w700,
+              color: isDark ? colors.inkPrimary : AppColors.figmaPriceInk,
+            ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }

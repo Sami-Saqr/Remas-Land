@@ -237,12 +237,13 @@ class _HomeFeedBody extends StatelessWidget {
           ),
         ),
 
-        // 5. Categories
+        // 5. Categories (3x3: Limited Offers + all 8 category photos matching Figma 45:4848)
         if (feed.allCategories.isNotEmpty)
           Padding(
             padding: const EdgeInsets.only(bottom: 18),
             child: HomeCategoryIndex(
               categories: feed.allCategories,
+              marketLayout: true,
               onCategoryTap: (category) => navigateToCategory(category.id),
               onViewAll: () => navigateToCategory(AppConstants.categorySlugAll),
               onOffersTap: () => context.push(AppConstants.routeOffers),

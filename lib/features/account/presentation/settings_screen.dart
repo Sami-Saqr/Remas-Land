@@ -271,9 +271,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                               ),
                             ),
                             Icon(
-                              context.isArabic
-                                  ? Icons.chevron_left_rounded
-                                  : Icons.chevron_right_rounded,
+                              Icons.chevron_right_rounded,
                               size: 22,
                               color: isDark
                                   ? colors.inkPrimary
