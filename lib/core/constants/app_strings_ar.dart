@@ -65,7 +65,8 @@ class AppStringsAr extends AppStrings {
   @override
   String get pleaseEnterEmail => 'من فضلك أدخل البريد الإلكتروني';
   @override
-  String get passwordMinLengthError => 'كلمة المرور يجب أن تكون 6 أحرف على الأقل';
+  String get passwordMinLengthError =>
+      'كلمة المرور يجب أن تكون 6 أحرف على الأقل';
   @override
   String get signUpButton => 'إنشاء حساب';
   @override
@@ -75,7 +76,8 @@ class AppStringsAr extends AppStrings {
   @override
   String get usernameOrEmail => 'اسم المستخدم أو البريد الإلكتروني';
   @override
-  String get pleaseEnterUsernameOrEmail => 'من فضلك أدخل اسم المستخدم أو البريد';
+  String get pleaseEnterUsernameOrEmail =>
+      'من فضلك أدخل اسم المستخدم أو البريد';
   @override
   String get password => 'كلمة المرور';
   @override
@@ -122,7 +124,8 @@ class AppStringsAr extends AppStrings {
   @override
   String get verifyEmailTitle => 'تأكيد البريد الإلكتروني';
   @override
-  String get enterFourDigitCodeError => 'من فضلك أدخل رمز التحقق المكون من 4 أرقام.';
+  String get enterFourDigitCodeError =>
+      'من فضلك أدخل رمز التحقق المكون من 4 أرقام.';
   @override
   String get verifyCodeButton => 'تأكيد الرمز';
   @override
@@ -134,9 +137,11 @@ class AppStringsAr extends AppStrings {
   String otpSentEmail(String target) =>
       'أرسلنا رمز تحقق مكون من 4 أرقام إلى بريدك $target';
   @override
-  String otpResentSms(String target) => 'تمت إعادة إرسال رسالة التحقق إلى $target';
+  String otpResentSms(String target) =>
+      'تمت إعادة إرسال رسالة التحقق إلى $target';
   @override
-  String otpResentEmail(String target) => 'تمت إعادة إرسال رمز البريد إلى $target';
+  String otpResentEmail(String target) =>
+      'تمت إعادة إرسال رمز البريد إلى $target';
 
   @override
   String get onboardingTitle1 => 'كل ما تحتاجه بلمسة واحدة';
@@ -225,8 +230,7 @@ class AppStringsAr extends AppStrings {
   @override
   String get ruleSpecialChar => 'رمز خاص واحد على الأقل';
   @override
-  String get passwordRequirementsError =>
-      'يرجى استيفاء جميع شروط كلمة المرور.';
+  String get passwordRequirementsError => 'يرجى استيفاء جميع شروط كلمة المرور.';
   @override
   String get changeYourPasswordButton => 'تغيير كلمة المرور';
 
@@ -293,8 +297,7 @@ class AppStringsAr extends AppStrings {
     int count,
     String productName,
     String weight,
-  ) =>
-      'تمت إضافة $count × $productName ($weight) إلى السلة';
+  ) => 'تمت إضافة $count × $productName ($weight) إلى السلة';
 
   @override
   String get deliverToLabel => 'التوصيل إلى';
@@ -375,28 +378,28 @@ class AppStringsAr extends AppStrings {
   String get popYogurtLabel => 'زبادي';
   @override
   List<LocalizedCoverCard> get coverCards => const [
-        LocalizedCoverCard(
-          headline: 'طعم أكثر .. بسعر أقل',
-          subline1: 'عروض ريماس لاند',
-          subline2: 'خصم حتى ١٠٪',
-          priceLabel: 'أسعار تبدأ من',
-          priceValue: '80 جنيه',
-        ),
-        LocalizedCoverCard(
-          headline: 'حليب طازج .. جودة يومية',
-          subline1: 'منتجات ألبان طبيعية ١٠٠٪',
-          subline2: 'توصيل مبرد لباب البيت',
-          priceLabel: 'أسعار تبدأ من',
-          priceValue: '45 جنيه',
-        ),
-        LocalizedCoverCard(
-          headline: 'أجبان كريمي .. طعم أصيل',
-          subline1: 'تشكيلة جبن ريماس لاند',
-          subline2: 'مكونات طبيعية بالكامل',
-          priceLabel: 'أسعار تبدأ من',
-          priceValue: '65 جنيه',
-        ),
-      ];
+    LocalizedCoverCard(
+      headline: 'طعم أكثر .. بسعر أقل',
+      subline1: 'عروض ريماس لاند',
+      subline2: 'خصم حتى ١٠٪',
+      priceLabel: 'أسعار تبدأ من',
+      priceValue: '80 جنيه',
+    ),
+    LocalizedCoverCard(
+      headline: 'حليب طازج .. جودة يومية',
+      subline1: 'منتجات ألبان طبيعية ١٠٠٪',
+      subline2: 'توصيل مبرد لباب البيت',
+      priceLabel: 'أسعار تبدأ من',
+      priceValue: '45 جنيه',
+    ),
+    LocalizedCoverCard(
+      headline: 'أجبان كريمي .. طعم أصيل',
+      subline1: 'تشكيلة جبن ريماس لاند',
+      subline2: 'مكونات طبيعية بالكامل',
+      priceLabel: 'أسعار تبدأ من',
+      priceValue: '65 جنيه',
+    ),
+  ];
   @override
   String endsInLabel(String minutes, String seconds) =>
       'ينتهي خلال $minutes:$seconds';
@@ -405,25 +408,25 @@ class AppStringsAr extends AppStrings {
   String get searchPlaceholder => 'ابحث عن الحليب، الجبن، الحلويات...';
   @override
   List<String> get searchAnimatedHints => const [
-        'ابحث عن الجبن',
-        'ابحث عن الحليب',
-        'ابحث عن الزبادي',
-        'ابحث عن القشطة',
-        'ابحث عن الشيكولاتة',
-      ];
+    'ابحث عن الجبن',
+    'ابحث عن الحليب',
+    'ابحث عن الزبادي',
+    'ابحث عن القشطة',
+    'ابحث عن الشيكولاتة',
+  ];
   @override
   String get searchInCategoryPlaceholder => 'ابحث داخل هذا القسم...';
   @override
   String get popularSearchesOverline => 'عمليات البحث الشائعة';
   @override
   List<String> get popularSearchTags => const [
-        'لبن',
-        'جبنة',
-        'زبادي',
-        'مورتة',
-        'شيكولاتة',
-        'قشطة',
-      ];
+    'لبن',
+    'جبنة',
+    'زبادي',
+    'مورتة',
+    'شيكولاتة',
+    'قشطة',
+  ];
   @override
   String get allProductsTitle => 'جميع المنتجات';
   @override
@@ -514,7 +517,8 @@ class AppStringsAr extends AppStrings {
   @override
   String get emptyCartCheckoutTitle => 'سلتك فارغة';
   @override
-  String get emptyCartCheckoutMessage => 'أضف منتجات ألبان طازجة قبل إتمام الطلب.';
+  String get emptyCartCheckoutMessage =>
+      'أضف منتجات ألبان طازجة قبل إتمام الطلب.';
   @override
   String get defaultAddressFallback => 'الزمالك، القاهرة';
   @override
@@ -536,7 +540,8 @@ class AppStringsAr extends AppStrings {
   @override
   String get orderFailedMessage => 'تعذر تنفيذ الطلب';
   @override
-  String itemsCountLabel(int count) => '$count ${count == 1 ? 'منتج' : 'منتجات'}';
+  String itemsCountLabel(int count) =>
+      '$count ${count == 1 ? 'منتج' : 'منتجات'}';
   @override
   String checkoutItemsCountLabel(int count) => 'المنتجات ($count)';
   @override
@@ -699,7 +704,8 @@ class AppStringsAr extends AppStrings {
   @override
   String get morningMilkingPassTitle => 'اشتراك التوصيل الصباحي';
   @override
-  String get morningMilkingPassSubtitle => 'ضمان التوصيل قبل الساعة ٧:٠٠ صباحاً';
+  String get morningMilkingPassSubtitle =>
+      'ضمان التوصيل قبل الساعة ٧:٠٠ صباحاً';
   @override
   String get activeBadgeLabel => 'نشط';
   @override
@@ -716,7 +722,8 @@ class AppStringsAr extends AppStrings {
   @override
   String clubTierLabel(String tier) => 'نادي الحليب البلدي • $tier';
   @override
-  String profileTierPointsLabel(String tier, int points) => '$tier • $points نقطة';
+  String profileTierPointsLabel(String tier, int points) =>
+      '$tier • $points نقطة';
   @override
   String orderIdLabel(String orderNumber) => 'رقم الطلب: $orderNumber';
   @override
@@ -725,7 +732,8 @@ class AppStringsAr extends AppStrings {
   String ratedOrderNotice(String orderNumber, int stars) =>
       'تم تقييم $orderNumber بـ $stars/5 نجوم';
   @override
-  String itemQuantityCount(int count) => '$count ${count == 1 ? 'منتج' : 'منتجات'}';
+  String itemQuantityCount(int count) =>
+      '$count ${count == 1 ? 'منتج' : 'منتجات'}';
   @override
   String phoneUpdatedNotice(String phone) =>
       'تم التحقق من رقم الهاتف وتحديثه إلى $phone';
@@ -750,55 +758,51 @@ class AppStringsAr extends AppStrings {
 
   @override
   List<LocalizedFaqItem> get faqs => const [
-        LocalizedFaqItem(
-          question: 'ما مدى سرعة التوصيل الصباحي في ريماس لاند؟',
-          answer:
-              'الطلبات المسجلة قبل الساعة ١١ مساءً تصل طازجة في صباح اليوم التالي بين ٦ و١٠ صباحاً في سيارات مبردة.',
-        ),
-        LocalizedFaqItem(
-          question: 'كيف تضمنون برودة المنتجات وجودتها؟',
-          answer:
-              'تُغلف كل طلبات الألبان بحافظات حرارية وأكياس تبريد بدرجة ٢ إلى ٤ مئوية من المزرعة وحتى باب منزلك.',
-        ),
-        LocalizedFaqItem(
-          question: 'هل يمكنني طلب المنتجات بالوزن أو بالعدد؟',
-          answer:
-              'نعم! في صفحة تفاصيل المنتج يمكنك اختيار الوزن المناسب (٢٥٠ جم، ٥٠٠ جم، ١ كجم، ٢ كجم) بالإضافة إلى العدد.',
-        ),
-        LocalizedFaqItem(
-          question: 'كيف أغيّر عنوان التوصيل الخاص بي؟',
-          answer:
-              'اضغط على "التوصيل إلى" في أعلى الرئيسية أو انتقل إلى الإعدادات ← عنوان التوصيل لإضافة أو تغيير عنوانك.',
-        ),
-      ];
+    LocalizedFaqItem(
+      question: 'ما مدى سرعة التوصيل الصباحي في ريماس لاند؟',
+      answer: 'الطلبات المسجلة قبل الساعة ١١ مساءً تصل طازجة في صباح اليوم التالي بين ٦ و١٠ صباحاً في سيارات مبردة.',
+    ),
+    LocalizedFaqItem(
+      question: 'كيف تضمنون برودة المنتجات وجودتها؟',
+      answer: 'تُغلف كل طلبات الألبان بحافظات حرارية وأكياس تبريد بدرجة ٢ إلى ٤ مئوية من المزرعة وحتى باب منزلك.',
+    ),
+    LocalizedFaqItem(
+      question: 'هل يمكنني طلب المنتجات بالوزن أو بالعدد؟',
+      answer: 'نعم! في صفحة تفاصيل المنتج يمكنك اختيار الوزن المناسب (٢٥٠ جم، ٥٠٠ جم، ١ كجم، ٢ كجم) بالإضافة إلى العدد.',
+    ),
+    LocalizedFaqItem(
+      question: 'كيف أغيّر عنوان التوصيل الخاص بي؟',
+      answer: 'اضغط على "التوصيل إلى" في أعلى الرئيسية أو انتقل إلى الإعدادات ← عنوان التوصيل لإضافة أو تغيير عنوانك.',
+    ),
+  ];
 
   @override
   List<LocalizedRewardItem> get rewardsList => const [
-        LocalizedRewardItem(
-          id: 'reward_free_delivery',
-          title: 'توصيل صباحي مجاني',
-          description: 'صالح على طلبك القادم قبل الساعة ١٠ صباحاً.',
-          points: 150,
-        ),
-        LocalizedRewardItem(
-          id: 'reward_dairy_discount',
-          title: 'خصم ٢٥ ج.م على الألبان الطازجة',
-          description: 'خصم فوري على الحليب واللبن الرايب والزبادي.',
-          points: 250,
-        ),
-        LocalizedRewardItem(
-          id: 'reward_free_qashtouta',
-          title: 'عبوة شيكولاتة ميني مجانية',
-          description: 'احصل على تحلية مجانية مع أي طلب.',
-          points: 350,
-        ),
-        LocalizedRewardItem(
-          id: 'reward_cheese_discount',
-          title: 'خصم ١٥٪ على الأجبان الفاخرة',
-          description: 'وفّر على الشيدر والقريش والقشطة المبسترة.',
-          points: 500,
-        ),
-      ];
+    LocalizedRewardItem(
+      id: 'reward_free_delivery',
+      title: 'توصيل صباحي مجاني',
+      description: 'صالح على طلبك القادم قبل الساعة ١٠ صباحاً.',
+      points: 150,
+    ),
+    LocalizedRewardItem(
+      id: 'reward_dairy_discount',
+      title: 'خصم ٢٥ ج.م على الألبان الطازجة',
+      description: 'خصم فوري على الحليب واللبن الرايب والزبادي.',
+      points: 250,
+    ),
+    LocalizedRewardItem(
+      id: 'reward_free_qashtouta',
+      title: 'عبوة شيكولاتة ميني مجانية',
+      description: 'احصل على تحلية مجانية مع أي طلب.',
+      points: 350,
+    ),
+    LocalizedRewardItem(
+      id: 'reward_cheese_discount',
+      title: 'خصم ١٥٪ على الأجبان الفاخرة',
+      description: 'وفّر على الشيدر والقريش والقشطة المبسترة.',
+      points: 500,
+    ),
+  ];
 
   @override
   String get chatbotGreeting =>
@@ -806,11 +810,11 @@ class AppStringsAr extends AppStrings {
 
   @override
   List<String> get chatbotQuickPrompts => const [
-        'عروض اليوم؟',
-        'مواعيد التوصيل؟',
-        'أفضل جبنة طازجة؟',
-        'تتبع طلبي',
-      ];
+    'عروض اليوم؟',
+    'مواعيد التوصيل؟',
+    'أفضل جبنة طازجة؟',
+    'تتبع طلبي',
+  ];
 
   @override
   String chatbotReply(String query) {

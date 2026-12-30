@@ -43,12 +43,12 @@ class CategoryProductsState extends Equatable {
 
   @override
   List<Object?> get props => [
-        status,
-        slug,
-        allProducts,
-        filteredProducts,
-        searchQuery,
-        selectedFilter,
-        errorMessage,
-      ];
+    status,
+    slug,
+    allProducts,
+    filteredProducts,
+    searchQuery,
+    selectedFilter,
+    errorMessage,
+  ];
 }

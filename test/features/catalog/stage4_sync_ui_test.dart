@@ -13,54 +13,58 @@ import 'package:remas_land/features/home/presentation/home_screen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
-  testWidgets('HomeScreen hides star ratings when product and offer ratings are null', (
-    tester,
-  ) async {
-    tester.view.physicalSize = const Size(390, 844);
-    tester.view.devicePixelRatio = 1.0;
-    addTearDown(tester.view.reset);
+  testWidgets(
+    'HomeScreen hides star ratings when product and offer ratings are null',
+    (tester) async {
+      tester.view.physicalSize = const Size(390, 844);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.reset);
 
-    SharedPreferences.setMockInitialValues({});
-    final sharedPrefs = await SharedPreferences.getInstance();
-    final db = AppDatabase.forTesting(NativeDatabase.memory());
-    await DatabaseSeeder(db: db, prefs: PrefsService(sharedPrefs)).seedIfNeeded();
+      SharedPreferences.setMockInitialValues({});
+      final sharedPrefs = await SharedPreferences.getInstance();
+      final db = AppDatabase.forTesting(NativeDatabase.memory());
+      await DatabaseSeeder(
+        db: db,
+        prefs: PrefsService(sharedPrefs),
+      ).seedIfNeeded();
 
-    final router = GoRouter(
-      initialLocation: '/home',
-      routes: [
-        GoRoute(path: '/home', builder: (_, _) => const HomeScreen()),
-        GoRoute(
-          path: '/category/:slug',
-          builder: (_, _) => const SizedBox.shrink(),
+      final router = GoRouter(
+        initialLocation: '/home',
+        routes: [
+          GoRoute(path: '/home', builder: (_, _) => const HomeScreen()),
+          GoRoute(
+            path: '/category/:slug',
+            builder: (_, _) => const SizedBox.shrink(),
+          ),
+          GoRoute(
+            path: '/product/:id',
+            builder: (_, _) => const SizedBox.shrink(),
+          ),
+        ],
+      );
+
+      await tester.pumpWidget(
+        AppDependencies(
+          database: db,
+          sharedPreferences: sharedPrefs,
+          child: MaterialApp.router(routerConfig: router),
         ),
-        GoRoute(
-          path: '/product/:id',
-          builder: (_, _) => const SizedBox.shrink(),
-        ),
-      ],
-    );
+      );
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 250));
 
-    await tester.pumpWidget(
-      AppDependencies(
-        database: db,
-        sharedPreferences: sharedPrefs,
-        child: MaterialApp.router(routerConfig: router),
-      ),
-    );
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 250));
+      // Scroll through HomeNewOffersSection & HomeProductRailSection.
+      await tester.drag(find.byType(CustomScrollView), const Offset(0, -900));
+      await tester.pump();
 
-    // Scroll through HomeNewOffersSection & HomeProductRailSection.
-    await tester.drag(find.byType(CustomScrollView), const Offset(0, -900));
-    await tester.pump();
+      expect(find.byIcon(Icons.star), findsNothing);
+      expect(find.byIcon(Icons.star_rounded), findsNothing);
 
-    expect(find.byIcon(Icons.star), findsNothing);
-    expect(find.byIcon(Icons.star_rounded), findsNothing);
-
-    await tester.pumpWidget(const SizedBox.shrink());
-    await tester.pump(const Duration(seconds: 1));
-    await tester.runAsync(db.close);
-  });
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pump(const Duration(seconds: 1));
+      await tester.runAsync(db.close);
+    },
+  );
 
   testWidgets(
     'ProductDetailScreen hides null rating and shows multi-variant selector with real prices',
@@ -72,11 +76,15 @@ void main() {
       SharedPreferences.setMockInitialValues({});
       final sharedPrefs = await SharedPreferences.getInstance();
       final db = AppDatabase.forTesting(NativeDatabase.memory());
-      await DatabaseSeeder(db: db, prefs: PrefsService(sharedPrefs))
-          .seedIfNeeded();
+      await DatabaseSeeder(
+        db: db,
+        prefs: PrefsService(sharedPrefs),
+      ).seedIfNeeded();
 
       // Insert a synced product with null rating and 2 active variants.
-      await db.into(db.categories).insert(
+      await db
+          .into(db.categories)
+          .insert(
             CategoriesCompanion.insert(
               id: 'sb_cat_milk',
               slug: const Value('milk'),
@@ -89,7 +97,9 @@ void main() {
               bannerDiscountText: '',
             ),
           );
-      await db.into(db.brands).insert(
+      await db
+          .into(db.brands)
+          .insert(
             BrandsCompanion.insert(
               id: 'sb_brand_remas',
               name: 'Remas Lab',
@@ -98,7 +108,9 @@ void main() {
               textColorHex: 0xFFFFFFFF,
             ),
           );
-      await db.into(db.products).insert(
+      await db
+          .into(db.products)
+          .insert(
             ProductsCompanion.insert(
               id: 'sb_prod_multi',
               name: 'Fresh Buffalo Milk',
@@ -114,7 +126,9 @@ void main() {
               reviewCount: const Value(null),
             ),
           );
-      await db.into(db.productVariants).insert(
+      await db
+          .into(db.productVariants)
+          .insert(
             ProductVariantsCompanion.insert(
               id: 'sb_var_1',
               productId: 'sb_prod_multi',
@@ -125,7 +139,9 @@ void main() {
               isDefault: const Value(true),
             ),
           );
-      await db.into(db.productVariants).insert(
+      await db
+          .into(db.productVariants)
+          .insert(
             ProductVariantsCompanion.insert(
               id: 'sb_var_2',
               productId: 'sb_prod_multi',

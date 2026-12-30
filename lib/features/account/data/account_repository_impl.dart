@@ -9,10 +9,7 @@ import 'package:remas_land/features/account/domain/account_repository.dart';
 
 /// Drift + SharedPreferences backed implementation of [AccountRepository].
 class AccountRepositoryImpl implements AccountRepository {
-  const AccountRepositoryImpl({
-    required this.accountDao,
-    required this.prefs,
-  });
+  const AccountRepositoryImpl({required this.accountDao, required this.prefs});
 
   final AccountDao accountDao;
   final PrefsService prefs;
@@ -20,17 +17,17 @@ class AccountRepositoryImpl implements AccountRepository {
   @override
   Stream<UserProfileEntity> watchProfile() {
     return accountDao.watchUserProfile().map(
-          (row) => UserProfileEntity(
-            id: row.id,
-            fullName: row.fullName,
-            phone: row.phone,
-            tierLabel: row.tierLabel,
-            avatarAsset: row.avatarAsset,
-            hasMorningPass: row.hasMorningPass,
-            rewardsCount: row.rewardsCount,
-            referralCode: row.referralCode,
-          ),
-        );
+      (row) => UserProfileEntity(
+        id: row.id,
+        fullName: row.fullName,
+        phone: row.phone,
+        tierLabel: row.tierLabel,
+        avatarAsset: row.avatarAsset,
+        hasMorningPass: row.hasMorningPass,
+        rewardsCount: row.rewardsCount,
+        referralCode: row.referralCode,
+      ),
+    );
   }
 
   @override
@@ -73,15 +70,15 @@ class AccountRepositoryImpl implements AccountRepository {
   @override
   Stream<List<AddressEntity>> watchAddresses() {
     return accountDao.watchAddresses().map(
-          (rows) => rows.map(_addressToEntity).toList(),
-        );
+      (rows) => rows.map(_addressToEntity).toList(),
+    );
   }
 
   @override
   Stream<AddressEntity?> watchDefaultAddress() {
     return accountDao.watchDefaultAddress().map(
-          (row) => row == null ? null : _addressToEntity(row),
-        );
+      (row) => row == null ? null : _addressToEntity(row),
+    );
   }
 
   @override

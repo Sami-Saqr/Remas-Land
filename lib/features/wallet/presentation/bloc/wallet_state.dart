@@ -39,11 +39,11 @@ class WalletState extends Equatable {
 
   @override
   List<Object?> get props => [
-        status,
-        wallet,
-        transactions,
-        savedCards,
-        isBalanceHidden,
-        errorMessage,
-      ];
+    status,
+    wallet,
+    transactions,
+    savedCards,
+    isBalanceHidden,
+    errorMessage,
+  ];
 }

@@ -26,8 +26,8 @@ class PaymentFailedScreen extends StatelessWidget {
     final colors = context.colors;
     final isDark = context.isDarkMode;
     final isAr = context.isArabic;
-    final totalEgp =
-        (totalPiasters / AppConstants.piastersPerEgp).toStringAsFixed(2);
+    final totalEgp = (totalPiasters / AppConstants.piastersPerEgp)
+        .toStringAsFixed(2);
 
     return Scaffold(
       backgroundColor: isDark ? colors.scaffoldBg : AppColors.figmaBg,
@@ -48,10 +48,10 @@ class PaymentFailedScreen extends StatelessWidget {
                     Container(
                       padding: const EdgeInsets.all(16),
                       decoration: BoxDecoration(
-                        color: const Color(0xFFFDF0F0),
+                        color: AppColors.dangerSoftBg,
                         borderRadius: BorderRadius.circular(14),
                         border: Border.all(
-                          color: const Color(0xFFF1B8B8),
+                          color: AppColors.dangerSoftBorder,
                           width: 0.8,
                         ),
                       ),
@@ -61,7 +61,7 @@ class PaymentFailedScreen extends StatelessWidget {
                           const Icon(
                             Icons.info_outline_rounded,
                             size: 22,
-                            color: Color(0xFFB71C1C),
+                            color: AppColors.dangerCrimson,
                           ),
                           const SizedBox(width: 10),
                           Expanded(
@@ -74,7 +74,7 @@ class PaymentFailedScreen extends StatelessWidget {
                                       : "Payment Didn't Go Through",
                                   style: AppTypography.bodySemiBold.copyWith(
                                     fontSize: 14,
-                                    color: const Color(0xFFB71C1C),
+                                    color: AppColors.dangerCrimson,
                                   ),
                                 ),
                                 const SizedBox(height: 4),
@@ -84,7 +84,7 @@ class PaymentFailedScreen extends StatelessWidget {
                                       : 'your bank declined the card ending $cardLast4. No money was taken and your cart is saved.',
                                   style: AppTypography.micro.copyWith(
                                     fontSize: 10.5,
-                                    color: const Color(0xFFB71C1C),
+                                    color: AppColors.dangerCrimson,
                                     height: 1.35,
                                   ),
                                 ),
@@ -116,10 +116,10 @@ class PaymentFailedScreen extends StatelessWidget {
                     ),
                     const SizedBox(height: 8),
                     _RecoveryTile(
-                      title: isAr
-                          ? 'استخدام بطاقة أخرى'
-                          : 'Use another card',
-                      subtitle: isAr ? 'فيزا أو ماستركارد' : 'visa or master card',
+                      title: isAr ? 'استخدام بطاقة أخرى' : 'Use another card',
+                      subtitle: isAr
+                          ? 'فيزا أو ماستركارد'
+                          : 'visa or master card',
                       onTap: () => Navigator.of(context).pushReplacement(
                         MaterialPageRoute<void>(
                           builder: (_) => AvailableCardsScreen(
@@ -154,7 +154,9 @@ class PaymentFailedScreen extends StatelessWidget {
                       decoration: BoxDecoration(
                         borderRadius: BorderRadius.circular(12),
                         border: Border.all(
-                          color: isDark ? colors.border : AppColors.authGreen200,
+                          color: isDark
+                              ? colors.border
+                              : AppColors.authGreen200,
                           width: 0.7,
                         ),
                       ),

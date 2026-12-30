@@ -30,8 +30,7 @@ class PromosScreen extends StatelessWidget {
           if (state.status == CartStatus.error &&
               state.availablePromos.isEmpty) {
             return AppErrorView(
-              onRetry: () =>
-                  context.read<CartBloc>().add(const CartStarted()),
+              onRetry: () => context.read<CartBloc>().add(const CartStarted()),
             );
           }
           if ((state.status == CartStatus.initial ||
@@ -117,9 +116,9 @@ class PromosScreen extends StatelessWidget {
                         ),
                         ElevatedButton(
                           onPressed: () {
-                            context
-                                .read<CartBloc>()
-                                .add(CartPromoApplied(promo.code));
+                            context.read<CartBloc>().add(
+                              CartPromoApplied(promo.code),
+                            );
                             ScaffoldMessenger.of(context).showSnackBar(
                               SnackBar(
                                 content: Text(

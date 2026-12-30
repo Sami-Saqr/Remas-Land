@@ -1,6 +1,6 @@
 # Remas Land
 
-A bilingual (English & Arabic) mobile e-commerce application for browsing and purchasing Remas Land dairy and gourmet products, built with Flutter for Android and iOS.
+A bilingual (**Arabic default / RTL** & **English / LTR**) mobile e-commerce application for browsing and purchasing Remas Land dairy and gourmet products, built with Flutter for Android and iOS.
 
 ![Flutter](https://img.shields.io/badge/Flutter-3.x-02569B?logo=flutter&logoColor=white)
 ![Dart](https://img.shields.io/badge/Dart-%5E3.13-0175C2?logo=dart&logoColor=white)
@@ -11,144 +11,109 @@ A bilingual (English & Arabic) mobile e-commerce application for browsing and pu
 
 ## Overview
 
-Remas Land is a customer-facing dairy and gourmet shopping app designed in Figma and implemented using a feature-first Clean Architecture (`data` / `domain` / `presentation`). It pairs an offline-first local SQLite database (via **Drift**) with background **Supabase** synchronization, reactive **English / Arabic (LTR / RTL)** localization, and full **Light & Dark** theme support.
+Remas Land is a customer- and market/wholesale-facing dairy shopping app implemented using a **feature-first Clean Architecture** (`data` / `domain` / `presentation`). It boots offline-first on a local SQLite database via **Drift** (`AppDatabase`), supports optional **Supabase** background catalog sync, reactive **Arabic / English (RTL / LTR)** localization, and full **Light & Dark** theme support.
 
-## Features
+## Quick Navigation for Developers
 
-- **Bilingual Localization (EN / AR) & RTL Support**
-  - Instant reactive language switching between English (LTR) and Arabic (RTL) via `AppStringsScope`, `AppStringsEn`, `AppStringsAr`, and localized `AppFormatters`.
-  - Bilingual SQLite schema and seeded data (`*Ar` columns across categories, brands, products, banners, promo codes, and order items) plus bilingual EN/AR search.
-  - Locale-aware category grid artwork (`cat_en_1..7` / `cat_ar_1..7`) that switches automatically with the active language.
-- **Light & Dark Themes**
-  - Complete `AppTheme.light` and `AppTheme.dark` powered by `AppThemeColors` (`ThemeExtension`) and `AppSettingsCubit`, persisted with `shared_preferences`.
-  - Custom typography (`Cairo`, `PlusJakartaSans`, `PlayfairDisplay`, `LiberationMono`) and an RTL-aware curved bottom navigation bar (`AppBottomNavBar`).
-- **Authentication Flow**
-  - Splash screen, Login, Register, Forgot Password, OTP Verification, and Reset Password screens.
-- **Home & Discovery**
-  - Branded header with address selector, search bar, cover carousel, promotional video player (`video_player`), 3-column category index grid, popular items, new & special offers, deals, brands rail, product rails, and recommended grid.
-- **Catalog & Bilingual Search**
-  - Categories screen, category-filtered product listing, detailed product screen, and real-time search across English and Arabic titles/descriptions.
-- **Cart, Promos & Checkout**
-  - Persistent shopping cart with quantity steppers, promo code application, order summary, and checkout flow.
-- **Account, Orders & Support**
-  - Orders history & order details, saved delivery addresses, favorites, wallet & loyalty rewards, promo codes, settings (language & theme), help center, and in-app chatbot screen.
-- **Offline-First Persistence + Supabase Sync**
-  - Local SQLite persistence via Drift (`AppDatabase`) with automatic seeding (`DatabaseSeeder`) and non-blocking background sync from Supabase (`SupabaseSyncService`).
+- **Feature & Route Map**: [docs/CODE_MAP.md](docs/CODE_MAP.md) — find any screen, BLoC, repository, model, or route in seconds, plus a *"How do I…?"* cookbook.
+- **Coding Conventions**: [docs/CODING_STYLE.md](docs/CODING_STYLE.md) — naming, file-size limits, theme tokens, localization, and new-feature checklist.
+- **Design Tokens**: [docs/DESIGN_TOKENS.md](docs/DESIGN_TOKENS.md)
+- **Architecture Notes**: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
 
 ## Tech Stack
 
 | Layer | Technology |
-|-------|-----------|
+| --- | --- |
 | Framework | Flutter & Dart (`^3.13.5`) |
-| State Management | `flutter_bloc` (`Bloc` & `Cubit`) |
-| Navigation | `go_router` |
+| State Management | `flutter_bloc` (`Bloc` & `Cubit`) + `MultiRepositoryProvider` |
+| Routing | `go_router` (`StatefulShellRoute.indexedStack` 4-tab shell + root pushed routes) |
 | Local Database | `drift` + `sqlite3_flutter_libs` |
-| Remote Sync | `supabase_flutter` |
-| Preferences | `shared_preferences` |
+| Remote Sync (optional) | `supabase_flutter` |
+| Preferences | `shared_preferences` (`PrefsService`) |
 | Models & Immutability | `freezed`, `json_annotation`, `equatable` |
-| Media & Vector Assets | `flutter_svg`, `video_player` |
+| Media & Assets | `flutter_svg`, `cached_network_image`, `image_picker`, WebP assets, bundled `Cairo` & `Poppins` fonts |
 | Testing | `flutter_test`, `mocktail` |
-| Design | Figma |
 
-## Project Structure
+## Folder Structure
 
 ```text
 lib/
+├── main.dart                     # App entrypoint (image cache cap, Drift seed, runApp)
 ├── app/
-│   ├── di/                # AppDependencies (repositories, services, BLoCs)
-│   ├── router/            # GoRouter configuration & shell navigation
-│   ├── theme/             # AppTheme, AppThemeColors, AppTypography, AppSettingsCubit
-│   └── app.dart           # Root MaterialApp.router with locale & theme wiring
+│   ├── app.dart                  # Root MaterialApp.router, locale/RTL, and theme wiring
+│   ├── di/app_dependencies.dart  # MultiRepositoryProvider & MultiBlocProvider DI graph
+│   ├── router/app_router.dart    # GoRouter configuration & 4-tab glassy shell scaffold
+│   └── theme/                    # AppColors, AppTheme, AppThemeColors, AppTypography, AppSpacing, AppRadii, AppShadows, AppSettingsCubit
 ├── core/
-│   ├── constants/         # AppAssets, AppConstants, AppStrings (EN/AR)
-│   ├── database/          # Drift AppDatabase, tables, DAOs, and bilingual seeders
-│   ├── errors/            # Failure and error handling types
-│   ├── storage/           # PrefsService (SharedPreferences wrapper)
-│   ├── supabase/          # SupabaseConfig & SupabaseSyncService
-│   ├── utils/             # Localized formatters & helpers
-│   └── widgets/           # Shared buttons, cards, badges, bottom nav, state views
-├── features/
-│   ├── account/           # Profile, Orders, Addresses, Favorites, Rewards, Promos, Settings, Help, Chatbot
-│   ├── auth/              # Splash, Login, Register, Forgot/Reset Password, OTP Verification
-│   ├── cart/              # Shopping cart & Checkout
-│   ├── catalog/           # Categories, Category products, Product detail, Supabase product sync
-│   ├── home/              # Home screen & modular home sections (carousel, video, rails, grid)
-│   ├── search/            # Bilingual product search
-│   └── wallet/            # Wallet repository, entity & BLoC
-└── main.dart              # App entrypoint (Supabase init, Drift seed, background sync)
+│   ├── constants/                # AppAssets, AppConstants (routes/timings/defaults), AppStrings (EN/AR)
+│   ├── database/                 # Drift AppDatabase, 14 tables/, 5 daos/, and bilingual seed/
+│   ├── errors/failures.dart      # Sealed Failure hierarchy & guardDatabaseCall
+│   ├── storage/prefs_service.dart# SharedPreferences wrapper
+│   ├── supabase/                 # SupabaseConfig, SupabaseSyncService, AppSettingsReader, SupabaseParsing
+│   ├── utils/formatters.dart     # Piasters -> EGP currency & bilingual date formatters
+│   └── widgets/                  # Shared buttons, cards, badges, bottom nav, state views, AppProductGridCard
+└── features/
+    ├── account/                  # Profile, Orders, Track Order, Addresses, Favorites, Rewards, Promos, Settings, Notifications, Help, FAQs, Contact, About, Legal, Chatbot
+    ├── auth/                     # Splash, Login, Register, Forgot/Reset Password, OTP Verification, Customer/Market account mode
+    ├── cart/                     # Cart, Checkout, Saved/Add Visa Cards, Payment OTP/Failed, OrdersBloc
+    ├── catalog/                  # Categories, Category Products, Offers, Top Rated, Product Detail, SupabaseProductsService
+    ├── home/                     # Consumer & Market Home feeds + modular home widgets
+    ├── onboarding/               # First-launch onboarding flow
+    ├── search/                   # Debounced bilingual search + filter sheet
+    └── wallet/                   # Wallet balance, transactions, and WalletBloc
 ```
 
 ## Getting Started
 
 ### Prerequisites
 
-- [Flutter SDK](https://docs.flutter.dev/get-started/install) (Dart `^3.13.5`)
-- Android Studio or VS Code with the Flutter & Dart extensions
-- An Android emulator, iOS simulator, or physical device
+- Flutter SDK (Dart `^3.13.5`)
+- Android Studio / Xcode for running on emulator, simulator, or device
 
-### Installation
+### Commands
 
 ```bash
-# 1. Clone the repository
-git clone https://github.com/USERNAME/REPO_NAME.git
-cd REPO_NAME
-
-# 2. Install dependencies
+# Install dependencies
 flutter pub get
 
-# 3. Run the app
+# Run in debug mode
 flutter run
-```
 
-### Code Generation & Verification
-
-If you modify Drift tables or Freezed/JSON models, regenerate code with:
-
-```bash
+# Regenerate Drift / Freezed code after editing tables or entities
 dart run build_runner build --delete-conflicting-outputs
-```
 
-Run static analysis and tests:
-
-```bash
+# Format & static analysis (must pass with 0 issues)
+dart format lib test
 flutter analyze
-flutter test
+
+# Run database & unit tests
+flutter test test/database/ test/features/catalog/product_size_resolver_test.dart
 ```
 
-## Building for Release
+### Release Builds
 
 ```bash
-# Android
-flutter build apk --release
+# Android ARM64 release APK
+flutter build apk --release --target-platform android-arm64
+
+# Android App Bundle (Play Store)
 flutter build appbundle --release
 
-# iOS (requires macOS)
+# iOS release (macOS only)
 flutter build ios --release
 ```
 
-## Roadmap
+Optional build-time Supabase overrides:
 
-- [x] Arabic localization and RTL support
-- [x] Light & Dark theme support
-- [x] Offline-first Drift database with Supabase sync
-- [ ] Online payment gateway integration
-- [ ] Live order tracking
-- [ ] Push notifications
+```bash
+flutter build apk --release \
+  --dart-define=SUPABASE_URL=https://your-project.supabase.co \
+  --dart-define=SUPABASE_PUBLISHABLE_KEY=your-key
+```
 
-## Contributing
+## Key Engineering Conventions
 
-1. Fork the project
-2. Create your feature branch (`git checkout -b feature/your-feature`)
-3. Commit your changes (`git commit -m "Add your feature"`)
-4. Push to the branch (`git push origin feature/your-feature`)
-5. Open a Pull Request
-
-## Author
-
-**Sami**
-Mobile Developer
-[GitHub](https://github.com/Sami-Saqr) · [LinkedIn](https://www.linkedin.com/in/sami-abdelhallim-8a78b2245/)
-
-## License
-
-This project is proprietary and developed for Remas Land. All rights reserved.
+1. **Dependencies flow one way**: `presentation -> domain -> data / core`. `core/` must not depend on feature presentation code.
+2. **No hardcoded visual tokens**: Colors, text styles, spacing, radii, and shadows come from `lib/app/theme/`; routes and business defaults live in `lib/core/constants/app_constants.dart`.
+3. **Zero analyzer issues**: `analysis_options.yaml` enforces strict types (`strict-casts`, `strict-inference`, `strict-raw-types`), `unused_import: error`, `avoid_print`, `unawaited_futures`, `cancel_subscriptions`, and `close_sinks`.
+4. **Integer currency**: All monetary amounts are stored and calculated in integer **piasters** (`100 piasters = 1.00 EGP`) and formatted via `AppFormatters`.

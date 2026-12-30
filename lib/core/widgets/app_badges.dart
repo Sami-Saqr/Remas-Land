@@ -22,11 +22,15 @@ class AppBadge extends StatelessWidget {
   Widget build(BuildContext context) {
     final isDark = context.isDarkMode;
     final (backgroundColor, foregroundColor) = switch (tone) {
-      AppBadgeTone.primary => (context.colors.brandPrimary, AppColors.onPrimary),
+      AppBadgeTone.primary => (
+        context.colors.brandPrimary,
+        AppColors.onPrimary,
+      ),
       AppBadgeTone.amber => (AppColors.accentAmber, AppColors.accentAmberInk),
-      AppBadgeTone.softBlue => isDark
-          ? (context.colors.surfaceTint, AppColors.navTeal)
-          : (AppColors.dotInactive, AppColors.primaryDark),
+      AppBadgeTone.softBlue =>
+        isDark
+            ? (context.colors.surfaceTint, AppColors.navTeal)
+            : (AppColors.dotInactive, AppColors.primaryDark),
     };
 
     return Container(
@@ -78,9 +82,7 @@ class AppPillChip extends StatelessWidget {
       child: Material(
         color: selected ? colors.brandPrimary : colors.surface,
         shape: StadiumBorder(
-          side: selected
-              ? BorderSide.none
-              : BorderSide(color: colors.border),
+          side: selected ? BorderSide.none : BorderSide(color: colors.border),
         ),
         child: InkWell(
           onTap: onTap,
@@ -100,9 +102,7 @@ class AppPillChip extends StatelessWidget {
                 Text(
                   label,
                   style: AppTypography.chipLabel.copyWith(
-                    color: selected
-                        ? AppColors.onPrimary
-                        : colors.inkSecondary,
+                    color: selected ? AppColors.onPrimary : colors.inkSecondary,
                   ),
                 ),
               ],

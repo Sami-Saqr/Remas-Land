@@ -137,4 +137,22 @@ abstract final class AppColors {
   static const Color figmaNavGlassDark = Color(0xCC132234);
   static const Color figmaNavActivePill = Color(0x598A9FA9);
   static const Color figmaSuccessGreen = Color(0xFF22C55E);
+
+  // Semantic status, banner & card tokens
+  static const Color dangerCrimson = Color(0xFFB71C1C);
+  static const Color dangerLogoutRed = Color(0xFFD92D20);
+  static const Color dangerSoftBg = Color(0xFFFDF0F0);
+  static const Color dangerInputBg = Color(0xFFFCE8E8);
+  static const Color dangerSoftBorder = Color(0xFFF1B8B8);
+  static const Color passwordStrongGreen = Color(0xFF2E7D32);
+  static const Color passwordGoodLime = Color(0xFF65A30D);
+  static const Color radioSuccessGreen = Color(0xFF15803D);
+  static const Color emptyFavoriteHeart = Color(0xFFC8C8C8);
+  static const Color emptyFavoritePlus = Color(0xFFA0A0A0);
+  static const Color visaCardGradientStart = Color(0xFF3E5C6E);
+  static const Color visaCardGradientMid = Color(0xFF1A3A4E);
+  static const Color visaCardGradientEnd = Color(0xFF28485C);
+  static const Color bannerDiscountGold = Color(0xFFE0A839);
+  static const Color bannerDiscountNavy = Color(0xFF003581);
+  static const Color bannerDiscountAmber = Color(0xFFEB9E12);
 }

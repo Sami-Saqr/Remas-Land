@@ -53,8 +53,9 @@ abstract final class AppFormatters {
 
   /// Formats integer piasters with currency suffix (e.g. `48.00 EGP` or `48.00 ج.م`).
   static String formatPricePiasters(int piasters, {bool isArabic = false}) {
-    final currency =
-        isArabic ? AppStrings.ar.currencyCode : AppStrings.en.currencyCode;
+    final currency = isArabic
+        ? AppStrings.ar.currencyCode
+        : AppStrings.en.currencyCode;
     return '${formatPiasters(piasters)} $currency';
   }
 
@@ -65,8 +66,9 @@ abstract final class AppFormatters {
   }) {
     final sign = piasters >= 0 ? '+' : '-';
     final absFormatted = formatGroupedPiasters(piasters.abs());
-    final currency =
-        isArabic ? AppStrings.ar.currencyCode : AppStrings.en.currencyCode;
+    final currency = isArabic
+        ? AppStrings.ar.currencyCode
+        : AppStrings.en.currencyCode;
     return '$sign $currency $absFormatted';
   }
 

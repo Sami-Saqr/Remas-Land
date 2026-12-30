@@ -125,9 +125,7 @@ class AppSearchField extends StatelessWidget {
     final colors = context.colors;
     final isDark = context.isDarkMode;
     final useAnimatedHint = animatedHints != null && animatedHints!.isNotEmpty;
-    final hintStyle = AppTypography.bodyMedium.copyWith(
-      color: colors.inkMuted,
-    );
+    final hintStyle = AppTypography.bodyMedium.copyWith(color: colors.inkMuted);
 
     return Container(
       height: height,
@@ -143,10 +141,7 @@ class AppSearchField extends StatelessWidget {
             AppAssets.iconSearchInput,
             width: 16,
             height: 16,
-            colorFilter: ColorFilter.mode(
-              colors.inkMuted,
-              BlendMode.srcIn,
-            ),
+            colorFilter: ColorFilter.mode(colors.inkMuted, BlendMode.srcIn),
           ),
           const SizedBox(width: AppSpacing.sm),
           Expanded(

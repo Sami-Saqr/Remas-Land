@@ -143,178 +143,189 @@ class _SearchFilterSheetState extends State<SearchFilterSheet> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-          Center(
-            child: Container(
-              width: 44,
-              height: 4,
-              decoration: BoxDecoration(
-                color: AppColors.authGreen100,
-                borderRadius: BorderRadius.circular(100),
+              Center(
+                child: Container(
+                  width: 44,
+                  height: 4,
+                  decoration: BoxDecoration(
+                    color: AppColors.authGreen100,
+                    borderRadius: BorderRadius.circular(100),
+                  ),
+                ),
               ),
-            ),
-          ),
-          const SizedBox(height: 16),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
+              const SizedBox(height: 16),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text(
+                    isAr ? 'تصفية النتائج' : 'Filter',
+                    style: AppTypography.sectionTitle.copyWith(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w700,
+                      color: isDark
+                          ? colors.inkPrimary
+                          : AppColors.authGreen500,
+                    ),
+                  ),
+                  GestureDetector(
+                    onTap: _reset,
+                    child: Text(
+                      isAr ? 'إعادة ضبط' : 'Reset',
+                      style: AppTypography.caption.copyWith(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w500,
+                        color: isDark
+                            ? colors.inkSecondary
+                            : AppColors.authGreen500,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 14),
               Text(
-                isAr ? 'تصفية النتائج' : 'Filter',
-                style: AppTypography.sectionTitle.copyWith(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w700,
+                isAr ? 'القسم' : 'Category',
+                style: AppTypography.caption.copyWith(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w600,
+                  color: isDark ? colors.inkSecondary : AppColors.authGreen300,
+                ),
+              ),
+              const SizedBox(height: 8),
+              SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                child: Row(
+                  children: [
+                    for (int i = 0; i < _categories.length; i++) ...[
+                      if (i > 0) const SizedBox(width: 8),
+                      _FilterOptionChip(
+                        label: _catLabel(_categories[i], isAr),
+                        selected: _current.category == _categories[i],
+                        onTap: () => setState(() {
+                          final cat = _categories[i];
+                          final selected = _current.category == cat;
+                          _current = _current.copyWith(
+                            category: selected ? null : cat,
+                            clearCategory: selected,
+                          );
+                        }),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+              const SizedBox(height: 16),
+              Text(
+                isAr ? 'نطاق السعر' : 'Price Range',
+                style: AppTypography.caption.copyWith(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w600,
                   color: isDark ? colors.inkPrimary : AppColors.authGreen500,
                 ),
               ),
-              GestureDetector(
-                onTap: _reset,
-                child: Text(
-                  isAr ? 'إعادة ضبط' : 'Reset',
-                  style: AppTypography.caption.copyWith(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w500,
-                    color: isDark ? colors.inkSecondary : AppColors.authGreen500,
+              const SizedBox(height: 8),
+              Row(
+                children: [
+                  Expanded(
+                    child: _PriceInputPill(
+                      controller: _minController,
+                      hint: '20',
+                      onChanged: (_) => _updatePriceRange(),
+                    ),
                   ),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 14),
-          Text(
-            isAr ? 'القسم' : 'Category',
-            style: AppTypography.caption.copyWith(
-              fontSize: 12,
-              fontWeight: FontWeight.w600,
-              color: isDark ? colors.inkSecondary : AppColors.authGreen300,
-            ),
-          ),
-          const SizedBox(height: 8),
-          SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            child: Row(
-              children: [
-                for (int i = 0; i < _categories.length; i++) ...[
-                  if (i > 0) const SizedBox(width: 8),
-                  _FilterOptionChip(
-                    label: _catLabel(_categories[i], isAr),
-                    selected: _current.category == _categories[i],
-                    onTap: () => setState(() {
-                      final cat = _categories[i];
-                      final selected = _current.category == cat;
-                      _current = _current.copyWith(
-                        category: selected ? null : cat,
-                        clearCategory: selected,
-                      );
-                    }),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 12),
+                    child: Text(
+                      isAr ? 'إلى' : 'to',
+                      style: AppTypography.caption.copyWith(
+                        fontWeight: FontWeight.w600,
+                        color: isDark
+                            ? colors.inkPrimary
+                            : AppColors.authGreen500,
+                      ),
+                    ),
+                  ),
+                  Expanded(
+                    child: _PriceInputPill(
+                      controller: _maxController,
+                      hint: '60',
+                      onChanged: (_) => _updatePriceRange(),
+                    ),
                   ),
                 ],
-              ],
-            ),
-          ),
-          const SizedBox(height: 16),
-          Text(
-            isAr ? 'نطاق السعر' : 'Price Range',
-            style: AppTypography.caption.copyWith(
-              fontSize: 12,
-              fontWeight: FontWeight.w600,
-              color: isDark ? colors.inkPrimary : AppColors.authGreen500,
-            ),
-          ),
-          const SizedBox(height: 8),
-          Row(
-            children: [
-              Expanded(
-                child: _PriceInputPill(
-                  controller: _minController,
-                  hint: '20',
-                  onChanged: (_) => _updatePriceRange(),
+              ),
+              const SizedBox(height: 16),
+              Text(
+                isAr ? 'الترتيب حسب' : 'sorted by',
+                style: AppTypography.caption.copyWith(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w600,
+                  color: isDark ? colors.inkSecondary : AppColors.authGreen300,
                 ),
               ),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 12),
-                child: Text(
-                  isAr ? 'إلى' : 'to',
-                  style: AppTypography.caption.copyWith(
-                    fontWeight: FontWeight.w600,
-                    color: isDark ? colors.inkPrimary : AppColors.authGreen500,
+              const SizedBox(height: 8),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  _FilterOptionChip(
+                    label: isAr ? 'الأكثر طلباً' : 'Popular',
+                    selected: _current.sortBy == SearchSortOption.popular,
+                    onTap: () => setState(
+                      () => _current = _current.copyWith(
+                        sortBy: SearchSortOption.popular,
+                      ),
+                    ),
+                  ),
+                  _FilterOptionChip(
+                    label: isAr
+                        ? 'السعر: من الأقل للأعلى'
+                        : 'Price: low to high',
+                    selected:
+                        _current.sortBy == SearchSortOption.priceLowToHigh,
+                    onTap: () => setState(
+                      () => _current = _current.copyWith(
+                        sortBy: SearchSortOption.priceLowToHigh,
+                      ),
+                    ),
+                  ),
+                  _FilterOptionChip(
+                    label: isAr ? 'الأحدث' : 'Newest',
+                    selected: _current.sortBy == SearchSortOption.newest,
+                    onTap: () => setState(
+                      () => _current = _current.copyWith(
+                        sortBy: SearchSortOption.newest,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 20),
+              SizedBox(
+                width: double.infinity,
+                height: 48,
+                child: ElevatedButton(
+                  onPressed: () => Navigator.of(context).pop(_current),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: AppColors.authGreen500,
+                    foregroundColor: AppColors.figmaBg,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(32),
+                    ),
+                    elevation: 0,
+                  ),
+                  child: Text(
+                    isAr
+                        ? 'عرض $resultCount نتيجة'
+                        : 'Show $resultCount results',
+                    style: AppTypography.bodySemiBold.copyWith(
+                      color: AppColors.figmaBg,
+                      fontSize: 14,
+                    ),
                   ),
                 ),
               ),
-              Expanded(
-                child: _PriceInputPill(
-                  controller: _maxController,
-                  hint: '60',
-                  onChanged: (_) => _updatePriceRange(),
-                ),
-              ),
             ],
-          ),
-          const SizedBox(height: 16),
-          Text(
-            isAr ? 'الترتيب حسب' : 'sorted by',
-            style: AppTypography.caption.copyWith(
-              fontSize: 12,
-              fontWeight: FontWeight.w600,
-              color: isDark ? colors.inkSecondary : AppColors.authGreen300,
-            ),
-          ),
-          const SizedBox(height: 8),
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: [
-              _FilterOptionChip(
-                label: isAr ? 'الأكثر طلباً' : 'Popular',
-                selected: _current.sortBy == SearchSortOption.popular,
-                onTap: () => setState(
-                  () => _current =
-                      _current.copyWith(sortBy: SearchSortOption.popular),
-                ),
-              ),
-              _FilterOptionChip(
-                label: isAr
-                    ? 'السعر: من الأقل للأعلى'
-                    : 'Price: low to high',
-                selected: _current.sortBy == SearchSortOption.priceLowToHigh,
-                onTap: () => setState(
-                  () => _current = _current.copyWith(
-                    sortBy: SearchSortOption.priceLowToHigh,
-                  ),
-                ),
-              ),
-              _FilterOptionChip(
-                label: isAr ? 'الأحدث' : 'Newest',
-                selected: _current.sortBy == SearchSortOption.newest,
-                onTap: () => setState(
-                  () => _current =
-                      _current.copyWith(sortBy: SearchSortOption.newest),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 20),
-          SizedBox(
-            width: double.infinity,
-            height: 48,
-            child: ElevatedButton(
-              onPressed: () => Navigator.of(context).pop(_current),
-              style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.authGreen500,
-                foregroundColor: AppColors.figmaBg,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(32),
-                ),
-                elevation: 0,
-              ),
-              child: Text(
-                isAr ? 'عرض $resultCount نتيجة' : 'Show $resultCount results',
-                style: AppTypography.bodySemiBold.copyWith(
-                  color: AppColors.figmaBg,
-                  fontSize: 14,
-                ),
-              ),
-            ),
-          ),
-        ],
           ),
         ),
       ),

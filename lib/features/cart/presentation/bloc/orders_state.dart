@@ -45,12 +45,12 @@ class OrdersState extends Equatable {
 
   @override
   List<Object?> get props => [
-        status,
-        orders,
-        selectedFilter,
-        ratings,
-        actionStatus,
-        actionMessage,
-        errorMessage,
-      ];
+    status,
+    orders,
+    selectedFilter,
+    ratings,
+    actionStatus,
+    actionMessage,
+    errorMessage,
+  ];
 }

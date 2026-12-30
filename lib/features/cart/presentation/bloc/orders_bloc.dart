@@ -27,10 +27,8 @@ class OrdersBloc extends Bloc<OrdersEvent, OrdersState> {
     emit(state.copyWith(status: OrdersStatus.loading));
     await emit.forEach<List<OrderEntity>>(
       _repository.watchOrders(),
-      onData: (orders) => state.copyWith(
-        status: OrdersStatus.loaded,
-        orders: orders,
-      ),
+      onData: (orders) =>
+          state.copyWith(status: OrdersStatus.loaded, orders: orders),
       onError: (error, _) => state.copyWith(
         status: OrdersStatus.error,
         errorMessage: error.toString(),
@@ -38,17 +36,11 @@ class OrdersBloc extends Bloc<OrdersEvent, OrdersState> {
     );
   }
 
-  void _onFilterChanged(
-    OrdersFilterChanged event,
-    Emitter<OrdersState> emit,
-  ) {
+  void _onFilterChanged(OrdersFilterChanged event, Emitter<OrdersState> emit) {
     emit(state.copyWith(selectedFilter: event.filterIndex));
   }
 
-  void _onOrderRated(
-    OrderRated event,
-    Emitter<OrdersState> emit,
-  ) {
+  void _onOrderRated(OrderRated event, Emitter<OrdersState> emit) {
     final updated = Map<String, int>.from(state.ratings)
       ..[event.orderId] = event.stars;
     emit(state.copyWith(ratings: updated));
@@ -91,8 +83,7 @@ class OrdersBloc extends Bloc<OrdersEvent, OrdersState> {
       emit(
         state.copyWith(
           actionStatus: OrdersActionStatus.reordered,
-          actionMessage:
-              'Items from ${event.order.orderNumber} added to cart',
+          actionMessage: 'Items from ${event.order.orderNumber} added to cart',
         ),
       );
     } on Exception catch (error) {
@@ -105,10 +96,7 @@ class OrdersBloc extends Bloc<OrdersEvent, OrdersState> {
     }
   }
 
-  void _onActionReset(
-    OrdersActionReset event,
-    Emitter<OrdersState> emit,
-  ) {
+  void _onActionReset(OrdersActionReset event, Emitter<OrdersState> emit) {
     emit(state.copyWith(actionStatus: OrdersActionStatus.idle));
   }
 }

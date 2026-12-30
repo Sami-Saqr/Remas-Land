@@ -25,7 +25,10 @@ void main() {
     SharedPreferences.setMockInitialValues({});
     final sharedPrefs = await SharedPreferences.getInstance();
     final db = AppDatabase.forTesting(NativeDatabase.memory());
-    await DatabaseSeeder(db: db, prefs: PrefsService(sharedPrefs)).seedIfNeeded();
+    await DatabaseSeeder(
+      db: db,
+      prefs: PrefsService(sharedPrefs),
+    ).seedIfNeeded();
 
     await tester.pumpWidget(
       AppDependencies(
@@ -91,65 +94,69 @@ void main() {
     await tester.runAsync(db.close);
   });
 
-  testWidgets('HomeScreen renders Arabic product names and RTL layout in AR mode', (
-    WidgetTester tester,
-  ) async {
-    tester.view.physicalSize = const Size(390, 844);
-    tester.view.devicePixelRatio = 1.0;
-    addTearDown(tester.view.reset);
+  testWidgets(
+    'HomeScreen renders Arabic product names and RTL layout in AR mode',
+    (WidgetTester tester) async {
+      tester.view.physicalSize = const Size(390, 844);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.reset);
 
-    SharedPreferences.setMockInitialValues({
-      'pref_language_code': 'ar',
-      'pref_theme_mode': 'dark',
-    });
-    final sharedPrefs = await SharedPreferences.getInstance();
-    final db = AppDatabase.forTesting(NativeDatabase.memory());
-    await DatabaseSeeder(db: db, prefs: PrefsService(sharedPrefs)).seedIfNeeded();
+      SharedPreferences.setMockInitialValues({
+        'pref_language_code': 'ar',
+        'pref_theme_mode': 'dark',
+      });
+      final sharedPrefs = await SharedPreferences.getInstance();
+      final db = AppDatabase.forTesting(NativeDatabase.memory());
+      await DatabaseSeeder(
+        db: db,
+        prefs: PrefsService(sharedPrefs),
+      ).seedIfNeeded();
 
-    await tester.pumpWidget(
-      AppDependencies(
-        database: db,
-        sharedPreferences: sharedPrefs,
-        child: BlocBuilder<AppSettingsCubit, AppSettingsState>(
-          builder: (context, settings) {
-            return MaterialApp(
-              theme: AppTheme.light,
-              darkTheme: AppTheme.dark,
-              themeMode: settings.themeMode,
-              locale: settings.locale,
-              builder: (context, child) => AppStringsScope(
+      await tester.pumpWidget(
+        AppDependencies(
+          database: db,
+          sharedPreferences: sharedPrefs,
+          child: BlocBuilder<AppSettingsCubit, AppSettingsState>(
+            builder: (context, settings) {
+              return MaterialApp(
+                theme: AppTheme.light,
+                darkTheme: AppTheme.dark,
+                themeMode: settings.themeMode,
                 locale: settings.locale,
-                child: Directionality(
-                  textDirection: TextDirection.rtl,
-                  child: child ?? const SizedBox.shrink(),
+                builder: (context, child) => AppStringsScope(
+                  locale: settings.locale,
+                  child: Directionality(
+                    textDirection: TextDirection.rtl,
+                    child: child ?? const SizedBox.shrink(),
+                  ),
                 ),
-              ),
-              home: const HomeScreen(),
-            );
-          },
+                home: const HomeScreen(),
+              );
+            },
+          ),
         ),
-      ),
-    );
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 250));
+      );
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 250));
 
-    expect(find.text(AppStrings.ar.deliverToLabel), findsOneWidget);
-    expect(find.text(AppStrings.ar.discoverNewProductsTitle), findsOneWidget);
-    expect(
-      Theme.of(tester.element(find.byType(HomeScreen))).brightness,
-      Brightness.dark,
-    );
+      expect(find.text(AppStrings.ar.deliverToLabel), findsOneWidget);
+      expect(find.text(AppStrings.ar.discoverNewProductsTitle), findsOneWidget);
+      expect(
+        Theme.of(tester.element(find.byType(HomeScreen))).brightness,
+        Brightness.dark,
+      );
 
-    // Scroll to Top Rated section and verify Arabic product name appears
-    await tester.drag(find.byType(CustomScrollView), const Offset(0, -1000));
-    await tester.pump();
-    expect(find.text(AppStrings.ar.topRatedItemsTitle), findsOneWidget);
-    expect(find.textContaining('ريماس لاند'), findsWidgets);
+      // Scroll to Top Rated section and verify Arabic product name appears
+      await tester.drag(find.byType(CustomScrollView), const Offset(0, -1000));
+      await tester.pump();
+      expect(find.text(AppStrings.ar.topRatedItemsTitle), findsOneWidget);
+      expect(find.textContaining('ريماس لاند'), findsWidgets);
 
-    await tester.pumpWidget(const SizedBox.shrink());
-    await tester.pump(const Duration(seconds: 1));
-    await tester.runAsync(db.close);
-  });
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pump(const Duration(seconds: 1));
+      await tester.runAsync(db.close);
+    },
+  );
 
   testWidgets('RemasLandApp restores persisted dark theme and Arabic locale', (
     WidgetTester tester,
@@ -167,10 +174,7 @@ void main() {
     final db = AppDatabase.forTesting(NativeDatabase.memory());
 
     await tester.pumpWidget(
-      RemasLandApp(
-        database: db,
-        sharedPreferences: sharedPrefs,
-      ),
+      RemasLandApp(database: db, sharedPreferences: sharedPrefs),
     );
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 2300));

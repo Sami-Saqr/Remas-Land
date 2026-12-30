@@ -1,3 +1,9 @@
+/// Application-wide dependency injection tree providing Drift DAOs,
+/// repositories, sync services, and root BLoCs/Cubits.
+///
+/// Register new shared repositories and global BLoCs here.
+library;
+
 import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:remas_land/app/theme/app_settings_cubit.dart';
@@ -63,10 +69,8 @@ class AppDependencies extends StatelessWidget {
         RepositoryProvider<WalletDao>.value(value: database.walletDao),
         RepositoryProvider<AccountDao>.value(value: database.accountDao),
         RepositoryProvider<SupabaseProductsService>(
-          create: (_) => SupabaseProductsService(
-            client: supabaseClient,
-            db: database,
-          ),
+          create: (_) =>
+              SupabaseProductsService(client: supabaseClient, db: database),
         ),
         RepositoryProvider<SupabaseSyncService>(
           create: (ctx) => SupabaseSyncService(

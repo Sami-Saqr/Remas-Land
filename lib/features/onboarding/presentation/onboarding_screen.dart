@@ -88,9 +88,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                 controller: _pageController,
                 itemCount: slides.length,
                 onPageChanged: (index) => setState(() => _currentPage = index),
-                itemBuilder: (context, index) => _OnboardingSlide(
-                  slide: slides[index],
-                ),
+                itemBuilder: (context, index) =>
+                    _OnboardingSlide(slide: slides[index]),
               ),
             ),
             Padding(
@@ -175,10 +174,7 @@ class _OnboardingSlide extends StatelessWidget {
 }
 
 class _OnboardingPageDots extends StatelessWidget {
-  const _OnboardingPageDots({
-    required this.count,
-    required this.currentIndex,
-  });
+  const _OnboardingPageDots({required this.count, required this.currentIndex});
 
   final int count;
   final int currentIndex;

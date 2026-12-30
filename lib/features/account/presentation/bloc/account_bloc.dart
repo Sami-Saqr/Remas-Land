@@ -106,12 +106,7 @@ class AccountBloc extends Bloc<AccountEvent, AccountState> {
     _AccountProfileLoaded event,
     Emitter<AccountState> emit,
   ) {
-    emit(
-      state.copyWith(
-        status: AccountStatus.loaded,
-        profile: event.profile,
-      ),
-    );
+    emit(state.copyWith(status: AccountStatus.loaded, profile: event.profile));
   }
 
   void _onAddressesLoaded(
@@ -119,10 +114,7 @@ class AccountBloc extends Bloc<AccountEvent, AccountState> {
     Emitter<AccountState> emit,
   ) {
     emit(
-      state.copyWith(
-        status: AccountStatus.loaded,
-        addresses: event.addresses,
-      ),
+      state.copyWith(status: AccountStatus.loaded, addresses: event.addresses),
     );
   }
 
@@ -143,10 +135,7 @@ class AccountBloc extends Bloc<AccountEvent, AccountState> {
     Emitter<AccountState> emit,
   ) {
     emit(
-      state.copyWith(
-        status: AccountStatus.error,
-        errorMessage: event.message,
-      ),
+      state.copyWith(status: AccountStatus.error, errorMessage: event.message),
     );
   }
 

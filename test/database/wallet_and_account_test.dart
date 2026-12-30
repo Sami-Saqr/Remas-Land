@@ -23,47 +23,52 @@ void main() {
     await DatabaseSeeder(db: db, prefs: prefs).seedIfNeeded();
 
     walletRepo = WalletRepositoryImpl(walletDao: db.walletDao, prefs: prefs);
-    accountRepo = AccountRepositoryImpl(accountDao: db.accountDao, prefs: prefs);
+    accountRepo = AccountRepositoryImpl(
+      accountDao: db.accountDao,
+      prefs: prefs,
+    );
   });
 
   tearDown(() async {
     await db.close();
   });
 
-  test('Wallet top-up, quick transfer, privilege card & visibility toggle',
-      () async {
-    final initial = await walletRepo.watchWallet().first;
-    expect(initial.balancePiasters, 125000);
-    expect(initial.isPrivilegeActive, isFalse);
+  test(
+    'Wallet top-up, quick transfer, privilege card & visibility toggle',
+    () async {
+      final initial = await walletRepo.watchWallet().first;
+      expect(initial.balancePiasters, 125000);
+      expect(initial.isPrivilegeActive, isFalse);
 
-    await walletRepo.topUp(amountPiasters: 50000, sourceLabel: 'Visa ••4829');
-    final afterTopUp = await walletRepo.watchWallet().first;
-    expect(afterTopUp.balancePiasters, 175000);
+      await walletRepo.topUp(amountPiasters: 50000, sourceLabel: 'Visa ••4829');
+      final afterTopUp = await walletRepo.watchWallet().first;
+      expect(afterTopUp.balancePiasters, 175000);
 
-    await walletRepo.sendQuickTransfer(
-      amountPiasters: 25000,
-      title: 'Send Cash to Omar',
-      subtitle: 'Instant Transfer',
-    );
-    final afterTransfer = await walletRepo.watchWallet().first;
-    expect(afterTransfer.balancePiasters, 150000);
+      await walletRepo.sendQuickTransfer(
+        amountPiasters: 25000,
+        title: 'Send Cash to Omar',
+        subtitle: 'Instant Transfer',
+      );
+      final afterTransfer = await walletRepo.watchWallet().first;
+      expect(afterTransfer.balancePiasters, 150000);
 
-    await expectLater(
-      () => walletRepo.sendQuickTransfer(
-        amountPiasters: 999999,
-        title: 'Too High',
-        subtitle: 'Test',
-      ),
-      throwsA(isA<ValidationFailure>()),
-    );
+      await expectLater(
+        () => walletRepo.sendQuickTransfer(
+          amountPiasters: 999999,
+          title: 'Too High',
+          subtitle: 'Test',
+        ),
+        throwsA(isA<ValidationFailure>()),
+      );
 
-    await walletRepo.activatePrivilegeCard();
-    final afterPrivilege = await walletRepo.watchWallet().first;
-    expect(afterPrivilege.isPrivilegeActive, isTrue);
+      await walletRepo.activatePrivilegeCard();
+      final afterPrivilege = await walletRepo.watchWallet().first;
+      expect(afterPrivilege.isPrivilegeActive, isTrue);
 
-    await walletRepo.setBalanceHidden(true);
-    expect(walletRepo.isBalanceHidden(), isTrue);
-  });
+      await walletRepo.setBalanceHidden(true);
+      expect(walletRepo.isBalanceHidden(), isTrue);
+    },
+  );
 
   test('Account profile, addresses CRUD, and local settings persist', () async {
     await accountRepo.updateProfile(

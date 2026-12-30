@@ -1,3 +1,11 @@
+/// Checkout confirmation screen displaying order totals, payment method,
+/// shipping address, and order submission.
+///
+/// State: [CartBloc] (cart summary), [AccountBloc] (profile & default address),
+/// [OrdersBloc] (order placement lifecycle).
+/// Edit payment/address summary cards in `checkout_info_cards_widget.dart`.
+library;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -10,6 +18,8 @@ import 'package:remas_land/features/account/presentation/bloc/account_bloc.dart'
 import 'package:remas_land/features/cart/presentation/available_cards_screen.dart';
 import 'package:remas_land/features/cart/presentation/bloc/cart_bloc.dart';
 import 'package:remas_land/features/cart/presentation/bloc/orders_bloc.dart';
+import 'package:remas_land/features/cart/presentation/widgets/checkout_info_cards_widget.dart';
+import 'package:remas_land/features/cart/presentation/widgets/order_summary_row_widget.dart';
 
 /// Submit Order screen matching Figma nodes 214:2940 (Visa) and
 /// 268:4201 (Cash on Delivery).
@@ -46,9 +56,9 @@ class CheckoutScreen extends StatelessWidget {
           previous.actionStatus != current.actionStatus,
       listener: (context, ordersState) {
         if (ordersState.actionStatus == OrdersActionStatus.placed) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text(strings.orderPlacedSuccess)),
-          );
+          ScaffoldMessenger.of(
+            context,
+          ).showSnackBar(SnackBar(content: Text(strings.orderPlacedSuccess)));
           context.read<OrdersBloc>().add(const OrdersActionReset());
           context.go(AppConstants.routeOrders);
         } else if (ordersState.actionStatus == OrdersActionStatus.error) {
@@ -79,9 +89,8 @@ class CheckoutScreen extends StatelessWidget {
                       if (cartState.status == CartStatus.error &&
                           cartState.summary == null) {
                         return AppErrorView(
-                          onRetry: () => context
-                              .read<CartBloc>()
-                              .add(const CartStarted()),
+                          onRetry: () =>
+                              context.read<CartBloc>().add(const CartStarted()),
                         );
                       }
 
@@ -100,20 +109,24 @@ class CheckoutScreen extends StatelessWidget {
                       }
 
                       final subtotal = summary.subtotalPiasters;
-                      final total = (subtotal - discountPiasters)
-                          .clamp(0, subtotal);
+                      final total = (subtotal - discountPiasters).clamp(
+                        0,
+                        subtotal,
+                      );
 
-                      String fmt(int p) =>
-                          (p / AppConstants.piastersPerEgp).toStringAsFixed(2);
+                      String fmt(int piasters) =>
+                          (piasters / AppConstants.piastersPerEgp)
+                              .toStringAsFixed(2);
 
                       return ListView(
                         padding: const EdgeInsets.fromLTRB(24, 14, 24, 36),
                         children: [
-                          // Summary box
                           Container(
                             padding: const EdgeInsets.all(16),
                             decoration: BoxDecoration(
-                              color: isDark ? colors.surface : Colors.transparent,
+                              color: isDark
+                                  ? colors.surface
+                                  : Colors.transparent,
                               borderRadius: BorderRadius.circular(14),
                               border: Border.all(
                                 color: isDark
@@ -124,13 +137,13 @@ class CheckoutScreen extends StatelessWidget {
                             ),
                             child: Column(
                               children: [
-                                _OrderSummaryRow(
+                                OrderSummaryRowWidget(
                                   label: strings.subtotalLabel,
                                   value: fmt(subtotal),
                                   suffix: strings.currencyCode,
                                 ),
                                 const SizedBox(height: 10),
-                                _OrderSummaryRow(
+                                OrderSummaryRowWidget(
                                   label: strings.discountLabel,
                                   value: discountPiasters > 0
                                       ? '-${fmt(discountPiasters)}'
@@ -138,7 +151,7 @@ class CheckoutScreen extends StatelessWidget {
                                   suffix: strings.currencyCode,
                                 ),
                                 const SizedBox(height: 10),
-                                _OrderSummaryRow(
+                                OrderSummaryRowWidget(
                                   label: isAr ? 'الشحن' : 'Shipping',
                                   value: isAr ? 'مجاني' : 'Free',
                                 ),
@@ -148,15 +161,16 @@ class CheckoutScreen extends StatelessWidget {
                                   ),
                                   child: Divider(
                                     height: 1,
-                                    color: AppColors.authGreen200
-                                        .withValues(alpha: 0.5),
+                                    color: AppColors.authGreen200.withValues(
+                                      alpha: 0.5,
+                                    ),
                                   ),
                                 ),
-                                _OrderSummaryRow(
+                                OrderSummaryRowWidget(
                                   label: strings.totalLabel,
                                   value: fmt(total),
                                   suffix: strings.currencyCode,
-                                  isBold: true,
+                                  isHighlighted: true,
                                 ),
                               ],
                             ),
@@ -186,229 +200,25 @@ class CheckoutScreen extends StatelessWidget {
                             ),
                           ),
                           const SizedBox(height: 14),
-                          // Payment card
-                          Container(
-                            padding: const EdgeInsets.all(16),
-                            decoration: BoxDecoration(
-                              color: isDark ? colors.surface : Colors.transparent,
-                              borderRadius: BorderRadius.circular(14),
-                              border: Border.all(
-                                color: isDark
-                                    ? colors.border
-                                    : AppColors.authGreen200,
-                                width: 0.7,
-                              ),
-                            ),
-                            child: Column(
-                              children: [
-                                Row(
-                                  mainAxisAlignment:
-                                      MainAxisAlignment.spaceBetween,
-                                  children: [
-                                    Text(
-                                      isAr ? 'طريقة الدفع' : 'Payment',
-                                      style: AppTypography.caption.copyWith(
-                                        fontSize: 12,
-                                        color: isDark
-                                            ? colors.inkMuted
-                                            : AppColors.authGreen300,
-                                      ),
-                                    ),
-                                    GestureDetector(
-                                      onTap: () => Navigator.of(context).push(
-                                        MaterialPageRoute<void>(
-                                          builder: (_) => AvailableCardsScreen(
-                                            totalPiasters: total,
-                                            discountPiasters: discountPiasters,
-                                          ),
-                                        ),
-                                      ),
-                                      child: Text(
-                                        isAr ? 'تعديل' : 'Edit',
-                                        style: AppTypography.bodySemiBold
-                                            .copyWith(
-                                          fontSize: 12,
-                                          color: isDark
-                                              ? colors.inkPrimary
-                                              : AppColors.inkPureBlack,
-                                        ),
-                                      ),
-                                    ),
-                                  ],
+                          CheckoutPaymentCardWidget(
+                            useVisa: useVisa,
+                            cardLast4: cardLast4,
+                            cardExpiry: cardExpiry,
+                            onEdit: () => Navigator.of(context).push(
+                              MaterialPageRoute<void>(
+                                builder: (_) => AvailableCardsScreen(
+                                  totalPiasters: total,
+                                  discountPiasters: discountPiasters,
                                 ),
-                                const SizedBox(height: 14),
-                                if (useVisa)
-                                  Row(
-                                    children: [
-                                      Container(
-                                        padding: const EdgeInsets.symmetric(
-                                          horizontal: 5,
-                                          vertical: 2,
-                                        ),
-                                        decoration: BoxDecoration(
-                                          color: AppColors.inkPureBlack,
-                                          borderRadius:
-                                              BorderRadius.circular(3),
-                                        ),
-                                        child: const Text(
-                                          'VISA',
-                                          style: TextStyle(
-                                            color: Colors.white,
-                                            fontSize: 9,
-                                            fontWeight: FontWeight.w800,
-                                          ),
-                                        ),
-                                      ),
-                                      const SizedBox(width: 8),
-                                      Expanded(
-                                        child: Text(
-                                          '**** **** **** $cardLast4',
-                                          style: AppTypography.bodySemiBold
-                                              .copyWith(
-                                            fontSize: 13,
-                                            color: isDark
-                                                ? colors.inkPrimary
-                                                : AppColors.authGreen500,
-                                          ),
-                                        ),
-                                      ),
-                                      Text(
-                                        cardExpiry,
-                                        style: AppTypography.caption.copyWith(
-                                          fontSize: 11,
-                                          color: AppColors.authGreen200,
-                                        ),
-                                      ),
-                                    ],
-                                  )
-                                else
-                                  Row(
-                                    children: [
-                                      Icon(
-                                        Icons.payments_outlined,
-                                        size: 20,
-                                        color: isDark
-                                            ? colors.inkPrimary
-                                            : AppColors.inkPureBlack,
-                                      ),
-                                      const SizedBox(width: 10),
-                                      Text(
-                                        strings.paymentCashOnDelivery,
-                                        style:
-                                            AppTypography.bodyMedium.copyWith(
-                                          fontSize: 13,
-                                          color: isDark
-                                              ? colors.inkPrimary
-                                              : AppColors.inkPureBlack,
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                              ],
+                              ),
                             ),
                           ),
                           const SizedBox(height: 12),
-                          // Shipping Address card
-                          Container(
-                            padding: const EdgeInsets.all(16),
-                            decoration: BoxDecoration(
-                              color: isDark ? colors.surface : Colors.transparent,
-                              borderRadius: BorderRadius.circular(14),
-                              border: Border.all(
-                                color: isDark
-                                    ? colors.border
-                                    : AppColors.authGreen200,
-                                width: 0.7,
-                              ),
-                            ),
-                            child: Column(
-                              children: [
-                                Row(
-                                  mainAxisAlignment:
-                                      MainAxisAlignment.spaceBetween,
-                                  children: [
-                                    Text(
-                                      isAr
-                                          ? 'عنوان التوصيل'
-                                          : 'Shipping Address',
-                                      style: AppTypography.caption.copyWith(
-                                        fontSize: 12,
-                                        color: isDark
-                                            ? colors.inkMuted
-                                            : AppColors.authGreen300,
-                                      ),
-                                    ),
-                                    GestureDetector(
-                                      onTap: () => context
-                                          .push(AppConstants.routeAddresses),
-                                      child: Text(
-                                        isAr ? 'تعديل' : 'Edit',
-                                        style: AppTypography.bodySemiBold
-                                            .copyWith(
-                                          fontSize: 12,
-                                          color: isDark
-                                              ? colors.inkPrimary
-                                              : AppColors.inkPureBlack,
-                                        ),
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                                const SizedBox(height: 14),
-                                Row(
-                                  mainAxisAlignment:
-                                      MainAxisAlignment.spaceBetween,
-                                  children: [
-                                    Text(
-                                      isAr ? 'الاسم' : 'Name',
-                                      style: AppTypography.caption.copyWith(
-                                        fontSize: 12,
-                                        color: AppColors.authGreen300,
-                                      ),
-                                    ),
-                                    Text(
-                                      profileName,
-                                      style: AppTypography.bodySemiBold
-                                          .copyWith(
-                                        fontSize: 13,
-                                        color: isDark
-                                            ? colors.inkPrimary
-                                            : AppColors.authGreen500,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                                const SizedBox(height: 10),
-                                Row(
-                                  mainAxisAlignment:
-                                      MainAxisAlignment.spaceBetween,
-                                  children: [
-                                    Text(
-                                      isAr ? 'الشارع' : 'Street',
-                                      style: AppTypography.caption.copyWith(
-                                        fontSize: 12,
-                                        color: AppColors.authGreen300,
-                                      ),
-                                    ),
-                                    Flexible(
-                                      child: Text(
-                                        addressSummary,
-                                        textAlign: TextAlign.end,
-                                        maxLines: 1,
-                                        overflow: TextOverflow.ellipsis,
-                                        style: AppTypography.bodySemiBold
-                                            .copyWith(
-                                          fontSize: 13,
-                                          color: isDark
-                                              ? colors.inkPrimary
-                                              : AppColors.authGreen500,
-                                        ),
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ],
-                            ),
+                          CheckoutAddressCardWidget(
+                            profileName: profileName,
+                            addressSummary: addressSummary,
+                            onEdit: () =>
+                                context.push(AppConstants.routeAddresses),
                           ),
                           const SizedBox(height: 22),
                           SizedBox(
@@ -419,14 +229,14 @@ class CheckoutScreen extends StatelessWidget {
                                   ? null
                                   : () {
                                       context.read<OrdersBloc>().add(
-                                            OrderPlaced(
-                                              addressSummary: addressSummary,
-                                              paymentMethod: useVisa
-                                                  ? 'Visa **** $cardLast4'
-                                                  : 'Cash on Delivery',
-                                              payWithWallet: false,
-                                            ),
-                                          );
+                                        OrderPlaced(
+                                          addressSummary: addressSummary,
+                                          paymentMethod: useVisa
+                                              ? 'Visa **** $cardLast4'
+                                              : 'Cash on Delivery',
+                                          payWithWallet: false,
+                                        ),
+                                      );
                                     },
                               style: ElevatedButton.styleFrom(
                                 backgroundColor: AppColors.authGreen500,
@@ -449,9 +259,9 @@ class CheckoutScreen extends StatelessWidget {
                                       isAr ? 'تأكيد الطلب' : 'Submit Order',
                                       style: AppTypography.bodySemiBold
                                           .copyWith(
-                                        fontSize: 15,
-                                        color: AppColors.figmaBg,
-                                      ),
+                                            fontSize: 15,
+                                            color: AppColors.figmaBg,
+                                          ),
                                     ),
                             ),
                           ),
@@ -465,63 +275,6 @@ class CheckoutScreen extends StatelessWidget {
           ),
         );
       },
-    );
-  }
-}
-
-class _OrderSummaryRow extends StatelessWidget {
-  const _OrderSummaryRow({
-    required this.label,
-    required this.value,
-    this.suffix,
-    this.isBold = false,
-  });
-
-  final String label;
-  final String value;
-  final String? suffix;
-  final bool isBold;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = context.colors;
-    final isDark = context.isDarkMode;
-
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-      children: [
-        Text(
-          label,
-          style: AppTypography.caption.copyWith(
-            fontSize: 12,
-            color: isDark ? colors.inkMuted : AppColors.authGreen300,
-          ),
-        ),
-        Row(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.baseline,
-          textBaseline: TextBaseline.alphabetic,
-          children: [
-            Text(
-              value,
-              style: AppTypography.bodySemiBold.copyWith(
-                fontSize: isBold ? 14 : 13,
-                color: isDark ? colors.inkPrimary : AppColors.authGreen500,
-              ),
-            ),
-            if (suffix != null) ...[
-              const SizedBox(width: 3),
-              Text(
-                suffix!,
-                style: AppTypography.micro.copyWith(
-                  fontSize: 9,
-                  color: AppColors.authGreen300,
-                ),
-              ),
-            ],
-          ],
-        ),
-      ],
     );
   }
 }

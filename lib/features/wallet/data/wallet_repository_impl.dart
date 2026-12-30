@@ -7,10 +7,7 @@ import 'package:remas_land/features/wallet/domain/wallet_repository.dart';
 
 /// Drift + SharedPreferences backed implementation of [WalletRepository].
 class WalletRepositoryImpl implements WalletRepository {
-  const WalletRepositoryImpl({
-    required this.walletDao,
-    required this.prefs,
-  });
+  const WalletRepositoryImpl({required this.walletDao, required this.prefs});
 
   final WalletDao walletDao;
   final PrefsService prefs;
@@ -18,21 +15,23 @@ class WalletRepositoryImpl implements WalletRepository {
   @override
   Stream<WalletEntity> watchWallet() {
     return walletDao.watchWalletAccount().map(
-          (row) => WalletEntity(
-            id: row.id,
-            balancePiasters: row.balancePiasters,
-            isPrivilegeActive: row.isPrivilegeActive,
-            cardLast4: row.cardLast4,
-            cardHolder: row.cardHolder,
-            cardExpiry: row.cardExpiry,
-            cashbackPercent: row.cashbackPercent,
-          ),
-        );
+      (row) => WalletEntity(
+        id: row.id,
+        balancePiasters: row.balancePiasters,
+        isPrivilegeActive: row.isPrivilegeActive,
+        cardLast4: row.cardLast4,
+        cardHolder: row.cardHolder,
+        cardExpiry: row.cardExpiry,
+        cashbackPercent: row.cashbackPercent,
+      ),
+    );
   }
 
   @override
   Stream<List<WalletTransactionEntity>> watchTransactions({int? limit}) {
-    return walletDao.watchTransactions(limit: limit).map(
+    return walletDao
+        .watchTransactions(limit: limit)
+        .map(
           (rows) => rows
               .map(
                 (row) => WalletTransactionEntity(
@@ -53,19 +52,19 @@ class WalletRepositoryImpl implements WalletRepository {
   @override
   Stream<List<SavedCardEntity>> watchSavedCards() {
     return walletDao.watchSavedCards().map(
-          (rows) => rows
-              .map(
-                (row) => SavedCardEntity(
-                  id: row.id,
-                  brand: row.brand,
-                  last4: row.last4,
-                  expiry: row.expiry,
-                  holderName: row.holderName,
-                  isDefault: row.isDefault,
-                ),
-              )
-              .toList(),
-        );
+      (rows) => rows
+          .map(
+            (row) => SavedCardEntity(
+              id: row.id,
+              brand: row.brand,
+              last4: row.last4,
+              expiry: row.expiry,
+              holderName: row.holderName,
+              isDefault: row.isDefault,
+            ),
+          )
+          .toList(),
+    );
   }
 
   @override
@@ -81,7 +80,9 @@ class WalletRepositoryImpl implements WalletRepository {
   }) {
     return guardDatabaseCall(() async {
       if (amountPiasters <= 0) {
-        throw const ValidationFailure('Top-up amount must be greater than zero.');
+        throw const ValidationFailure(
+          'Top-up amount must be greater than zero.',
+        );
       }
       await walletDao.topUp(
         amountPiasters: amountPiasters,

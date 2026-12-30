@@ -60,10 +60,9 @@ class HomeSearchBar extends StatelessWidget {
                 ),
               ),
               GestureDetector(
-                onTap: onFilterTap ??
-                    () => context.go(
-                          '${AppConstants.routeSearch}?filter=1',
-                        ),
+                onTap:
+                    onFilterTap ??
+                    () => context.go('${AppConstants.routeSearch}?filter=1'),
                 behavior: HitTestBehavior.opaque,
                 child: Padding(
                   padding: const EdgeInsets.all(4),

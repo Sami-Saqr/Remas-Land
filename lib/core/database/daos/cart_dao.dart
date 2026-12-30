@@ -7,10 +7,7 @@ part 'cart_dao.g.dart';
 
 /// Joined cart row combining [CartItem] with its [Product].
 class CartItemWithProduct {
-  const CartItemWithProduct({
-    required this.cartItem,
-    required this.product,
-  });
+  const CartItemWithProduct({required this.cartItem, required this.product});
 
   final CartItem cartItem;
   final Product product;
@@ -24,32 +21,31 @@ class CartDao extends DatabaseAccessor<AppDatabase> with _$CartDaoMixin {
   Stream<List<CartItemWithProduct>> watchCartItems() {
     final query = select(cartItems).join([
       innerJoin(products, products.id.equalsExp(cartItems.productId)),
-    ])
-      ..orderBy([OrderingTerm.asc(cartItems.addedAt)]);
+    ])..orderBy([OrderingTerm.asc(cartItems.addedAt)]);
 
     return query.watch().map(
-          (rows) => rows
-              .map(
-                (row) => CartItemWithProduct(
-                  cartItem: row.readTable(cartItems),
-                  product: row.readTable(products),
-                ),
-              )
-              .toList(),
-        );
+      (rows) => rows
+          .map(
+            (row) => CartItemWithProduct(
+              cartItem: row.readTable(cartItems),
+              product: row.readTable(products),
+            ),
+          )
+          .toList(),
+    );
   }
 
   Stream<int> watchTotalQuantity() {
-    return select(cartItems).watch().map(
-          (rows) => rows.fold<int>(0, (sum, item) => sum + item.quantity),
-        );
+    return select(cartItems)
+        .watch()
+        .map((rows) => rows.fold<int>(0, (sum, item) => sum + item.quantity));
   }
 
   Future<void> addOrIncrement(String productId, {int delta = 1}) async {
     await transaction(() async {
-      final existing = await (select(cartItems)
-            ..where((t) => t.productId.equals(productId)))
-          .getSingleOrNull();
+      final existing = await (select(
+        cartItems,
+      )..where((t) => t.productId.equals(productId))).getSingleOrNull();
 
       if (existing == null) {
         if (delta > 0) {
@@ -65,8 +61,9 @@ class CartDao extends DatabaseAccessor<AppDatabase> with _$CartDaoMixin {
 
       final nextQty = existing.quantity + delta;
       if (nextQty <= 0) {
-        await (delete(cartItems)..where((t) => t.productId.equals(productId)))
-            .go();
+        await (delete(
+          cartItems,
+        )..where((t) => t.productId.equals(productId))).go();
       } else {
         await (update(cartItems)..where((t) => t.productId.equals(productId)))
             .write(CartItemsCompanion(quantity: Value(nextQty)));
@@ -93,8 +90,8 @@ class CartDao extends DatabaseAccessor<AppDatabase> with _$CartDaoMixin {
 
   static const CustomExpression<bool> _noActiveRemotePromos =
       CustomExpression<bool>(
-    'NOT EXISTS (SELECT 1 FROM promo_codes p2 WHERE p2.is_remote = 1 AND p2.is_active = 1)',
-  );
+        'NOT EXISTS (SELECT 1 FROM promo_codes p2 WHERE p2.is_remote = 1 AND p2.is_active = 1)',
+      );
 
   Expression<bool> _visiblePromosFilter($PromoCodesTable t) {
     return t.isActive.equals(true) &
@@ -102,28 +99,28 @@ class CartDao extends DatabaseAccessor<AppDatabase> with _$CartDaoMixin {
   }
 
   Stream<List<PromoCode>> watchActivePromoCodes() {
-    return (select(promoCodes)..where(_visiblePromosFilter)).watch().map(
-          (rows) {
-            final now = DateTime.now();
-            return rows
-                .where(
-                  (p) =>
-                      (p.startsAt == null || !now.isBefore(p.startsAt!)) &&
-                      (p.endsAt == null || now.isBefore(p.endsAt!)),
-                )
-                .toList();
-          },
-        );
+    return (select(promoCodes)..where(_visiblePromosFilter)).watch().map((
+      rows,
+    ) {
+      final now = DateTime.now();
+      return rows
+          .where(
+            (p) =>
+                (p.startsAt == null || !now.isBefore(p.startsAt!)) &&
+                (p.endsAt == null || now.isBefore(p.endsAt!)),
+          )
+          .toList();
+    });
   }
 
   Future<PromoCode?> getPromoByCode(String code) async {
-    final row = await (select(promoCodes)
-          ..where(
-            (t) =>
-                t.code.equals(code.trim().toUpperCase()) &
-                _visiblePromosFilter(t),
-          ))
-        .getSingleOrNull();
+    final row =
+        await (select(promoCodes)..where(
+              (t) =>
+                  t.code.equals(code.trim().toUpperCase()) &
+                  _visiblePromosFilter(t),
+            ))
+            .getSingleOrNull();
     if (row == null) return null;
     final now = DateTime.now();
     if ((row.startsAt != null && now.isBefore(row.startsAt!)) ||

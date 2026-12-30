@@ -18,8 +18,9 @@ abstract final class AppSpacing {
   static const double sectionGapLg = 28;
 
   // Screen layout padding
-  static const EdgeInsets screenHorizontal =
-      EdgeInsets.symmetric(horizontal: lg);
+  static const EdgeInsets screenHorizontal = EdgeInsets.symmetric(
+    horizontal: lg,
+  );
   static const EdgeInsets cardPaddingSm = EdgeInsets.all(sm);
   static const EdgeInsets cardPaddingMd = EdgeInsets.all(md);
   static const EdgeInsets cardPaddingLg = EdgeInsets.all(lg);

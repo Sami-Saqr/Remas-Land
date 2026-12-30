@@ -28,75 +28,68 @@ class HomeRepositoryImpl implements HomeRepository {
             products == null) {
           return;
         }
-        final categoryEntities =
-            categories!.map(CatalogMapper.categoryToEntity).toList();
+        final categoryEntities = categories!
+            .map(CatalogMapper.categoryToEntity)
+            .toList();
         final now = DateTime.now();
         final bannerEntities = banners!
             .map(_bannerToEntity)
             .where((b) => b.isWithinWindow(now))
             .toList();
-        final productEntities =
-            products!.map(CatalogMapper.productToEntity).toList();
-        final brandEntities =
-            brands!.map(CatalogMapper.brandToEntity).toList();
+        final productEntities = products!
+            .map(CatalogMapper.productToEntity)
+            .toList();
+        final brandEntities = brands!.map(CatalogMapper.brandToEntity).toList();
 
         controller.add(
           HomeFeedEntity(
-            heroBanners:
-                bannerEntities.where((b) => b.bannerType == 'hero').toList(),
-            coverBanners:
-                bannerEntities.where((b) => b.bannerType == 'cover').toList(),
-            dealBanners:
-                bannerEntities.where((b) => b.bannerType == 'deal').toList(),
+            heroBanners: bannerEntities
+                .where((b) => b.bannerType == 'hero')
+                .toList(),
+            coverBanners: bannerEntities
+                .where((b) => b.bannerType == 'cover')
+                .toList(),
+            dealBanners: bannerEntities
+                .where((b) => b.bannerType == 'deal')
+                .toList(),
             offerCardBanners: bannerEntities
                 .where((b) => b.bannerType == 'offer_card')
                 .toList(),
-            exploreCategories:
-                categoryEntities.where((c) => c.isExploreFeatured).toList(),
+            exploreCategories: categoryEntities
+                .where((c) => c.isExploreFeatured)
+                .toList(),
             allCategories: categoryEntities,
-            spotlightProducts:
-                productEntities.where((p) => p.isSpotlight).toList(),
-            specialOffers:
-                productEntities.where((p) => p.isSpecialOffer).toList(),
+            spotlightProducts: productEntities
+                .where((p) => p.isSpotlight)
+                .toList(),
+            specialOffers: productEntities
+                .where((p) => p.isSpecialOffer)
+                .toList(),
             brands: brandEntities,
           ),
         );
       }
 
       final subs = [
-        _catalogDao.watchCategories().listen(
-          (data) {
-            categories = data;
-            emitIfReady();
-          },
-          onError: controller.addError,
-        ),
-        _catalogDao.watchBrands().listen(
-          (data) {
-            brands = data;
-            emitIfReady();
-          },
-          onError: controller.addError,
-        ),
-        _catalogDao.watchBanners().listen(
-          (data) {
-            banners = data;
-            emitIfReady();
-          },
-          onError: controller.addError,
-        ),
-        _catalogDao.watchAllProducts().listen(
-          (data) {
-            products = data;
-            emitIfReady();
-          },
-          onError: controller.addError,
-        ),
+        _catalogDao.watchCategories().listen((data) {
+          categories = data;
+          emitIfReady();
+        }, onError: controller.addError),
+        _catalogDao.watchBrands().listen((data) {
+          brands = data;
+          emitIfReady();
+        }, onError: controller.addError),
+        _catalogDao.watchBanners().listen((data) {
+          banners = data;
+          emitIfReady();
+        }, onError: controller.addError),
+        _catalogDao.watchAllProducts().listen((data) {
+          products = data;
+          emitIfReady();
+        }, onError: controller.addError),
       ];
 
-      controller.onCancel = () => Future.wait(
-            subs.map((sub) => sub.cancel()),
-          );
+      controller.onCancel = () => Future.wait(subs.map((sub) => sub.cancel()));
     });
   }
 

@@ -1,7 +1,7 @@
 import 'dart:convert';
+import 'dart:developer' as developer;
 
 import 'package:drift/drift.dart';
-import 'package:flutter/foundation.dart';
 import 'package:remas_land/core/constants/app_assets.dart';
 import 'package:remas_land/core/database/app_database.dart';
 import 'package:remas_land/core/supabase/supabase_parsing.dart';
@@ -96,7 +96,11 @@ class SupabaseSyncService {
     final companions = rows.map((row) {
       final rawId = row['id']?.toString() ?? '';
       final id = SupabaseParsing.remoteId(rawId);
-      final name = SupabaseParsing.textOr(row['name_en'], row['name'], 'Category');
+      final name = SupabaseParsing.textOr(
+        row['name_en'],
+        row['name'],
+        'Category',
+      );
       final nameAr = SupabaseParsing.textOr(row['name_ar'], name, 'قسم');
       final slug = SupabaseParsing.textOr(row['slug'], rawId);
       return CategoriesCompanion(
@@ -107,7 +111,11 @@ class SupabaseSyncService {
         subtitle: Value(SupabaseParsing.textOr(row['subtitle_en'], name)),
         subtitleAr: Value(SupabaseParsing.textOr(row['subtitle_ar'], nameAr)),
         imageAsset: Value(
-          SupabaseParsing.textOr(row['image_url'], null, AppAssets.catFreshDairy),
+          SupabaseParsing.textOr(
+            row['image_url'],
+            null,
+            AppAssets.catFreshDairy,
+          ),
         ),
         bannerTitle: Value(
           SupabaseParsing.textOr(row['banner_title_en'], name),
@@ -115,7 +123,9 @@ class SupabaseSyncService {
         bannerTitleAr: Value(
           SupabaseParsing.textOr(row['banner_title_ar'], nameAr),
         ),
-        bannerSubtitle: Value(SupabaseParsing.textOr(row['banner_subtitle_en'])),
+        bannerSubtitle: Value(
+          SupabaseParsing.textOr(row['banner_subtitle_en']),
+        ),
         bannerSubtitleAr: Value(
           SupabaseParsing.textOr(row['banner_subtitle_ar']),
         ),
@@ -145,12 +155,11 @@ class SupabaseSyncService {
       await _db.batch(
         (b) => b.insertAllOnConflictUpdate(_db.categories, companions),
       );
-      await (_db.update(_db.categories)
-            ..where(
-              (t) =>
-                  t.id.like('${SupabaseParsing.idPrefix}%') &
-                  t.id.isNotIn(activeIds),
-            ))
+      await (_db.update(_db.categories)..where(
+            (t) =>
+                t.id.like('${SupabaseParsing.idPrefix}%') &
+                t.id.isNotIn(activeIds),
+          ))
           .write(const CategoriesCompanion(isActive: Value(false)));
     });
     return companions.length;
@@ -175,7 +184,11 @@ class SupabaseSyncService {
     final companions = rows.map((row) {
       final id = SupabaseParsing.remoteId(row['id']?.toString() ?? '');
       final name = SupabaseParsing.textOr(row['name_en'], row['name'], 'Brand');
-      final nameAr = SupabaseParsing.textOr(row['name_ar'], name, 'علامة تجارية');
+      final nameAr = SupabaseParsing.textOr(
+        row['name_ar'],
+        name,
+        'علامة تجارية',
+      );
       return BrandsCompanion(
         id: Value(id),
         name: Value(name),
@@ -202,12 +215,11 @@ class SupabaseSyncService {
       await _db.batch(
         (b) => b.insertAllOnConflictUpdate(_db.brands, companions),
       );
-      await (_db.update(_db.brands)
-            ..where(
-              (t) =>
-                  t.id.like('${SupabaseParsing.idPrefix}%') &
-                  t.id.isNotIn(activeIds),
-            ))
+      await (_db.update(_db.brands)..where(
+            (t) =>
+                t.id.like('${SupabaseParsing.idPrefix}%') &
+                t.id.isNotIn(activeIds),
+          ))
           .write(const BrandsCompanion(isActive: Value(false)));
     });
     return companions.length;
@@ -285,12 +297,11 @@ class SupabaseSyncService {
       await _db.batch(
         (b) => b.insertAllOnConflictUpdate(_db.banners, companions),
       );
-      await (_db.update(_db.banners)
-            ..where(
-              (t) =>
-                  t.id.like('${SupabaseParsing.idPrefix}%') &
-                  t.id.isNotIn(activeIds),
-            ))
+      await (_db.update(_db.banners)..where(
+            (t) =>
+                t.id.like('${SupabaseParsing.idPrefix}%') &
+                t.id.isNotIn(activeIds),
+          ))
           .write(const BannersCompanion(isActive: Value(false)));
     });
     return companions.length;
@@ -379,10 +390,9 @@ class SupabaseSyncService {
       await _db.batch(
         (b) => b.insertAllOnConflictUpdate(_db.promoCodes, companions),
       );
-      await (_db.update(_db.promoCodes)
-            ..where(
-              (t) => t.isRemote.equals(true) & t.code.isNotIn(activeCodes),
-            ))
+      await (_db.update(_db.promoCodes)..where(
+            (t) => t.isRemote.equals(true) & t.code.isNotIn(activeCodes),
+          ))
           .write(const PromoCodesCompanion(isActive: Value(false)));
     });
     return companions.length;
@@ -398,8 +408,12 @@ class SupabaseSyncService {
     try {
       return fetcher != null ? await fetcher() : await query(client!);
     } catch (error, stackTrace) {
-      debugPrint('Supabase $label sync failed: $error');
-      debugPrintStack(stackTrace: stackTrace);
+      developer.log(
+        'Supabase $label sync failed',
+        name: 'SupabaseSyncService',
+        error: error,
+        stackTrace: stackTrace,
+      );
       return const [];
     }
   }

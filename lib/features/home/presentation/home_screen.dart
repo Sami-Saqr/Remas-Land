@@ -32,9 +32,7 @@ class HomeScreen extends StatelessWidget {
     final allProducts = context.select(
       (CatalogBloc bloc) => bloc.state.allProducts,
     );
-    final isMarket = context.select(
-      (AuthCubit cubit) => cubit.state.isMarket,
-    );
+    final isMarket = context.select((AuthCubit cubit) => cubit.state.isMarket);
     final colors = context.colors;
     final isDark = context.isDarkMode;
 
@@ -118,8 +116,9 @@ class _HomeFeedBody extends StatelessWidget {
         (first, second) => (second.rating ?? -1).compareTo(first.rating ?? -1),
       );
     final recommendedItems = combinedBase.reversed.toList();
-    final popularProducts =
-        combinedBase.where((product) => product.isPopular).toList();
+    final popularProducts = combinedBase
+        .where((product) => product.isPopular)
+        .toList();
 
     return ListView(
       scrollCacheExtent: const ScrollCacheExtent.pixels(600),
@@ -138,9 +137,7 @@ class _HomeFeedBody extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: AppSpacing.xxl,
-                ),
+                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xxl),
                 child: Row(
                   children: [
                     Expanded(

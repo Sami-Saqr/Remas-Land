@@ -20,8 +20,8 @@ class OrderDetailsScreen extends StatelessWidget {
     final colors = context.colors;
     final isDark = context.isDarkMode;
     final isAr = context.isArabic;
-    final totalEgp =
-        (order.totalPiasters / AppConstants.piastersPerEgp).toStringAsFixed(2);
+    final totalEgp = (order.totalPiasters / AppConstants.piastersPerEgp)
+        .toStringAsFixed(2);
 
     return Scaffold(
       backgroundColor: isDark ? colors.scaffoldBg : AppColors.figmaBg,
@@ -79,7 +79,9 @@ class OrderDetailsScreen extends StatelessWidget {
                         color: isDark ? colors.surface : Colors.transparent,
                         borderRadius: BorderRadius.circular(14),
                         border: Border.all(
-                          color: isDark ? colors.border : AppColors.authGreen200,
+                          color: isDark
+                              ? colors.border
+                              : AppColors.authGreen200,
                           width: 0.7,
                         ),
                       ),

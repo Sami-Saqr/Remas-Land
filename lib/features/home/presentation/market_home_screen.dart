@@ -39,8 +39,9 @@ class MarketHomeFeedBody extends StatelessWidget {
     final wholesaleProducts = allProducts.isNotEmpty
         ? allProducts
         : [...feed.spotlightProducts, ...feed.specialOffers];
-    final popularProducts =
-        wholesaleProducts.where((product) => product.isPopular).toList();
+    final popularProducts = wholesaleProducts
+        .where((product) => product.isPopular)
+        .toList();
 
     return ListView(
       scrollCacheExtent: const ScrollCacheExtent.pixels(600),
@@ -59,9 +60,7 @@ class MarketHomeFeedBody extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: AppSpacing.xxl,
-                ),
+                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xxl),
                 child: Row(
                   children: [
                     Expanded(

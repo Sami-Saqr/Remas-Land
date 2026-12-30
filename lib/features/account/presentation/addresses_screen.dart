@@ -15,9 +15,7 @@ class AddressesScreen extends StatelessWidget {
 
   void _openMapPicker(BuildContext context) {
     Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (_) => const ChooseLocationMapScreen(),
-      ),
+      MaterialPageRoute<void>(builder: (_) => const ChooseLocationMapScreen()),
     );
   }
 
@@ -49,9 +47,9 @@ class AddressesScreen extends StatelessWidget {
                   if (state.status == AccountStatus.error &&
                       state.addresses.isEmpty) {
                     return AppErrorView(
-                      onRetry: () => context
-                          .read<AccountBloc>()
-                          .add(const AccountStarted()),
+                      onRetry: () => context.read<AccountBloc>().add(
+                        const AccountStarted(),
+                      ),
                     );
                   }
                   if ((state.status == AccountStatus.initial ||
@@ -79,9 +77,9 @@ class AddressesScreen extends StatelessWidget {
                             _SavedAddressCard(
                               address: address,
                               onSelect: () {
-                                context
-                                    .read<AccountBloc>()
-                                    .add(AccountDefaultAddressSet(address.id));
+                                context.read<AccountBloc>().add(
+                                  AccountDefaultAddressSet(address.id),
+                                );
                                 ScaffoldMessenger.of(context).showSnackBar(
                                   SnackBar(
                                     content: Text(
@@ -93,9 +91,9 @@ class AddressesScreen extends StatelessWidget {
                                 );
                               },
                               onEdit: () => _openEditAddress(context, address),
-                              onDelete: () => context
-                                  .read<AccountBloc>()
-                                  .add(AccountAddressDeleted(address.id)),
+                              onDelete: () => context.read<AccountBloc>().add(
+                                AccountAddressDeleted(address.id),
+                              ),
                             ),
                             const SizedBox(height: 10),
                           ],

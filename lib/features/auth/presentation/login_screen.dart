@@ -104,8 +104,9 @@ class _LoginScreenState extends State<LoginScreen> {
                   hint: _isPhoneMode
                       ? strings.phoneNumberLabel
                       : strings.emailAddressOrUsernameHint,
-                  iconAsset:
-                      _isPhoneMode ? AppAssets.authPhone : AppAssets.authMail,
+                  iconAsset: _isPhoneMode
+                      ? AppAssets.authPhone
+                      : AppAssets.authMail,
                   keyboardType: _isPhoneMode
                       ? TextInputType.phone
                       : TextInputType.emailAddress,

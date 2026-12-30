@@ -39,11 +39,11 @@ class CatalogState extends Equatable {
 
   @override
   List<Object?> get props => [
-        status,
-        categories,
-        allProducts,
-        favoriteIds,
-        favoriteProducts,
-        errorMessage,
-      ];
+    status,
+    categories,
+    allProducts,
+    favoriteIds,
+    favoriteProducts,
+    errorMessage,
+  ];
 }

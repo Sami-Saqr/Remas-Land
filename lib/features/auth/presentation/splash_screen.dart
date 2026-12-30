@@ -10,7 +10,6 @@ import 'package:remas_land/core/constants/app_constants.dart';
 import 'package:remas_land/core/storage/prefs_service.dart';
 import 'package:remas_land/features/auth/presentation/cubit/auth_cubit.dart';
 
-
 /// Animated Splash screen: logo descends from top while mascot rises from bottom.
 class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});
@@ -39,24 +38,20 @@ class _SplashScreenState extends State<SplashScreen>
       parent: _controller,
       curve: const Interval(AppSpacing.none, 0.75, curve: Curves.easeOutCubic),
     );
-    _logoSlideAnimation = Tween<Offset>(
-      begin: const Offset(0, -0.85),
-      end: Offset.zero,
-    ).animate(
-      CurvedAnimation(
-        parent: _controller,
-        curve: const Interval(0.0, 0.85, curve: Curves.easeOutCubic),
-      ),
-    );
-    _mascotSlideAnimation = Tween<Offset>(
-      begin: const Offset(0, 0.85),
-      end: Offset.zero,
-    ).animate(
-      CurvedAnimation(
-        parent: _controller,
-        curve: const Interval(0.1, 1.0, curve: Curves.easeOutBack),
-      ),
-    );
+    _logoSlideAnimation =
+        Tween<Offset>(begin: const Offset(0, -0.85), end: Offset.zero).animate(
+          CurvedAnimation(
+            parent: _controller,
+            curve: const Interval(0.0, 0.85, curve: Curves.easeOutCubic),
+          ),
+        );
+    _mascotSlideAnimation =
+        Tween<Offset>(begin: const Offset(0, 0.85), end: Offset.zero).animate(
+          CurvedAnimation(
+            parent: _controller,
+            curve: const Interval(0.1, 1.0, curve: Curves.easeOutBack),
+          ),
+        );
     _mascotScaleAnimation = Tween<double>(begin: 0.82, end: 1.0).animate(
       CurvedAnimation(
         parent: _controller,
@@ -72,8 +67,9 @@ class _SplashScreenState extends State<SplashScreen>
           context.go(AppConstants.routeHome);
           return;
         }
-        final hasSeenOnboarding =
-            context.read<PrefsService>().hasSeenOnboarding();
+        final hasSeenOnboarding = context
+            .read<PrefsService>()
+            .hasSeenOnboarding();
         context.go(
           hasSeenOnboarding
               ? AppConstants.routeLogin
@@ -95,8 +91,9 @@ class _SplashScreenState extends State<SplashScreen>
     final isDark = context.isDarkMode;
 
     return Scaffold(
-      backgroundColor:
-          isDark ? AppColors.darkScaffoldBg : AppColors.surfaceTintStrong,
+      backgroundColor: isDark
+          ? AppColors.darkScaffoldBg
+          : AppColors.surfaceTintStrong,
       body: Center(
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xxl),

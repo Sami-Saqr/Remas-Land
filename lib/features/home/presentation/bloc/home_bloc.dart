@@ -26,18 +26,12 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
 
   final HomeRepository _homeRepository;
 
-  Future<void> _onStarted(
-    HomeStarted event,
-    Emitter<HomeState> emit,
-  ) async {
+  Future<void> _onStarted(HomeStarted event, Emitter<HomeState> emit) async {
     emit(state.copyWith(status: HomeStatus.loading));
 
     await emit.forEach<HomeFeedEntity>(
       _homeRepository.watchHomeFeed(),
-      onData: (feed) => state.copyWith(
-        status: HomeStatus.loaded,
-        feed: feed,
-      ),
+      onData: (feed) => state.copyWith(status: HomeStatus.loaded, feed: feed),
       onError: (error, _) => state.copyWith(
         status: HomeStatus.error,
         errorMessage: error.toString(),

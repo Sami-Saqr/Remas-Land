@@ -33,17 +33,17 @@ class _HomeCoverCarouselState extends State<HomeCoverCarousel> {
     HomeBannerCardSpec(
       backgroundAsset: AppAssets.bannerGreenBg,
       productAsset: AppAssets.bannerCheeseGreen,
-      discountColor: Color(0xFFE0A839),
+      discountColor: AppColors.bannerDiscountGold,
     ),
     HomeBannerCardSpec(
       backgroundAsset: AppAssets.bannerBlueBg,
       productAsset: AppAssets.bannerCheeseBlue,
-      discountColor: Color(0xFF003581),
+      discountColor: AppColors.bannerDiscountNavy,
     ),
     HomeBannerCardSpec(
       backgroundAsset: AppAssets.bannerRedBg,
       productAsset: AppAssets.bannerCheeseRed,
-      discountColor: Color(0xFFEB9E12),
+      discountColor: AppColors.bannerDiscountAmber,
     ),
   ];
 
@@ -98,10 +98,12 @@ class _HomeCoverCarouselState extends State<HomeCoverCarousel> {
       final bg = (b.backgroundImageAsset?.isNotEmpty ?? false)
           ? b.backgroundImageAsset!
           : fallback.backgroundAsset;
-      final img = b.imageAsset.isNotEmpty ? b.imageAsset : fallback.productAsset;
+      final img = b.imageAsset.isNotEmpty
+          ? b.imageAsset
+          : fallback.productAsset;
       final discountColor =
           SupabaseParsing.colorFromHex(b.discountColorHex) ??
-              fallback.discountColor;
+          fallback.discountColor;
       return HomeBannerCardSpec(
         backgroundAsset: bg,
         productAsset: img,

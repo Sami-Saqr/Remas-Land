@@ -108,9 +108,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   textInputAction: TextInputAction.next,
                   validator: (value) =>
                       (value == null ||
-                              value.length < AppConstants.minPasswordLength)
-                          ? strings.passwordMinLengthError
-                          : null,
+                          value.length < AppConstants.minPasswordLength)
+                      ? strings.passwordMinLengthError
+                      : null,
                 ),
                 const SizedBox(height: AppSpacing.md),
                 AuthTextField(

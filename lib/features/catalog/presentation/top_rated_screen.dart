@@ -64,35 +64,32 @@ class TopRatedScreen extends StatelessWidget {
                     mainAxisSpacing: 10,
                     childAspectRatio: 0.72,
                   ),
-                  delegate: SliverChildBuilderDelegate(
-                    (context, index) {
-                      final product = sorted[index];
-                      return RepaintBoundary(
-                        key: ValueKey(product.id),
-                        child: _TopRatedProductCard(
-                          product: product,
-                          onTap: () => context
-                              .push(AppConstants.productPath(product.id)),
-                          onAddToCart: () {
-                            context
-                                .read<CartBloc>()
-                                .add(CartItemAdded(product.id));
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              SnackBar(
-                                content: Text(
-                                  strings.addedToCartMessage(
-                                    product.localizedName(isArabic),
-                                  ),
+                  delegate: SliverChildBuilderDelegate((context, index) {
+                    final product = sorted[index];
+                    return RepaintBoundary(
+                      key: ValueKey(product.id),
+                      child: _TopRatedProductCard(
+                        product: product,
+                        onTap: () =>
+                            context.push(AppConstants.productPath(product.id)),
+                        onAddToCart: () {
+                          context.read<CartBloc>().add(
+                            CartItemAdded(product.id),
+                          );
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(
+                              content: Text(
+                                strings.addedToCartMessage(
+                                  product.localizedName(isArabic),
                                 ),
-                                duration: AppConstants.snackbarShortDuration,
                               ),
-                            );
-                          },
-                        ),
-                      );
-                    },
-                    childCount: sorted.length,
-                  ),
+                              duration: AppConstants.snackbarShortDuration,
+                            ),
+                          );
+                        },
+                      ),
+                    );
+                  }, childCount: sorted.length),
                 ),
               ),
             const SliverToBoxAdapter(

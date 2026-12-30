@@ -22,7 +22,8 @@ class Banners extends Table {
   IntColumn get ctaTextColorHex => integer()();
   IntColumn get discountColorHex => integer().nullable()();
   RealColumn get rating => real().nullable()();
-  TextColumn get bannerType => text()(); // 'hero', 'cover', 'deal', 'offer_card'
+  TextColumn get bannerType =>
+      text()(); // 'hero', 'cover', 'deal', 'offer_card'
   IntColumn get sortOrder => integer().withDefault(const Constant(0))();
   DateTimeColumn get startsAt => dateTime().nullable()();
   DateTimeColumn get endsAt => dateTime().nullable()();

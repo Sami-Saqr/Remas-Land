@@ -38,11 +38,10 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
       RegExp(r'[A-Z]').hasMatch(_newPasswordController.text);
   bool get _hasLowercase =>
       RegExp(r'[a-z]').hasMatch(_newPasswordController.text);
-  bool get _hasNumber =>
-      RegExp(r'[0-9]').hasMatch(_newPasswordController.text);
-  bool get _hasSpecialChar => RegExp(
-        r'[!@#\$%^&*(),.?":{}|<>_\-+=/\\\[\]~`]',
-      ).hasMatch(_newPasswordController.text);
+  bool get _hasNumber => RegExp(r'[0-9]').hasMatch(_newPasswordController.text);
+  bool get _hasSpecialChar =>
+      RegExp(r'[!@#\$%^&*(),.?":{}|<>_\-+=/\\\[\]~`]')
+          .hasMatch(_newPasswordController.text);
 
   bool get _allRulesSatisfied =>
       _hasMinLength &&
@@ -221,9 +220,7 @@ class _PasswordRuleItem extends StatelessWidget {
         const SizedBox(width: AppSpacing.xs),
         Text(
           label,
-          style: AppTypography.authMicro.copyWith(
-            color: colors.authHeading,
-          ),
+          style: AppTypography.authMicro.copyWith(color: colors.authHeading),
         ),
       ],
     );

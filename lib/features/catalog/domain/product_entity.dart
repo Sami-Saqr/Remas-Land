@@ -54,11 +54,11 @@ abstract class ProductEntity with _$ProductEntity {
 
   String? localizedBadgeText(bool isArabic) =>
       isArabic && badgeTextAr != null && badgeTextAr!.isNotEmpty
-          ? badgeTextAr
-          : badgeText;
+      ? badgeTextAr
+      : badgeText;
 
-  int get savingsPiasters => originalPricePiasters != null &&
-          originalPricePiasters! > pricePiasters
+  int get savingsPiasters =>
+      originalPricePiasters != null && originalPricePiasters! > pricePiasters
       ? originalPricePiasters! - pricePiasters
       : 0;
 

@@ -89,7 +89,7 @@ class MoreScreen extends StatelessWidget {
                           ),
                         ),
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: const Color(0xFFD92D20),
+                          backgroundColor: AppColors.dangerLogoutRed,
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(24),
                           ),
@@ -231,10 +231,13 @@ class MoreScreen extends StatelessWidget {
                           Expanded(
                             child: Builder(
                               builder: (context) {
-                                final accountState =
-                                    context.watch<AccountBloc>().state;
-                                final displayName =
-                                    accountState.profile?.fullName.trim();
+                                final accountState = context
+                                    .watch<AccountBloc>()
+                                    .state;
+                                final displayName = accountState
+                                    .profile
+                                    ?.fullName
+                                    .trim();
                                 final subtitle = accountState.email.isNotEmpty
                                     ? accountState.email
                                     : (accountState.profile?.phone ?? '');
@@ -248,14 +251,14 @@ class MoreScreen extends StatelessWidget {
                                           : context.strings.brandName,
                                       maxLines: 1,
                                       overflow: TextOverflow.ellipsis,
-                                      style:
-                                          AppTypography.sectionTitle.copyWith(
-                                        fontSize: 16,
-                                        fontWeight: FontWeight.w600,
-                                        color: isDark
-                                            ? colors.inkPrimary
-                                            : AppColors.inkPureBlack,
-                                      ),
+                                      style: AppTypography.sectionTitle
+                                          .copyWith(
+                                            fontSize: 16,
+                                            fontWeight: FontWeight.w600,
+                                            color: isDark
+                                                ? colors.inkPrimary
+                                                : AppColors.inkPureBlack,
+                                          ),
                                     ),
                                     if (subtitle.isNotEmpty) ...[
                                       const SizedBox(height: 2),

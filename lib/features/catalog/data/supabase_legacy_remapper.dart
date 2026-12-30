@@ -14,18 +14,18 @@ Future<void> remapLegacyCartAndFavorites({
     for (final p in activeRemote) p.name.trim().toLowerCase(): p.id,
   };
   final sbByNormalizedName = <String, String>{
-    for (final p in activeRemote)
-      CatalogDao.normalizeProductName(p.name): p.id,
+    for (final p in activeRemote) CatalogDao.normalizeProductName(p.name): p.id,
   };
 
-  final legacyProducts = await (db.select(db.products)
-        ..where((t) => t.id.like('$idPrefix%').not()))
-      .get();
+  final legacyProducts = await (db.select(
+    db.products,
+  )..where((t) => t.id.like('$idPrefix%').not())).get();
 
   final legacyToSb = <String, String>{};
   for (final legacy in legacyProducts) {
     final exact = legacy.name.trim().toLowerCase();
-    final targetSbId = sbByExactName[exact] ??
+    final targetSbId =
+        sbByExactName[exact] ??
         sbByNormalizedName[CatalogDao.normalizeProductName(legacy.name)];
     if (targetSbId != null) {
       legacyToSb[legacy.id] = targetSbId;
@@ -52,9 +52,9 @@ Future<void> remapLegacyCartAndFavorites({
       await (db.update(db.cartItems)
             ..where((t) => t.productId.equals(targetId)))
           .write(CartItemsCompanion(quantity: Value(mergedQty)));
-      await (db.delete(db.cartItems)
-            ..where((t) => t.productId.equals(entry.key)))
-          .go();
+      await (db.delete(
+        db.cartItems,
+      )..where((t) => t.productId.equals(entry.key))).go();
       cartById.remove(entry.key);
       cartById[targetId] = existingTarget.copyWith(quantity: mergedQty);
     }
@@ -73,9 +73,9 @@ Future<void> remapLegacyCartAndFavorites({
       favIds.remove(entry.key);
       favIds.add(targetId);
     } else {
-      await (db.delete(db.favorites)
-            ..where((t) => t.productId.equals(entry.key)))
-          .go();
+      await (db.delete(
+        db.favorites,
+      )..where((t) => t.productId.equals(entry.key))).go();
       favIds.remove(entry.key);
     }
   }

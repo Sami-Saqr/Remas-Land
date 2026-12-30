@@ -11,8 +11,9 @@ class AccountDao extends DatabaseAccessor<AppDatabase> with _$AccountDaoMixin {
   AccountDao(super.db);
 
   Stream<UserProfile> watchUserProfile() {
-    return (select(userProfiles)..where((t) => t.id.equals('default')))
-        .watchSingle();
+    return (select(
+      userProfiles,
+    )..where((t) => t.id.equals('default'))).watchSingle();
   }
 
   Future<void> updateUserProfile({
@@ -20,29 +21,26 @@ class AccountDao extends DatabaseAccessor<AppDatabase> with _$AccountDaoMixin {
     required String phone,
   }) async {
     await (update(userProfiles)..where((t) => t.id.equals('default'))).write(
-      UserProfilesCompanion(
-        fullName: Value(fullName),
-        phone: Value(phone),
-      ),
+      UserProfilesCompanion(fullName: Value(fullName), phone: Value(phone)),
     );
   }
 
   Stream<List<Address>> watchAddresses() {
-    return (select(addresses)
-          ..orderBy([(t) => OrderingTerm.desc(t.isDefault)]))
-        .watch();
+    return (select(
+      addresses,
+    )..orderBy([(t) => OrderingTerm.desc(t.isDefault)])).watch();
   }
 
   Stream<Address?> watchDefaultAddress() {
-    return (select(addresses)..where((t) => t.isDefault.equals(true)))
-        .watchSingleOrNull();
+    return (select(
+      addresses,
+    )..where((t) => t.isDefault.equals(true))).watchSingleOrNull();
   }
 
   Future<void> setDefaultAddress(String addressId) async {
     await transaction(() async {
-      await update(addresses).write(
-        const AddressesCompanion(isDefault: Value(false)),
-      );
+      await update(addresses)
+          .write(const AddressesCompanion(isDefault: Value(false)));
       await (update(addresses)..where((t) => t.id.equals(addressId))).write(
         const AddressesCompanion(isDefault: Value(true)),
       );
@@ -52,9 +50,8 @@ class AccountDao extends DatabaseAccessor<AppDatabase> with _$AccountDaoMixin {
   Future<void> upsertAddress(AddressesCompanion entry) async {
     await transaction(() async {
       if (entry.isDefault.present && entry.isDefault.value) {
-        await update(addresses).write(
-          const AddressesCompanion(isDefault: Value(false)),
-        );
+        await update(addresses)
+            .write(const AddressesCompanion(isDefault: Value(false)));
       }
       await into(addresses).insertOnConflictUpdate(entry);
     });

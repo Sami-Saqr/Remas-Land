@@ -35,10 +35,7 @@ void main() {
       prefs: prefs,
       catalogDao: db.catalogDao,
     );
-    walletRepo = WalletRepositoryImpl(
-      walletDao: db.walletDao,
-      prefs: prefs,
-    );
+    walletRepo = WalletRepositoryImpl(walletDao: db.walletDao, prefs: prefs);
   });
 
   tearDown(() async {
@@ -46,65 +43,66 @@ void main() {
     await db.close();
   });
 
-  test('Cart summary matches seeded totals and updates on add/update/remove',
-      () async {
-    final initial = await cartRepo.watchCartSummary().first;
-    expect(initial.distinctItemCount, 3);
-    expect(initial.totalUnits, 4);
-    expect(initial.subtotalPiasters, 30600);
-    expect(initial.totalPiasters, 34100);
-    expect(initial.itemDiscountSavingsPiasters, 6800);
+  test(
+    'Cart summary matches seeded totals and updates on add/update/remove',
+    () async {
+      final initial = await cartRepo.watchCartSummary().first;
+      expect(initial.distinctItemCount, 3);
+      expect(initial.totalUnits, 4);
+      expect(initial.subtotalPiasters, 30600);
+      expect(initial.totalPiasters, 34100);
+      expect(initial.itemDiscountSavingsPiasters, 6800);
 
-    await cartRepo.addOrIncrement('prod_clover_honey');
-    final afterAdd = await cartRepo.watchCartSummary().first;
-    expect(afterAdd.distinctItemCount, 4);
-    expect(afterAdd.subtotalPiasters, 34100);
+      await cartRepo.addOrIncrement('prod_clover_honey');
+      final afterAdd = await cartRepo.watchCartSummary().first;
+      expect(afterAdd.distinctItemCount, 4);
+      expect(afterAdd.subtotalPiasters, 34100);
 
-    await cartRepo.setQuantity('prod_clover_honey', 2);
-    final afterSet = await cartRepo.watchCartSummary().first;
-    expect(afterSet.subtotalPiasters, 37600);
+      await cartRepo.setQuantity('prod_clover_honey', 2);
+      final afterSet = await cartRepo.watchCartSummary().first;
+      expect(afterSet.subtotalPiasters, 37600);
 
-    await cartRepo.removeItem('prod_clover_honey');
-    final afterRemove = await cartRepo.watchCartSummary().first;
-    expect(afterRemove.distinctItemCount, 3);
-    expect(afterRemove.subtotalPiasters, 30600);
-  });
+      await cartRepo.removeItem('prod_clover_honey');
+      final afterRemove = await cartRepo.watchCartSummary().first;
+      expect(afterRemove.distinctItemCount, 3);
+      expect(afterRemove.subtotalPiasters, 30600);
+    },
+  );
 
-  test('Promo code validation and order creation debit wallet & clear cart',
-      () async {
-    await expectLater(
-      () => cartRepo.applyPromoCode('INVALID'),
-      throwsA(isA<ValidationFailure>()),
-    );
+  test(
+    'Promo code validation and order creation debit wallet & clear cart',
+    () async {
+      await expectLater(
+        () => cartRepo.applyPromoCode('INVALID'),
+        throwsA(isA<ValidationFailure>()),
+      );
 
-    final promo = await cartRepo.applyPromoCode('FARM53');
-    expect(promo.code, 'FARM53');
+      final promo = await cartRepo.applyPromoCode('FARM53');
+      expect(promo.code, 'FARM53');
 
-    final withPromo = await cartRepo.watchCartSummary().first;
-    expect(withPromo.promoDiscountPiasters, 5300);
-    expect(withPromo.totalPiasters, 28800);
+      final withPromo = await cartRepo.watchCartSummary().first;
+      expect(withPromo.promoDiscountPiasters, 5300);
+      expect(withPromo.totalPiasters, 28800);
 
-    final walletBefore = await walletRepo.watchWallet().first;
-    final order = await ordersRepo.placeOrder(
-      addressSummary: 'Zamalek, Cairo',
-      paymentMethod: 'Remas Wallet',
-      payWithWallet: true,
-    );
+      final walletBefore = await walletRepo.watchWallet().first;
+      final order = await ordersRepo.placeOrder(
+        addressSummary: 'Zamalek, Cairo',
+        paymentMethod: 'Remas Wallet',
+        payWithWallet: true,
+      );
 
-    expect(order.totalPiasters, 28800);
-    expect(order.items.length, 3);
+      expect(order.totalPiasters, 28800);
+      expect(order.items.length, 3);
 
-    final cartAfter = await cartRepo.watchCartSummary().first;
-    expect(cartAfter.items, isEmpty);
+      final cartAfter = await cartRepo.watchCartSummary().first;
+      expect(cartAfter.items, isEmpty);
 
-    final walletAfter = await walletRepo.watchWallet().first;
-    expect(
-      walletAfter.balancePiasters,
-      walletBefore.balancePiasters - 28800,
-    );
+      final walletAfter = await walletRepo.watchWallet().first;
+      expect(walletAfter.balancePiasters, walletBefore.balancePiasters - 28800);
 
-    await ordersRepo.reorder(order);
-    final cartReordered = await cartRepo.watchCartSummary().first;
-    expect(cartReordered.distinctItemCount, 3);
-  });
+      await ordersRepo.reorder(order);
+      final cartReordered = await cartRepo.watchCartSummary().first;
+      expect(cartReordered.distinctItemCount, 3);
+    },
+  );
 }

@@ -29,8 +29,8 @@ class OrdersRepositoryImpl implements OrdersRepository {
   @override
   Stream<List<OrderEntity>> watchOrders() {
     return ordersDao.watchOrders().map(
-          (rows) => rows.map(CartMapper.orderToEntity).toList(),
-        );
+      (rows) => rows.map(CartMapper.orderToEntity).toList(),
+    );
   }
 
   @override
@@ -45,7 +45,9 @@ class OrdersRepositoryImpl implements OrdersRepository {
     return guardDatabaseCall(() async {
       final summary = await cartRepository.watchCartSummary().first;
       if (summary.items.isEmpty) {
-        throw const ValidationFailure('Cannot place an order with an empty cart.');
+        throw const ValidationFailure(
+          'Cannot place an order with an empty cart.',
+        );
       }
 
       final now = DateTime.now();

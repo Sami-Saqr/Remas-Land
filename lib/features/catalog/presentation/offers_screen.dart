@@ -15,45 +15,45 @@ class OffersScreen extends StatelessWidget {
   const OffersScreen({super.key});
 
   static List<_OfferGridItem> _defaultOffers(bool isAr) => [
-        _OfferGridItem(
-          title: isAr ? 'باقة اللايت والصحي!' : 'Light & Healthy Bundle!',
-          imageAsset: AppAssets.offerHealthawiya,
-          bullets: isAr
-              ? const [
-                  '٢٥٠ جم جبنة لايت قليلة الملح',
-                  '¼ كجم جبنة قريش خالية الدسم',
-                  '٨٥٠ مل حليب مبستر خالي الدسم',
-                  '٢ زبادي كبير خالي الدسم',
-                ]
-              : const [
-                  '250g Light Low-Salt Cheese',
-                  '¼ kg Fat-Free Cottage Cheese',
-                  '850ml Fat-Free Pasteurized Milk',
-                  '2 Large Fat-Free Yogurts',
-                ],
-          rating: 4.5,
-          targetSlug: AppConstants.categorySlugOffers,
-        ),
-        _OfferGridItem(
-          title: isAr ? 'باقة جرس الفسحة!' : 'School Break Bundle!',
-          imageAsset: AppAssets.offerGarasElfosha,
-          bullets: isAr
-              ? const [
-                  '¼ كجم جبنة طبيعية قليلة الملح',
-                  '¼ كجم جبنة قريش طبيعية كاملة الدسم',
-                  '¼ كجم جبنة كريمي سبريد طبيعية',
-                  '٨٥٠ مل حليب بقري مبستر كامل الدسم',
-                ]
-              : const [
-                  '¼ kg Natural Low-Salt Cheese',
-                  '¼ kg Natural Full-Fat Qareesh Cheese',
-                  '¼ kg Natural Spread',
-                  "850ml Full-Fat Pasteurized Cow's Milk",
-                ],
-          rating: 4.5,
-          targetSlug: AppConstants.categorySlugOffers,
-        ),
-      ];
+    _OfferGridItem(
+      title: isAr ? 'باقة اللايت والصحي!' : 'Light & Healthy Bundle!',
+      imageAsset: AppAssets.offerHealthawiya,
+      bullets: isAr
+          ? const [
+              '٢٥٠ جم جبنة لايت قليلة الملح',
+              '¼ كجم جبنة قريش خالية الدسم',
+              '٨٥٠ مل حليب مبستر خالي الدسم',
+              '٢ زبادي كبير خالي الدسم',
+            ]
+          : const [
+              '250g Light Low-Salt Cheese',
+              '¼ kg Fat-Free Cottage Cheese',
+              '850ml Fat-Free Pasteurized Milk',
+              '2 Large Fat-Free Yogurts',
+            ],
+      rating: 4.5,
+      targetSlug: AppConstants.categorySlugOffers,
+    ),
+    _OfferGridItem(
+      title: isAr ? 'باقة جرس الفسحة!' : 'School Break Bundle!',
+      imageAsset: AppAssets.offerGarasElfosha,
+      bullets: isAr
+          ? const [
+              '¼ كجم جبنة طبيعية قليلة الملح',
+              '¼ كجم جبنة قريش طبيعية كاملة الدسم',
+              '¼ كجم جبنة كريمي سبريد طبيعية',
+              '٨٥٠ مل حليب بقري مبستر كامل الدسم',
+            ]
+          : const [
+              '¼ kg Natural Low-Salt Cheese',
+              '¼ kg Natural Full-Fat Qareesh Cheese',
+              '¼ kg Natural Spread',
+              "850ml Full-Fat Pasteurized Cow's Milk",
+            ],
+      rating: 4.5,
+      targetSlug: AppConstants.categorySlugOffers,
+    ),
+  ];
 
   @override
   Widget build(BuildContext context) {
@@ -132,10 +132,7 @@ class OffersScreen extends StatelessWidget {
 }
 
 class _OfferGridCard extends StatelessWidget {
-  const _OfferGridCard({
-    required this.item,
-    required this.onBuyNow,
-  });
+  const _OfferGridCard({required this.item, required this.onBuyNow});
 
   final _OfferGridItem item;
   final VoidCallback onBuyNow;

@@ -38,12 +38,12 @@ class _ChooseLocationMapScreenState extends State<ChooseLocationMapScreen> {
                     onTapDown: (details) {
                       final dx =
                           (details.localPosition.dx / constraints.maxWidth) *
-                                  2 -
-                              1;
+                              2 -
+                          1;
                       final dy =
                           (details.localPosition.dy / constraints.maxHeight) *
-                                  2 -
-                              1;
+                              2 -
+                          1;
                       setState(
                         () => _pinAlignment = Alignment(
                           dx.clamp(-0.85, 0.85),
@@ -65,7 +65,7 @@ class _ChooseLocationMapScreenState extends State<ChooseLocationMapScreen> {
                           child: const Icon(
                             Icons.location_on_rounded,
                             size: 46,
-                            color: Color(0xFFB71C1C),
+                            color: AppColors.dangerCrimson,
                           ),
                         ),
                         Positioned(

@@ -1,3 +1,9 @@
+/// Declarative GoRouter configuration with a 4-tab floating bottom navigation
+/// shell (Home, Search, Cart, More) and full-screen pushed routes.
+///
+/// Route paths are defined in `AppConstants`. Add new screens here.
+library;
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -115,9 +121,8 @@ GoRouter createAppRouter() {
       ),
       GoRoute(
         path: AppConstants.routeVerifyOtp,
-        builder: (context, state) => OtpVerificationScreen(
-          args: state.extra as OtpVerificationArgs?,
-        ),
+        builder: (context, state) =>
+            OtpVerificationScreen(args: state.extra as OtpVerificationArgs?),
       ),
       GoRoute(
         path: AppConstants.routeResetPassword,
@@ -193,9 +198,8 @@ GoRouter createAppRouter() {
       GoRoute(
         parentNavigatorKey: _rootNavigatorKey,
         path: AppConstants.routeProduct,
-        builder: (context, state) => ProductDetailScreen(
-          productId: state.pathParameters['id'] ?? '',
-        ),
+        builder: (context, state) =>
+            ProductDetailScreen(productId: state.pathParameters['id'] ?? ''),
       ),
       GoRoute(
         parentNavigatorKey: _rootNavigatorKey,
@@ -314,8 +318,7 @@ class _AppShellScaffoldState extends State<_AppShellScaffold> {
 
     final now = DateTime.now();
     if (_lastBackPressed != null &&
-        now.difference(_lastBackPressed!) <=
-            AppConstants.exitPromptDuration) {
+        now.difference(_lastBackPressed!) <= AppConstants.exitPromptDuration) {
       SystemNavigator.pop();
       return;
     }

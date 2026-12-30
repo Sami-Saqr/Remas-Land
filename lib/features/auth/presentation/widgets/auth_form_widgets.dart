@@ -59,7 +59,9 @@ class AuthTextField extends StatelessWidget {
         filled: true,
         fillColor: colors.authInputBg,
         isDense: true,
-        constraints: const BoxConstraints(minHeight: AppSpacing.authInputHeight),
+        constraints: const BoxConstraints(
+          minHeight: AppSpacing.authInputHeight,
+        ),
         contentPadding: const EdgeInsets.symmetric(
           horizontal: AppSpacing.md,
           vertical: 19,
@@ -134,10 +136,7 @@ class AuthPrimaryButton extends StatelessWidget {
             borderRadius: AppRadii.radiusAuthButton,
           ),
         ),
-        child: Text(
-          label,
-          style: AppTypography.authButton,
-        ),
+        child: Text(label, style: AppTypography.authButton),
       ),
     );
   }

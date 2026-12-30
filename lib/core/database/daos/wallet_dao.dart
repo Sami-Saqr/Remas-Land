@@ -11,8 +11,9 @@ class WalletDao extends DatabaseAccessor<AppDatabase> with _$WalletDaoMixin {
   WalletDao(super.db);
 
   Stream<WalletAccount> watchWalletAccount() {
-    return (select(walletAccounts)..where((t) => t.id.equals('default')))
-        .watchSingle();
+    return (select(
+      walletAccounts,
+    )..where((t) => t.id.equals('default'))).watchSingle();
   }
 
   Stream<List<WalletTransaction>> watchTransactions({int? limit}) {
@@ -33,11 +34,12 @@ class WalletDao extends DatabaseAccessor<AppDatabase> with _$WalletDaoMixin {
     required String sourceLabel,
   }) async {
     await transaction(() async {
-      final account = await (select(walletAccounts)
-            ..where((t) => t.id.equals('default')))
-          .getSingle();
-      await (update(walletAccounts)..where((t) => t.id.equals('default')))
-          .write(
+      final account = await (select(
+        walletAccounts,
+      )..where((t) => t.id.equals('default'))).getSingle();
+      await (update(
+        walletAccounts,
+      )..where((t) => t.id.equals('default'))).write(
         WalletAccountsCompanion(
           balancePiasters: Value(account.balancePiasters + amountPiasters),
         ),
@@ -63,14 +65,15 @@ class WalletDao extends DatabaseAccessor<AppDatabase> with _$WalletDaoMixin {
     required String subtitle,
   }) async {
     await transaction(() async {
-      final account = await (select(walletAccounts)
-            ..where((t) => t.id.equals('default')))
-          .getSingle();
+      final account = await (select(
+        walletAccounts,
+      )..where((t) => t.id.equals('default'))).getSingle();
       if (account.balancePiasters < amountPiasters) {
         throw StateError('Insufficient wallet balance');
       }
-      await (update(walletAccounts)..where((t) => t.id.equals('default')))
-          .write(
+      await (update(
+        walletAccounts,
+      )..where((t) => t.id.equals('default'))).write(
         WalletAccountsCompanion(
           balancePiasters: Value(account.balancePiasters - amountPiasters),
         ),

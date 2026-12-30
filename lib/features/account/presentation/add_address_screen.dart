@@ -42,8 +42,9 @@ class _AddAddressScreenState extends State<AddAddressScreen> {
   void initState() {
     super.initState();
     final initial = widget.initialAddress;
-    _selectedLabel =
-        _labels.contains(initial?.label) ? initial!.label : _labels.first;
+    _selectedLabel = _labels.contains(initial?.label)
+        ? initial!.label
+        : _labels.first;
     _nameController = TextEditingController();
     _mobileController = TextEditingController();
     _streetController = TextEditingController(text: initial?.street ?? '');
@@ -68,14 +69,14 @@ class _AddAddressScreenState extends State<AddAddressScreen> {
     final street = _streetController.text.trim();
     final area = _areaController.text.trim();
     if (street.isEmpty && area.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(context.strings.requiredField)),
-      );
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(context.strings.requiredField)));
       return;
     }
 
     final address = AddressEntity(
-      id: widget.initialAddress?.id ??
+      id:
+          widget.initialAddress?.id ??
           'addr_${DateTime.now().millisecondsSinceEpoch}',
       label: _selectedLabel,
       street: street.isNotEmpty ? street : '26th of July st',
@@ -130,14 +131,15 @@ class _AddAddressScreenState extends State<AddAddressScreen> {
                             onTap: () => setState(() => _selectedLabel = label),
                             child: Container(
                               height: 36,
-                              padding:
-                                  const EdgeInsets.symmetric(horizontal: 18),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 18,
+                              ),
                               decoration: BoxDecoration(
                                 color: selected
                                     ? AppColors.authGreen500
                                     : (isDark
-                                        ? colors.surface
-                                        : AppColors.figmaCardBg),
+                                          ? colors.surface
+                                          : AppColors.figmaCardBg),
                                 borderRadius: BorderRadius.circular(10),
                               ),
                               alignment: Alignment.center,
@@ -149,8 +151,8 @@ class _AddAddressScreenState extends State<AddAddressScreen> {
                                   color: selected
                                       ? AppColors.figmaBg
                                       : (isDark
-                                          ? colors.inkPrimary
-                                          : AppColors.authGreen500),
+                                            ? colors.inkPrimary
+                                            : AppColors.authGreen500),
                                 ),
                               ),
                             ),
@@ -173,9 +175,7 @@ class _AddAddressScreenState extends State<AddAddressScreen> {
                     ),
                     const SizedBox(height: 12),
                     _LabeledPillField(
-                      label: isAr
-                          ? 'الشارع والمبنى'
-                          : 'street and building',
+                      label: isAr ? 'الشارع والمبنى' : 'street and building',
                       hint: isAr
                           ? 'شارع ٢٦ يوليو، مبنى ١٢'
                           : '26th of July st, Building 12',

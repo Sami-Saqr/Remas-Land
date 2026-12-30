@@ -41,11 +41,11 @@ class CartState extends Equatable {
 
   @override
   List<Object?> get props => [
-        status,
-        summary,
-        pairingSuggestions,
-        availablePromos,
-        deliveryNote,
-        errorMessage,
-      ];
+    status,
+    summary,
+    pairingSuggestions,
+    availablePromos,
+    deliveryNote,
+    errorMessage,
+  ];
 }

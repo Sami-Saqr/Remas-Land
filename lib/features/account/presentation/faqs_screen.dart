@@ -15,7 +15,12 @@ class FaqsScreen extends StatefulWidget {
 }
 
 class _FaqsScreenState extends State<FaqsScreen> {
-  static const List<String> _categories = ['All', 'Orders', 'Delivery', 'Payment'];
+  static const List<String> _categories = [
+    'All',
+    'Orders',
+    'Delivery',
+    'Payment',
+  ];
 
   String _catLabel(String cat, bool isAr) {
     if (!isAr) return cat;
@@ -29,52 +34,48 @@ class _FaqsScreenState extends State<FaqsScreen> {
   }
 
   List<_FaqItem> _buildFaqs(bool isAr) => [
-        _FaqItem(
-          category: 'Delivery',
-          question: isAr
-              ? 'متى سيصل طلبي؟'
-              : 'When will my order arrive?',
-          answer: isAr
-              ? 'الطلبات التي تُقدَّم قبل الساعة ٤ عصراً تصل في نفس اليوم ضمن الفترة الزمنية التي تختارها عند إتمام الطلب.'
-              : 'Orders placed before 4 PM are delivered the same day. Inside the time slot you choose at checkout.',
-        ),
-        _FaqItem(
-          category: 'Delivery',
-          question: isAr
-              ? 'كيف يتم الحفاظ على برودة الحليب؟'
-              : 'How is the milk kept cold?',
-          answer: isAr
-              ? 'تُنقل جميع الطلبات في سيارات ريماس لاند المبردة بدرجة حرارة بين ٢ و٦ درجات مئوية من المزرعة حتى باب منزلك.'
-              : 'All orders travel in refrigerated Remas Land vans maintained between 2°C and 6°C from our farm to your door.',
-        ),
-        _FaqItem(
-          category: 'Payment',
-          question: isAr
-              ? 'هل يمكنني الدفع نقداً عند الاستلام؟'
-              : 'Can I pay cash on delivery?',
-          answer: isAr
-              ? 'نعم! يمكنك الدفع نقداً عند الاستلام أو إلكترونياً بأمان باستخدام فيزا أو ماستركارد.'
-              : 'Yes! You can pay cash on delivery or securely online with Visa or Mastercard.',
-        ),
-        _FaqItem(
-          category: 'Orders',
-          question: isAr
-              ? 'كيف أقوم باسترجاع منتج؟'
-              : 'How do I return a product?',
-          answer: isAr
-              ? 'إذا وصل أي منتج تالفاً أو غير طازج، تواصل معنا خلال ٢٤ ساعة على 15446 للاستبدال أو الاسترداد الفوري.'
-              : 'If any item arrives damaged or not fresh, contact us within 24 hours on 15446 for an immediate replacement or refund.',
-        ),
-        _FaqItem(
-          category: 'Delivery',
-          question: isAr
-              ? 'هل يوجد توصيل خارج القاهرة؟'
-              : 'Do you deliver outside Cairo?',
-          answer: isAr
-              ? 'نعم، نوصل إلى القاهرة والجيزة والإسكندرية ومدن الدلتا الرئيسية بتوصيل مبرد في نفس اليوم.'
-              : 'Yes, we deliver across Cairo, Giza, Alexandria, and major Delta cities with same-day cold-chain delivery.',
-        ),
-      ];
+    _FaqItem(
+      category: 'Delivery',
+      question: isAr ? 'متى سيصل طلبي؟' : 'When will my order arrive?',
+      answer: isAr
+          ? 'الطلبات التي تُقدَّم قبل الساعة ٤ عصراً تصل في نفس اليوم ضمن الفترة الزمنية التي تختارها عند إتمام الطلب.'
+          : 'Orders placed before 4 PM are delivered the same day. Inside the time slot you choose at checkout.',
+    ),
+    _FaqItem(
+      category: 'Delivery',
+      question: isAr
+          ? 'كيف يتم الحفاظ على برودة الحليب؟'
+          : 'How is the milk kept cold?',
+      answer: isAr
+          ? 'تُنقل جميع الطلبات في سيارات ريماس لاند المبردة بدرجة حرارة بين ٢ و٦ درجات مئوية من المزرعة حتى باب منزلك.'
+          : 'All orders travel in refrigerated Remas Land vans maintained between 2°C and 6°C from our farm to your door.',
+    ),
+    _FaqItem(
+      category: 'Payment',
+      question: isAr
+          ? 'هل يمكنني الدفع نقداً عند الاستلام؟'
+          : 'Can I pay cash on delivery?',
+      answer: isAr
+          ? 'نعم! يمكنك الدفع نقداً عند الاستلام أو إلكترونياً بأمان باستخدام فيزا أو ماستركارد.'
+          : 'Yes! You can pay cash on delivery or securely online with Visa or Mastercard.',
+    ),
+    _FaqItem(
+      category: 'Orders',
+      question: isAr ? 'كيف أقوم باسترجاع منتج؟' : 'How do I return a product?',
+      answer: isAr
+          ? 'إذا وصل أي منتج تالفاً أو غير طازج، تواصل معنا خلال ٢٤ ساعة على 15446 للاستبدال أو الاسترداد الفوري.'
+          : 'If any item arrives damaged or not fresh, contact us within 24 hours on 15446 for an immediate replacement or refund.',
+    ),
+    _FaqItem(
+      category: 'Delivery',
+      question: isAr
+          ? 'هل يوجد توصيل خارج القاهرة؟'
+          : 'Do you deliver outside Cairo?',
+      answer: isAr
+          ? 'نعم، نوصل إلى القاهرة والجيزة والإسكندرية ومدن الدلتا الرئيسية بتوصيل مبرد في نفس اليوم.'
+          : 'Yes, we deliver across Cairo, Giza, Alexandria, and major Delta cities with same-day cold-chain delivery.',
+    ),
+  ];
 
   final _searchController = TextEditingController();
   String _selectedCategory = 'All';
@@ -96,7 +97,8 @@ class _FaqsScreenState extends State<FaqsScreen> {
     final visible = _buildFaqs(isAr).where((f) {
       final matchesCat =
           _selectedCategory == 'All' || f.category == _selectedCategory;
-      final matchesQuery = query.isEmpty ||
+      final matchesQuery =
+          query.isEmpty ||
           f.question.toLowerCase().contains(query) ||
           f.answer.toLowerCase().contains(query);
       return matchesCat && matchesQuery;
@@ -199,8 +201,8 @@ class _FaqsScreenState extends State<FaqsScreen> {
                                   color: selected
                                       ? AppColors.authGreen500
                                       : (isDark
-                                          ? colors.surface
-                                          : AppColors.figmaCardBg),
+                                            ? colors.surface
+                                            : AppColors.figmaCardBg),
                                   borderRadius: BorderRadius.circular(10),
                                 ),
                                 alignment: Alignment.center,
@@ -212,8 +214,8 @@ class _FaqsScreenState extends State<FaqsScreen> {
                                     color: selected
                                         ? AppColors.figmaBg
                                         : (isDark
-                                            ? colors.inkPrimary
-                                            : AppColors.authGreen500),
+                                              ? colors.inkPrimary
+                                              : AppColors.authGreen500),
                                   ),
                                 ),
                               ),
@@ -363,7 +365,9 @@ class _FaqAccordionCard extends StatelessWidget {
                     item.question,
                     style: AppTypography.bodySemiBold.copyWith(
                       fontSize: 13,
-                      color: isDark ? colors.inkPrimary : AppColors.inkPureBlack,
+                      color: isDark
+                          ? colors.inkPrimary
+                          : AppColors.inkPureBlack,
                     ),
                   ),
                 ),

@@ -56,13 +56,15 @@ class AppBottomNavBar extends StatelessWidget {
       ),
     ];
 
-    final glassBg =
-        isDark ? AppColors.figmaNavGlassDark : AppColors.figmaNavGlassLight;
+    final glassBg = isDark
+        ? AppColors.figmaNavGlassDark
+        : AppColors.figmaNavGlassLight;
     final borderColor = isDark
         ? colors.border.withValues(alpha: 0.6)
         : AppColors.onPrimary.withValues(alpha: 0.65);
-    final iconColor =
-        isDark ? AppColors.darkInkPrimary : AppColors.authGreen500;
+    final iconColor = isDark
+        ? AppColors.darkInkPrimary
+        : AppColors.authGreen500;
     final pillColor = isDark
         ? AppColors.darkSurfaceTint.withValues(alpha: 0.85)
         : AppColors.figmaNavActivePill;

@@ -31,10 +31,7 @@ class CartBloc extends Bloc<CartEvent, CartState> {
   StreamSubscription<List<ProductEntity>>? _pairingsSub;
   StreamSubscription<List<PromoCodeEntity>>? _promosSub;
 
-  Future<void> _onStarted(
-    CartStarted event,
-    Emitter<CartState> emit,
-  ) async {
+  Future<void> _onStarted(CartStarted event, Emitter<CartState> emit) async {
     emit(state.copyWith(status: CartStatus.loading));
     await _cancelSubscriptions();
 
@@ -94,42 +91,20 @@ class CartBloc extends Bloc<CartEvent, CartState> {
     emit(state.copyWith(deliveryNote: ''));
   }
 
-  void _onSummaryUpdated(
-    _CartSummaryUpdated event,
-    Emitter<CartState> emit,
-  ) {
-    emit(
-      state.copyWith(
-        status: CartStatus.loaded,
-        summary: event.summary,
-      ),
-    );
+  void _onSummaryUpdated(_CartSummaryUpdated event, Emitter<CartState> emit) {
+    emit(state.copyWith(status: CartStatus.loaded, summary: event.summary));
   }
 
-  void _onPairingsUpdated(
-    _CartPairingsUpdated event,
-    Emitter<CartState> emit,
-  ) {
+  void _onPairingsUpdated(_CartPairingsUpdated event, Emitter<CartState> emit) {
     emit(state.copyWith(pairingSuggestions: event.pairings));
   }
 
-  void _onPromosUpdated(
-    _CartPromosUpdated event,
-    Emitter<CartState> emit,
-  ) {
+  void _onPromosUpdated(_CartPromosUpdated event, Emitter<CartState> emit) {
     emit(state.copyWith(availablePromos: event.promos));
   }
 
-  void _onErrorOccurred(
-    _CartErrorOccurred event,
-    Emitter<CartState> emit,
-  ) {
-    emit(
-      state.copyWith(
-        status: CartStatus.error,
-        errorMessage: event.message,
-      ),
-    );
+  void _onErrorOccurred(_CartErrorOccurred event, Emitter<CartState> emit) {
+    emit(state.copyWith(status: CartStatus.error, errorMessage: event.message));
   }
 
   Future<void> _cancelSubscriptions() async {

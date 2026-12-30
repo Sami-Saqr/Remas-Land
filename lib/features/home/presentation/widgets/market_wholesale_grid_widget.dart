@@ -92,10 +92,7 @@ class MarketWholesaleGridSection extends StatelessWidget {
 }
 
 class _WholesaleProductCard extends StatelessWidget {
-  const _WholesaleProductCard({
-    required this.product,
-    required this.onTap,
-  });
+  const _WholesaleProductCard({required this.product, required this.onTap});
 
   final ProductEntity product;
   final VoidCallback onTap;
@@ -155,9 +152,9 @@ class _WholesaleProductCard extends StatelessWidget {
                   top: 4,
                   end: 4,
                   child: GestureDetector(
-                    onTap: () => context
-                        .read<CatalogBloc>()
-                        .add(CatalogFavoriteToggled(product.id)),
+                    onTap: () => context.read<CatalogBloc>().add(
+                      CatalogFavoriteToggled(product.id),
+                    ),
                     child: Container(
                       width: 25,
                       height: 25,
@@ -220,16 +217,16 @@ class _WholesaleProductCard extends StatelessWidget {
                     color: cartQty > 0 ? primaryText : colors.inkMuted,
                     onTap: cartQty > 0
                         ? () => context.read<CartBloc>().add(
-                              CartItemQuantityUpdated(product.id, cartQty - 1),
-                            )
+                            CartItemQuantityUpdated(product.id, cartQty - 1),
+                          )
                         : null,
                   ),
                   Expanded(
                     child: GestureDetector(
                       onTap: cartQty == 0
-                          ? () => context
-                              .read<CartBloc>()
-                              .add(CartItemAdded(product.id))
+                          ? () => context.read<CartBloc>().add(
+                              CartItemAdded(product.id),
+                            )
                           : null,
                       behavior: HitTestBehavior.opaque,
                       child: Text(
@@ -250,9 +247,8 @@ class _WholesaleProductCard extends StatelessWidget {
                   _StepperIconBtn(
                     icon: Icons.add_rounded,
                     color: primaryText,
-                    onTap: () => context
-                        .read<CartBloc>()
-                        .add(CartItemAdded(product.id)),
+                    onTap: () =>
+                        context.read<CartBloc>().add(CartItemAdded(product.id)),
                   ),
                 ],
               ),

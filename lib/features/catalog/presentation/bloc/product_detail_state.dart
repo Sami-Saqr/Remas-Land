@@ -44,12 +44,12 @@ class ProductDetailState extends Equatable {
 
   @override
   List<Object?> get props => [
-        status,
-        product,
-        variants,
-        selectedVariantIndex,
-        selectedWeightIndex,
-        count,
-        errorMessage,
-      ];
+    status,
+    product,
+    variants,
+    selectedVariantIndex,
+    selectedWeightIndex,
+    count,
+    errorMessage,
+  ];
 }

@@ -161,9 +161,9 @@ class _FigmaRailProductCard extends StatelessWidget {
                   top: 4,
                   end: 4,
                   child: GestureDetector(
-                    onTap: () => context
-                        .read<CatalogBloc>()
-                        .add(CatalogFavoriteToggled(product.id)),
+                    onTap: () => context.read<CatalogBloc>().add(
+                      CatalogFavoriteToggled(product.id),
+                    ),
                     child: Container(
                       width: 24,
                       height: 24,

@@ -15,8 +15,8 @@ class CatalogRepositoryImpl implements CatalogRepository {
   @override
   Stream<List<CategoryEntity>> watchCategories() {
     return _dao.watchCategories().map(
-          (rows) => rows.map(CatalogMapper.categoryToEntity).toList(),
-        );
+      (rows) => rows.map(CatalogMapper.categoryToEntity).toList(),
+    );
   }
 
   @override
@@ -29,16 +29,16 @@ class CatalogRepositoryImpl implements CatalogRepository {
 
   @override
   Stream<List<ProductEntity>> watchProductsByCategory(String categoryId) {
-    return _dao.watchProductsByCategory(categoryId).map(
-          (rows) => rows.map(CatalogMapper.productToEntity).toList(),
-        );
+    return _dao
+        .watchProductsByCategory(categoryId)
+        .map((rows) => rows.map(CatalogMapper.productToEntity).toList());
   }
 
   @override
   Stream<List<ProductEntity>> watchProductsByBrand(String brandId) {
-    return _dao.watchProductsByBrand(brandId).map(
-          (rows) => rows.map(CatalogMapper.productToEntity).toList(),
-        );
+    return _dao
+        .watchProductsByBrand(brandId)
+        .map((rows) => rows.map(CatalogMapper.productToEntity).toList());
   }
 
   @override
@@ -63,8 +63,8 @@ class CatalogRepositoryImpl implements CatalogRepository {
   @override
   Stream<List<ProductEntity>> watchFavoriteProducts() {
     return _dao.watchFavoriteProducts().map(
-          (rows) => rows.map(CatalogMapper.productToEntity).toList(),
-        );
+      (rows) => rows.map(CatalogMapper.productToEntity).toList(),
+    );
   }
 
   @override

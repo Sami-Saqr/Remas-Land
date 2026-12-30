@@ -27,23 +27,23 @@ class CatalogDao extends DatabaseAccessor<AppDatabase> with _$CatalogDaoMixin {
 
   static const CustomExpression<bool> _noActiveRemoteCategories =
       CustomExpression<bool>(
-    "NOT EXISTS (SELECT 1 FROM categories c2 WHERE c2.id LIKE 'sb_%' AND c2.is_active = 1)",
-  );
+        "NOT EXISTS (SELECT 1 FROM categories c2 WHERE c2.id LIKE 'sb_%' AND c2.is_active = 1)",
+      );
 
   static const CustomExpression<bool> _noActiveRemoteBrands =
       CustomExpression<bool>(
-    "NOT EXISTS (SELECT 1 FROM brands b2 WHERE b2.id LIKE 'sb_%' AND b2.is_active = 1)",
-  );
+        "NOT EXISTS (SELECT 1 FROM brands b2 WHERE b2.id LIKE 'sb_%' AND b2.is_active = 1)",
+      );
 
   static const CustomExpression<bool> _noActiveRemoteProducts =
       CustomExpression<bool>(
-    "NOT EXISTS (SELECT 1 FROM products p2 WHERE p2.id LIKE 'sb_%' AND p2.is_active = 1)",
-  );
+        "NOT EXISTS (SELECT 1 FROM products p2 WHERE p2.id LIKE 'sb_%' AND p2.is_active = 1)",
+      );
 
   static const CustomExpression<bool> _noActiveRemoteBanners =
       CustomExpression<bool>(
-    "NOT EXISTS (SELECT 1 FROM banners bn2 WHERE bn2.id LIKE 'sb_%' AND bn2.is_active = 1)",
-  );
+        "NOT EXISTS (SELECT 1 FROM banners bn2 WHERE bn2.id LIKE 'sb_%' AND bn2.is_active = 1)",
+      );
 
   Expression<bool> _visibleCategoriesFilter($CategoriesTable t) {
     return t.isActive.equals(true) &
@@ -73,8 +73,9 @@ class CatalogDao extends DatabaseAccessor<AppDatabase> with _$CatalogDaoMixin {
   }
 
   Future<Category?> getCategoryById(String id) {
-    return (select(categories)..where((t) => t.id.equals(id)))
-        .getSingleOrNull();
+    return (select(
+      categories,
+    )..where((t) => t.id.equals(id))).getSingleOrNull();
   }
 
   Stream<List<Brand>> watchBrands() {
@@ -111,8 +112,9 @@ class CatalogDao extends DatabaseAccessor<AppDatabase> with _$CatalogDaoMixin {
   }
 
   Future<String?> getSettingValue(String key) async {
-    final row = await (select(appSettings)..where((t) => t.key.equals(key)))
-        .getSingleOrNull();
+    final row = await (select(
+      appSettings,
+    )..where((t) => t.key.equals(key))).getSingleOrNull();
     return row?.valueJson;
   }
 
@@ -121,8 +123,7 @@ class CatalogDao extends DatabaseAccessor<AppDatabase> with _$CatalogDaoMixin {
   }
 
   Future<Product?> getProductById(String id) {
-    return (select(products)..where((t) => t.id.equals(id)))
-        .getSingleOrNull();
+    return (select(products)..where((t) => t.id.equals(id))).getSingleOrNull();
   }
 
   Stream<List<Product>> watchProductsByCategory(String categoryId) {
@@ -130,26 +131,25 @@ class CatalogDao extends DatabaseAccessor<AppDatabase> with _$CatalogDaoMixin {
       return watchAllProducts();
     }
     if (categoryId == 'offers') {
-      return (select(products)
-            ..where(
-              (t) =>
-                  _visibleProductsFilter(t) &
-                  (t.isSpecialOffer.equals(true) |
-                      t.originalPricePiasters.isNotNull()),
-            ))
+      return (select(products)..where(
+            (t) =>
+                _visibleProductsFilter(t) &
+                (t.isSpecialOffer.equals(true) |
+                    t.originalPricePiasters.isNotNull()),
+          ))
           .watch();
     }
-    final query = select(products).join([
-      innerJoin(categories, categories.id.equalsExp(products.categoryId)),
-    ])
-      ..where(
-        _visibleProductsFilter(products) &
-            (categories.id.equals(categoryId) |
-                categories.slug.equals(categoryId)),
-      );
-    return query.watch().map(
-          (rows) => rows.map((row) => row.readTable(products)).toList(),
+    final query =
+        select(products).join([
+          innerJoin(categories, categories.id.equalsExp(products.categoryId)),
+        ])..where(
+          _visibleProductsFilter(products) &
+              (categories.id.equals(categoryId) |
+                  categories.slug.equals(categoryId)),
         );
+    return query.watch().map(
+      (rows) => rows.map((row) => row.readTable(products)).toList(),
+    );
   }
 
   Stream<List<Product>> watchProductsByBrand(String brandId) {
@@ -159,27 +159,23 @@ class CatalogDao extends DatabaseAccessor<AppDatabase> with _$CatalogDaoMixin {
   }
 
   Stream<List<Product>> watchSpotlightProducts() {
-    return (select(products)
-          ..where(
-            (t) => _visibleProductsFilter(t) & t.isSpotlight.equals(true),
-          ))
+    return (select(
+          products,
+        )..where((t) => _visibleProductsFilter(t) & t.isSpotlight.equals(true)))
         .watch();
   }
 
   Stream<List<Product>> watchSpecialOffers() {
-    return (select(products)
-          ..where(
-            (t) => _visibleProductsFilter(t) & t.isSpecialOffer.equals(true),
-          ))
+    return (select(products)..where(
+          (t) => _visibleProductsFilter(t) & t.isSpecialOffer.equals(true),
+        ))
         .watch();
   }
 
   Stream<List<Product>> watchPairingSuggestions() {
-    return (select(products)
-          ..where(
-            (t) =>
-                _visibleProductsFilter(t) & t.isPairingSuggestion.equals(true),
-          ))
+    return (select(products)..where(
+          (t) => _visibleProductsFilter(t) & t.isPairingSuggestion.equals(true),
+        ))
         .watch();
   }
 
@@ -201,7 +197,8 @@ class CatalogDao extends DatabaseAccessor<AppDatabase> with _$CatalogDaoMixin {
       }
       if (trimmed.isNotEmpty) {
         final pattern = '%$trimmed%';
-        condition = condition &
+        condition =
+            condition &
             (t.name.lower().like(pattern) |
                 t.nameAr.lower().like(pattern) |
                 t.subtitle.lower().like(pattern) |
@@ -225,11 +222,10 @@ class CatalogDao extends DatabaseAccessor<AppDatabase> with _$CatalogDaoMixin {
   Stream<List<Product>> watchFavoriteProducts() {
     final query = select(products).join([
       innerJoin(favorites, favorites.productId.equalsExp(products.id)),
-    ])
-      ..where(products.isActive.equals(true));
+    ])..where(products.isActive.equals(true));
     return query.watch().map(
-          (rows) => rows.map((row) => row.readTable(products)).toList(),
-        );
+      (rows) => rows.map((row) => row.readTable(products)).toList(),
+    );
   }
 
   /// Resolves a legacy `prod_*` ID (e.g. from historical orders) to its active
@@ -245,13 +241,14 @@ class CatalogDao extends DatabaseAccessor<AppDatabase> with _$CatalogDaoMixin {
       return existing.id;
     }
 
-    final lookupName =
-        (existing?.name ?? fallbackName ?? '').trim().toLowerCase();
+    final lookupName = (existing?.name ?? fallbackName ?? '')
+        .trim()
+        .toLowerCase();
     final normalizedLookup = normalizeProductName(lookupName);
     if (lookupName.isNotEmpty) {
-      final activeRemote = await (select(products)
-            ..where((t) => t.id.like('sb_%') & t.isActive.equals(true)))
-          .get();
+      final activeRemote = await (select(
+        products,
+      )..where((t) => t.id.like('sb_%') & t.isActive.equals(true))).get();
       for (final remote in activeRemote) {
         if (remote.name.trim().toLowerCase() == lookupName ||
             normalizeProductName(remote.name) == normalizedLookup) {
@@ -264,17 +261,17 @@ class CatalogDao extends DatabaseAccessor<AppDatabase> with _$CatalogDaoMixin {
   }
 
   Future<bool> toggleFavorite(String productId) async {
-    final existing = await (select(favorites)
-          ..where((t) => t.productId.equals(productId)))
-        .getSingleOrNull();
+    final existing = await (select(
+      favorites,
+    )..where((t) => t.productId.equals(productId))).getSingleOrNull();
     if (existing != null) {
-      await (delete(favorites)..where((t) => t.productId.equals(productId)))
-          .go();
+      await (delete(
+        favorites,
+      )..where((t) => t.productId.equals(productId))).go();
       return false;
     }
-    await into(favorites).insert(
-      FavoritesCompanion.insert(productId: productId),
-    );
+    await into(favorites)
+        .insert(FavoritesCompanion.insert(productId: productId));
     return true;
   }
 }

@@ -50,9 +50,12 @@ abstract final class AppConstants {
   static const Duration splashNavigationDelay = Duration(milliseconds: 2300);
   static const Duration bannerAutoSlideDuration = Duration(seconds: 3);
   static const Duration bannerTransitionDuration = Duration(milliseconds: 420);
-  static const Duration coverCarouselTransitionDuration =
-      Duration(milliseconds: 650);
-  static const Duration indicatorAnimationDuration = Duration(milliseconds: 280);
+  static const Duration coverCarouselTransitionDuration = Duration(
+    milliseconds: 650,
+  );
+  static const Duration indicatorAnimationDuration = Duration(
+    milliseconds: 280,
+  );
   static const Duration chipAnimationDuration = Duration(milliseconds: 180);
   static const Duration snackbarShortDuration = Duration(seconds: 1);
   static const Duration exitPromptDuration = Duration(seconds: 2);
@@ -77,6 +80,6 @@ abstract final class AppConstants {
   static const int currentSeedVersion = 7;
 
   // Demo flags
-  // TODO(M9): Set seedDemoCart to false before release and clear seeded cart items.
+  // TODO(release): Set seedDemoCart to false before release and clear seeded cart items — tracked in pre-release checklist.
   static const bool seedDemoCart = true;
 }

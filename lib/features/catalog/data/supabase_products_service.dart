@@ -1,5 +1,6 @@
+import 'dart:developer' as developer;
+
 import 'package:drift/drift.dart';
-import 'package:flutter/foundation.dart';
 import 'package:remas_land/core/constants/app_assets.dart';
 import 'package:remas_land/core/constants/app_strings.dart';
 import 'package:remas_land/core/database/app_database.dart';
@@ -49,20 +50,16 @@ class SupabaseProductsService {
                 .order('created_at', ascending: false),
           );
 
-    final validCategoryIds = (await (_db.select(_db.categories)
-              ..where((t) => t.isActive.equals(true)))
-            .get())
-        .map((c) => c.id)
-        .toSet();
+    final validCategoryIds = (await (_db.select(
+      _db.categories,
+    )..where((t) => t.isActive.equals(true))).get()).map((c) => c.id).toSet();
     final defaultCategoryId = validCategoryIds.contains('fresh-dairy')
         ? 'fresh-dairy'
         : (validCategoryIds.isNotEmpty ? validCategoryIds.first : 'milk');
 
-    final validBrandIds = (await (_db.select(_db.brands)
-              ..where((t) => t.isActive.equals(true)))
-            .get())
-        .map((b) => b.id)
-        .toSet();
+    final validBrandIds = (await (_db.select(
+      _db.brands,
+    )..where((t) => t.isActive.equals(true))).get()).map((b) => b.id).toSet();
     final defaultBrandId = validBrandIds.contains('juhayna')
         ? 'juhayna'
         : (validBrandIds.isNotEmpty ? validBrandIds.first : 'juhayna');
@@ -130,8 +127,7 @@ class SupabaseProductsService {
           .toList();
 
       final activeSbIds = entities.map((p) => p.id).toSet();
-      final activeVariantIds =
-          fetched.variants.map((v) => v.id.value).toSet();
+      final activeVariantIds = fetched.variants.map((v) => v.id.value).toSet();
 
       await _db.transaction(() async {
         await _db.batch((batch) {
@@ -144,20 +140,18 @@ class SupabaseProductsService {
           }
         });
 
-        await (_db.update(_db.products)
-              ..where(
-                (t) =>
-                    t.id.like('${SupabaseParsing.idPrefix}%') &
-                    t.id.isNotIn(activeSbIds),
-              ))
+        await (_db.update(_db.products)..where(
+              (t) =>
+                  t.id.like('${SupabaseParsing.idPrefix}%') &
+                  t.id.isNotIn(activeSbIds),
+            ))
             .write(const ProductsCompanion(isActive: Value(false)));
 
-        await (_db.update(_db.productVariants)
-              ..where(
-                (t) =>
-                    t.id.like('${SupabaseParsing.idPrefix}%') &
-                    t.id.isNotIn(activeVariantIds),
-              ))
+        await (_db.update(_db.productVariants)..where(
+              (t) =>
+                  t.id.like('${SupabaseParsing.idPrefix}%') &
+                  t.id.isNotIn(activeVariantIds),
+            ))
             .write(const ProductVariantsCompanion(isActive: Value(false)));
 
         await remapLegacyCartAndFavorites(
@@ -169,8 +163,12 @@ class SupabaseProductsService {
 
       return entities;
     } catch (error, stackTrace) {
-      debugPrint('Supabase products sync failed: $error');
-      debugPrintStack(stackTrace: stackTrace);
+      developer.log(
+        'Supabase products sync failed',
+        name: 'SupabaseProductsService',
+        error: error,
+        stackTrace: stackTrace,
+      );
       return const [];
     }
   }
@@ -185,8 +183,9 @@ class SupabaseProductsService {
     final rawId = row['id']?.toString() ?? '';
     final activeVariants = _sortedActiveVariants(row['product_variants']);
     if (activeVariants.isEmpty) {
-      debugPrint(
+      developer.log(
         'Supabase product $rawId skipped: no active product_variants found.',
+        name: 'SupabaseProductsService',
       );
       return null;
     }
@@ -243,10 +242,9 @@ class SupabaseProductsService {
     final priceNum = (primary['price'] as num?) ?? 0;
     final pricePiasters = (priceNum * 100).round();
     final oldPriceNum = primary['old_price'] as num?;
-    final originalPricePiasters =
-        oldPriceNum != null && oldPriceNum > priceNum
-            ? (oldPriceNum * 100).round()
-            : null;
+    final originalPricePiasters = oldPriceNum != null && oldPriceNum > priceNum
+        ? (oldPriceNum * 100).round()
+        : null;
 
     final stock = (primary['stock'] as num?)?.toInt() ?? 0;
     final variantLabel = SupabaseParsing.textOr(primary['label']);
@@ -255,7 +253,8 @@ class SupabaseProductsService {
       variantLabel,
     );
 
-    final rawTone = SupabaseParsing.nullableText(row['badge_tone']) ?? 'primary';
+    final rawTone =
+        SupabaseParsing.nullableText(row['badge_tone']) ?? 'primary';
     final badgeTone = const {'primary', 'amber', 'softBlue'}.contains(rawTone)
         ? rawTone
         : 'primary';
@@ -318,8 +317,10 @@ class SupabaseProductsService {
       ),
       isNewArrival: SupabaseParsing.boolOr(row['is_new_arrival'], false),
       isPopular: SupabaseParsing.boolOr(row['is_popular'], false),
-      isPairingSuggestion:
-          SupabaseParsing.boolOr(row['is_pairing_suggestion'], false),
+      isPairingSuggestion: SupabaseParsing.boolOr(
+        row['is_pairing_suggestion'],
+        false,
+      ),
     );
 
     return _MappedProduct(product: product, variants: variantCompanions);

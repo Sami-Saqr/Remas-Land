@@ -11,7 +11,7 @@ part 'category_products_state.dart';
 class CategoryProductsBloc
     extends Bloc<CategoryProductsEvent, CategoryProductsState> {
   CategoryProductsBloc(this._repository)
-      : super(const CategoryProductsState()) {
+    : super(const CategoryProductsState()) {
     on<CategoryProductsStarted>(_onStarted);
     on<CategoryProductsSearchChanged>(_onSearchChanged);
     on<CategoryProductsFilterChanged>(_onFilterChanged);
@@ -25,10 +25,7 @@ class CategoryProductsBloc
     Emitter<CategoryProductsState> emit,
   ) async {
     emit(
-      state.copyWith(
-        status: CategoryProductsStatus.loading,
-        slug: event.slug,
-      ),
+      state.copyWith(status: CategoryProductsStatus.loading, slug: event.slug),
     );
 
     await emit.forEach<List<ProductEntity>>(

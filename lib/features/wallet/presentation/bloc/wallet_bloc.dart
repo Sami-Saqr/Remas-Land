@@ -12,7 +12,7 @@ part 'wallet_state.dart';
 /// BLoC watching wallet balance, transactions, and saved cards.
 class WalletBloc extends Bloc<WalletEvent, WalletState> {
   WalletBloc(this._repository)
-      : super(WalletState(isBalanceHidden: _repository.isBalanceHidden())) {
+    : super(WalletState(isBalanceHidden: _repository.isBalanceHidden())) {
     on<WalletStarted>(_onStarted);
     on<WalletBalanceVisibilityToggled>(_onBalanceVisibilityToggled);
     on<_WalletAccountLoaded>(_onAccountLoaded);
@@ -56,16 +56,8 @@ class WalletBloc extends Bloc<WalletEvent, WalletState> {
     await _repository.setBalanceHidden(next);
   }
 
-  void _onAccountLoaded(
-    _WalletAccountLoaded event,
-    Emitter<WalletState> emit,
-  ) {
-    emit(
-      state.copyWith(
-        status: WalletStatus.loaded,
-        wallet: event.wallet,
-      ),
-    );
+  void _onAccountLoaded(_WalletAccountLoaded event, Emitter<WalletState> emit) {
+    emit(state.copyWith(status: WalletStatus.loaded, wallet: event.wallet));
   }
 
   void _onTransactionsLoaded(
@@ -84,23 +76,12 @@ class WalletBloc extends Bloc<WalletEvent, WalletState> {
     _WalletSavedCardsLoaded event,
     Emitter<WalletState> emit,
   ) {
-    emit(
-      state.copyWith(
-        status: WalletStatus.loaded,
-        savedCards: event.cards,
-      ),
-    );
+    emit(state.copyWith(status: WalletStatus.loaded, savedCards: event.cards));
   }
 
-  void _onErrorOccurred(
-    _WalletErrorOccurred event,
-    Emitter<WalletState> emit,
-  ) {
+  void _onErrorOccurred(_WalletErrorOccurred event, Emitter<WalletState> emit) {
     emit(
-      state.copyWith(
-        status: WalletStatus.error,
-        errorMessage: event.message,
-      ),
+      state.copyWith(status: WalletStatus.error, errorMessage: event.message),
     );
   }
 

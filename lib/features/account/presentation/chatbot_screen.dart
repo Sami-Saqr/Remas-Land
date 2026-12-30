@@ -38,16 +38,8 @@ class _ChatbotScreenState extends State<ChatbotScreen> {
   }
 
   List<String> _quickReplies(bool isAr) => isAr
-      ? const [
-          'موعد التوصيل؟',
-          'هل المنتجات طازجة؟',
-          'تتبع طلبي',
-        ]
-      : const [
-          'Delivery time?',
-          'Is it fresh ?',
-          'Track my order',
-        ];
+      ? const ['موعد التوصيل؟', 'هل المنتجات طازجة؟', 'تتبع طلبي']
+      : const ['Delivery time?', 'Is it fresh ?', 'Track my order'];
 
   @override
   void dispose() {
@@ -128,8 +120,9 @@ class _ChatbotScreenState extends State<ChatbotScreen> {
                       child: Icon(
                         Icons.chevron_left_rounded,
                         size: 26,
-                        color:
-                            isDark ? colors.inkPrimary : AppColors.authGreen500,
+                        color: isDark
+                            ? colors.inkPrimary
+                            : AppColors.authGreen500,
                       ),
                     ),
                   ),
@@ -207,8 +200,9 @@ class _ChatbotScreenState extends State<ChatbotScreen> {
                                 : AppColors.onPrimary,
                             borderRadius: BorderRadius.circular(24),
                             border: Border.all(
-                              color: AppColors.authGreen200
-                                  .withValues(alpha: 0.7),
+                              color: AppColors.authGreen200.withValues(
+                                alpha: 0.7,
+                              ),
                               width: 0.7,
                             ),
                           ),
@@ -241,7 +235,9 @@ class _ChatbotScreenState extends State<ChatbotScreen> {
                         color: isDark ? colors.surface : Colors.transparent,
                         borderRadius: BorderRadius.circular(14),
                         border: Border.all(
-                          color: isDark ? colors.border : AppColors.authGreen200,
+                          color: isDark
+                              ? colors.border
+                              : AppColors.authGreen200,
                           width: 0.7,
                         ),
                       ),

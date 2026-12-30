@@ -1,6 +1,14 @@
+/// Product detail screen for viewing a single item's photos, sizes/variants,
+/// nutrition facts, and recommended pairings, and adding it to the cart.
+///
+/// State: [ProductDetailBloc] (scoped per screen), [CatalogBloc] (favorites &
+/// recommendations), [CartBloc] (add-to-cart).
+/// Edit size logic in `product_size_resolver.dart` and sub-sections in
+/// `features/catalog/presentation/widgets/`.
+library;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:go_router/go_router.dart';
 
 import 'package:remas_land/app/theme/app_theme.dart';
 import 'package:remas_land/core/constants/app_constants.dart';
@@ -12,6 +20,10 @@ import 'package:remas_land/features/catalog/domain/product_entity.dart';
 import 'package:remas_land/features/catalog/domain/product_variant_entity.dart';
 import 'package:remas_land/features/catalog/presentation/bloc/catalog_bloc.dart';
 import 'package:remas_land/features/catalog/presentation/bloc/product_detail_bloc.dart';
+import 'package:remas_land/features/catalog/presentation/widgets/product_detail_bottom_bar_widget.dart';
+import 'package:remas_land/features/catalog/presentation/widgets/product_facts_card_widget.dart';
+import 'package:remas_land/features/catalog/presentation/widgets/product_recommended_list_widget.dart';
+import 'package:remas_land/features/catalog/presentation/widgets/product_size_resolver.dart';
 
 /// Product detail screen matching Figma node 264:3272.
 class ProductDetailScreen extends StatelessWidget {
@@ -40,81 +52,15 @@ class _ProductDetailView extends StatefulWidget {
 }
 
 class _ProductDetailViewState extends State<_ProductDetailView> {
-  static List<({String label, double multiplier})> _defaultSizesForProduct(
-    ProductEntity product,
-    bool isAr,
-  ) {
-    final cat = product.categoryId.toLowerCase();
-    final text =
-        '${product.name} ${product.nameAr} ${product.unitLabel} ${product.unitLabelAr}'
-            .toLowerCase();
-
-    final isLiquidDrink =
-        cat == 'milk' ||
-        text.contains('rayeb') ||
-        text.contains('رايب') ||
-        text.contains('milk') ||
-        text.contains('حليب') ||
-        text.contains('ml') ||
-        text.contains('مل') ||
-        text.contains('bottle') ||
-        text.contains('زجاجة');
-
-    if (isLiquidDrink) {
-      if (text.contains('250') || text.contains('mini') || text.contains('ميني')) {
-        return [
-          (label: isAr ? '٢٥٠ مل' : '250 ml', multiplier: 1.0),
-          (label: isAr ? '٥٠٠ مل' : '500 ml', multiplier: 1.8),
-          (label: isAr ? '١ لتر' : '1L', multiplier: 3.2),
-        ];
-      }
-      return [
-        (label: isAr ? '٥٠٠ مل' : '500 ml', multiplier: 0.6),
-        (label: isAr ? '١ لتر' : '1L', multiplier: 1.0),
-        (label: isAr ? '٢ لتر' : '2L', multiplier: 1.85),
-      ];
-    }
-
-    if (cat == 'yogurt') {
-      return [
-        (label: isAr ? 'عبوة واحدة' : '1 Pack', multiplier: 1.0),
-        (label: isAr ? 'عبوة ٤ أكواب' : '4-Pack', multiplier: 3.8),
-        (label: isAr ? 'عبوة ٦ أكواب' : '6-Pack', multiplier: 5.5),
-      ];
-    }
-
-    if (cat == 'desserts' || cat == 'ice-cream') {
-      if (text.contains('jar') || text.contains('برطمان')) {
-        return [
-          (label: isAr ? '٣٥٠ جم' : '350g', multiplier: 1.0),
-          (label: isAr ? '٥٠٠ جم' : '500g', multiplier: 1.35),
-          (label: isAr ? '١ كجم' : '1 kg', multiplier: 2.5),
-        ];
-      }
-      return [
-        (label: isAr ? 'عبوة واحدة' : '1 Pack', multiplier: 1.0),
-        (label: isAr ? 'عبوتان' : '2-Pack', multiplier: 1.9),
-        (label: isAr ? 'علبة عائلية' : 'Family Box', multiplier: 3.4),
-      ];
-    }
-
-    // Cheese, butter, qishta, morta, spreads, salads, sauces -> weight units
-    return [
-      (label: isAr ? '٢٥٠ جم' : '250g', multiplier: 1.0),
-      (label: isAr ? '٥٠٠ جم' : '500g', multiplier: 1.85),
-      (label: isAr ? '١ كجم' : '1 kg', multiplier: 3.4),
-    ];
-  }
-
   int _selectedSizeIndex = 0;
   int _quantity = 1;
 
   void _addToCart(BuildContext context, ProductEntity product) {
     final strings = context.strings;
     final isArabic = context.isArabic;
-    context
-        .read<CartBloc>()
-        .add(CartItemAdded(product.id, quantity: _quantity));
+    context.read<CartBloc>().add(
+      CartItemAdded(product.id, quantity: _quantity),
+    );
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(
@@ -150,89 +96,32 @@ class _ProductDetailViewState extends State<_ProductDetailView> {
                 const AppBrandHeader(showBackButton: true),
                 Expanded(
                   child: switch (state.status) {
-                    ProductDetailStatus.initial ||
-                    ProductDetailStatus.loading when product == null =>
+                    ProductDetailStatus.initial || ProductDetailStatus.loading
+                        when product == null =>
                       const AppLoadingView(),
                     ProductDetailStatus.error when product == null =>
                       AppErrorView(
-                        onRetry: () => context
-                            .read<ProductDetailBloc>()
-                            .add(ProductDetailStarted(widget.productId)),
+                        onRetry: () => context.read<ProductDetailBloc>().add(
+                          ProductDetailStarted(widget.productId),
+                        ),
                       ),
                     _ when product == null => const AppEmptyView(),
                     _ => _buildBody(
-                        context,
-                        product: product,
-                        variants: state.variants,
-                        allProducts: allProducts,
-                        isArabic: isArabic,
-                      ),
+                      context,
+                      product: product,
+                      variants: state.variants,
+                      allProducts: allProducts,
+                      isArabic: isArabic,
+                    ),
                   },
                 ),
                 if (product != null)
-                  Container(
-                    padding: EdgeInsets.fromLTRB(
-                      24,
-                      10,
-                      24,
-                      MediaQuery.paddingOf(context).bottom + 14,
+                  ProductDetailBottomBarWidget(
+                    isFavorite: isFavorite,
+                    onToggleFavorite: () => context.read<CatalogBloc>().add(
+                      CatalogFavoriteToggled(widget.productId),
                     ),
-                    color: isDark ? colors.scaffoldBg : AppColors.figmaBg,
-                    child: Row(
-                      children: [
-                        GestureDetector(
-                          onTap: () => context
-                              .read<CatalogBloc>()
-                              .add(CatalogFavoriteToggled(widget.productId)),
-                          child: Container(
-                            width: 48,
-                            height: 48,
-                            decoration: BoxDecoration(
-                              color: isDark
-                                  ? colors.surface
-                                  : AppColors.figmaCardBg,
-                              borderRadius: BorderRadius.circular(14),
-                            ),
-                            alignment: Alignment.center,
-                            child: Icon(
-                              isFavorite
-                                  ? Icons.favorite_rounded
-                                  : Icons.favorite_border_rounded,
-                              size: 22,
-                              color: isFavorite
-                                  ? AppColors.authForgotRed
-                                  : (isDark
-                                      ? colors.inkPrimary
-                                      : AppColors.authGreen500),
-                            ),
-                          ),
-                        ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: SizedBox(
-                            height: 48,
-                            child: ElevatedButton(
-                              onPressed: () => _addToCart(context, product),
-                              style: ElevatedButton.styleFrom(
-                                backgroundColor: AppColors.authGreen500,
-                                foregroundColor: AppColors.figmaBg,
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(32),
-                                ),
-                                elevation: 0,
-                              ),
-                              child: Text(
-                                context.isArabic ? 'أضف للسلة' : 'Add To Cart',
-                                style: AppTypography.bodySemiBold.copyWith(
-                                  fontSize: 15,
-                                  color: AppColors.figmaBg,
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
+                    onAddToCart: () => _addToCart(context, product),
                   ),
               ],
             ),
@@ -252,7 +141,10 @@ class _ProductDetailViewState extends State<_ProductDetailView> {
     final colors = context.colors;
     final isDark = context.isDarkMode;
 
-    final defaultSizes = _defaultSizesForProduct(product, isArabic);
+    final defaultSizes = resolveDefaultProductSizes(
+      product,
+      isArabic: isArabic,
+    );
     final sizeLabels = variants.length > 1
         ? variants.map((v) => v.label).toList()
         : defaultSizes.map((s) => s.label).toList();
@@ -264,7 +156,7 @@ class _ProductDetailViewState extends State<_ProductDetailView> {
     final currency = context.strings.currencyCode;
     final priceText =
         '${(unitPiasters / AppConstants.piastersPerEgp).toStringAsFixed(2)} $currency';
-    final desc = product.localizedDescription(isArabic);
+    final description = product.localizedDescription(isArabic);
     final recommended = allProducts
         .where((p) => p.id != product.id)
         .take(4)
@@ -273,7 +165,6 @@ class _ProductDetailViewState extends State<_ProductDetailView> {
     return ListView(
       padding: const EdgeInsets.fromLTRB(24, 10, 24, 20),
       children: [
-        // Hero image
         ClipRRect(
           borderRadius: BorderRadius.circular(14),
           child: SizedBox(
@@ -298,11 +189,11 @@ class _ProductDetailViewState extends State<_ProductDetailView> {
         ),
         const SizedBox(height: 6),
         Text(
-          desc.isNotEmpty
-              ? desc
+          description.isNotEmpty
+              ? description
               : (isArabic
-                  ? 'استمتع بمنتجات ألبان طازجة عالية الجودة بطعم طبيعي لذيذ. مثالية لاحتياجاتك اليومية من الإفطار حتى أشهى وصفاتك.'
-                  : 'Enjoy fresh, high-quality dairy with a naturally delicious taste. Perfect for your daily needs, from breakfast to your favorite recipes.'),
+                    ? 'استمتع بمنتجات ألبان طازجة عالية الجودة بطعم طبيعي لذيذ. مثالية لاحتياجاتك اليومية من الإفطار حتى أشهى وصفاتك.'
+                    : 'Enjoy fresh, high-quality dairy with a naturally delicious taste. Perfect for your daily needs, from breakfast to your favorite recipes.'),
           style: AppTypography.caption.copyWith(
             fontSize: 11,
             height: 1.45,
@@ -310,7 +201,6 @@ class _ProductDetailViewState extends State<_ProductDetailView> {
           ),
         ),
         const SizedBox(height: 12),
-        // Price + Quantity stepper
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
@@ -321,53 +211,12 @@ class _ProductDetailViewState extends State<_ProductDetailView> {
                 color: isDark ? colors.inkPrimary : AppColors.inkPureBlack,
               ),
             ),
-            Container(
-              height: 28,
-              padding: const EdgeInsets.symmetric(horizontal: 8),
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(20),
-                border: Border.all(
-                  color: AppColors.authGreen300,
-                  width: 0.8,
-                ),
-              ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  GestureDetector(
-                    onTap: () {
-                      if (_quantity > 1) setState(() => _quantity--);
-                    },
-                    child: Icon(
-                      Icons.remove_rounded,
-                      size: 16,
-                      color:
-                          isDark ? colors.inkPrimary : AppColors.authGreen500,
-                    ),
-                  ),
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 14),
-                    child: Text(
-                      '$_quantity',
-                      style: AppTypography.caption.copyWith(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w600,
-                        color:
-                            isDark ? colors.inkPrimary : AppColors.authGreen500,
-                      ),
-                    ),
-                  ),
-                  GestureDetector(
-                    onTap: () => setState(() => _quantity++),
-                    child: Icon(
-                      Icons.add_rounded,
-                      size: 16,
-                      color:
-                          isDark ? colors.inkPrimary : AppColors.authGreen500,
-                    ),
-                  ),
-                ],
-              ),
+            _QuantityControl(
+              quantity: _quantity,
+              onDecrement: () {
+                if (_quantity > 1) setState(() => _quantity--);
+              },
+              onIncrement: () => setState(() => _quantity++),
             ),
           ],
         ),
@@ -411,8 +260,8 @@ class _ProductDetailViewState extends State<_ProductDetailView> {
                           color: i == safeIdx
                               ? AppColors.figmaCardBg
                               : (isDark
-                                  ? colors.inkPrimary
-                                  : AppColors.authGreen400),
+                                    ? colors.inkPrimary
+                                    : AppColors.authGreen400),
                         ),
                       ),
                     ),
@@ -432,7 +281,7 @@ class _ProductDetailViewState extends State<_ProductDetailView> {
           ),
         ),
         const SizedBox(height: 6),
-        _ProductFactsCard(isArabic: isArabic),
+        ProductFactsCardWidget(isArabic: isArabic),
         const SizedBox(height: 14),
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -459,235 +308,61 @@ class _ProductDetailViewState extends State<_ProductDetailView> {
         ),
         if (recommended.isNotEmpty) ...[
           const SizedBox(height: 18),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Text(
-                context.strings.recommendedForYouTitle,
-                style: AppTypography.bodySemiBold.copyWith(
-                  fontSize: 14,
-                  color: isDark ? colors.inkPrimary : AppColors.authGreen300,
-                ),
-              ),
-              GestureDetector(
-                onTap: () => context.push(AppConstants.routeTopRated),
-                child: Text(
-                  context.strings.seeAll,
-                  style: AppTypography.caption.copyWith(
-                    fontSize: 12,
-                    color: AppColors.authGreen200,
-                  ),
-                ),
-              ),
-            ],
+          ProductRecommendedListWidget(
+            products: recommended,
+            isArabic: isArabic,
           ),
-          const SizedBox(height: 10),
-          for (final rec in recommended) ...[
-            GestureDetector(
-              onTap: () => context.push(AppConstants.productPath(rec.id)),
-              child: Container(
-                margin: const EdgeInsets.only(bottom: 8),
-                padding: const EdgeInsets.all(10),
-                decoration: BoxDecoration(
-                  color: isDark ? colors.surface : AppColors.figmaCardBg,
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: Row(
-                  children: [
-                    ClipRRect(
-                      borderRadius: BorderRadius.circular(10),
-                      child: SizedBox(
-                        width: 60,
-                        height: 60,
-                        child: AppProductImage(
-                          imagePath: rec.imageAsset,
-                          width: 60,
-                          height: 60,
-                          fit: BoxFit.cover,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            rec.localizedName(isArabic),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: AppTypography.bodySemiBold.copyWith(
-                              fontSize: 13.5,
-                              color: isDark
-                                  ? colors.inkPrimary
-                                  : AppColors.authGreen500,
-                            ),
-                          ),
-                          const SizedBox(height: 2),
-                          Text(
-                            rec.localizedDescription(isArabic).isNotEmpty
-                                ? rec.localizedDescription(isArabic)
-                                : rec.localizedUnitLabel(isArabic),
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
-                            style: AppTypography.micro.copyWith(
-                              fontSize: 8.5,
-                              color: isDark
-                                  ? colors.inkMuted
-                                  : AppColors.authGreen500,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text(
-                          '${(rec.pricePiasters / AppConstants.piastersPerEgp).toStringAsFixed(2)} $currency',
-                          style: AppTypography.micro.copyWith(
-                            fontSize: 10,
-                            fontWeight: FontWeight.w500,
-                            color: isDark
-                                ? colors.inkPrimary
-                                : AppColors.figmaPriceInk,
-                          ),
-                        ),
-                        const SizedBox(width: 2),
-                        Icon(
-                          Icons.chevron_right_rounded,
-                          size: 16,
-                          color: isDark
-                              ? colors.inkSecondary
-                              : AppColors.authGreen500,
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ],
         ],
       ],
     );
   }
 }
 
-class _ProductFactsCard extends StatelessWidget {
-  const _ProductFactsCard({required this.isArabic});
-
-  final bool isArabic;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = context.colors;
-    final isDark = context.isDarkMode;
-    final borderColor = isDark ? colors.border : AppColors.authGreen200;
-
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(10),
-      decoration: BoxDecoration(
-        color: isDark ? colors.surface : Colors.transparent,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(
-          color: borderColor,
-          width: 0.5,
-        ),
-      ),
-      child: Column(
-        children: [
-          Row(
-            children: [
-              Expanded(
-                child: _FactCell(
-                  label: isArabic ? 'الدهون' : 'Fat',
-                  value: isArabic ? '٣٫٥٪' : '3.5%',
-                  dividerColor: borderColor,
-                ),
-              ),
-              const SizedBox(width: 24),
-              Expanded(
-                child: _FactCell(
-                  label: isArabic ? 'البروتين' : 'Protein',
-                  value: isArabic ? '٣٫٢٪' : '3.2%',
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 8),
-          Row(
-            children: [
-              Expanded(
-                child: _FactCell(
-                  label: isArabic ? 'التخزين' : 'Storage',
-                  value: isArabic ? '٢–٦°م' : '2 - 6 °c',
-                  dividerColor: borderColor,
-                ),
-              ),
-              const SizedBox(width: 24),
-              Expanded(
-                child: _FactCell(
-                  label: isArabic ? 'المنشأ' : 'Origin',
-                  value: isArabic ? 'مصر' : 'Egypt',
-                ),
-              ),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _FactCell extends StatelessWidget {
-  const _FactCell({
-    required this.label,
-    required this.value,
-    this.dividerColor,
+class _QuantityControl extends StatelessWidget {
+  const _QuantityControl({
+    required this.quantity,
+    required this.onDecrement,
+    required this.onIncrement,
   });
 
-  final String label;
-  final String value;
-  final Color? dividerColor;
+  final int quantity;
+  final VoidCallback onDecrement;
+  final VoidCallback onIncrement;
 
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
     final isDark = context.isDarkMode;
+    final iconColor = isDark ? colors.inkPrimary : AppColors.authGreen500;
 
     return Container(
-      padding: dividerColor != null
-          ? const EdgeInsetsDirectional.only(end: 12)
-          : EdgeInsets.zero,
-      decoration: dividerColor != null
-          ? BoxDecoration(
-              border: BorderDirectional(
-                end: BorderSide(color: dividerColor!, width: 0.5),
-              ),
-            )
-          : null,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+      height: 28,
+      padding: const EdgeInsets.symmetric(horizontal: 8),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: AppColors.authGreen300, width: 0.8),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
         children: [
-          Text(
-            label,
-            style: AppTypography.micro.copyWith(
-              fontSize: 9,
-              fontWeight: FontWeight.w400,
-              color: isDark ? colors.inkMuted : AppColors.authGreen500,
+          GestureDetector(
+            onTap: onDecrement,
+            child: Icon(Icons.remove_rounded, size: 16, color: iconColor),
+          ),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 14),
+            child: Text(
+              '$quantity',
+              style: AppTypography.caption.copyWith(
+                fontSize: 12,
+                fontWeight: FontWeight.w600,
+                color: iconColor,
+              ),
             ),
           ),
-          const SizedBox(height: 4),
-          Text(
-            value,
-            style: AppTypography.bodySemiBold.copyWith(
-              fontSize: 12.5,
-              fontWeight: FontWeight.w700,
-              color: isDark ? colors.inkPrimary : AppColors.figmaPriceInk,
-            ),
+          GestureDetector(
+            onTap: onIncrement,
+            child: Icon(Icons.add_rounded, size: 16, color: iconColor),
           ),
         ],
       ),

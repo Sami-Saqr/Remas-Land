@@ -6,10 +6,7 @@ import 'package:remas_land/core/widgets/app_buttons.dart';
 
 /// Centered loading indicator state for async screens and sections.
 class AppLoadingView extends StatelessWidget {
-  const AppLoadingView({
-    this.message,
-    super.key,
-  });
+  const AppLoadingView({this.message, super.key});
 
   final String? message;
 
@@ -108,12 +105,7 @@ class AppEmptyView extends StatelessWidget {
 
 /// Reusable error state view with retry button.
 class AppErrorView extends StatelessWidget {
-  const AppErrorView({
-    this.title,
-    this.message,
-    this.onRetry,
-    super.key,
-  });
+  const AppErrorView({this.title, this.message, this.onRetry, super.key});
 
   final String? title;
   final String? message;
@@ -137,11 +129,7 @@ class AppErrorView extends StatelessWidget {
                 color: colors.errorTint,
                 shape: BoxShape.circle,
               ),
-              child: Icon(
-                Icons.error_outline,
-                size: 28,
-                color: colors.error,
-              ),
+              child: Icon(Icons.error_outline, size: 28, color: colors.error),
             ),
             const SizedBox(height: AppSpacing.lg),
             Text(

@@ -23,49 +23,49 @@ class HomeNewOffersSection extends StatelessWidget {
   final VoidCallback onSeeAll;
 
   static List<_OfferBundleData> _defaultBundles(bool isAr) => [
-        _OfferBundleData(
-          title: isAr ? 'باقة اللايت والصحي!' : 'Light & Healthy Bundle!',
-          bullets: isAr
-              ? const [
-                  '٢٥٠ جم جبنة لايت قليلة الملح',
-                  '¼ كجم جبنة قريش خالية الدسم',
-                  '٨٥٠ مل حليب مبستر خالي الدسم',
-                  '٢ زبادي كبير خالي الدسم',
-                ]
-              : const [
-                  '250g Light Low-Salt Cheese',
-                  '¼ kg Fat-Free Cottage Cheese',
-                  '850ml Fat-Free Pasteurized Milk',
-                  '2 Large Fat-Free Yogurts',
-                ],
-          imageAsset: AppAssets.offerHealthawiya,
-          hotline: '15446',
-          rating: 4.5,
-          backgroundColor: AppColors.figmaOfferPink,
-          alignLeft: true,
-        ),
-        _OfferBundleData(
-          title: isAr ? 'باقة جرس الفسحة!' : 'School Break Bundle!',
-          bullets: isAr
-              ? const [
-                  '¼ كجم جبنة طبيعية قليلة الملح',
-                  '¼ كجم جبنة قريش طبيعية كاملة الدسم',
-                  '¼ كجم جبنة كريمي سبريد طبيعية',
-                  '٨٥٠ مل حليب بقري مبستر كامل الدسم',
-                ]
-              : const [
-                  '¼ kg Natural Low-Salt Cheese',
-                  '¼ kg Natural Full-Fat Qareesh Cheese',
-                  '¼ kg Natural Spread',
-                  "850 ml Full-Fat Pasteurized Cow's Milk",
-                ],
-          imageAsset: AppAssets.offerGarasElfosha,
-          hotline: '15446',
-          rating: 4.5,
-          backgroundColor: AppColors.figmaOfferBlue,
-          alignLeft: false,
-        ),
-      ];
+    _OfferBundleData(
+      title: isAr ? 'باقة اللايت والصحي!' : 'Light & Healthy Bundle!',
+      bullets: isAr
+          ? const [
+              '٢٥٠ جم جبنة لايت قليلة الملح',
+              '¼ كجم جبنة قريش خالية الدسم',
+              '٨٥٠ مل حليب مبستر خالي الدسم',
+              '٢ زبادي كبير خالي الدسم',
+            ]
+          : const [
+              '250g Light Low-Salt Cheese',
+              '¼ kg Fat-Free Cottage Cheese',
+              '850ml Fat-Free Pasteurized Milk',
+              '2 Large Fat-Free Yogurts',
+            ],
+      imageAsset: AppAssets.offerHealthawiya,
+      hotline: '15446',
+      rating: 4.5,
+      backgroundColor: AppColors.figmaOfferPink,
+      alignLeft: true,
+    ),
+    _OfferBundleData(
+      title: isAr ? 'باقة جرس الفسحة!' : 'School Break Bundle!',
+      bullets: isAr
+          ? const [
+              '¼ كجم جبنة طبيعية قليلة الملح',
+              '¼ كجم جبنة قريش طبيعية كاملة الدسم',
+              '¼ كجم جبنة كريمي سبريد طبيعية',
+              '٨٥٠ مل حليب بقري مبستر كامل الدسم',
+            ]
+          : const [
+              '¼ kg Natural Low-Salt Cheese',
+              '¼ kg Natural Full-Fat Qareesh Cheese',
+              '¼ kg Natural Spread',
+              "850 ml Full-Fat Pasteurized Cow's Milk",
+            ],
+      imageAsset: AppAssets.offerGarasElfosha,
+      hotline: '15446',
+      rating: 4.5,
+      backgroundColor: AppColors.figmaOfferBlue,
+      alignLeft: false,
+    ),
+  ];
 
   @override
   Widget build(BuildContext context) {
@@ -83,8 +83,9 @@ class HomeNewOffersSection extends StatelessWidget {
               ? remote.localizedTitle(isAr)
               : base.title,
           bullets: base.bullets,
-          imageAsset:
-              remote.imageAsset.isNotEmpty ? remote.imageAsset : base.imageAsset,
+          imageAsset: remote.imageAsset.isNotEmpty
+              ? remote.imageAsset
+              : base.imageAsset,
           hotline: base.hotline,
           rating: remote.rating ?? base.rating,
           backgroundColor: base.backgroundColor,
@@ -146,10 +147,7 @@ class HomeNewOffersSection extends StatelessWidget {
 }
 
 class _AsymmetricOfferCard extends StatelessWidget {
-  const _AsymmetricOfferCard({
-    required this.bundle,
-    required this.onTap,
-  });
+  const _AsymmetricOfferCard({required this.bundle, required this.onTap});
 
   final _OfferBundleData bundle;
   final VoidCallback onTap;

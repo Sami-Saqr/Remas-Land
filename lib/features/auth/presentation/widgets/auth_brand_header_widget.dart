@@ -44,9 +44,7 @@ class AuthBrandHeader extends StatelessWidget {
           Text(
             title!,
             textAlign: TextAlign.center,
-            style: AppTypography.authTitle.copyWith(
-              color: colors.authHeading,
-            ),
+            style: AppTypography.authTitle.copyWith(color: colors.authHeading),
           ),
         ],
         if (subtitle != null) ...[

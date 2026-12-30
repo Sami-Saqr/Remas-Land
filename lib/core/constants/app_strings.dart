@@ -246,7 +246,11 @@ abstract class AppStrings {
   String get emptyListTitle;
   String get emptyListMessage;
   String addedToCartMessage(String productName);
-  String addedCountWeightToCartMessage(int count, String productName, String weight);
+  String addedCountWeightToCartMessage(
+    int count,
+    String productName,
+    String weight,
+  );
 
   // Home & Discovery
   String get deliverToLabel;

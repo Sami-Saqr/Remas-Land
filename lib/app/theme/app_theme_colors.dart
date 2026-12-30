@@ -175,25 +175,13 @@ class AppThemeColors extends ThemeExtension<AppThemeColors> {
     authMutedLink: AppColors.darkInkMuted,
     authDangerLink: AppColors.darkError,
     cardShadow: [
-      BoxShadow(
-        color: Color(0x33000000),
-        blurRadius: 16,
-        offset: Offset(0, 4),
-      ),
+      BoxShadow(color: Color(0x33000000), blurRadius: 16, offset: Offset(0, 4)),
     ],
     softShadow: [
-      BoxShadow(
-        color: Color(0x2E000000),
-        blurRadius: 8,
-        offset: Offset(0, 2),
-      ),
+      BoxShadow(color: Color(0x2E000000), blurRadius: 8, offset: Offset(0, 2)),
     ],
     xsShadow: [
-      BoxShadow(
-        color: Color(0x26000000),
-        blurRadius: 3,
-        offset: Offset(0, 1),
-      ),
+      BoxShadow(color: Color(0x26000000), blurRadius: 3, offset: Offset(0, 1)),
     ],
   );
 
@@ -295,8 +283,11 @@ class AppThemeColors extends ThemeExtension<AppThemeColors> {
       surface: Color.lerp(surface, other.surface, t)!,
       surfaceElevated: Color.lerp(surfaceElevated, other.surfaceElevated, t)!,
       surfaceTint: Color.lerp(surfaceTint, other.surfaceTint, t)!,
-      surfaceTintStrong:
-          Color.lerp(surfaceTintStrong, other.surfaceTintStrong, t)!,
+      surfaceTintStrong: Color.lerp(
+        surfaceTintStrong,
+        other.surfaceTintStrong,
+        t,
+      )!,
       inputSurface: Color.lerp(inputSurface, other.inputSurface, t)!,
       badgeTint: Color.lerp(badgeTint, other.badgeTint, t)!,
       border: Color.lerp(border, other.border, t)!,
@@ -314,22 +305,34 @@ class AppThemeColors extends ThemeExtension<AppThemeColors> {
       homeDiscoverBg: Color.lerp(homeDiscoverBg, other.homeDiscoverBg, t)!,
       homeOffersBg: Color.lerp(homeOffersBg, other.homeOffersBg, t)!,
       homeTopRatedBg: Color.lerp(homeTopRatedBg, other.homeTopRatedBg, t)!,
-      coverGradientStart:
-          Color.lerp(coverGradientStart, other.coverGradientStart, t)!,
-      coverGradientEnd:
-          Color.lerp(coverGradientEnd, other.coverGradientEnd, t)!,
+      coverGradientStart: Color.lerp(
+        coverGradientStart,
+        other.coverGradientStart,
+        t,
+      )!,
+      coverGradientEnd: Color.lerp(
+        coverGradientEnd,
+        other.coverGradientEnd,
+        t,
+      )!,
       navBarBg: Color.lerp(navBarBg, other.navBarBg, t)!,
       authPrimary: Color.lerp(authPrimary, other.authPrimary, t)!,
       authLink: Color.lerp(authLink, other.authLink, t)!,
       authHeading: Color.lerp(authHeading, other.authHeading, t)!,
       authInputBg: Color.lerp(authInputBg, other.authInputBg, t)!,
       authInputBorder: Color.lerp(authInputBorder, other.authInputBorder, t)!,
-      authInputFocusedBorder:
-          Color.lerp(authInputFocusedBorder, other.authInputFocusedBorder, t)!,
+      authInputFocusedBorder: Color.lerp(
+        authInputFocusedBorder,
+        other.authInputFocusedBorder,
+        t,
+      )!,
       authInputText: Color.lerp(authInputText, other.authInputText, t)!,
       authSocialBg: Color.lerp(authSocialBg, other.authSocialBg, t)!,
-      authSocialBorder:
-          Color.lerp(authSocialBorder, other.authSocialBorder, t)!,
+      authSocialBorder: Color.lerp(
+        authSocialBorder,
+        other.authSocialBorder,
+        t,
+      )!,
       authInactiveTab: Color.lerp(authInactiveTab, other.authInactiveTab, t)!,
       authDotInactive: Color.lerp(authDotInactive, other.authDotInactive, t)!,
       authMutedLink: Color.lerp(authMutedLink, other.authMutedLink, t)!,

@@ -39,10 +39,13 @@ class CatalogBloc extends Bloc<CatalogEvent, CatalogState> {
       (categories) => add(_CatalogCategoriesUpdated(categories)),
       onError: (Object error) => add(_CatalogErrorOccurred(error.toString())),
     );
-    _productsSub = _repository.watchProductsByCategory('all').listen(
-      (products) => add(_CatalogProductsUpdated(products)),
-      onError: (Object error) => add(_CatalogErrorOccurred(error.toString())),
-    );
+    _productsSub = _repository
+        .watchProductsByCategory('all')
+        .listen(
+          (products) => add(_CatalogProductsUpdated(products)),
+          onError: (Object error) =>
+              add(_CatalogErrorOccurred(error.toString())),
+        );
     _favIdsSub = _repository.watchFavoriteIds().listen(
       (ids) => add(_CatalogFavoriteIdsUpdated(ids)),
       onError: (Object error) => add(_CatalogErrorOccurred(error.toString())),
@@ -77,10 +80,7 @@ class CatalogBloc extends Bloc<CatalogEvent, CatalogState> {
     Emitter<CatalogState> emit,
   ) {
     emit(
-      state.copyWith(
-        status: CatalogStatus.loaded,
-        allProducts: event.products,
-      ),
+      state.copyWith(status: CatalogStatus.loaded, allProducts: event.products),
     );
   }
 
@@ -108,10 +108,7 @@ class CatalogBloc extends Bloc<CatalogEvent, CatalogState> {
     Emitter<CatalogState> emit,
   ) {
     emit(
-      state.copyWith(
-        status: CatalogStatus.error,
-        errorMessage: event.message,
-      ),
+      state.copyWith(status: CatalogStatus.error, errorMessage: event.message),
     );
   }
 

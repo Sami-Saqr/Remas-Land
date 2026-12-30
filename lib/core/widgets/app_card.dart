@@ -27,7 +27,8 @@ class AppCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.colors;
     final content = Padding(padding: padding, child: child);
-    final effectiveBorder = border ??
+    final effectiveBorder =
+        border ??
         (context.isDarkMode ? Border.all(color: colors.border) : null);
 
     Widget surface = Material(
@@ -36,11 +37,7 @@ class AppCard extends StatelessWidget {
       clipBehavior: Clip.antiAlias,
       child: onTap == null
           ? content
-          : InkWell(
-              onTap: onTap,
-              borderRadius: borderRadius,
-              child: content,
-            ),
+          : InkWell(onTap: onTap, borderRadius: borderRadius, child: content),
     );
 
     if (effectiveBorder != null) {

@@ -20,10 +20,7 @@ void main() {
     final db = AppDatabase.forTesting(NativeDatabase.memory());
 
     await tester.pumpWidget(
-      RemasLandApp(
-        database: db,
-        sharedPreferences: sharedPrefs,
-      ),
+      RemasLandApp(database: db, sharedPreferences: sharedPrefs),
     );
     // Splash screen transitions smoothly to Onboarding on fresh install
     await tester.pump();
@@ -104,39 +101,37 @@ void main() {
     expect(find.text(AppStrings.en.emptyListTitle), findsOneWidget);
   });
 
-  testWidgets('Auto-login goes directly to Home when logged in and double-back prompts exit', (
-    WidgetTester tester,
-  ) async {
-    tester.view.physicalSize = const Size(390, 844);
-    tester.view.devicePixelRatio = 1.0;
-    addTearDown(tester.view.reset);
+  testWidgets(
+    'Auto-login goes directly to Home when logged in and double-back prompts exit',
+    (WidgetTester tester) async {
+      tester.view.physicalSize = const Size(390, 844);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.reset);
 
-    SharedPreferences.setMockInitialValues({'pref_is_logged_in': true});
-    final sharedPrefs = await SharedPreferences.getInstance();
-    final db = AppDatabase.forTesting(NativeDatabase.memory());
+      SharedPreferences.setMockInitialValues({'pref_is_logged_in': true});
+      final sharedPrefs = await SharedPreferences.getInstance();
+      final db = AppDatabase.forTesting(NativeDatabase.memory());
 
-    await tester.pumpWidget(
-      RemasLandApp(
-        database: db,
-        sharedPreferences: sharedPrefs,
-      ),
-    );
+      await tester.pumpWidget(
+        RemasLandApp(database: db, sharedPreferences: sharedPrefs),
+      );
 
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 2300));
-    await tester.pumpAndSettle();
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 2300));
+      await tester.pumpAndSettle();
 
-    // Skipped Login and landed directly on Home
-    expect(find.text(AppStrings.en.deliverToLabel), findsOneWidget);
-    expect(find.text('SIGN IN'), findsNothing);
+      // Skipped Login and landed directly on Home
+      expect(find.text(AppStrings.en.deliverToLabel), findsOneWidget);
+      expect(find.text('SIGN IN'), findsNothing);
 
-    // Pressing back once on Home shows double-tap exit prompt
-    await tester.binding.handlePopRoute();
-    await tester.pump();
-    expect(find.text(AppStrings.en.pressBackAgainToExit), findsOneWidget);
+      // Pressing back once on Home shows double-tap exit prompt
+      await tester.binding.handlePopRoute();
+      await tester.pump();
+      expect(find.text(AppStrings.en.pressBackAgainToExit), findsOneWidget);
 
-    await tester.pumpWidget(const SizedBox.shrink());
-    await tester.pump(const Duration(seconds: 4));
-    await tester.runAsync(db.close);
-  });
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pump(const Duration(seconds: 4));
+      await tester.runAsync(db.close);
+    },
+  );
 }

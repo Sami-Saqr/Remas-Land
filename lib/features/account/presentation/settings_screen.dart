@@ -1,3 +1,10 @@
+/// App settings screen for notifications toggle, language switching (AR/EN),
+/// and account deletion confirmation.
+///
+/// State: [AppSettingsCubit] (locale & avatar).
+/// Edit language/delete bottom sheets and row cards in `settings_widgets.dart`.
+library;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -8,6 +15,7 @@ import 'package:remas_land/core/constants/app_assets.dart';
 import 'package:remas_land/core/constants/app_constants.dart';
 import 'package:remas_land/core/constants/app_strings.dart';
 import 'package:remas_land/core/widgets/widgets.dart';
+import 'package:remas_land/features/account/presentation/widgets/settings_widgets.dart';
 
 /// Settings screen matching Figma nodes 221:6176 (Setting), 221:6245
 /// (Choose Language bottom sheet), and 221:6423 (Delete Account bottom sheet).
@@ -22,193 +30,30 @@ class _SettingsScreenState extends State<SettingsScreen> {
   bool _notificationsEnabled = true;
 
   void _showLanguageSheet(BuildContext context, String currentCode) {
-    String selected = currentCode;
-    final colors = context.colors;
-    final isDark = context.isDarkMode;
-
     showModalBottomSheet<void>(
       context: context,
       backgroundColor: Colors.transparent,
-      builder: (sheetContext) {
-        return StatefulBuilder(
-          builder: (context, setSheetState) {
-            return Container(
-              padding: EdgeInsets.fromLTRB(
-                24,
-                22,
-                24,
-                MediaQuery.paddingOf(sheetContext).bottom + 24,
-              ),
-              decoration: BoxDecoration(
-                color: isDark ? colors.surface : AppColors.onPrimary,
-                borderRadius: const BorderRadius.vertical(
-                  top: Radius.circular(24),
-                ),
-              ),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    context.isArabic ? 'اختر اللغة' : 'Choose Language',
-                    style: AppTypography.sectionTitle.copyWith(
-                      fontSize: 18,
-                      fontWeight: FontWeight.w500,
-                      color: isDark ? colors.inkPrimary : AppColors.inkPureBlack,
-                    ),
-                  ),
-                  const SizedBox(height: 18),
-                  _LanguageOptionTile(
-                    label: 'English',
-                    selected: selected == 'en',
-                    onTap: () => setSheetState(() => selected = 'en'),
-                  ),
-                  const SizedBox(height: 10),
-                  _LanguageOptionTile(
-                    label: 'العربية',
-                    selected: selected == 'ar',
-                    onTap: () => setSheetState(() => selected = 'ar'),
-                  ),
-                  const SizedBox(height: 22),
-                  SizedBox(
-                    width: double.infinity,
-                    height: 48,
-                    child: ElevatedButton(
-                      onPressed: () {
-                        this
-                            .context
-                            .read<AppSettingsCubit>()
-                            .setLanguageCode(selected);
-                        Navigator.of(sheetContext).pop();
-                      },
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: AppColors.authGreen500,
-                        foregroundColor: AppColors.figmaBg,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(32),
-                        ),
-                        elevation: 0,
-                      ),
-                      child: Text(
-                        context.strings.save,
-                        style: AppTypography.bodySemiBold.copyWith(
-                          fontSize: 14,
-                          color: AppColors.figmaBg,
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            );
-          },
-        );
-      },
+      builder: (sheetContext) => SettingsLanguageSheet(
+        initialCode: currentCode,
+        onSave: (selected) {
+          this.context.read<AppSettingsCubit>().setLanguageCode(selected);
+          Navigator.of(sheetContext).pop();
+        },
+      ),
     );
   }
 
   void _showDeleteAccountSheet(BuildContext context) {
-    final colors = context.colors;
-    final isDark = context.isDarkMode;
-
     showModalBottomSheet<void>(
       context: context,
       backgroundColor: Colors.transparent,
-      builder: (sheetContext) {
-        return Container(
-          padding: EdgeInsets.fromLTRB(
-            24,
-            24,
-            24,
-            MediaQuery.paddingOf(sheetContext).bottom + 24,
-          ),
-          decoration: BoxDecoration(
-            color: isDark ? colors.surface : AppColors.onPrimary,
-            borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const Icon(
-                Icons.delete_outline_rounded,
-                size: 32,
-                color: AppColors.authForgotRed,
-              ),
-              const SizedBox(height: 12),
-              Text(
-                context.isArabic ? 'حذف الحساب' : 'Delete Account',
-                style: AppTypography.bodySemiBold.copyWith(
-                  fontSize: 16,
-                  color: AppColors.authForgotRed,
-                ),
-              ),
-              const SizedBox(height: 6),
-              Text(
-                context.isArabic
-                    ? 'هل أنت متأكد أنك تريد حذف حسابك؟'
-                    : 'Are You Sure You Need To Delete Your Account',
-                textAlign: TextAlign.center,
-                style: AppTypography.caption.copyWith(
-                  fontSize: 12,
-                  color: AppColors.authForgotRed.withValues(alpha: 0.85),
-                ),
-              ),
-              const SizedBox(height: 22),
-              Row(
-                children: [
-                  Expanded(
-                    child: SizedBox(
-                      height: 46,
-                      child: ElevatedButton(
-                        onPressed: () {
-                          Navigator.of(sheetContext).pop();
-                          context.go(AppConstants.routeLogin);
-                        },
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: const Color(0xFFB71C1C),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(24),
-                          ),
-                          elevation: 0,
-                        ),
-                        child: Text(
-                          context.isArabic ? 'حذف الحساب' : 'Delete Account',
-                          style: AppTypography.bodySemiBold.copyWith(
-                            fontSize: 13,
-                            color: Colors.white,
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: SizedBox(
-                      height: 46,
-                      child: ElevatedButton(
-                        onPressed: () => Navigator.of(sheetContext).pop(),
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: AppColors.authGreen100,
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(24),
-                          ),
-                          elevation: 0,
-                        ),
-                        child: Text(
-                          context.strings.cancel,
-                          style: AppTypography.bodyMedium.copyWith(
-                            fontSize: 13,
-                            color: Colors.white,
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ],
-          ),
-        );
-      },
+      builder: (sheetContext) => SettingsDeleteAccountSheet(
+        onConfirmDelete: () {
+          Navigator.of(sheetContext).pop();
+          context.go(AppConstants.routeLogin);
+        },
+        onCancel: () => Navigator.of(sheetContext).pop(),
+      ),
     );
   }
 
@@ -282,11 +127,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       ),
                     ),
                     const SizedBox(height: 18),
-                    _SettingGroupLabel(
+                    SettingGroupLabelWidget(
                       context.isArabic ? 'الإشعارات' : 'Notification',
                     ),
                     const SizedBox(height: 10),
-                    _SettingCard(
+                    SettingCardWidget(
                       icon: Icons.notifications_active_outlined,
                       iconColor: isDark
                           ? colors.inkPrimary
@@ -301,9 +146,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       ),
                     ),
                     const SizedBox(height: 18),
-                    _SettingGroupLabel(context.strings.languageTitle),
+                    SettingGroupLabelWidget(context.strings.languageTitle),
                     const SizedBox(height: 10),
-                    _SettingCard(
+                    SettingCardWidget(
                       icon: Icons.language_rounded,
                       iconColor: isDark
                           ? colors.inkPrimary
@@ -341,11 +186,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       ),
                     ),
                     const SizedBox(height: 18),
-                    _SettingGroupLabel(
+                    SettingGroupLabelWidget(
                       context.isArabic ? 'حذف الحساب' : 'Delete Account',
                     ),
                     const SizedBox(height: 10),
-                    _SettingCard(
+                    SettingCardWidget(
                       icon: Icons.delete_outline_rounded,
                       iconColor: AppColors.authForgotRed,
                       label: context.isArabic ? 'حذف الحساب' : 'Delete Account',
@@ -362,155 +207,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
               ),
             ],
           ),
-        ),
-      ),
-    );
-  }
-}
-
-class _SettingGroupLabel extends StatelessWidget {
-  const _SettingGroupLabel(this.text);
-
-  final String text;
-
-  @override
-  Widget build(BuildContext context) {
-    final isDark = context.isDarkMode;
-    return Text(
-      text,
-      style: AppTypography.bodyMedium.copyWith(
-        fontSize: 14,
-        color: isDark ? context.colors.inkPrimary : AppColors.inkPureBlack,
-      ),
-    );
-  }
-}
-
-class _SettingCard extends StatelessWidget {
-  const _SettingCard({
-    required this.icon,
-    required this.iconColor,
-    required this.label,
-    required this.trailing,
-    this.labelColor,
-    this.onTap,
-  });
-
-  final IconData icon;
-  final Color iconColor;
-  final String label;
-  final Color? labelColor;
-  final Widget trailing;
-  final VoidCallback? onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = context.colors;
-    final isDark = context.isDarkMode;
-
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
-        decoration: BoxDecoration(
-          color: isDark ? colors.surface : AppColors.onPrimary.withValues(alpha: 0.7),
-          borderRadius: BorderRadius.circular(14),
-        ),
-        child: Row(
-          children: [
-            Container(
-              width: 40,
-              height: 40,
-              decoration: BoxDecoration(
-                color: isDark ? colors.surfaceTint : AppColors.figmaCardBg,
-                shape: BoxShape.circle,
-              ),
-              alignment: Alignment.center,
-              child: Icon(icon, size: 20, color: iconColor),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Text(
-                label,
-                style: AppTypography.bodyMedium.copyWith(
-                  fontSize: 13,
-                  color: labelColor ??
-                      (isDark ? colors.inkPrimary : AppColors.inkPureBlack),
-                ),
-              ),
-            ),
-            trailing,
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _LanguageOptionTile extends StatelessWidget {
-  const _LanguageOptionTile({
-    required this.label,
-    required this.selected,
-    required this.onTap,
-  });
-
-  final String label;
-  final bool selected;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = context.colors;
-    final isDark = context.isDarkMode;
-
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        height: 48,
-        padding: const EdgeInsets.symmetric(horizontal: 16),
-        decoration: BoxDecoration(
-          color: isDark ? colors.surfaceTint : AppColors.figmaCardBg,
-          borderRadius: BorderRadius.circular(14),
-          border: Border.all(
-            color: AppColors.authGreen200.withValues(alpha: 0.6),
-            width: 0.7,
-          ),
-        ),
-        child: Row(
-          children: [
-            Container(
-              width: 20,
-              height: 20,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                border: Border.all(
-                  color: selected
-                      ? const Color(0xFF15803D)
-                      : AppColors.authGreen300,
-                  width: 1.8,
-                ),
-              ),
-              alignment: Alignment.center,
-              child: selected
-                  ? Container(
-                      width: 10,
-                      height: 10,
-                      decoration: const BoxDecoration(
-                        color: Color(0xFF15803D),
-                        shape: BoxShape.circle,
-                      ),
-                    )
-                  : null,
-            ),
-            const SizedBox(width: 12),
-            Text(
-              label,
-              style: AppTypography.bodyMedium.copyWith(
-                fontSize: 13.5,
-                color: isDark ? colors.inkPrimary : AppColors.inkPureBlack,
-              ),
-            ),
-          ],
         ),
       ),
     );

@@ -50,13 +50,13 @@ class AccountState extends Equatable {
 
   @override
   List<Object?> get props => [
-        status,
-        profile,
-        email,
-        gender,
-        dateOfBirth,
-        addresses,
-        defaultAddress,
-        errorMessage,
-      ];
+    status,
+    profile,
+    email,
+    gender,
+    dateOfBirth,
+    addresses,
+    defaultAddress,
+    errorMessage,
+  ];
 }

@@ -24,10 +24,7 @@ class AuthState extends Equatable {
 
   bool get isMarket => accountType == UserAccountType.market;
 
-  AuthState copyWith({
-    bool? isLoggedIn,
-    UserAccountType? accountType,
-  }) {
+  AuthState copyWith({bool? isLoggedIn, UserAccountType? accountType}) {
     return AuthState(
       isLoggedIn: isLoggedIn ?? this.isLoggedIn,
       accountType: accountType ?? this.accountType,
@@ -41,12 +38,12 @@ class AuthState extends Equatable {
 /// Manages local authentication session state and selected account role.
 class AuthCubit extends Cubit<AuthState> {
   AuthCubit(this._prefs)
-      : super(
-          AuthState(
-            isLoggedIn: _prefs.isLoggedIn(),
-            accountType: UserAccountType.fromStorage(_prefs.getAccountType()),
-          ),
-        );
+    : super(
+        AuthState(
+          isLoggedIn: _prefs.isLoggedIn(),
+          accountType: UserAccountType.fromStorage(_prefs.getAccountType()),
+        ),
+      );
 
   final PrefsService _prefs;
 

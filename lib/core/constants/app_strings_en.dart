@@ -94,7 +94,8 @@ class AppStringsEn extends AppStrings {
   @override
   String get emailOrPhoneHint => 'Email or Phone Number';
   @override
-  String get pleaseEnterEmailOrPhone => 'Please enter your email or phone number';
+  String get pleaseEnterEmailOrPhone =>
+      'Please enter your email or phone number';
   @override
   String get sendCodeButton => 'SEND CODE';
   @override
@@ -122,7 +123,8 @@ class AppStringsEn extends AppStrings {
   @override
   String get verifyEmailTitle => 'Verify Email Address';
   @override
-  String get enterFourDigitCodeError => 'Please enter the 4-digit verification code.';
+  String get enterFourDigitCodeError =>
+      'Please enter the 4-digit verification code.';
   @override
   String get verifyCodeButton => 'VERIFY CODE';
   @override
@@ -136,7 +138,8 @@ class AppStringsEn extends AppStrings {
   @override
   String otpResentSms(String target) => 'Verification SMS resent to $target';
   @override
-  String otpResentEmail(String target) => 'Verification email resent to $target';
+  String otpResentEmail(String target) =>
+      'Verification email resent to $target';
 
   @override
   String get onboardingTitle1 => 'Everything You Need, Just a Tap Away.';
@@ -293,8 +296,7 @@ class AppStringsEn extends AppStrings {
     int count,
     String productName,
     String weight,
-  ) =>
-      'Added $count × $productName ($weight) to cart';
+  ) => 'Added $count × $productName ($weight) to cart';
 
   @override
   String get deliverToLabel => 'DELIVER TO';
@@ -375,28 +377,28 @@ class AppStringsEn extends AppStrings {
   String get popYogurtLabel => 'Yogurt';
   @override
   List<LocalizedCoverCard> get coverCards => const [
-        LocalizedCoverCard(
-          headline: 'More Taste .. Better Price',
-          subline1: 'Remas Land Offers',
-          subline2: 'Up to 10% OFF',
-          priceLabel: 'Prices starting from',
-          priceValue: '80 EGP',
-        ),
-        LocalizedCoverCard(
-          headline: 'Fresh Milk .. Daily Quality',
-          subline1: '100% Natural Dairy',
-          subline2: 'Chilled Doorstep Delivery',
-          priceLabel: 'Prices starting from',
-          priceValue: '45 EGP',
-        ),
-        LocalizedCoverCard(
-          headline: 'Creamy Cheese .. Authentic Taste',
-          subline1: 'Remas Land Selection',
-          subline2: '100% Natural Ingredients',
-          priceLabel: 'Prices starting from',
-          priceValue: '65 EGP',
-        ),
-      ];
+    LocalizedCoverCard(
+      headline: 'More Taste .. Better Price',
+      subline1: 'Remas Land Offers',
+      subline2: 'Up to 10% OFF',
+      priceLabel: 'Prices starting from',
+      priceValue: '80 EGP',
+    ),
+    LocalizedCoverCard(
+      headline: 'Fresh Milk .. Daily Quality',
+      subline1: '100% Natural Dairy',
+      subline2: 'Chilled Doorstep Delivery',
+      priceLabel: 'Prices starting from',
+      priceValue: '45 EGP',
+    ),
+    LocalizedCoverCard(
+      headline: 'Creamy Cheese .. Authentic Taste',
+      subline1: 'Remas Land Selection',
+      subline2: '100% Natural Ingredients',
+      priceLabel: 'Prices starting from',
+      priceValue: '65 EGP',
+    ),
+  ];
   @override
   String endsInLabel(String minutes, String seconds) =>
       'Ends in $minutes:${seconds}m';
@@ -405,25 +407,25 @@ class AppStringsEn extends AppStrings {
   String get searchPlaceholder => 'Search milk, cheese, desserts...';
   @override
   List<String> get searchAnimatedHints => const [
-        'Search for cheese',
-        'Search for milk',
-        'Search for yogurt',
-        'Search for butter',
-        'Search for desserts',
-      ];
+    'Search for cheese',
+    'Search for milk',
+    'Search for yogurt',
+    'Search for butter',
+    'Search for desserts',
+  ];
   @override
   String get searchInCategoryPlaceholder => 'Search in this category...';
   @override
   String get popularSearchesOverline => 'POPULAR SEARCHES';
   @override
   List<String> get popularSearchTags => const [
-        'Milk',
-        'Cheese',
-        'Yogurt',
-        'Butter',
-        'Sheklata',
-        'Qishta',
-      ];
+    'Milk',
+    'Cheese',
+    'Yogurt',
+    'Butter',
+    'Sheklata',
+    'Qishta',
+  ];
   @override
   String get allProductsTitle => 'All Products';
   @override
@@ -514,7 +516,8 @@ class AppStringsEn extends AppStrings {
   @override
   String get emptyCartCheckoutTitle => 'Your cart is empty';
   @override
-  String get emptyCartCheckoutMessage => 'Add fresh dairy items before checking out.';
+  String get emptyCartCheckoutMessage =>
+      'Add fresh dairy items before checking out.';
   @override
   String get defaultAddressFallback => 'Zamalek, Cairo';
   @override
@@ -536,7 +539,8 @@ class AppStringsEn extends AppStrings {
   @override
   String get orderFailedMessage => 'Order failed';
   @override
-  String itemsCountLabel(int count) => '$count ${count == 1 ? 'item' : 'items'}';
+  String itemsCountLabel(int count) =>
+      '$count ${count == 1 ? 'item' : 'items'}';
   @override
   String checkoutItemsCountLabel(int count) => 'Items ($count)';
   @override
@@ -603,7 +607,8 @@ class AppStringsEn extends AppStrings {
   @override
   String get noDestinationTitle => 'No destination added';
   @override
-  String get noDestinationMessage => 'Add your delivery destination to see it on Home.';
+  String get noDestinationMessage =>
+      'Add your delivery destination to see it on Home.';
   @override
   String get defaultBadgeLabel => 'DEFAULT';
   @override
@@ -709,7 +714,8 @@ class AppStringsEn extends AppStrings {
   @override
   String clubTierLabel(String tier) => 'Baladi Milk Club • $tier';
   @override
-  String profileTierPointsLabel(String tier, int points) => '$tier • $points pts';
+  String profileTierPointsLabel(String tier, int points) =>
+      '$tier • $points pts';
   @override
   String orderIdLabel(String orderNumber) => 'Order ID: $orderNumber';
   @override
@@ -718,12 +724,14 @@ class AppStringsEn extends AppStrings {
   String ratedOrderNotice(String orderNumber, int stars) =>
       'Rated $orderNumber $stars/5 stars';
   @override
-  String itemQuantityCount(int count) => '$count ${count == 1 ? 'item' : 'items'}';
+  String itemQuantityCount(int count) =>
+      '$count ${count == 1 ? 'item' : 'items'}';
   @override
   String phoneUpdatedNotice(String phone) =>
       'Phone number verified and updated to $phone';
   @override
-  String destinationUpdatedNotice(String area) => 'Destination updated to $area';
+  String destinationUpdatedNotice(String area) =>
+      'Destination updated to $area';
   @override
   String deliveringToNotice(String address) => 'Delivering to $address';
   @override
@@ -739,59 +747,56 @@ class AppStringsEn extends AppStrings {
   @override
   String rewardPointsTag(int points) => '$points pts';
   @override
-  String rewardRedeemedNotice(String title) => 'Redeemed "$title" successfully!';
+  String rewardRedeemedNotice(String title) =>
+      'Redeemed "$title" successfully!';
 
   @override
   List<LocalizedFaqItem> get faqs => const [
-        LocalizedFaqItem(
-          question: 'How fast is Remas Land morning delivery?',
-          answer:
-              'Orders placed before 11 PM are delivered fresh the next morning between 6 AM and 10 AM in chilled insulated vans.',
-        ),
-        LocalizedFaqItem(
-          question: 'How do you guarantee cold-chain freshness?',
-          answer:
-              'Every dairy order is packed with food-grade thermal liners and ice packs at 2°C–4°C from farm to doorstep.',
-        ),
-        LocalizedFaqItem(
-          question: 'Can I order products by weight or count?',
-          answer:
-              'Yes! On any product details page, you can select your preferred weight (250g, 500g, 1kg, 2kg) as well as item count.',
-        ),
-        LocalizedFaqItem(
-          question: 'How do I change my delivery destination?',
-          answer:
-              'Tap "Deliver to" in the Home header or visit Settings → Delivery Address to add or switch your destination anytime.',
-        ),
-      ];
+    LocalizedFaqItem(
+      question: 'How fast is Remas Land morning delivery?',
+      answer: 'Orders placed before 11 PM are delivered fresh the next morning between 6 AM and 10 AM in chilled insulated vans.',
+    ),
+    LocalizedFaqItem(
+      question: 'How do you guarantee cold-chain freshness?',
+      answer: 'Every dairy order is packed with food-grade thermal liners and ice packs at 2°C–4°C from farm to doorstep.',
+    ),
+    LocalizedFaqItem(
+      question: 'Can I order products by weight or count?',
+      answer: 'Yes! On any product details page, you can select your preferred weight (250g, 500g, 1kg, 2kg) as well as item count.',
+    ),
+    LocalizedFaqItem(
+      question: 'How do I change my delivery destination?',
+      answer: 'Tap "Deliver to" in the Home header or visit Settings → Delivery Address to add or switch your destination anytime.',
+    ),
+  ];
 
   @override
   List<LocalizedRewardItem> get rewardsList => const [
-        LocalizedRewardItem(
-          id: 'reward_free_delivery',
-          title: 'Free Morning Delivery',
-          description: 'Valid on your next farm-fresh order before 10 AM.',
-          points: 150,
-        ),
-        LocalizedRewardItem(
-          id: 'reward_dairy_discount',
-          title: '25 EGP Off Fresh Dairy',
-          description: 'Instant discount on milk, laban rayeb & yogurt.',
-          points: 250,
-        ),
-        LocalizedRewardItem(
-          id: 'reward_free_qashtouta',
-          title: 'Free Sheklata Mini Jar',
-          description: 'Claim a complimentary dessert treat with any order.',
-          points: 350,
-        ),
-        LocalizedRewardItem(
-          id: 'reward_cheese_discount',
-          title: '15% Off Artisan Cheese',
-          description: 'Save on Cheddar, Quraish & Pasteurized Qishta.',
-          points: 500,
-        ),
-      ];
+    LocalizedRewardItem(
+      id: 'reward_free_delivery',
+      title: 'Free Morning Delivery',
+      description: 'Valid on your next farm-fresh order before 10 AM.',
+      points: 150,
+    ),
+    LocalizedRewardItem(
+      id: 'reward_dairy_discount',
+      title: '25 EGP Off Fresh Dairy',
+      description: 'Instant discount on milk, laban rayeb & yogurt.',
+      points: 250,
+    ),
+    LocalizedRewardItem(
+      id: 'reward_free_qashtouta',
+      title: 'Free Sheklata Mini Jar',
+      description: 'Claim a complimentary dessert treat with any order.',
+      points: 350,
+    ),
+    LocalizedRewardItem(
+      id: 'reward_cheese_discount',
+      title: '15% Off Artisan Cheese',
+      description: 'Save on Cheddar, Quraish & Pasteurized Qishta.',
+      points: 500,
+    ),
+  ];
 
   @override
   String get chatbotGreeting =>
@@ -799,11 +804,11 @@ class AppStringsEn extends AppStrings {
 
   @override
   List<String> get chatbotQuickPrompts => const [
-        "Today's offers?",
-        'Delivery hours?',
-        'Best fresh cheese?',
-        'Track my order',
-      ];
+    "Today's offers?",
+    'Delivery hours?',
+    'Best fresh cheese?',
+    'Track my order',
+  ];
 
   @override
   String chatbotReply(String query) {

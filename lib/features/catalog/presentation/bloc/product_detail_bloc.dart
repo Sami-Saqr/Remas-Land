@@ -11,7 +11,7 @@ part 'product_detail_state.dart';
 /// BLoC managing product detail loading, selected weight, and quantity count.
 class ProductDetailBloc extends Bloc<ProductDetailEvent, ProductDetailState> {
   ProductDetailBloc(this._catalogRepository)
-      : super(const ProductDetailState()) {
+    : super(const ProductDetailState()) {
     on<ProductDetailStarted>(_onStarted);
     on<ProductDetailWeightSelected>(_onWeightSelected);
     on<ProductDetailVariantSelected>(_onVariantSelected);

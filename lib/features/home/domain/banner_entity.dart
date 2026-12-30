@@ -42,16 +42,16 @@ abstract class BannerEntity with _$BannerEntity {
 
   String? localizedSubtitle(bool isArabic) =>
       isArabic && subtitleAr != null && subtitleAr!.isNotEmpty
-          ? subtitleAr
-          : subtitle;
+      ? subtitleAr
+      : subtitle;
 
   String localizedCtaLabel(bool isArabic) =>
       isArabic && ctaLabelAr.isNotEmpty ? ctaLabelAr : ctaLabel;
 
   String? localizedPriceText(bool isArabic) =>
       isArabic && priceTextAr != null && priceTextAr!.isNotEmpty
-          ? priceTextAr
-          : priceText;
+      ? priceTextAr
+      : priceText;
 
   bool isWithinWindow(DateTime now) =>
       (startsAt == null || !now.isBefore(startsAt!)) &&

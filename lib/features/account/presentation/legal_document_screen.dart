@@ -24,21 +24,21 @@ class LegalDocumentScreen extends StatelessWidget {
         : (isAr ? 'سياسة الخصوصية' : 'Privacy Policy');
     final intro = isTerms
         ? (isAr
-            ? 'مرحباً بك في ريماس لاند! باستخدامك تطبيقنا، فإنك توافق على الشروط والأحكام التالية. يرجى قراءتها بعناية قبل استخدام خدماتنا.'
-            : 'Welcome to Remas Land! By using our mobile application, you agree to the following Terms & Conditions. Please read them carefully before using our services.')
+              ? 'مرحباً بك في ريماس لاند! باستخدامك تطبيقنا، فإنك توافق على الشروط والأحكام التالية. يرجى قراءتها بعناية قبل استخدام خدماتنا.'
+              : 'Welcome to Remas Land! By using our mobile application, you agree to the following Terms & Conditions. Please read them carefully before using our services.')
         : (isAr
-            ? 'في ريماس لاند، نقدر خصوصيتك ونلتزم بحماية معلوماتك الشخصية. توضح سياسة الخصوصية هذه كيفية جمع معلوماتك واستخدامها وتخزينها وحمايتها عند استخدام تطبيقنا.'
-            : 'At Remas Land, we value your privacy and are committed to protecting your personal information. This Privacy Policy explains how we collect, use, store, and protect your information when you use our mobile application.');
+              ? 'في ريماس لاند، نقدر خصوصيتك ونلتزم بحماية معلوماتك الشخصية. توضح سياسة الخصوصية هذه كيفية جمع معلوماتك واستخدامها وتخزينها وحمايتها عند استخدام تطبيقنا.'
+              : 'At Remas Land, we value your privacy and are committed to protecting your personal information. This Privacy Policy explains how we collect, use, store, and protect your information when you use our mobile application.');
     final sections = isTerms
         ? (isAr ? _termsSectionsAr : _termsSectionsEn)
         : (isAr ? _privacySectionsAr : _privacySectionsEn);
     final closing = isTerms
         ? (isAr
-            ? 'شكراً لاختيارك ريماس لاند!'
-            : 'Thank you for choosing Remas Land!')
+              ? 'شكراً لاختيارك ريماس لاند!'
+              : 'Thank you for choosing Remas Land!')
         : (isAr
-            ? 'شكراً لثقتك في ريماس لاند!'
-            : 'Thank you for trusting Remas Land!');
+              ? 'شكراً لثقتك في ريماس لاند!'
+              : 'Thank you for trusting Remas Land!');
 
     return Scaffold(
       backgroundColor: isDark ? colors.scaffoldBg : AppColors.figmaBg,
@@ -56,7 +56,9 @@ class LegalDocumentScreen extends StatelessWidget {
                     style: AppTypography.sectionTitle.copyWith(
                       fontSize: 18,
                       fontWeight: FontWeight.w700,
-                      color: isDark ? colors.inkPrimary : AppColors.inkPureBlack,
+                      color: isDark
+                          ? colors.inkPrimary
+                          : AppColors.inkPureBlack,
                     ),
                   ),
                   const SizedBox(height: 4),
@@ -143,8 +145,9 @@ class LegalDocumentScreen extends StatelessWidget {
                     style: AppTypography.caption.copyWith(
                       fontSize: 11.5,
                       fontWeight: FontWeight.w700,
-                      color:
-                          isDark ? colors.inkPrimary : AppColors.inkPureBlack,
+                      color: isDark
+                          ? colors.inkPrimary
+                          : AppColors.inkPureBlack,
                     ),
                   ),
                 ],
@@ -230,13 +233,11 @@ const List<_LegalSection> _termsSectionsAr = [
   ),
   _LegalSection(
     heading: '٨. تعديل الشروط',
-    paragraph:
-        'قد تقوم ريماس لاند بتحديث هذه الشروط والأحكام من وقت لآخر، ويتم نشر أي تحديثات داخل التطبيق.',
+    paragraph: 'قد تقوم ريماس لاند بتحديث هذه الشروط والأحكام من وقت لآخر، ويتم نشر أي تحديثات داخل التطبيق.',
   ),
   _LegalSection(
     heading: '٩. تواصل معنا',
-    paragraph:
-        'إذا كان لديك أي استفسارات حول هذه الشروط والأحكام، يرجى التواصل مع فريق دعم العملاء عبر التطبيق.',
+    paragraph: 'إذا كان لديك أي استفسارات حول هذه الشروط والأحكام، يرجى التواصل مع فريق دعم العملاء عبر التطبيق.',
   ),
 ];
 
@@ -266,23 +267,19 @@ const List<_LegalSection> _privacySectionsAr = [
   ),
   _LegalSection(
     heading: '٣. مشاركة المعلومات',
-    paragraph:
-        'لا تقوم ريماس لاند ببيع معلوماتك الشخصية.\nقد نشارك المعلومات الضرورية مع مزودي خدمات موثوقين لمعالجة المدفوعات أو ترتيب التوصيل أو تقديم الدعم الفني.',
+    paragraph: 'لا تقوم ريماس لاند ببيع معلوماتك الشخصية.\nقد نشارك المعلومات الضرورية مع مزودي خدمات موثوقين لمعالجة المدفوعات أو ترتيب التوصيل أو تقديم الدعم الفني.',
   ),
   _LegalSection(
     heading: '٤. أمان البيانات',
-    paragraph:
-        'نتخذ إجراءات تقنية وتنظيمية معقولة لحماية معلوماتك الشخصية من الوصول غير المصرح به أو الفقدان أو سوء الاستخدام.',
+    paragraph: 'نتخذ إجراءات تقنية وتنظيمية معقولة لحماية معلوماتك الشخصية من الوصول غير المصرح به أو الفقدان أو سوء الاستخدام.',
   ),
   _LegalSection(
     heading: '٥. معلومات الموقع الجغرافي',
-    paragraph:
-        'بإذنك، قد نصل إلى موقعك لتحديد مناطق التوصيل وتقديم خدمة توصيل أدق. يمكنك إدارة أذونات الموقع من إعدادات جهازك.',
+    paragraph: 'بإذنك، قد نصل إلى موقعك لتحديد مناطق التوصيل وتقديم خدمة توصيل أدق. يمكنك إدارة أذونات الموقع من إعدادات جهازك.',
   ),
   _LegalSection(
     heading: '٦. ملفات تعريف الارتباط وتقنيات التتبع',
-    paragraph:
-        'قد نستخدم تقنيات مشابهة لفهم كيفية تفاعل المستخدمين مع التطبيق وتحسين أدائه.',
+    paragraph: 'قد نستخدم تقنيات مشابهة لفهم كيفية تفاعل المستخدمين مع التطبيق وتحسين أدائه.',
   ),
   _LegalSection(
     heading: '٧. حقوق الخصوصية الخاصة بك',
@@ -296,23 +293,19 @@ const List<_LegalSection> _privacySectionsAr = [
   ),
   _LegalSection(
     heading: '٨. الاحتفاظ بالبيانات',
-    paragraph:
-        'نحتفظ بمعلوماتك الشخصية فقط للمدة اللازمة لتقديم خدماتنا والوفاء بالالتزامات القانونية.',
+    paragraph: 'نحتفظ بمعلوماتك الشخصية فقط للمدة اللازمة لتقديم خدماتنا والوفاء بالالتزامات القانونية.',
   ),
   _LegalSection(
     heading: '٩. خصوصية الأطفال',
-    paragraph:
-        'تطبيقنا غير مخصص للأطفال دون سن ١٨ عاماً لإنشاء حسابات مستقلة دون إذن مناسب.',
+    paragraph: 'تطبيقنا غير مخصص للأطفال دون سن ١٨ عاماً لإنشاء حسابات مستقلة دون إذن مناسب.',
   ),
   _LegalSection(
     heading: '١٠. التغييرات على سياسة الخصوصية',
-    paragraph:
-        'قد نقوم بتحديث سياسة الخصوصية من وقت لآخر وسيتم نشر أي تحديث داخل التطبيق.',
+    paragraph: 'قد نقوم بتحديث سياسة الخصوصية من وقت لآخر وسيتم نشر أي تحديث داخل التطبيق.',
   ),
   _LegalSection(
     heading: '١١. تواصل معنا',
-    paragraph:
-        'إذا كان لديك أي استفسارات حول سياسة الخصوصية، يرجى التواصل مع فريق دعم ريماس لاند عبر التطبيق.',
+    paragraph: 'إذا كان لديك أي استفسارات حول سياسة الخصوصية، يرجى التواصل مع فريق دعم ريماس لاند عبر التطبيق.',
   ),
 ];
 

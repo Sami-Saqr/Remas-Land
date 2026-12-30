@@ -26,8 +26,10 @@ class PaymentOtpScreen extends StatefulWidget {
 }
 
 class _PaymentOtpScreenState extends State<PaymentOtpScreen> {
-  final List<TextEditingController> _controllers =
-      List.generate(6, (_) => TextEditingController());
+  final List<TextEditingController> _controllers = List.generate(
+    6,
+    (_) => TextEditingController(),
+  );
   final List<FocusNode> _nodes = List.generate(6, (_) => FocusNode());
 
   @override
@@ -111,7 +113,9 @@ class _PaymentOtpScreenState extends State<PaymentOtpScreen> {
               ),
               const SizedBox(height: 16),
               Text(
-                isAr ? 'أدخل الرمز المكون من ٦ أرقام' : 'Enter The 6-Digit Code',
+                isAr
+                    ? 'أدخل الرمز المكون من ٦ أرقام'
+                    : 'Enter The 6-Digit Code',
                 style: AppTypography.sectionTitle.copyWith(
                   fontSize: 20,
                   fontWeight: FontWeight.w700,
@@ -120,9 +124,7 @@ class _PaymentOtpScreenState extends State<PaymentOtpScreen> {
               ),
               const SizedBox(height: 8),
               Text(
-                isAr
-                    ? 'أرسله البنك إلى الرقم المنتهي بـ 2244 لتأكيد الدفع'
-                    : 'your bank sent it to the phone ending 2244 to confirm payment',
+                isAr ? 'أرسله البنك إلى الرقم المنتهي بـ 2244 لتأكيد الدفع' : 'your bank sent it to the phone ending 2244 to confirm payment',
                 textAlign: TextAlign.center,
                 style: AppTypography.caption.copyWith(
                   fontSize: 12,
@@ -162,8 +164,9 @@ class _PaymentOtpScreenState extends State<PaymentOtpScreen> {
                         ),
                         decoration: InputDecoration(
                           filled: true,
-                          fillColor:
-                              isDark ? colors.surface : Colors.transparent,
+                          fillColor: isDark
+                              ? colors.surface
+                              : Colors.transparent,
                           contentPadding: EdgeInsets.zero,
                           enabledBorder: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(12),

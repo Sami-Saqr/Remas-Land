@@ -84,10 +84,7 @@ class _AccountTypeCard extends StatelessWidget {
                 ? activeColor.withValues(alpha: isDark ? 0.12 : 0.04)
                 : Colors.transparent,
             borderRadius: BorderRadius.circular(12),
-            border: Border.all(
-              color: fg,
-              width: selected ? 1.2 : 1,
-            ),
+            border: Border.all(color: fg, width: selected ? 1.2 : 1),
           ),
           child: Column(
             mainAxisSize: MainAxisSize.min,

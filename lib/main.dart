@@ -1,3 +1,10 @@
+/// Remas Land entrypoint — configures image cache bounds, initializes local
+/// SQLite (Drift) with initial seed data, and launches [RemasLandApp].
+///
+/// Edit dependency wiring in `lib/app/di/app_dependencies.dart` and routes in
+/// `lib/app/router/app_router.dart`.
+library;
+
 import 'package:flutter/material.dart';
 import 'package:remas_land/app/app.dart';
 import 'package:remas_land/core/database/app_database.dart';
@@ -21,10 +28,5 @@ Future<void> main() async {
   await seeder.seedIfNeeded();
   await seeder.ensureOfflineLocalDataActive();
 
-  runApp(
-    RemasLandApp(
-      database: database,
-      sharedPreferences: sharedPrefs,
-    ),
-  );
+  runApp(RemasLandApp(database: database, sharedPreferences: sharedPrefs));
 }

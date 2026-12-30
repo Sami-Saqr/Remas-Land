@@ -172,9 +172,9 @@ class CartEmptyViewWidget extends StatelessWidget {
                               ),
                             ),
                             GestureDetector(
-                              onTap: () => context
-                                  .read<CartBloc>()
-                                  .add(CartItemAdded(product.id)),
+                              onTap: () => context.read<CartBloc>().add(
+                                CartItemAdded(product.id),
+                              ),
                               child: Container(
                                 width: 25,
                                 height: 25,

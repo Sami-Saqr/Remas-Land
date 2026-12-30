@@ -24,13 +24,15 @@ class AppQuantityStepper extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
-    final buttonSize =
-        compact ? AppSpacing.stepperButtonSm : AppSpacing.stepperButtonMd;
+    final buttonSize = compact
+        ? AppSpacing.stepperButtonSm
+        : AppSpacing.stepperButtonMd;
     final plusColor = colors.brandPrimary;
-    final quantityStyle = (compact
-            ? AppTypography.chipLabel.copyWith(fontWeight: FontWeight.w700)
-            : AppTypography.cardTitle)
-        .copyWith(color: colors.inkPrimary);
+    final quantityStyle =
+        (compact
+                ? AppTypography.chipLabel.copyWith(fontWeight: FontWeight.w700)
+                : AppTypography.cardTitle)
+            .copyWith(color: colors.inkPrimary);
 
     return Container(
       padding: EdgeInsets.all(compact ? 3 : AppSpacing.xxs),
@@ -50,10 +52,7 @@ class AppQuantityStepper extends StatelessWidget {
               AppAssets.iconMinusSmall,
               width: compact ? 7 : 9,
               height: 1.5,
-              colorFilter: ColorFilter.mode(
-                colors.inkPrimary,
-                BlendMode.srcIn,
-              ),
+              colorFilter: ColorFilter.mode(colors.inkPrimary, BlendMode.srcIn),
             ),
           ),
           SizedBox(

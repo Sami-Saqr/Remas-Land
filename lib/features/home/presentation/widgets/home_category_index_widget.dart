@@ -2,12 +2,12 @@
 // and crossfades to the calligraphy name image on hover or press/hold.
 
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 
 import 'package:remas_land/app/theme/app_theme.dart';
 import 'package:remas_land/core/constants/app_assets.dart';
 import 'package:remas_land/core/constants/app_strings.dart';
 import 'package:remas_land/features/catalog/domain/category_entity.dart';
+import 'package:remas_land/features/home/presentation/widgets/home_category_tile_widget.dart';
 
 class _CategoryTileSpec {
   const _CategoryTileSpec({
@@ -25,6 +25,7 @@ class _CategoryTileSpec {
   final bool isOffers;
 }
 
+/// Section header + 3-column category photo grid displayed on the Home screen.
 class HomeCategoryIndex extends StatelessWidget {
   const HomeCategoryIndex({
     required this.categories,
@@ -46,14 +47,14 @@ class HomeCategoryIndex extends StatelessWidget {
   static const List<_CategoryTileSpec?> _tileSpecs = [
     _CategoryTileSpec(
       photoAsset: AppAssets.catPhotoFreshNatural,
-      labelAssetAr: AppAssets.catAr5, // فريش طبيعي
-      labelAssetEn: AppAssets.catEn5, // FRESH NATURAL
+      labelAssetAr: AppAssets.catAr5,
+      labelAssetEn: AppAssets.catEn5,
       categoryId: 'cheese',
     ),
     _CategoryTileSpec(
       photoAsset: AppAssets.catPhotoMilkRayeb,
-      labelAssetAr: AppAssets.catAr3, // حليب ورايب
-      labelAssetEn: AppAssets.catEn3, // MILK & RAYEB
+      labelAssetAr: AppAssets.catAr3,
+      labelAssetEn: AppAssets.catEn3,
       categoryId: 'milk',
     ),
     _CategoryTileSpec(
@@ -65,33 +66,33 @@ class HomeCategoryIndex extends StatelessWidget {
     ),
     _CategoryTileSpec(
       photoAsset: AppAssets.catPhotoSpreads,
-      labelAssetAr: AppAssets.catAr4, // معلب نباتي
-      labelAssetEn: AppAssets.catEn4, // PACKAGED VEGAN
+      labelAssetAr: AppAssets.catAr4,
+      labelAssetEn: AppAssets.catEn4,
       categoryId: 'bakery',
     ),
     _CategoryTileSpec(
       photoAsset: AppAssets.catPhotoYogurt,
-      labelAssetAr: AppAssets.catAr1, // زبادي
-      labelAssetEn: AppAssets.catEn1, // YOGURT
+      labelAssetAr: AppAssets.catAr1,
+      labelAssetEn: AppAssets.catEn1,
       categoryId: 'yogurt',
     ),
     _CategoryTileSpec(
       photoAsset: AppAssets.catPhotoPackagedNatural,
-      labelAssetAr: AppAssets.catAr2, // معلب طبيعي
-      labelAssetEn: AppAssets.catEn2, // PACKAGED NATURAL
+      labelAssetAr: AppAssets.catAr2,
+      labelAssetEn: AppAssets.catEn2,
       categoryId: 'fresh-dairy',
     ),
     null, // "عرض المزيد" / "View More" tile
     _CategoryTileSpec(
       photoAsset: AppAssets.catPhotoDesserts,
-      labelAssetAr: AppAssets.catAr7, // حلويات
-      labelAssetEn: AppAssets.catEn7, // DESSERTS
+      labelAssetAr: AppAssets.catAr7,
+      labelAssetEn: AppAssets.catEn7,
       categoryId: 'desserts',
     ),
     _CategoryTileSpec(
       photoAsset: AppAssets.catPhotoSalads,
-      labelAssetAr: AppAssets.catAr6, // سلطات
-      labelAssetEn: AppAssets.catEn6, // SALADS
+      labelAssetAr: AppAssets.catAr6,
+      labelAssetEn: AppAssets.catEn6,
       categoryId: 'fresh-farm',
     ),
   ];
@@ -261,7 +262,7 @@ class HomeCategoryGrid extends StatelessWidget {
             (c) => c.id == spec.categoryId,
             orElse: () => categories[index % categories.length],
           );
-          return _CategoryHoverTile(
+          return CategoryHoverTileWidget(
             photoAsset: spec.photoAsset,
             labelAsset: isArabic ? spec.labelAssetAr : spec.labelAssetEn,
             isPlainImage: spec.isOffers,
@@ -271,7 +272,7 @@ class HomeCategoryGrid extends StatelessWidget {
           );
         }
         if (showMoreTile && index == 6) {
-          return _ExploreAllTile(
+          return ExploreAllTileWidget(
             onTap: onViewAll ?? () => onCategoryTap(categories.first),
           );
         }
@@ -281,7 +282,7 @@ class HomeCategoryGrid extends StatelessWidget {
           (c) => c.id == spec.categoryId,
           orElse: () => categories[specIndex % categories.length],
         );
-        return _CategoryHoverTile(
+        return CategoryHoverTileWidget(
           photoAsset: spec.photoAsset,
           labelAsset: isArabic ? spec.labelAssetAr : spec.labelAssetEn,
           isPlainImage: spec.isOffers,
@@ -290,171 +291,6 @@ class HomeCategoryGrid extends StatelessWidget {
               : () => onCategoryTap(category),
         );
       },
-    );
-  }
-}
-
-class _CategoryHoverTile extends StatefulWidget {
-  const _CategoryHoverTile({
-    required this.photoAsset,
-    required this.labelAsset,
-    required this.onTap,
-    this.isPlainImage = false,
-  });
-
-  final String photoAsset;
-  final String labelAsset;
-  final VoidCallback onTap;
-  final bool isPlainImage;
-
-  @override
-  State<_CategoryHoverTile> createState() => _CategoryHoverTileState();
-}
-
-class _CategoryHoverTileState extends State<_CategoryHoverTile> {
-  bool _showLabel = false;
-
-  void _setShowLabel(bool value) {
-    if (widget.isPlainImage || _showLabel == value) return;
-    setState(() => _showLabel = value);
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = context.colors;
-
-    return MouseRegion(
-      cursor: SystemMouseCursors.click,
-      onEnter: (_) => _setShowLabel(true),
-      onExit: (_) => _setShowLabel(false),
-      child: GestureDetector(
-        onTap: widget.onTap,
-        onTapDown: (_) => _setShowLabel(true),
-        onTapUp: (_) => _setShowLabel(false),
-        onTapCancel: () => _setShowLabel(false),
-        onLongPressStart: (_) => _setShowLabel(true),
-        onLongPressEnd: (_) => _setShowLabel(false),
-        child: Container(
-          padding: const EdgeInsets.all(AppSpacing.xs),
-          decoration: BoxDecoration(
-            color: colors.surface,
-            borderRadius: AppRadii.radiusLg,
-            border: context.isDarkMode ? Border.all(color: colors.border) : null,
-            boxShadow: colors.xsShadow,
-          ),
-          child: Container(
-            width: double.infinity,
-            height: double.infinity,
-            decoration: BoxDecoration(
-              color: widget.isPlainImage
-                  ? AppColors.surface
-                  : colors.surfaceTint,
-              borderRadius: AppRadii.radiusMd,
-            ),
-            clipBehavior: Clip.antiAlias,
-            child: widget.isPlainImage
-                ? Image.asset(
-                    widget.photoAsset,
-                    fit: BoxFit.contain,
-                    errorBuilder: (_, _, _) => Icon(
-                      Icons.local_offer_outlined,
-                      color: colors.accentPrimary,
-                    ),
-                  )
-                : AnimatedCrossFade(
-                    duration: const Duration(milliseconds: 220),
-                    firstCurve: Curves.easeOut,
-                    secondCurve: Curves.easeIn,
-                    crossFadeState: _showLabel
-                        ? CrossFadeState.showSecond
-                        : CrossFadeState.showFirst,
-                    layoutBuilder: (topChild, topKey, bottomChild, bottomKey) {
-                      return Stack(
-                        fit: StackFit.expand,
-                        children: [
-                          Positioned.fill(key: bottomKey, child: bottomChild),
-                          Positioned.fill(key: topKey, child: topChild),
-                        ],
-                      );
-                    },
-                    firstChild: Image.asset(
-                      widget.photoAsset,
-                      cacheWidth: 360,
-                      fit: BoxFit.cover,
-                      errorBuilder: (_, _, _) => Icon(
-                        Icons.category_outlined,
-                        color: colors.accentPrimary,
-                      ),
-                    ),
-                    secondChild: Image.asset(
-                      widget.labelAsset,
-                      cacheWidth: 360,
-                      fit: BoxFit.cover,
-                      errorBuilder: (_, _, _) => Icon(
-                        Icons.category_outlined,
-                        color: colors.accentPrimary,
-                      ),
-                    ),
-                  ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _ExploreAllTile extends StatelessWidget {
-  const _ExploreAllTile({required this.onTap});
-
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = context.colors;
-
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        padding: const EdgeInsets.all(AppSpacing.sm),
-        decoration: BoxDecoration(
-          color: colors.surfaceTintStrong,
-          borderRadius: AppRadii.radiusLg,
-          boxShadow: colors.xsShadow,
-        ),
-        child: Column(
-          children: [
-            Expanded(
-              child: Container(
-                width: double.infinity,
-                decoration: BoxDecoration(
-                  color: colors.surface,
-                  borderRadius: AppRadii.radiusMd,
-                ),
-                alignment: Alignment.center,
-                child: SvgPicture.asset(
-                  AppAssets.exploreGridDots,
-                  width: 19,
-                  height: 19,
-                  colorFilter: context.isDarkMode
-                      ? ColorFilter.mode(colors.accentPrimary, BlendMode.srcIn)
-                      : null,
-                ),
-              ),
-            ),
-            const SizedBox(height: AppSpacing.xs),
-            Text(
-              context.strings.viewMore,
-              style: AppTypography.overline.copyWith(
-                color: colors.accentPrimary,
-                fontWeight: FontWeight.w700,
-                letterSpacing: AppSpacing.none,
-              ),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-            ),
-          ],
-        ),
-      ),
     );
   }
 }

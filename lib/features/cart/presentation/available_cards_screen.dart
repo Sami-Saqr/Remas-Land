@@ -60,7 +60,9 @@ class _AvailableCardsScreenState extends State<AvailableCardsScreen> {
                     context.strings.paymentMethodTitle,
                     style: AppTypography.bodySemiBold.copyWith(
                       fontSize: 15,
-                      color: isDark ? colors.inkPrimary : AppColors.inkPureBlack,
+                      color: isDark
+                          ? colors.inkPrimary
+                          : AppColors.inkPureBlack,
                     ),
                   ),
                   const SizedBox(height: 2),
@@ -161,7 +163,9 @@ class _AvailableCardsScreenState extends State<AvailableCardsScreen> {
                     isAr ? 'متاح أيضاً' : 'Also Available',
                     style: AppTypography.bodySemiBold.copyWith(
                       fontSize: 13,
-                      color: isDark ? colors.inkPrimary : AppColors.inkPureBlack,
+                      color: isDark
+                          ? colors.inkPrimary
+                          : AppColors.inkPureBlack,
                     ),
                   ),
                   const SizedBox(height: 10),
@@ -171,7 +175,9 @@ class _AvailableCardsScreenState extends State<AvailableCardsScreen> {
                     leading: Icon(
                       Icons.payments_outlined,
                       size: 20,
-                      color: isDark ? colors.inkPrimary : AppColors.inkPureBlack,
+                      color: isDark
+                          ? colors.inkPrimary
+                          : AppColors.inkPureBlack,
                     ),
                     title: context.strings.paymentCashOnDelivery,
                   ),
@@ -217,8 +223,8 @@ class _AvailableCardsScreenState extends State<AvailableCardsScreen> {
                   child: Text(
                     isAr
                         ? (_selectedId == 'cod'
-                            ? 'المتابعة بالدفع عند الاستلام'
-                            : 'استخدام هذه البطاقة')
+                              ? 'المتابعة بالدفع عند الاستلام'
+                              : 'استخدام هذه البطاقة')
                         : 'Use This Card',
                     style: AppTypography.bodySemiBold.copyWith(
                       fontSize: 15,

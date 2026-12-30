@@ -36,10 +36,12 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
   bool get _hasSymbol =>
       RegExp(r'[!@#$%^&*(),.?":{}|<>_\-]').hasMatch(_newController.text);
 
-  int get _metCount =>
-      [_hasMinLength, _hasNumber, _hasCapital, _hasSymbol]
-          .where((ok) => ok)
-          .length;
+  int get _metCount => [
+    _hasMinLength,
+    _hasNumber,
+    _hasCapital,
+    _hasSymbol,
+  ].where((ok) => ok).length;
 
   void _updatePassword() {
     FocusScope.of(context).unfocus();
@@ -65,9 +67,7 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(
-          isAr
-              ? 'تم تحديث كلمة المرور بنجاح'
-              : 'Password updated successfully',
+          isAr ? 'تم تحديث كلمة المرور بنجاح' : 'Password updated successfully',
         ),
         duration: AppConstants.snackbarShortDuration,
       ),
@@ -88,8 +88,8 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
       _ => isAr ? 'ضعيفة' : 'Weak',
     };
     final strengthColor = switch (_metCount) {
-      4 => const Color(0xFF2E7D32),
-      3 => const Color(0xFF65A30D),
+      4 => AppColors.passwordStrongGreen,
+      3 => AppColors.passwordGoodLime,
       2 => AppColors.accentAmber,
       _ => AppColors.authForgotRed,
     };
@@ -132,7 +132,9 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
                           : 'Use at least 8 characters with one number',
                       style: AppTypography.micro.copyWith(
                         fontSize: 10.5,
-                        color: isDark ? colors.inkMuted : AppColors.authGreen300,
+                        color: isDark
+                            ? colors.inkMuted
+                            : AppColors.authGreen300,
                       ),
                     ),
                     const SizedBox(height: 16),

@@ -46,9 +46,8 @@ class OrdersScreen extends StatelessWidget {
                   if (state.status == OrdersStatus.error &&
                       state.orders.isEmpty) {
                     return AppErrorView(
-                      onRetry: () => context
-                          .read<OrdersBloc>()
-                          .add(const OrdersStarted()),
+                      onRetry: () =>
+                          context.read<OrdersBloc>().add(const OrdersStarted()),
                     );
                   }
                   if ((state.status == OrdersStatus.initial ||
@@ -102,10 +101,7 @@ class OrdersScreen extends StatelessWidget {
 }
 
 class _FigmaOrderCard extends StatelessWidget {
-  const _FigmaOrderCard({
-    required this.order,
-    required this.onTap,
-  });
+  const _FigmaOrderCard({required this.order, required this.onTap});
 
   final OrderEntity order;
   final VoidCallback onTap;
@@ -115,31 +111,31 @@ class _FigmaOrderCard extends StatelessWidget {
     final colors = context.colors;
     final isDark = context.isDarkMode;
     final isAr = context.isArabic;
-    final totalEgp =
-        (order.totalPiasters / AppConstants.piastersPerEgp).toStringAsFixed(2);
+    final totalEgp = (order.totalPiasters / AppConstants.piastersPerEgp)
+        .toStringAsFixed(2);
     final itemCount = order.items.fold<int>(0, (sum, i) => sum + i.quantity);
 
     final (badgeLabel, badgeBg, badgeFg) = switch (order.status) {
       'delivered' => (
-          context.strings.statusDelivered,
-          AppColors.authGreen500,
-          AppColors.figmaBg,
-        ),
+        context.strings.statusDelivered,
+        AppColors.authGreen500,
+        AppColors.figmaBg,
+      ),
       'on_the_way' => (
-          isAr ? 'في الطريق للتوصيل' : 'Out for Delivery',
-          AppColors.authGreen300,
-          AppColors.figmaBg,
-        ),
+        isAr ? 'في الطريق للتوصيل' : 'Out for Delivery',
+        AppColors.authGreen300,
+        AppColors.figmaBg,
+      ),
       'preparing' => (
-          isAr ? 'جارٍ التجهيز' : 'Processing',
-          AppColors.authGreen300,
-          AppColors.figmaBg,
-        ),
+        isAr ? 'جارٍ التجهيز' : 'Processing',
+        AppColors.authGreen300,
+        AppColors.figmaBg,
+      ),
       _ => (
-          isAr ? 'قيد التوصيل' : 'In transit',
-          AppColors.authGreen100,
-          AppColors.authGreen500,
-        ),
+        isAr ? 'قيد التوصيل' : 'In transit',
+        AppColors.authGreen100,
+        AppColors.authGreen500,
+      ),
     };
 
     return GestureDetector(
@@ -166,7 +162,9 @@ class _FigmaOrderCard extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                     style: AppTypography.bodySemiBold.copyWith(
                       fontSize: 14,
-                      color: isDark ? colors.inkPrimary : AppColors.inkPureBlack,
+                      color: isDark
+                          ? colors.inkPrimary
+                          : AppColors.inkPureBlack,
                     ),
                   ),
                 ),

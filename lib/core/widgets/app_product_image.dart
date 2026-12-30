@@ -98,11 +98,7 @@ class AppProductImage extends StatelessWidget {
       fit: fit,
       alignment: alignment,
       errorBuilder: (_, _, _) => Center(
-        child: Icon(
-          fallbackIcon,
-          size: fallbackIconSize,
-          color: accent,
-        ),
+        child: Icon(fallbackIcon, size: fallbackIconSize, color: accent),
       ),
     );
   }

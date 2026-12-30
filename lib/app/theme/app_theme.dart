@@ -57,11 +57,11 @@ abstract final class AppTheme {
         thickness: 1,
       ),
       textTheme: ThemeData.light().textTheme.apply(
-            fontFamily: AppTypography.fontPrimary,
-            fontFamilyFallback: AppTypography.fontFallbacks,
-            bodyColor: AppColors.inkPrimary,
-            displayColor: AppColors.inkPrimary,
-          ),
+        fontFamily: AppTypography.fontPrimary,
+        fontFamilyFallback: AppTypography.fontFallbacks,
+        bodyColor: AppColors.inkPrimary,
+        displayColor: AppColors.inkPrimary,
+      ),
       appBarTheme: AppBarTheme(
         backgroundColor: AppColors.primary,
         foregroundColor: AppColors.onPrimary,
@@ -158,11 +158,11 @@ abstract final class AppTheme {
       ),
       iconTheme: const IconThemeData(color: AppColors.darkInkPrimary),
       textTheme: ThemeData.dark().textTheme.apply(
-            fontFamily: AppTypography.fontPrimary,
-            fontFamilyFallback: AppTypography.fontFallbacks,
-            bodyColor: AppColors.darkInkPrimary,
-            displayColor: AppColors.darkInkPrimary,
-          ),
+        fontFamily: AppTypography.fontPrimary,
+        fontFamilyFallback: AppTypography.fontFallbacks,
+        bodyColor: AppColors.darkInkPrimary,
+        displayColor: AppColors.darkInkPrimary,
+      ),
       appBarTheme: AppBarTheme(
         backgroundColor: AppColors.darkNavBg,
         foregroundColor: AppColors.onPrimary,

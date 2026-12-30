@@ -110,9 +110,9 @@ class _AddCardScreenState extends State<AddCardScreen> {
                           begin: Alignment.topLeft,
                           end: Alignment.bottomRight,
                           colors: [
-                            Color(0xFF3E5C6E),
-                            Color(0xFF1A3A4E),
-                            Color(0xFF28485C),
+                            AppColors.visaCardGradientStart,
+                            AppColors.visaCardGradientMid,
+                            AppColors.visaCardGradientEnd,
                           ],
                         ),
                       ),
@@ -346,7 +346,7 @@ class _CardInputField extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 14),
           decoration: BoxDecoration(
             color: hasError
-                ? const Color(0xFFFCE8E8)
+                ? AppColors.dangerInputBg
                 : (isDark ? colors.surface : AppColors.figmaCardBg),
             borderRadius: BorderRadius.circular(12),
             border: hasError

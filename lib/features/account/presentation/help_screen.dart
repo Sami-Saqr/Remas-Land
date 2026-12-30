@@ -25,7 +25,9 @@ class HelpScreen extends StatelessWidget {
         children: [
           Text(
             strings.faqHeading,
-            style: AppTypography.sectionTitle.copyWith(color: colors.inkPrimary),
+            style: AppTypography.sectionTitle.copyWith(
+              color: colors.inkPrimary,
+            ),
           ),
           const SizedBox(height: AppSpacing.md),
           ...faqs.map(

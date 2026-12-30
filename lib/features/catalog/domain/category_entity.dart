@@ -38,13 +38,15 @@ abstract class CategoryEntity with _$CategoryEntity {
       isArabic && bannerTitleAr.isNotEmpty ? bannerTitleAr : bannerTitle;
 
   String localizedBannerSubtitle(bool isArabic) =>
-      isArabic && bannerSubtitleAr.isNotEmpty ? bannerSubtitleAr : bannerSubtitle;
+      isArabic && bannerSubtitleAr.isNotEmpty
+      ? bannerSubtitleAr
+      : bannerSubtitle;
 
   String localizedBannerBadge(bool isArabic) =>
       isArabic && bannerBadgeAr.isNotEmpty ? bannerBadgeAr : bannerBadge;
 
   String localizedBannerDiscountText(bool isArabic) =>
       isArabic && bannerDiscountTextAr.isNotEmpty
-          ? bannerDiscountTextAr
-          : bannerDiscountText;
+      ? bannerDiscountTextAr
+      : bannerDiscountText;
 }

@@ -45,14 +45,11 @@ class CartRepositoryImpl implements CartRepository {
         }
       }
 
-      final cartSub = cartDao.watchCartItems().listen(
-        (items) {
-          latestItems = items;
-          hasReceived = true;
-          unawaited(emitSummary());
-        },
-        onError: controller.addError,
-      );
+      final cartSub = cartDao.watchCartItems().listen((items) {
+        latestItems = items;
+        hasReceived = true;
+        unawaited(emitSummary());
+      }, onError: controller.addError);
 
       final promoSub = _promoTrigger.stream.listen((_) {
         unawaited(emitSummary());
@@ -75,7 +72,9 @@ class CartRepositoryImpl implements CartRepository {
     });
   }
 
-  Future<CartSummaryEntity> _buildSummary(List<CartItemWithProduct> rows) async {
+  Future<CartSummaryEntity> _buildSummary(
+    List<CartItemWithProduct> rows,
+  ) async {
     final items = rows.map(CartMapper.cartItemToEntity).toList();
     if (items.isEmpty) {
       return const CartSummaryEntity(
@@ -93,8 +92,10 @@ class CartRepositoryImpl implements CartRepository {
 
     final totalUnits = items.fold<int>(0, (sum, i) => sum + i.quantity);
     final subtotal = items.fold<int>(0, (sum, i) => sum + i.lineTotalPiasters);
-    final itemSavings =
-        items.fold<int>(0, (sum, i) => sum + i.lineSavingsPiasters);
+    final itemSavings = items.fold<int>(
+      0,
+      (sum, i) => sum + i.lineSavingsPiasters,
+    );
 
     PromoCodeEntity? appliedPromo;
     var promoDiscount = 0;
@@ -116,12 +117,15 @@ class CartRepositoryImpl implements CartRepository {
 
     // Display-only fees & promos from local/Supabase cache; authoritative totals
     // and promo validation must be computed on the server at checkout.
-    final deliveryFee =
-        await AppSettingsReader.getDisplayDeliveryFeePiasters(catalogDao);
+    final deliveryFee = await AppSettingsReader.getDisplayDeliveryFeePiasters(
+      catalogDao,
+    );
     final packagingFee =
         await AppSettingsReader.getDisplayColdPackagingFeePiasters(catalogDao);
-    final total =
-        (subtotal + deliveryFee + packagingFee - promoDiscount).clamp(0, 1 << 30);
+    final total = (subtotal + deliveryFee + packagingFee - promoDiscount).clamp(
+      0,
+      1 << 30,
+    );
 
     return CartSummaryEntity(
       items: items,
@@ -143,15 +147,15 @@ class CartRepositoryImpl implements CartRepository {
   @override
   Stream<List<ProductEntity>> watchPairingSuggestions() {
     return catalogDao.watchPairingSuggestions().map(
-          (rows) => rows.map(CatalogMapper.productToEntity).toList(),
-        );
+      (rows) => rows.map(CatalogMapper.productToEntity).toList(),
+    );
   }
 
   @override
   Stream<List<PromoCodeEntity>> watchAvailablePromos() {
     return cartDao.watchActivePromoCodes().map(
-          (rows) => rows.map(CartMapper.promoToEntity).toList(),
-        );
+      (rows) => rows.map(CartMapper.promoToEntity).toList(),
+    );
   }
 
   @override

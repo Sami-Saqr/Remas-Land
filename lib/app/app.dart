@@ -1,3 +1,9 @@
+/// Root MaterialApp shell wiring [AppDependencies], [GoRouter], reactive
+/// Light/Dark theme, and Arabic (RTL) / English (LTR) localization.
+///
+/// State source: [AppSettingsCubit].
+library;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';

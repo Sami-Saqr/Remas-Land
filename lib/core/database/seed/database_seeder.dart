@@ -9,10 +9,7 @@ import 'package:remas_land/core/storage/prefs_service.dart';
 
 /// Idempotent first-launch database seeder for Remas Land.
 class DatabaseSeeder {
-  const DatabaseSeeder({
-    required this.db,
-    this.prefs,
-  });
+  const DatabaseSeeder({required this.db, this.prefs});
 
   final AppDatabase db;
   final PrefsService? prefs;
@@ -62,31 +59,30 @@ class DatabaseSeeder {
   /// rows when running in offline mode without Supabase.
   Future<void> ensureOfflineLocalDataActive() async {
     await db.transaction(() async {
-      await (db.update(db.products)
-            ..where((t) => t.id.like('sb_%')))
-          .write(const ProductsCompanion(isActive: Value(false)));
-      await (db.update(db.products)
-            ..where((t) => t.id.like('sb_%').not()))
+      await (db.update(db.products)..where((t) => t.id.like('sb_%'))).write(
+        const ProductsCompanion(isActive: Value(false)),
+      );
+      await (db.update(db.products)..where((t) => t.id.like('sb_%').not()))
           .write(const ProductsCompanion(isActive: Value(true)));
 
-      await (db.update(db.categories)
-            ..where((t) => t.id.like('sb_%')))
-          .write(const CategoriesCompanion(isActive: Value(false)));
-      await (db.update(db.categories)
-            ..where((t) => t.id.like('sb_%').not()))
+      await (db.update(db.categories)..where((t) => t.id.like('sb_%'))).write(
+        const CategoriesCompanion(isActive: Value(false)),
+      );
+      await (db.update(db.categories)..where((t) => t.id.like('sb_%').not()))
           .write(const CategoriesCompanion(isActive: Value(true)));
 
-      await (db.update(db.banners)
-            ..where((t) => t.id.like('sb_%')))
-          .write(const BannersCompanion(isActive: Value(false)));
-      await (db.update(db.banners)
-            ..where((t) => t.id.like('sb_%').not()))
+      await (db.update(db.banners)..where((t) => t.id.like('sb_%'))).write(
+        const BannersCompanion(isActive: Value(false)),
+      );
+      await (db.update(db.banners)..where((t) => t.id.like('sb_%').not()))
           .write(const BannersCompanion(isActive: Value(true)));
     });
   }
 
   Future<void> _seedUserAndAddresses() async {
-    await db.into(db.userProfiles).insertOnConflictUpdate(
+    await db
+        .into(db.userProfiles)
+        .insertOnConflictUpdate(
           const UserProfilesCompanion(
             id: Value('default'),
             fullName: Value('Kareem Tarek'),
@@ -99,7 +95,9 @@ class DatabaseSeeder {
           ),
         );
 
-    await db.into(db.addresses).insertOnConflictUpdate(
+    await db
+        .into(db.addresses)
+        .insertOnConflictUpdate(
           const AddressesCompanion(
             id: Value('addr_zamalek'),
             label: Value('Home'),
@@ -110,7 +108,9 @@ class DatabaseSeeder {
             isDefault: Value(true),
           ),
         );
-    await db.into(db.addresses).insertOnConflictUpdate(
+    await db
+        .into(db.addresses)
+        .insertOnConflictUpdate(
           const AddressesCompanion(
             id: Value('addr_maadi'),
             label: Value('Work'),
@@ -124,7 +124,9 @@ class DatabaseSeeder {
   }
 
   Future<void> _seedWalletAndCards() async {
-    await db.into(db.walletAccounts).insertOnConflictUpdate(
+    await db
+        .into(db.walletAccounts)
+        .insertOnConflictUpdate(
           const WalletAccountsCompanion(
             id: Value('default'),
             balancePiasters: Value(125000), // 1,250.00 EGP
@@ -137,7 +139,9 @@ class DatabaseSeeder {
         );
 
     final now = DateTime.now();
-    await db.into(db.walletTransactions).insertOnConflictUpdate(
+    await db
+        .into(db.walletTransactions)
+        .insertOnConflictUpdate(
           WalletTransactionsCompanion(
             id: const Value('tx_seed_1'),
             title: const Value('Dairy Restock: Baladi Buffalo Milk & Qishta'),
@@ -148,7 +152,9 @@ class DatabaseSeeder {
             createdAt: Value(now.subtract(const Duration(hours: 3))),
           ),
         );
-    await db.into(db.walletTransactions).insertOnConflictUpdate(
+    await db
+        .into(db.walletTransactions)
+        .insertOnConflictUpdate(
           WalletTransactionsCompanion(
             id: const Value('tx_seed_2'),
             title: const Value('Top-up via Fawry Outlet'),
@@ -160,7 +166,9 @@ class DatabaseSeeder {
             createdAt: Value(now.subtract(const Duration(days: 1, hours: 2))),
           ),
         );
-    await db.into(db.walletTransactions).insertOnConflictUpdate(
+    await db
+        .into(db.walletTransactions)
+        .insertOnConflictUpdate(
           WalletTransactionsCompanion(
             id: const Value('tx_seed_3'),
             title: const Value('Zamalek Patisserie: Honey Qashtouta'),
@@ -171,7 +179,9 @@ class DatabaseSeeder {
             createdAt: Value(now.subtract(const Duration(days: 4))),
           ),
         );
-    await db.into(db.walletTransactions).insertOnConflictUpdate(
+    await db
+        .into(db.walletTransactions)
+        .insertOnConflictUpdate(
           WalletTransactionsCompanion(
             id: const Value('tx_seed_4'),
             title: const Value('Monthly Cream Loyalty Bonus'),
@@ -183,7 +193,9 @@ class DatabaseSeeder {
           ),
         );
 
-    await db.into(db.savedCards).insertOnConflictUpdate(
+    await db
+        .into(db.savedCards)
+        .insertOnConflictUpdate(
           const SavedCardsCompanion(
             id: Value('card_visa_4829'),
             brand: Value('Visa'),
@@ -193,7 +205,9 @@ class DatabaseSeeder {
             isDefault: Value(true),
           ),
         );
-    await db.into(db.savedCards).insertOnConflictUpdate(
+    await db
+        .into(db.savedCards)
+        .insertOnConflictUpdate(
           const SavedCardsCompanion(
             id: Value('card_mc_9104'),
             brand: Value('Mastercard'),
@@ -206,7 +220,9 @@ class DatabaseSeeder {
   }
 
   Future<void> _seedPromoCodes() async {
-    await db.into(db.promoCodes).insertOnConflictUpdate(
+    await db
+        .into(db.promoCodes)
+        .insertOnConflictUpdate(
           const PromoCodesCompanion(
             code: Value('FRESH15'),
             title: Value('15% Off Morning Dairy'),
@@ -218,7 +234,9 @@ class DatabaseSeeder {
             minOrderPiasters: Value(15000),
           ),
         );
-    await db.into(db.promoCodes).insertOnConflictUpdate(
+    await db
+        .into(db.promoCodes)
+        .insertOnConflictUpdate(
           const PromoCodesCompanion(
             code: Value('FARM53'),
             title: Value('53 EGP Farmhouse Credit'),
@@ -238,27 +256,33 @@ class DatabaseSeeder {
       'prod_qashtouta_lotus',
       'prod_aged_rumi',
     ]) {
-      await db.into(db.favorites).insertOnConflictUpdate(
-            FavoritesCompanion(productId: Value(favId)),
-          );
+      await db
+          .into(db.favorites)
+          .insertOnConflictUpdate(FavoritesCompanion(productId: Value(favId)));
     }
   }
 
   Future<void> _seedInitialCartAndOrders() async {
     // 3 cart items matching Figma "Cart with Products" (4 total units across 3 SKUs)
-    await db.into(db.cartItems).insertOnConflictUpdate(
+    await db
+        .into(db.cartItems)
+        .insertOnConflictUpdate(
           const CartItemsCompanion(
             productId: Value('prod_buffalo_milk_1500'),
             quantity: Value(2),
           ),
         );
-    await db.into(db.cartItems).insertOnConflictUpdate(
+    await db
+        .into(db.cartItems)
+        .insertOnConflictUpdate(
           const CartItemsCompanion(
             productId: Value('prod_qashtouta_lotus'),
             quantity: Value(1),
           ),
         );
-    await db.into(db.cartItems).insertOnConflictUpdate(
+    await db
+        .into(db.cartItems)
+        .insertOnConflictUpdate(
           const CartItemsCompanion(
             productId: Value('prod_buffalo_butter_500'),
             quantity: Value(1),
@@ -266,7 +290,9 @@ class DatabaseSeeder {
         );
 
     final now = DateTime.now();
-    await db.into(db.orders).insertOnConflictUpdate(
+    await db
+        .into(db.orders)
+        .insertOnConflictUpdate(
           OrdersCompanion(
             id: const Value('ord_4821'),
             orderNumber: const Value('213215412354'),
@@ -274,21 +300,27 @@ class DatabaseSeeder {
             addressSummary: const Value('Zamalek, 26th of July St, Cairo'),
             paymentMethod: const Value('Remas Wallet'),
             subtotalPiasters: const Value(21000),
-            deliveryFeePiasters:
-                const Value(AppConstants.standardDeliveryFeePiasters),
-            packagingFeePiasters:
-                const Value(AppConstants.coldPackagingFeePiasters),
+            deliveryFeePiasters: const Value(
+              AppConstants.standardDeliveryFeePiasters,
+            ),
+            packagingFeePiasters: const Value(
+              AppConstants.coldPackagingFeePiasters,
+            ),
             discountPiasters: const Value(0),
             totalPiasters: const Value(24500),
             createdAt: Value(now.subtract(const Duration(hours: 3))),
           ),
         );
-    await db.into(db.orderItems).insert(
+    await db
+        .into(db.orderItems)
+        .insert(
           OrderItemsCompanion.insert(
             orderId: 'ord_4821',
             productId: 'prod_buffalo_milk_1500',
             productName: 'Remas Land Laban Rayeb Full Cream (1L)',
-            productNameAr: const Value('لبن رايب كامل الدسم ريماس لاند (١ لتر)'),
+            productNameAr: const Value(
+              'لبن رايب كامل الدسم ريماس لاند (١ لتر)',
+            ),
             unitLabel: '1L · Full Cream',
             unitLabelAr: const Value('١ لتر · كامل الدسم'),
             imageAsset: AppAssets.prodBuffaloMilk,
@@ -296,7 +328,9 @@ class DatabaseSeeder {
             quantity: 3,
           ),
         );
-    await db.into(db.orderItems).insert(
+    await db
+        .into(db.orderItems)
+        .insert(
           OrderItemsCompanion.insert(
             orderId: 'ord_4821',
             productId: 'prod_baladi_qishta',
@@ -309,7 +343,9 @@ class DatabaseSeeder {
             quantity: 1,
           ),
         );
-    await db.into(db.orders).insertOnConflictUpdate(
+    await db
+        .into(db.orders)
+        .insertOnConflictUpdate(
           OrdersCompanion(
             id: const Value('ord_4819'),
             orderNumber: const Value('213215412355'),
@@ -317,16 +353,20 @@ class DatabaseSeeder {
             addressSummary: const Value('Zamalek, 26th of July St, Cairo'),
             paymentMethod: const Value('Cash on Delivery'),
             subtotalPiasters: const Value(14500),
-            deliveryFeePiasters:
-                const Value(AppConstants.standardDeliveryFeePiasters),
-            packagingFeePiasters:
-                const Value(AppConstants.coldPackagingFeePiasters),
+            deliveryFeePiasters: const Value(
+              AppConstants.standardDeliveryFeePiasters,
+            ),
+            packagingFeePiasters: const Value(
+              AppConstants.coldPackagingFeePiasters,
+            ),
             discountPiasters: const Value(0),
             totalPiasters: const Value(18000),
             createdAt: Value(now.subtract(const Duration(days: 1))),
           ),
         );
-    await db.into(db.orderItems).insert(
+    await db
+        .into(db.orderItems)
+        .insert(
           OrderItemsCompanion.insert(
             orderId: 'ord_4819',
             productId: 'prod_aged_rumi',

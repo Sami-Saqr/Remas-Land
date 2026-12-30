@@ -7,10 +7,7 @@ part 'orders_dao.g.dart';
 
 /// Order paired with its line items.
 class OrderWithItems {
-  const OrderWithItems({
-    required this.order,
-    required this.items,
-  });
+  const OrderWithItems({required this.order, required this.items});
 
   final Order order;
   final List<OrderItem> items;
@@ -24,16 +21,16 @@ class OrdersDao extends DatabaseAccessor<AppDatabase> with _$OrdersDaoMixin {
   OrdersDao(super.db);
 
   Stream<List<OrderWithItems>> watchOrders() {
-    final ordersStream = (select(orders)
-          ..orderBy([(t) => OrderingTerm.desc(t.createdAt)]))
-        .watch();
+    final ordersStream = (select(
+      orders,
+    )..orderBy([(t) => OrderingTerm.desc(t.createdAt)])).watch();
 
     return ordersStream.asyncMap((orderList) async {
       final result = <OrderWithItems>[];
       for (final order in orderList) {
-        final items = await (select(orderItems)
-              ..where((t) => t.orderId.equals(order.id)))
-            .get();
+        final items = await (select(
+          orderItems,
+        )..where((t) => t.orderId.equals(order.id))).get();
         result.add(OrderWithItems(order: order, items: items));
       }
       return result;
@@ -55,15 +52,16 @@ class OrdersDao extends DatabaseAccessor<AppDatabase> with _$OrdersDaoMixin {
   }) async {
     return transaction(() async {
       if (payWithWallet) {
-        final account = await (select(walletAccounts)
-              ..where((t) => t.id.equals('default')))
-            .getSingle();
+        final account = await (select(
+          walletAccounts,
+        )..where((t) => t.id.equals('default'))).getSingle();
         final total = order.totalPiasters.value;
         if (account.balancePiasters < total) {
           throw StateError('Insufficient wallet balance');
         }
-        await (update(walletAccounts)..where((t) => t.id.equals('default')))
-            .write(
+        await (update(
+          walletAccounts,
+        )..where((t) => t.id.equals('default'))).write(
           WalletAccountsCompanion(
             balancePiasters: Value(account.balancePiasters - total),
           ),
@@ -87,12 +85,12 @@ class OrdersDao extends DatabaseAccessor<AppDatabase> with _$OrdersDaoMixin {
       }
       await delete(cartItems).go();
 
-      final savedOrder = await (select(orders)
-            ..where((t) => t.id.equals(order.id.value)))
-          .getSingle();
-      final savedItems = await (select(orderItems)
-            ..where((t) => t.orderId.equals(order.id.value)))
-          .get();
+      final savedOrder = await (select(
+        orders,
+      )..where((t) => t.id.equals(order.id.value))).getSingle();
+      final savedItems = await (select(
+        orderItems,
+      )..where((t) => t.orderId.equals(order.id.value))).get();
 
       return OrderWithItems(order: savedOrder, items: savedItems);
     });

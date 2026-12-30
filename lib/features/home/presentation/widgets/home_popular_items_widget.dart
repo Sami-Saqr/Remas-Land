@@ -31,8 +31,9 @@ class HomePopularItemsSection extends StatelessWidget {
     final isDark = context.isDarkMode;
     final isArabic = context.isArabic;
 
-    final remotePopular =
-        popularProducts.where((p) => p.id.startsWith('sb_')).toList();
+    final remotePopular = popularProducts
+        .where((p) => p.id.startsWith('sb_'))
+        .toList();
 
     final palette = [
       (
@@ -152,10 +153,10 @@ class HomePopularItemsSection extends StatelessWidget {
         ),
         const SizedBox(height: AppSpacing.sm),
         SizedBox(
-          height: AppSpacing.productThumbSm,
+          height: 34,
           child: ListView.separated(
             scrollDirection: Axis.horizontal,
-            padding: AppSpacing.screenHorizontal,
+            padding: const EdgeInsets.symmetric(horizontal: 20),
             itemCount: items.length,
             separatorBuilder: (_, _) => const SizedBox(width: AppSpacing.md),
             itemBuilder: (context, index) {

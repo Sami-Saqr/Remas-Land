@@ -91,12 +91,15 @@ class _RewardsScreenState extends State<RewardsScreen> {
           const SizedBox(height: AppSpacing.sectionGap),
           Text(
             strings.availableRewardsTitle,
-            style: AppTypography.sectionTitle.copyWith(color: colors.inkPrimary),
+            style: AppTypography.sectionTitle.copyWith(
+              color: colors.inkPrimary,
+            ),
           ),
           const SizedBox(height: AppSpacing.md),
           ...rewards.map((reward) {
             final redeemed = _redeemedIds.contains(reward.id);
-            final icon = _rewardIcons[reward.id] ?? Icons.card_giftcard_outlined;
+            final icon =
+                _rewardIcons[reward.id] ?? Icons.card_giftcard_outlined;
             return Padding(
               padding: const EdgeInsets.only(bottom: AppSpacing.md),
               child: AppCard(

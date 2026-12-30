@@ -104,9 +104,7 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
     final code = _currentCode;
     if (code.length < AppConstants.otpDigitCount) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(context.strings.enterSixDigitCodeError),
-        ),
+        SnackBar(content: Text(context.strings.enterSixDigitCodeError)),
       );
       return;
     }
@@ -133,11 +131,17 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
   void _handleDigitChange(int index, String value) {
     final digits = value.replaceAll(RegExp(r'\D'), '');
     if (digits.length > 1) {
-      for (var i = 0; i < digits.length && index + i < _controllers.length; i++) {
+      for (
+        var i = 0;
+        i < digits.length && index + i < _controllers.length;
+        i++
+      ) {
         _controllers[index + i].text = digits[i];
       }
-      final nextIndex =
-          (index + digits.length).clamp(0, AppConstants.otpDigitCount - 1);
+      final nextIndex = (index + digits.length).clamp(
+        0,
+        AppConstants.otpDigitCount - 1,
+      );
       _focusNodes[nextIndex].requestFocus();
     } else if (digits.isNotEmpty) {
       _controllers[index].text = digits;
@@ -176,7 +180,8 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
     final colors = context.colors;
     final args = widget.args;
     final isPhone = args?.channel == OtpChannel.phone;
-    final target = args?.target ??
+    final target =
+        args?.target ??
         (isPhone
             ? AppStrings.defaultSamplePhone
             : AppStrings.defaultSampleEmail);
@@ -269,19 +274,19 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
                                           text: '${strings.resendCodeAfter} ',
                                           style: AppTypography.authButton
                                               .copyWith(
-                                            fontSize: 17,
-                                            fontWeight: FontWeight.w400,
-                                            color: colors.authInputText,
-                                          ),
+                                                fontSize: 17,
+                                                fontWeight: FontWeight.w400,
+                                                color: colors.authInputText,
+                                              ),
                                           children: [
                                             TextSpan(
                                               text: formattedTimer,
                                               style: AppTypography.authButton
                                                   .copyWith(
-                                                fontSize: 17,
-                                                fontWeight: FontWeight.w400,
-                                                color: colors.authLink,
-                                              ),
+                                                    fontSize: 17,
+                                                    fontWeight: FontWeight.w400,
+                                                    color: colors.authLink,
+                                                  ),
                                             ),
                                           ],
                                         ),

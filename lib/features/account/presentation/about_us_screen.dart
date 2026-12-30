@@ -60,7 +60,9 @@ class AboutUsScreen extends StatelessWidget {
                         color: isDark ? colors.surface : Colors.transparent,
                         borderRadius: BorderRadius.circular(14),
                         border: Border.all(
-                          color: isDark ? colors.border : AppColors.authGreen200,
+                          color: isDark
+                              ? colors.border
+                              : AppColors.authGreen200,
                           width: 0.7,
                         ),
                       ),
@@ -75,8 +77,9 @@ class AboutUsScreen extends StatelessWidget {
                             ),
                             VerticalDivider(
                               width: 1,
-                              color:
-                                  AppColors.authGreen200.withValues(alpha: 0.5),
+                              color: AppColors.authGreen200.withValues(
+                                alpha: 0.5,
+                              ),
                             ),
                             Expanded(
                               child: _StatColumn(
@@ -86,8 +89,9 @@ class AboutUsScreen extends StatelessWidget {
                             ),
                             VerticalDivider(
                               width: 1,
-                              color:
-                                  AppColors.authGreen200.withValues(alpha: 0.5),
+                              color: AppColors.authGreen200.withValues(
+                                alpha: 0.5,
+                              ),
                             ),
                             Expanded(
                               child: _StatColumn(
@@ -120,7 +124,9 @@ class AboutUsScreen extends StatelessWidget {
                         color: isDark ? colors.surface : Colors.transparent,
                         borderRadius: BorderRadius.circular(14),
                         border: Border.all(
-                          color: isDark ? colors.border : AppColors.authGreen200,
+                          color: isDark
+                              ? colors.border
+                              : AppColors.authGreen200,
                           width: 0.7,
                         ),
                       ),
@@ -129,13 +135,15 @@ class AboutUsScreen extends StatelessWidget {
                           _ValueRow(
                             icon: Icons.eco_outlined,
                             title: isAr ? 'طازج يومياً' : 'Fresh every day',
-                            trailingText:
-                                isAr ? 'تعبئة ٥ صباحاً' : 'Bottled at 5 AM',
+                            trailingText: isAr
+                                ? 'تعبئة ٥ صباحاً'
+                                : 'Bottled at 5 AM',
                           ),
                           Divider(
                             height: 1,
-                            color:
-                                AppColors.authGreen200.withValues(alpha: 0.4),
+                            color: AppColors.authGreen200.withValues(
+                              alpha: 0.4,
+                            ),
                           ),
                           _ValueRow(
                             icon: Icons.home_outlined,
@@ -146,8 +154,9 @@ class AboutUsScreen extends StatelessWidget {
                           ),
                           Divider(
                             height: 1,
-                            color:
-                                AppColors.authGreen200.withValues(alpha: 0.4),
+                            color: AppColors.authGreen200.withValues(
+                              alpha: 0.4,
+                            ),
                           ),
                           _ValueRow(
                             icon: Icons.ac_unit_rounded,

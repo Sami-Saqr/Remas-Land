@@ -35,9 +35,9 @@ class FavoritesScreen extends StatelessWidget {
                   if (state.status == CatalogStatus.error &&
                       state.favoriteProducts.isEmpty) {
                     return AppErrorView(
-                      onRetry: () => context
-                          .read<CatalogBloc>()
-                          .add(const CatalogStarted()),
+                      onRetry: () => context.read<CatalogBloc>().add(
+                        const CatalogStarted(),
+                      ),
                     );
                   }
                   if ((state.status == CatalogStatus.initial ||
@@ -61,7 +61,7 @@ class FavoritesScreen extends StatelessWidget {
                                 size: 84,
                                 color: isDark
                                     ? colors.surfaceTint
-                                    : const Color(0xFFC8C8C8),
+                                    : AppColors.emptyFavoriteHeart,
                               ),
                               PositionedDirectional(
                                 end: -2,
@@ -77,7 +77,7 @@ class FavoritesScreen extends StatelessWidget {
                                   child: const Icon(
                                     Icons.add_rounded,
                                     size: 18,
-                                    color: Color(0xFFA0A0A0),
+                                    color: AppColors.emptyFavoritePlus,
                                   ),
                                 ),
                               ),
@@ -140,11 +140,11 @@ class FavoritesScreen extends StatelessWidget {
                     padding: const EdgeInsets.fromLTRB(24, 14, 24, 36),
                     gridDelegate:
                         const SliverGridDelegateWithFixedCrossAxisCount(
-                      crossAxisCount: 2,
-                      crossAxisSpacing: 12,
-                      mainAxisSpacing: 10,
-                      childAspectRatio: 0.72,
-                    ),
+                          crossAxisCount: 2,
+                          crossAxisSpacing: 12,
+                          mainAxisSpacing: 10,
+                          childAspectRatio: 0.72,
+                        ),
                     itemCount: products.length,
                     itemBuilder: (context, index) {
                       final product = products[index];
@@ -156,141 +156,145 @@ class FavoritesScreen extends StatelessWidget {
                       return RepaintBoundary(
                         key: ValueKey(product.id),
                         child: GestureDetector(
-                          onTap: () => context
-                              .push(AppConstants.productPath(product.id)),
-                        child: Container(
-                          padding: const EdgeInsets.all(10),
-                          decoration: BoxDecoration(
-                            color:
-                                isDark ? colors.surface : AppColors.figmaCardBg,
-                            borderRadius: BorderRadius.circular(12),
+                          onTap: () => context.push(
+                            AppConstants.productPath(product.id),
                           ),
-                          child: Column(
-                            children: [
-                              Stack(
-                                children: [
-                                  ClipRRect(
-                                    borderRadius: BorderRadius.circular(10),
-                                    child: SizedBox(
-                                      width: 100,
-                                      height: 100,
-                                      child: AppProductImage(
-                                        imagePath: product.imageAsset,
+                          child: Container(
+                            padding: const EdgeInsets.all(10),
+                            decoration: BoxDecoration(
+                              color: isDark
+                                  ? colors.surface
+                                  : AppColors.figmaCardBg,
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                            child: Column(
+                              children: [
+                                Stack(
+                                  children: [
+                                    ClipRRect(
+                                      borderRadius: BorderRadius.circular(10),
+                                      child: SizedBox(
                                         width: 100,
                                         height: 100,
-                                        fit: BoxFit.cover,
+                                        child: AppProductImage(
+                                          imagePath: product.imageAsset,
+                                          width: 100,
+                                          height: 100,
+                                          fit: BoxFit.cover,
+                                        ),
                                       ),
                                     ),
-                                  ),
-                                  PositionedDirectional(
-                                    top: 4,
-                                    end: 4,
-                                    child: GestureDetector(
-                                      onTap: () => context
-                                          .read<CatalogBloc>()
-                                          .add(
-                                            CatalogFavoriteToggled(product.id),
+                                    PositionedDirectional(
+                                      top: 4,
+                                      end: 4,
+                                      child: GestureDetector(
+                                        onTap: () =>
+                                            context.read<CatalogBloc>().add(
+                                              CatalogFavoriteToggled(
+                                                product.id,
+                                              ),
+                                            ),
+                                        child: Container(
+                                          width: 24,
+                                          height: 24,
+                                          decoration: BoxDecoration(
+                                            color: AppColors.authGreen500
+                                                .withValues(alpha: 0.25),
+                                            shape: BoxShape.circle,
                                           ),
+                                          alignment: Alignment.center,
+                                          child: const Icon(
+                                            Icons.favorite_rounded,
+                                            size: 14,
+                                            color: AppColors.authForgotRed,
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                                const SizedBox(height: 8),
+                                Text(
+                                  name,
+                                  textAlign: TextAlign.center,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: AppTypography.bodySemiBold.copyWith(
+                                    fontSize: 14,
+                                    color: isDark
+                                        ? colors.inkPrimary
+                                        : AppColors.authGreen500,
+                                  ),
+                                ),
+                                const SizedBox(height: 4),
+                                Expanded(
+                                  child: Text(
+                                    desc.isNotEmpty
+                                        ? desc
+                                        : product.localizedUnitLabel(isArabic),
+                                    textAlign: TextAlign.center,
+                                    maxLines: 3,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: AppTypography.micro.copyWith(
+                                      fontSize: 8.5,
+                                      color: isDark
+                                          ? colors.inkMuted
+                                          : AppColors.authGreen500,
+                                      height: 1.3,
+                                    ),
+                                  ),
+                                ),
+                                const SizedBox(height: 6),
+                                Row(
+                                  mainAxisAlignment:
+                                      MainAxisAlignment.spaceBetween,
+                                  children: [
+                                    Text(
+                                      priceText,
+                                      style: AppTypography.micro.copyWith(
+                                        fontSize: 10,
+                                        fontWeight: FontWeight.w500,
+                                        color: isDark
+                                            ? colors.inkPrimary
+                                            : AppColors.figmaPriceInk,
+                                      ),
+                                    ),
+                                    GestureDetector(
+                                      onTap: () {
+                                        context.read<CartBloc>().add(
+                                          CartItemAdded(product.id),
+                                        );
+                                        ScaffoldMessenger.of(
+                                          context,
+                                        ).showSnackBar(
+                                          SnackBar(
+                                            content: Text(
+                                              strings.addedToCartMessage(name),
+                                            ),
+                                            duration: AppConstants
+                                                .snackbarShortDuration,
+                                          ),
+                                        );
+                                      },
                                       child: Container(
-                                        width: 24,
-                                        height: 24,
-                                        decoration: BoxDecoration(
-                                          color: AppColors.authGreen500
-                                              .withValues(alpha: 0.25),
+                                        width: 25,
+                                        height: 25,
+                                        decoration: const BoxDecoration(
+                                          color: AppColors.authGreen500,
                                           shape: BoxShape.circle,
                                         ),
                                         alignment: Alignment.center,
                                         child: const Icon(
-                                          Icons.favorite_rounded,
-                                          size: 14,
-                                          color: AppColors.authForgotRed,
+                                          Icons.add_rounded,
+                                          size: 15,
+                                          color: AppColors.authGreen50,
                                         ),
                                       ),
                                     ),
-                                  ),
-                                ],
-                              ),
-                              const SizedBox(height: 8),
-                              Text(
-                                name,
-                                textAlign: TextAlign.center,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: AppTypography.bodySemiBold.copyWith(
-                                  fontSize: 14,
-                                  color: isDark
-                                      ? colors.inkPrimary
-                                      : AppColors.authGreen500,
+                                  ],
                                 ),
-                              ),
-                              const SizedBox(height: 4),
-                              Expanded(
-                                child: Text(
-                                  desc.isNotEmpty
-                                      ? desc
-                                      : product.localizedUnitLabel(isArabic),
-                                  textAlign: TextAlign.center,
-                                  maxLines: 3,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: AppTypography.micro.copyWith(
-                                    fontSize: 8.5,
-                                    color: isDark
-                                        ? colors.inkMuted
-                                        : AppColors.authGreen500,
-                                    height: 1.3,
-                                  ),
-                                ),
-                              ),
-                              const SizedBox(height: 6),
-                              Row(
-                                mainAxisAlignment:
-                                    MainAxisAlignment.spaceBetween,
-                                children: [
-                                  Text(
-                                    priceText,
-                                    style: AppTypography.micro.copyWith(
-                                      fontSize: 10,
-                                      fontWeight: FontWeight.w500,
-                                      color: isDark
-                                          ? colors.inkPrimary
-                                          : AppColors.figmaPriceInk,
-                                    ),
-                                  ),
-                                  GestureDetector(
-                                    onTap: () {
-                                      context
-                                          .read<CartBloc>()
-                                          .add(CartItemAdded(product.id));
-                                      ScaffoldMessenger.of(context)
-                                          .showSnackBar(
-                                        SnackBar(
-                                          content: Text(
-                                            strings.addedToCartMessage(name),
-                                          ),
-                                          duration: AppConstants
-                                              .snackbarShortDuration,
-                                        ),
-                                      );
-                                    },
-                                    child: Container(
-                                      width: 25,
-                                      height: 25,
-                                      decoration: const BoxDecoration(
-                                        color: AppColors.authGreen500,
-                                        shape: BoxShape.circle,
-                                      ),
-                                      alignment: Alignment.center,
-                                      child: const Icon(
-                                        Icons.add_rounded,
-                                        size: 15,
-                                        color: AppColors.authGreen50,
-                                      ),
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ],
-                          ),
+                              ],
+                            ),
                           ),
                         ),
                       );
