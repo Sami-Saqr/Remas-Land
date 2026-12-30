@@ -1,4 +1,5 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
+import 'package:remas_land/features/cart/domain/order_status.dart';
 
 part 'order_entity.freezed.dart';
 
@@ -45,4 +46,14 @@ abstract class OrderEntity with _$OrderEntity {
     required DateTime createdAt,
     required List<OrderItemEntity> items,
   }) = _OrderEntity;
+}
+
+/// Domain behavior helpers on [OrderEntity] (Tell, Don't Ask).
+extension OrderEntityDomainX on OrderEntity {
+  /// Typed lifecycle status parsed from the stored [status] string.
+  OrderStatus get orderStatus => OrderStatus.fromStorage(status);
+
+  /// Total unit count across all line items in this order.
+  int get totalItemCount =>
+      items.fold<int>(0, (sum, item) => sum + item.quantity);
 }

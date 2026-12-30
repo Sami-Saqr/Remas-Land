@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:remas_land/app/theme/app_theme.dart';
 import 'package:remas_land/core/constants/app_constants.dart';
 import 'package:remas_land/core/constants/app_strings.dart';
+import 'package:remas_land/core/utils/formatters.dart';
 import 'package:remas_land/features/cart/domain/cart_item_entity.dart';
 import 'package:remas_land/features/cart/presentation/available_cards_screen.dart';
 import 'package:remas_land/features/cart/presentation/bloc/cart_bloc.dart';
@@ -61,9 +62,6 @@ class _CartFilledViewWidgetState extends State<CartFilledViewWidget> {
 
     final subtotal = widget.summary.subtotalPiasters;
     final total = (subtotal - _discountPiasters).clamp(0, subtotal);
-
-    String fmt(int piasters) =>
-        (piasters / AppConstants.piastersPerEgp).toStringAsFixed(2);
 
     return ListView(
       padding: const EdgeInsets.fromLTRB(
@@ -182,13 +180,15 @@ class _CartFilledViewWidgetState extends State<CartFilledViewWidget> {
         const SizedBox(height: 18),
         OrderSummaryRowWidget(
           label: strings.subtotalLabel,
-          value: fmt(subtotal),
+          value: AppFormatters.formatPiasters(subtotal),
           suffix: strings.currencyCode,
         ),
         const SizedBox(height: 10),
         OrderSummaryRowWidget(
           label: strings.discountLabel,
-          value: _discountPiasters > 0 ? '-${fmt(_discountPiasters)}' : '0.00',
+          value: _discountPiasters > 0
+              ? '-${AppFormatters.formatPiasters(_discountPiasters)}'
+              : '0.00',
           suffix: strings.currencyCode,
         ),
         const SizedBox(height: 10),
@@ -205,7 +205,7 @@ class _CartFilledViewWidgetState extends State<CartFilledViewWidget> {
         ),
         OrderSummaryRowWidget(
           label: strings.totalLabel,
-          value: fmt(total),
+          value: AppFormatters.formatPiasters(total),
           suffix: strings.currencyCode,
           isHighlighted: true,
         ),

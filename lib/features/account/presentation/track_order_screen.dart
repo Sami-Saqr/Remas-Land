@@ -24,15 +24,6 @@ class TrackOrderScreen extends StatelessWidget {
 
   final OrderEntity order;
 
-  int get _activeStep {
-    return switch (order.status) {
-      'delivered' => 3,
-      'on_the_way' => 2,
-      'preparing' => 1,
-      _ => 2,
-    };
-  }
-
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
@@ -99,8 +90,8 @@ class TrackOrderScreen extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     TrackOrderTimelineCard(
-                      orderStatus: order.status,
-                      activeStep: _activeStep,
+                      orderStatus: order.orderStatus,
+                      activeStep: order.orderStatus.trackingStepIndex,
                       steps: steps,
                     ),
                     const SizedBox(height: 12),

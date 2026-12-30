@@ -1,5 +1,6 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 
+import 'package:remas_land/features/cart/domain/promo_discount_type.dart';
 import 'package:remas_land/features/catalog/domain/product_entity.dart';
 
 part 'cart_item_entity.freezed.dart';
@@ -40,6 +41,22 @@ abstract class PromoCodeEntity with _$PromoCodeEntity {
 
   String localizedDescription(bool isArabic) =>
       isArabic && descriptionAr.isNotEmpty ? descriptionAr : description;
+}
+
+/// Domain calculation helpers on [PromoCodeEntity] (Tell, Don't Ask).
+extension PromoCodeEntityDomainX on PromoCodeEntity {
+  /// Typed discount type parsed from the stored [discountType] string.
+  PromoDiscountType get resolvedDiscountType =>
+      PromoDiscountType.fromStorage(discountType);
+
+  /// Computes the integer piaster discount for [subtotalPiasters] using the
+  /// corresponding [DiscountStrategy].
+  int calculateDiscountPiasters(int subtotalPiasters) {
+    return resolvedDiscountType.strategy.calculateDiscountPiasters(
+      subtotalPiasters: subtotalPiasters,
+      discountValue: discountValue,
+    );
+  }
 }
 
 /// Computed cart totals in integer piasters.

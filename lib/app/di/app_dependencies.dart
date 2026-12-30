@@ -127,11 +127,9 @@ class AppDependencies extends StatelessWidget {
             create: (ctx) => AuthCubit(ctx.read<PrefsService>()),
           ),
           BlocProvider<HomeBloc>(
-            create: (ctx) => HomeBloc(
-              homeRepository: ctx.read<HomeRepository>(),
-              supabaseProductsService: ctx.read<SupabaseProductsService>(),
-              supabaseSyncService: ctx.read<SupabaseSyncService>(),
-            )..add(const HomeStarted()),
+            create: (ctx) =>
+                HomeBloc(homeRepository: ctx.read<HomeRepository>())
+                  ..add(const HomeStarted()),
           ),
           BlocProvider<CatalogBloc>(
             create: (ctx) =>

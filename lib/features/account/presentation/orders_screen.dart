@@ -10,6 +10,7 @@ import 'package:remas_land/core/widgets/widgets.dart';
 import 'package:remas_land/features/account/presentation/order_details_screen.dart';
 import 'package:remas_land/features/account/presentation/track_order_screen.dart';
 import 'package:remas_land/features/cart/domain/order_entity.dart';
+import 'package:remas_land/features/cart/domain/order_status.dart';
 import 'package:remas_land/features/cart/presentation/bloc/orders_bloc.dart';
 
 /// My Orders screen matching Figma node 239:1670.
@@ -77,7 +78,7 @@ class OrdersScreen extends StatelessWidget {
                     separatorBuilder: (_, _) => const SizedBox(height: 10),
                     itemBuilder: (context, index) {
                       final order = orders[index];
-                      return _FigmaOrderCard(
+                      return _OrderSummaryCard(
                         order: order,
                         onTap: () {
                           final screen = index == 0
@@ -100,8 +101,8 @@ class OrdersScreen extends StatelessWidget {
   }
 }
 
-class _FigmaOrderCard extends StatelessWidget {
-  const _FigmaOrderCard({required this.order, required this.onTap});
+class _OrderSummaryCard extends StatelessWidget {
+  const _OrderSummaryCard({required this.order, required this.onTap});
 
   final OrderEntity order;
   final VoidCallback onTap;
@@ -110,29 +111,29 @@ class _FigmaOrderCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.colors;
     final isDark = context.isDarkMode;
-    final isAr = context.isArabic;
+    final isArabic = context.isArabic;
     final totalEgp = (order.totalPiasters / AppConstants.piastersPerEgp)
         .toStringAsFixed(2);
-    final itemCount = order.items.fold<int>(0, (sum, i) => sum + i.quantity);
+    final itemCount = order.totalItemCount;
 
-    final (badgeLabel, badgeBg, badgeFg) = switch (order.status) {
-      'delivered' => (
+    final (badgeLabel, badgeBg, badgeFg) = switch (order.orderStatus) {
+      OrderStatus.delivered => (
         context.strings.statusDelivered,
         AppColors.authGreen500,
         AppColors.figmaBg,
       ),
-      'on_the_way' => (
-        isAr ? 'في الطريق للتوصيل' : 'Out for Delivery',
+      OrderStatus.onTheWay => (
+        isArabic ? 'في الطريق للتوصيل' : 'Out for Delivery',
         AppColors.authGreen300,
         AppColors.figmaBg,
       ),
-      'preparing' => (
-        isAr ? 'جارٍ التجهيز' : 'Processing',
+      OrderStatus.preparing => (
+        isArabic ? 'جارٍ التجهيز' : 'Processing',
         AppColors.authGreen300,
         AppColors.figmaBg,
       ),
-      _ => (
-        isAr ? 'قيد التوصيل' : 'In transit',
+      OrderStatus.cancelled => (
+        isArabic ? 'قيد التوصيل' : 'In transit',
         AppColors.authGreen100,
         AppColors.authGreen500,
       ),
@@ -193,7 +194,7 @@ class _FigmaOrderCard extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text(
-                  '${AppFormatters.formatDateTime(order.createdAt, isArabic: isAr)} • ${context.strings.itemsCountLabel(itemCount)}',
+                  '${AppFormatters.formatDateTime(order.createdAt, isArabic: isArabic)} • ${context.strings.itemsCountLabel(itemCount)}',
                   style: AppTypography.micro.copyWith(
                     fontSize: 10.5,
                     color: isDark ? colors.inkMuted : AppColors.authGreen300,

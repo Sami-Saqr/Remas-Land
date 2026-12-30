@@ -106,12 +106,7 @@ class CartRepositoryImpl implements CartRepository {
           promoRow.isActive &&
           subtotal >= promoRow.minOrderPiasters) {
         appliedPromo = CartMapper.promoToEntity(promoRow);
-        promoDiscount = promoRow.discountType == 'percent'
-            ? (subtotal * promoRow.discountValue) ~/ 100
-            : promoRow.discountValue;
-        if (promoDiscount > subtotal) {
-          promoDiscount = subtotal;
-        }
+        promoDiscount = appliedPromo.calculateDiscountPiasters(subtotal);
       }
     }
 

@@ -7,6 +7,8 @@ import 'package:remas_land/app/theme/app_theme.dart';
 import 'package:remas_land/core/constants/app_constants.dart';
 import 'package:remas_land/core/constants/app_strings.dart';
 import 'package:remas_land/core/widgets/widgets.dart';
+import 'package:remas_land/features/cart/domain/cart_item_entity.dart';
+import 'package:remas_land/features/cart/domain/promo_discount_type.dart';
 import 'package:remas_land/features/cart/presentation/bloc/cart_bloc.dart';
 
 /// Displays available promo codes and vouchers with one-tap apply.
@@ -53,7 +55,8 @@ class PromosScreen extends StatelessWidget {
             separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.md),
             itemBuilder: (context, index) {
               final promo = promos[index];
-              final discountText = promo.discountType == 'percent'
+              final discountText =
+                  promo.resolvedDiscountType == PromoDiscountType.percent
                   ? strings.percentOffBadge(promo.discountValue)
                   : strings.amountOffBadge(
                       (promo.discountValue / AppConstants.piastersPerEgp)

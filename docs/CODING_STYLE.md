@@ -32,7 +32,33 @@
 - Add a 3–5 line file-level doc comment at the top of main entry points and complex screens stating purpose, state source, and where sub-widgets live.
 - Format TODOs as `// TODO(owner): reason — tracking/context`.
 
-## 6. Checklist for Adding a New Feature or Screen
+## 6. Domain Glossary (Arabic ↔ English)
+Use one canonical English identifier in code for every Remas Land business term. Never change serialized DB/JSON/SharedPreferences keys when renaming Dart symbols.
+
+| Arabic Business Term | Official English Name in Code | Forbidden Synonyms |
+| --- | --- | --- |
+| منتج | `ProductEntity` / `product` | `item` (unless inside cart/order line), `goods`, `skuObj` |
+| حجم / عبوة المنتج | `ProductVariantEntity` / `variant` | `option`, `sizeObj`, `variation` |
+| قسم / تصنيف | `CategoryEntity` / `category` | `cat`, `section`, `dept` |
+| علامة تجارية | `BrandEntity` / `brand` | `maker`, `vendor` |
+| السلة | `Cart` / `CartItemEntity` / `CartSummaryEntity` | `basket`, `bag` |
+| طلب | `OrderEntity` / `order` | `purchase`, `invoice`, `booking` |
+| حالة الطلب | `OrderStatus` (`preparing`, `onTheWay`, `delivered`, `cancelled`) | raw status strings in UI/logic |
+| كود خصم / كوبون | `PromoCodeEntity` / `promo` / `PromoDiscountType` | `voucherObj`, `codeData` |
+| قرش / جنيه | `*Piasters` (integer minor units, `100 piasters = 1.00 EGP`) | `double price`, `costFloat` |
+| عنوان التوصيل | `AddressEntity` / `address` | `loc`, `dest` |
+| المحفظة | `WalletAccountEntity` / `WalletTransactionEntity` | `balanceObj`, `ledger` |
+| عميل / سوبر ماركت (جملة) | `UserAccountType` (`customer`, `market`) | `roleStr`, `b2bFlag` |
+| النوع | `UserGender` (`male`, `female`) | raw `'Male'`/`'Female'` strings in UI |
+
+## 7. OOP, SOLID & Pattern Rules
+- **Encapsulation**: Keep fields private (`_field`), models immutable (`@freezed` / `final`), and never use `static` mutable state for business logic.
+- **No Primitive Obsession**: Represent fixed domain states (`OrderStatus`, `PromoDiscountType`, `UserGender`, `UserAccountType`) with enums that own their `storageValue` and `fromStorage(...)` mapping.
+- **Tell, Don't Ask**: Put derived domain behavior on the entity/enum (`order.orderStatus`, `order.totalItemCount`, `promo.calculateDiscountPiasters(subtotal)`).
+- **Dependency Inversion**: BLoCs/Cubits depend only on abstract `*Repository` interfaces — never on concrete `*RepositoryImpl` or remote sync classes unless explicitly orchestrated at the DI root.
+- **Selective Patterns**: Apply Strategy (`DiscountStrategy`, `ProductSearchFilter`) and Repository/Mapper patterns only when removing real branching or separating layers. Never add UseCase boilerplate for single-line repository calls.
+
+## 8. Checklist for Adding a New Feature or Screen
 1. Check `lib/core/widgets/` for existing shared buttons, cards, badges, and state views (`AppLoadingView`, `AppEmptyView`, `AppErrorView`).
 2. Handle all four UI states explicitly: **loading**, **empty**, **error**, and **success**.
 3. Register the route in `AppConstants` and `app_router.dart`; wire DI in `app_dependencies.dart` if needed.

@@ -3,8 +3,6 @@ import 'dart:async';
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import 'package:remas_land/core/supabase/supabase_sync_service.dart';
-import 'package:remas_land/features/catalog/data/supabase_products_service.dart';
 import 'package:remas_land/features/catalog/domain/product_entity.dart';
 import 'package:remas_land/features/home/domain/home_feed_entity.dart';
 import 'package:remas_land/features/home/domain/home_repository.dart';
@@ -14,11 +12,7 @@ part 'home_state.dart';
 
 /// BLoC managing the Home storefront feed (offline SQLite mode).
 class HomeBloc extends Bloc<HomeEvent, HomeState> {
-  HomeBloc({
-    required this._homeRepository,
-    SupabaseSyncService? supabaseSyncService,
-    SupabaseProductsService? supabaseProductsService,
-  }) : super(const HomeState()) {
+  HomeBloc({required this._homeRepository}) : super(const HomeState()) {
     on<HomeStarted>(_onStarted);
     on<HomeRefreshed>(_onRefreshed);
     on<_HomeSupabaseProductsLoaded>(_onSupabaseProductsLoaded);

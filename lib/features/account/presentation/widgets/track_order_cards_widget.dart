@@ -6,6 +6,7 @@ import 'package:remas_land/core/constants/app_constants.dart';
 import 'package:remas_land/core/constants/app_strings.dart';
 import 'package:remas_land/core/widgets/widgets.dart';
 import 'package:remas_land/features/cart/domain/order_entity.dart';
+import 'package:remas_land/features/cart/domain/order_status.dart';
 import 'package:remas_land/features/catalog/domain/product_entity.dart';
 
 /// Bordered container shared across sections on [TrackOrderScreen].
@@ -44,7 +45,7 @@ class TrackOrderTimelineCard extends StatelessWidget {
     super.key,
   });
 
-  final String orderStatus;
+  final OrderStatus orderStatus;
   final int activeStep;
   final List<({String title, String time})> steps;
 
@@ -78,7 +79,7 @@ class TrackOrderTimelineCard extends StatelessWidget {
                   borderRadius: BorderRadius.circular(24),
                 ),
                 child: Text(
-                  orderStatus == 'delivered'
+                  orderStatus == OrderStatus.delivered
                       ? (isAr ? 'تم التوصيل' : 'Delivered')
                       : (isAr ? 'في الطريق للتوصيل' : 'Out for Delivery'),
                   style: AppTypography.micro.copyWith(

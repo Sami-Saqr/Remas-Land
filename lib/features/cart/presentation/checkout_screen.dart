@@ -13,6 +13,7 @@ import 'package:go_router/go_router.dart';
 import 'package:remas_land/app/theme/app_theme.dart';
 import 'package:remas_land/core/constants/app_constants.dart';
 import 'package:remas_land/core/constants/app_strings.dart';
+import 'package:remas_land/core/utils/formatters.dart';
 import 'package:remas_land/core/widgets/widgets.dart';
 import 'package:remas_land/features/account/presentation/bloc/account_bloc.dart';
 import 'package:remas_land/features/cart/presentation/available_cards_screen.dart';
@@ -114,10 +115,6 @@ class CheckoutScreen extends StatelessWidget {
                         subtotal,
                       );
 
-                      String fmt(int piasters) =>
-                          (piasters / AppConstants.piastersPerEgp)
-                              .toStringAsFixed(2);
-
                       return ListView(
                         padding: const EdgeInsets.fromLTRB(24, 14, 24, 36),
                         children: [
@@ -139,14 +136,14 @@ class CheckoutScreen extends StatelessWidget {
                               children: [
                                 OrderSummaryRowWidget(
                                   label: strings.subtotalLabel,
-                                  value: fmt(subtotal),
+                                  value: AppFormatters.formatPiasters(subtotal),
                                   suffix: strings.currencyCode,
                                 ),
                                 const SizedBox(height: 10),
                                 OrderSummaryRowWidget(
                                   label: strings.discountLabel,
                                   value: discountPiasters > 0
-                                      ? '-${fmt(discountPiasters)}'
+                                      ? '-${AppFormatters.formatPiasters(discountPiasters)}'
                                       : '0.00',
                                   suffix: strings.currencyCode,
                                 ),
@@ -168,7 +165,7 @@ class CheckoutScreen extends StatelessWidget {
                                 ),
                                 OrderSummaryRowWidget(
                                   label: strings.totalLabel,
-                                  value: fmt(total),
+                                  value: AppFormatters.formatPiasters(total),
                                   suffix: strings.currencyCode,
                                   isHighlighted: true,
                                 ),

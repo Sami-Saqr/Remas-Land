@@ -7,24 +7,28 @@ import 'package:remas_land/core/database/daos/orders_dao.dart';
 import 'package:remas_land/core/errors/failures.dart';
 import 'package:remas_land/core/storage/prefs_service.dart';
 import 'package:remas_land/features/cart/data/cart_mapper.dart';
+import 'package:remas_land/features/cart/data/order_number_generator.dart';
 import 'package:remas_land/features/cart/domain/cart_repository.dart';
 import 'package:remas_land/features/cart/domain/order_entity.dart';
+import 'package:remas_land/features/cart/domain/order_status.dart';
 
 /// Drift-backed implementation of [OrdersRepository].
 class OrdersRepositoryImpl implements OrdersRepository {
-  const OrdersRepositoryImpl({
+  OrdersRepositoryImpl({
     required this.ordersDao,
     required this.cartDao,
     required this.cartRepository,
     required this.prefs,
     this.catalogDao,
-  });
+    OrderNumberGenerator? orderNumberGenerator,
+  }) : _orderNumberGenerator = orderNumberGenerator ?? OrderNumberGenerator();
 
   final OrdersDao ordersDao;
   final CartDao cartDao;
   final CartRepository cartRepository;
   final PrefsService prefs;
   final CatalogDao? catalogDao;
+  final OrderNumberGenerator _orderNumberGenerator;
 
   @override
   Stream<List<OrderEntity>> watchOrders() {
@@ -52,14 +56,14 @@ class OrdersRepositoryImpl implements OrdersRepository {
 
       final now = DateTime.now();
       final orderId = 'ord_${now.microsecondsSinceEpoch}';
-      final orderNumber = _generateUniqueOrderNumber(now);
+      final orderNumber = _orderNumberGenerator.nextOrderNumber(now);
 
       try {
         final created = await ordersDao.createOrder(
           order: db.OrdersCompanion.insert(
             id: orderId,
             orderNumber: orderNumber,
-            status: 'preparing',
+            status: OrderStatus.preparing.storageValue,
             addressSummary: addressSummary,
             paymentMethod: paymentMethod,
             subtotalPiasters: summary.subtotalPiasters,
@@ -107,17 +111,5 @@ class OrdersRepositoryImpl implements OrdersRepository {
         await cartDao.addOrIncrement(targetProductId, delta: item.quantity);
       }
     });
-  }
-
-  static int _orderSequence = 0;
-
-  static String _generateUniqueOrderNumber(DateTime now) {
-    _orderSequence = (_orderSequence + 1) % 1000;
-    final micros = now.microsecondsSinceEpoch.toString();
-    final timePart = micros.length > 9
-        ? micros.substring(micros.length - 9)
-        : micros.padLeft(9, '0');
-    final seqPart = _orderSequence.toString().padLeft(3, '0');
-    return '$timePart$seqPart';
   }
 }

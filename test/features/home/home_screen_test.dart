@@ -13,8 +13,6 @@ import 'package:remas_land/core/constants/app_strings.dart';
 import 'package:remas_land/core/database/app_database.dart';
 import 'package:remas_land/core/database/seed/database_seeder.dart';
 import 'package:remas_land/core/storage/prefs_service.dart';
-import 'package:remas_land/core/supabase/supabase_sync_service.dart';
-import 'package:remas_land/features/catalog/data/supabase_products_service.dart';
 import 'package:remas_land/features/home/domain/home_feed_entity.dart';
 import 'package:remas_land/features/home/domain/home_repository.dart';
 import 'package:remas_land/features/home/presentation/bloc/home_bloc.dart';
@@ -76,11 +74,9 @@ Widget makeWidget({
     child: homeRepositoryOverride == null
         ? app
         : BlocProvider<HomeBloc>(
-            create: (ctx) => HomeBloc(
-              homeRepository: homeRepositoryOverride,
-              supabaseProductsService: ctx.read<SupabaseProductsService>(),
-              supabaseSyncService: ctx.read<SupabaseSyncService>(),
-            )..add(const HomeStarted()),
+            create: (ctx) =>
+                HomeBloc(homeRepository: homeRepositoryOverride)
+                  ..add(const HomeStarted()),
             child: app,
           ),
   );

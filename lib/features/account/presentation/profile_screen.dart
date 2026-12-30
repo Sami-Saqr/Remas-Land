@@ -20,6 +20,7 @@ import 'package:remas_land/core/constants/app_assets.dart';
 import 'package:remas_land/core/constants/app_constants.dart';
 import 'package:remas_land/core/constants/app_strings.dart';
 import 'package:remas_land/core/widgets/widgets.dart';
+import 'package:remas_land/features/account/domain/user_gender.dart';
 import 'package:remas_land/features/account/presentation/bloc/account_bloc.dart';
 import 'package:remas_land/features/account/presentation/widgets/profile_form_widgets.dart';
 
@@ -38,7 +39,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
   late final TextEditingController _phoneController;
   late final TextEditingController _emailController;
   late final TextEditingController _dobController;
-  String _gender = 'Male';
+  UserGender _gender = UserGender.male;
   bool _dirty = false;
 
   @override
@@ -52,7 +53,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
       text: state.email.isNotEmpty ? state.email : 'example@example.com',
     );
     _dobController = TextEditingController(text: state.dateOfBirth);
-    _gender = state.gender;
+    _gender = UserGender.fromStorage(state.gender);
   }
 
   void _syncFromAccountState(AccountState state) {
@@ -73,8 +74,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
         _dobController.text != state.dateOfBirth) {
       _dobController.text = state.dateOfBirth;
     }
-    if (_gender != state.gender) {
-      setState(() => _gender = state.gender);
+    final incomingGender = UserGender.fromStorage(state.gender);
+    if (_gender != incomingGender) {
+      setState(() => _gender = incomingGender);
     }
   }
 
@@ -224,7 +226,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
         fullName: name,
         phone: _phoneController.text.trim(),
         email: _emailController.text.trim(),
-        gender: _gender,
+        gender: _gender.storageValue,
         dateOfBirth: _dobController.text.trim(),
       ),
     );
@@ -354,17 +356,17 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       ),
                       const SizedBox(height: 8),
                       Row(
-                        children: ['Male', 'Female'].map((g) {
-                          final selected = _gender == g;
-                          final gLabel = isAr
-                              ? (g == 'Male' ? 'ذكر' : 'أنثى')
-                              : g;
+                        children: UserGender.values.map((genderOption) {
+                          final selected = _gender == genderOption;
+                          final genderLabel = genderOption.localizedLabel(
+                            isArabic: isAr,
+                          );
                           return Padding(
                             padding: const EdgeInsetsDirectional.only(end: 10),
                             child: GestureDetector(
                               onTap: () => setState(() {
                                 _dirty = true;
-                                _gender = g;
+                                _gender = genderOption;
                               }),
                               child: Container(
                                 height: 36,
@@ -381,7 +383,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                 ),
                                 alignment: Alignment.center,
                                 child: Text(
-                                  gLabel,
+                                  genderLabel,
                                   style: AppTypography.caption.copyWith(
                                     fontSize: 12,
                                     fontWeight: FontWeight.w500,

@@ -17,6 +17,7 @@ import 'package:remas_land/core/constants/app_strings.dart';
 import 'package:remas_land/core/widgets/widgets.dart';
 import 'package:remas_land/features/cart/presentation/bloc/cart_bloc.dart';
 import 'package:remas_land/features/catalog/domain/product_entity.dart';
+import 'package:remas_land/features/search/domain/product_search_filter.dart';
 import 'package:remas_land/features/search/domain/search_repository.dart';
 import 'package:remas_land/features/search/presentation/bloc/search_bloc.dart';
 import 'package:remas_land/features/search/presentation/widgets/search_filter_sheet.dart';
@@ -78,39 +79,14 @@ class _SearchViewState extends State<_SearchView> {
   }
 
   List<ProductEntity> _applyFilters(
-    List<ProductEntity> raw,
+    List<ProductEntity> products,
     SearchFilterOptions options,
   ) {
-    var list = List<ProductEntity>.from(raw);
-    final activeCategory =
-        options.category ?? (_selectedChip == 'All' ? null : _selectedChip);
-    if (activeCategory != null) {
-      final needle = activeCategory.toLowerCase();
-      list = list.where((p) {
-        return p.name.toLowerCase().contains(needle) ||
-            p.categoryId.toLowerCase().contains(needle) ||
-            p.description.toLowerCase().contains(needle);
-      }).toList();
-    }
-    if (options.minPriceEgp != null) {
-      final minPiasters = (options.minPriceEgp! * AppConstants.piastersPerEgp)
-          .round();
-      list = list.where((p) => p.pricePiasters >= minPiasters).toList();
-    }
-    if (options.maxPriceEgp != null) {
-      final maxPiasters = (options.maxPriceEgp! * AppConstants.piastersPerEgp)
-          .round();
-      list = list.where((p) => p.pricePiasters <= maxPiasters).toList();
-    }
-    switch (options.sortBy) {
-      case SearchSortOption.popular:
-        list.sort((a, b) => (b.rating ?? 0).compareTo(a.rating ?? 0));
-      case SearchSortOption.priceLowToHigh:
-        list.sort((a, b) => a.pricePiasters.compareTo(b.pricePiasters));
-      case SearchSortOption.newest:
-        list = list.reversed.toList();
-    }
-    return list;
+    return ProductSearchFilter.apply(
+      products: products,
+      options: options,
+      fallbackCategoryChip: _selectedChip,
+    );
   }
 
   Future<void> _openFilterSheet(List<ProductEntity> baseResults) async {
