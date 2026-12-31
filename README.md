@@ -16,9 +16,9 @@ Remas Land is a customer- and market/wholesale-facing dairy shopping app impleme
 ## Quick Navigation for Developers
 
 - **Feature & Route Map**: [docs/CODE_MAP.md](docs/CODE_MAP.md) — find any screen, BLoC, repository, model, or route in seconds, plus a *"How do I…?"* cookbook.
-- **Coding Conventions**: [docs/CODING_STYLE.md](docs/CODING_STYLE.md) — naming, file-size limits, theme tokens, localization, and new-feature checklist.
+- **Coding Conventions & Domain Glossary**: [docs/CODING_STYLE.md](docs/CODING_STYLE.md) — naming rules, Arabic ↔ English Domain Glossary, OOP/SOLID & pattern rules, and new-feature checklist.
 - **Design Tokens**: [docs/DESIGN_TOKENS.md](docs/DESIGN_TOKENS.md)
-- **Architecture Notes**: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
+- **Architecture & Screens**: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) · [docs/SCREENS.md](docs/SCREENS.md) · [docs/ASSETS.md](docs/ASSETS.md)
 
 ## Tech Stack
 
@@ -86,8 +86,8 @@ dart run build_runner build --delete-conflicting-outputs
 dart format lib test
 flutter analyze
 
-# Run database & unit tests
-flutter test test/database/ test/features/catalog/product_size_resolver_test.dart
+# Run database & unit tests (22 tests)
+flutter test test/database/ test/features/catalog/product_size_resolver_test.dart test/features/cart/domain_rules_test.dart
 ```
 
 ### Release Builds

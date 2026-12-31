@@ -1,5 +1,7 @@
 # دليل إدارة محتوى متجر ريماس لاند من Supabase
 
+> **حالة التشغيل الحالية:** التطبيق يعمل حالياً بوضع **Offline-First SQLite (Drift)** عند الإقلاع في `lib/main.dart`. جميع خدمات المزامنة (`SupabaseSyncService`, `SupabaseProductsService`, `SupabaseConfig`) جاهزة ومختبرة (`test/database/supabase_sync_and_offline_test.dart`) ويمكن تفعيلها عند ربط السيرفر.
+
 الدليل ده بيشرحلك بالخطوات إزاي تدير المنتجات، الأسعار، البانرات، العروض، الأقسام، وأكواد الخصم من لوحة تحكم Supabase مباشرة من غير أي تعديل في كود التطبيق.
 
 > **ملاحظة مهمة:** كل صور التطبيق مرفوعة في **Storage → Bucket: `images`**. علشان تاخد رابط أي صورة: افتح الصورة في Storage واضغط **Copy URL** وحطه في خانة `image_url`.

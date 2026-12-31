@@ -1,32 +1,23 @@
 # Assets Inventory — Remas Land
 
-All fonts, vector icons, and raster images are bundled locally in `assets/` with zero runtime network dependencies.
+All fonts, vector icons, and optimized WebP raster images are bundled locally in `assets/` for fast offline-first rendering. All asset paths are centralized in [app_assets.dart](../lib/core/constants/app_assets.dart).
 
-## 1. Bundled Fonts (`assets/fonts/`)
-Weights match those used in the Figma design only:
-- **Plus Jakarta Sans** (`PlusJakartaSans`, weights `400`, `500`, `600`, `700`, `800`) — Source: `tokotype/PlusJakartaSans` (SIL Open Font License 1.1).
-  - `PlusJakartaSans-Regular.ttf` (`400`)
-  - `PlusJakartaSans-Medium.ttf` (`500`)
-  - `PlusJakartaSans-SemiBold.ttf` (`600`)
-  - `PlusJakartaSans-Bold.ttf` (`700`)
-  - `PlusJakartaSans-ExtraBold.ttf` (`800`)
-- **Playfair Display** (`PlayfairDisplay`, weight `700`) — Source: `google/fonts` (`ofl/playfairdisplay`, SIL Open Font License 1.1).
-  - `PlayfairDisplay-Bold.ttf` (`700`)
-- **Liberation Mono** (`LiberationMono`, weights `400`, `700`) — Source: `shantigilbert/liberation-fonts-ttf` mirror of Red Hat Liberation Fonts (SIL Open Font License 1.1).
-  - `LiberationMono-Regular.ttf` (`400`)
-  - `LiberationMono-Bold.ttf` (`700`)
+> **Optimization Summary**: Raster images were audited, deduplicated (195 unused/duplicate files removed), resized, and converted to **WebP**, reducing bundled image assets from **113.91 MB → 1.36 MB** and release ARM64 APK size from **138.6 MB → ~24.5 MB (−82.3%)**. Unused fonts (`PlusJakartaSans`, `PlayfairDisplay`, `LiberationMono`) and video assets were removed.
 
-## 2. Vector Icons & Illustrations (`assets/icons/`)
-Extracted from the 7 Figma frames via Figma MCP (`flutter_svg`, no remote URLs):
-- **Bottom Nav Icons**: `82e6e.svg` / `b1eaf.svg` (Home), `a854d.svg` / `87d3e.svg` (Search), `046a1.svg` / `f9229.svg` (Cart), `1fd99.svg` / `b2f66.svg` (Pay), `92d52.svg` / `2488c.svg` (More).
-- **Empty Cart & Card Graphics**: `c3a84.svg` (ambient decor), `f3286.svg` (empty cart cream jar/bag illustration), `48a39.svg` (Privilege Card cream waves texture), `031c2.svg` (contactless NFC icon).
-- **UI Icons**: Plus/minus steppers (`894d7.svg`, `f538d.svg`, `b17ab.svg`, `12237.svg`), search/clear (`333d8.svg`, `0a7a4.svg`), chevrons/arrows (`e5961.svg`, `5b512.svg`, `e5ea4.svg`, `07fab.svg`), header/action icons (`5abd0.svg`, `04c62.svg`, `36548.svg`, etc.).
+## 1. Bundled Fonts (`assets/fonts/` — 11 files)
+- **Cairo** (`AppTypography.fontPrimary`, weights `400`, `500`, `600`, `700`, `800`) — primary bilingual Arabic & Latin UI font:
+  - `Cairo-Regular.ttf` (`400`), `Cairo-Medium.ttf` (`500`), `Cairo-SemiBold.ttf` (`600`), `Cairo-Bold.ttf` (`700`), `Cairo-ExtraBold.ttf` (`800`)
+- **Poppins** (fallback Latin font, weights `400`, `500`, `600`, `700`, `800`):
+  - `Poppins-Regular.ttf` (`400`), `Poppins-Medium.ttf` (`500`), `Poppins-SemiBold.ttf` (`600`), `Poppins-Bold.ttf` (`700`), `Poppins-ExtraBold.ttf` (`800`)
 
-## 3. Product, Category & Profile Images (`assets/images/`)
-Extracted from the 7 Figma frames via Figma MCP:
-- **Home Promo & Spotlight & Offers**: `83389.png`, `0023e.png`, `fc51b.png`, `bf5f9.png`, `83f60.png`, `24df0.png`, `df32b.png`, `77a63.png`, `5f489.png`.
-- **Home Aisles, Deals & Categories**: `8688d.png`, `a9d03.png`, `9b337.png`, `64325.png`, `5b52b.png`, `a7d3d.png`, `61f0b.png`, `e6d90.png`, `15e8a.png`, `a5233.png`, `5a9d9.png`, `d8da3.png`, `9d984.png`, `eb987.png`, `53038.png`, `107cc.png`, `d3079.png`, `7c12c.png`.
-- **Category Products Page**: `84729.png`, `1d7f6.png`, `ede16.png`, `1097a.png`, `5ad1d.png`, `cb256.png`.
-- **Search & Cart Products**: `df508.png`, `efda1.png`, `9881e.png`, `786a9.png`, `9dcb3.png`, `bb826.png`, `c001d.png`, `9e039.png`, `e4e60.png`, `bakery.png`.
-- **User Profile Avatar**: `d4683.png`, `0946e.png`.
-- **Bakery Tile (`1:611`) Fallback**: Figma left the Home `Bakery` aisle image slot empty; per project decision, it reuses the seeded Figma pastry image `assets/images/bakery.png` (renamed from `f852a.png`, `Mini Baladi Feteer`, `AppAssets.catBakery`).
+## 2. Vector Icons & Illustrations (`assets/icons/` — 18 files)
+Rendered via `flutter_svg` with zero runtime network dependencies:
+- Bottom navigation icons, empty-cart illustration, privilege card graphic, contactless NFC icon, explore grid dots, and UI action icons.
+
+## 3. Raster Images (`assets/images/` — 59 WebP/PNG files across 3 folders)
+- **`assets/images/` (42 files)**: Brand logos, cover carousel backgrounds & hero products, offer cards (`healthawiya`, `garas_elfosha`), empty-state illustrations (search, notifications, cart), Cairo map preview, user avatars, and localized category calligraphy labels (`cat_ar_1..7`, `cat_en_1..7`).
+- **`assets/images/categories/` (8 files)**: Category photography tiles used in the 3-column Home category grid (`HomeCategoryIndex` / `CategoryHoverTileWidget`), which crossfade to localized calligraphy labels on hover/press.
+- **`assets/images/Photos/` (9 files)**: High-resolution product photography (optimized WebP) used across Home rails, Catalog, Search, and Product Detail.
+
+## 4. App Launcher Icon (`assets/launcher/` — 1 file)
+- `assets/launcher/icons.png` — configured via `flutter_launcher_icons` in `pubspec.yaml` for both Android and iOS (`remove_alpha_ios: true`).

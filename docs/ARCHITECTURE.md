@@ -3,49 +3,55 @@
 ## Folder Layout
 ```text
 lib/
-├── main.dart                     # App bootstrap, ProviderScope, DB init
+├── main.dart                     # Entrypoint: image cache cap (50 MB), Drift seed, runApp
 ├── app/
-│   ├── app.dart                  # MaterialApp.router + AppTheme
-│   ├── router/                   # GoRouter config + 5-tab StatefulShellRoute
-│   └── theme/                    # Color, typography, spacing, radius, shadow tokens
+│   ├── app.dart                  # Root MaterialApp.router, Light/Dark theme, AR/EN RTL wiring
+│   ├── di/app_dependencies.dart  # MultiRepositoryProvider & MultiBlocProvider composition root
+│   ├── router/app_router.dart    # GoRouter config + 4-tab floating glassy shell + Remo AI button
+│   └── theme/                    # AppColors, AppTheme, AppThemeColors, AppTypography, AppSpacing, AppRadii, AppShadows, AppSettingsCubit
 ├── core/
-│   ├── constants/                # App strings, currency, asset paths, defaults
-│   ├── database/                 # Drift AppDatabase, tables, seeders, DAOs
-│   ├── errors/                   # Failure & exception types + ErrorMapper
-│   ├── storage/                  # SharedPreferences wrapper for flags/prefs
-│   ├── utils/                    # Formatters (EGP, dates), validators
-│   └── widgets/                  # Shared UI kit (buttons, nav bar, cards, steppers)
+│   ├── constants/                # AppAssets, AppConstants (routes/timings/defaults), AppStrings (EN/AR)
+│   ├── database/                 # Drift AppDatabase (schemaVersion = 4), tables/, daos/, seed/
+│   ├── errors/failures.dart      # Sealed Failure hierarchy + guardDatabaseCall
+│   ├── storage/prefs_service.dart# SharedPreferences wrapper for settings, auth, & read flags
+│   ├── supabase/                 # SupabaseConfig, SupabaseSyncService, AppSettingsReader, SupabaseParsing
+│   ├── utils/formatters.dart     # Integer piasters -> EGP currency & bilingual date formatters
+│   └── widgets/                  # Shared UI kit (buttons, cards, badges, bottom nav, AppProductGridCard, state views)
 └── features/
-    ├── home/                     # data / domain / presentation
-    ├── search/                   # data / domain / presentation
-    ├── catalog/                  # data / domain / presentation
-    ├── cart/                     # data / domain / presentation
-    ├── wallet/                   # data / domain / presentation
-    └── account/                  # data / domain / presentation
+    ├── account/                  # data / domain (UserGender) / presentation (bloc, screens, widgets)
+    ├── auth/                     # presentation (AuthCubit, Customer/Market mode, screens, widgets)
+    ├── cart/                     # data (OrderNumberGenerator) / domain (OrderStatus, PromoDiscountType) / presentation (CartBloc, OrdersBloc, screens, widgets)
+    ├── catalog/                  # data (SupabaseProductsService) / domain / presentation (CatalogBloc, ProductDetailBloc, screens, widgets)
+    ├── home/                     # data / domain / presentation (HomeBloc, Consumer & Market screens, widgets)
+    ├── onboarding/               # presentation (OnboardingScreen)
+    ├── search/                   # data / domain (ProductSearchFilter) / presentation (SearchBloc, screens, widgets)
+    └── wallet/                   # data / domain / presentation (WalletBloc)
 ```
 
 ## Layer Rules (Feature-First Clean Architecture)
-- **Domain**: Pure Dart entities (`freezed` / `equatable`), repository interfaces, use cases if needed. Zero Flutter/Drift imports.
-- **Data**: Drift DAOs/data sources, models/mappers, repository implementations.
-- **Presentation**: Riverpod `Notifier` / `AsyncNotifier` providers and UI screens/widgets. Never access Drift directly from UI.
+- **Domain**: Pure Dart immutable entities (`@freezed`), repository interfaces, domain enums (`OrderStatus`, `PromoDiscountType`, `UserGender`), and pure strategies/policies (`DiscountStrategy`, `ProductSearchFilter`). Zero Flutter/Drift imports.
+- **Data**: Drift DAOs, mappers (`CatalogMapper`, `CartMapper`), `OrderNumberGenerator`, optional Supabase sync services, and `*RepositoryImpl` classes.
+- **Presentation**: `flutter_bloc` (`Bloc` & `Cubit`) and UI screens/widgets. Presentation depends only on domain abstractions (never concrete `*RepositoryImpl` or Drift directly).
+- **One-way dependencies**: `presentation -> domain -> data / core`. `core/` must not depend on feature presentation code.
 
-## State Management (`flutter_riverpod`)
-- Reactive streams from Drift (`watchAll`, `watchCartItems`, `watchBalance`) exposed via `StreamProvider` / `AsyncNotifierProvider`.
-- Every screen renders explicit `loading`, `empty`, `error`, and `data` states.
+## State Management (`flutter_bloc`)
+- Global repositories and BLoCs/Cubits are wired once in `lib/app/di/app_dependencies.dart` via `MultiRepositoryProvider` and `MultiBlocProvider`:
+  - Global: `AppSettingsCubit`, `AuthCubit`, `HomeBloc`, `CatalogBloc`, `CartBloc`, `OrdersBloc`, `AccountBloc`, `WalletBloc`.
+  - Screen-scoped: `ProductDetailBloc`, `CategoryProductsBloc`, `SearchBloc` (with 300ms debounce).
+- Every async/list screen renders explicit **loading**, **empty**, **error**, and **success** states via `AppLoadingView`, `AppEmptyView`, and `AppErrorView`.
 
 ## Routing (`go_router`)
-- `StatefulShellRoute.indexedStack` for the 5 persistent bottom tabs:
-  1. `/home` — Home
+- `StatefulShellRoute.indexedStack` hosts the **4 persistent bottom tabs** with a floating glassy bottom nav bar and floating Remo AI button:
+  1. `/home` — Home (Consumer or Market/Wholesale layout, plus nested `/offers`, `/top-rated`, `/categories`, `/category/:slug`)
   2. `/search` — Search
-  3. `/cart` — Cart (switches seamlessly between Empty Cart & Cart with Products)
-  4. `/pay` — Remas Pay & Wallet
-  5. `/more` — More & Account
-- Pushed detail/sub-routes: `/category/:slug` (Category Products Page), plus future sub-screens from `More` & `Cart` checkout.
+  3. `/cart` — Cart (switches reactively between Empty Cart & Filled Cart)
+  4. `/more` — More & Account (plus nested `/orders`)
+- Full-screen root pushed routes (bottom bar hidden): `/splash`, `/onboarding`, `/login`, `/register`, `/forgot-password`, `/verify-otp`, `/reset-password`, `/product/:id`, `/checkout`, `/account/profile`, `/addresses`, `/account/rewards`, `/account/favorites`, `/account/promos`, `/account/settings`, `/account/help`, `/chatbot`, `/notifications`, `/account/contact-us`, `/account/about-us`, `/account/faqs`, `/account/terms`, `/account/privacy`, `/account/change-password`.
 
-## Local Database (`drift`)
-- Single local SQLite database (`remas_land.sqlite`, `schemaVersion = 1`) initialized via `path_provider` + `sqlite3_flutter_libs`, with `PRAGMA foreign_keys = ON` and an explicit `MigrationStrategy(onCreate, onUpgrade)`.
-- **Monetary Representation**: All monetary columns and domain amounts are stored as integer **piasters** (`100 piasters = 1.00 EGP`) and formatted via `core/utils/formatters.dart`.
-- **Tables (`core/database/tables/`)**: `Categories`, `Brands`, `Products`, `Banners`, `CartItems`, `Favorites`, `Addresses`, `Orders`, `OrderItems`, `WalletAccounts`, `WalletTransactions`, `SavedCards`, `PromoCodes`, `UserProfiles`.
+## Local Database (`drift`) & Optional Sync
+- Single local SQLite database (`remas_land.sqlite`, `schemaVersion = 4`) initialized via `path_provider` + `sqlite3_flutter_libs`, with `PRAGMA foreign_keys = ON` and explicit `MigrationStrategy(onCreate, onUpgrade)`.
+- **Monetary Representation**: All monetary columns and domain math use integer **piasters** (`100 piasters = 1.00 EGP`) and format via `AppFormatters`.
+- **Tables (`core/database/tables/`)**: `Categories`, `Brands`, `Products`, `ProductVariants`, `Banners`, `CartItems`, `Favorites`, `Addresses`, `Orders`, `OrderItems`, `WalletAccounts`, `WalletTransactions`, `SavedCards`, `PromoCodes`, `UserProfiles`, `AppSettings`.
 - **DAOs (`core/database/daos/`)**: `CatalogDao`, `CartDao`, `OrdersDao`, `WalletDao`, `AccountDao`.
-- **Idempotent Seeding (`core/database/seed/`)**: `DatabaseSeeder.seedIfNeeded()` runs once on first launch inside a transaction, tracked via `PrefsService` (`seed_version`).
-- `shared_preferences` (`PrefsService`) stores lightweight UI flags (`seed_version`, `wallet_balance_hidden`, `cart_active_promo_code`, `pref_cold_packaging_alert`, `pref_dietary_lactose_free`).
+- **Idempotent Seeding (`core/database/seed/`)**: `DatabaseSeeder.seedIfNeeded()` runs on first launch and version upgrades (`currentSeedVersion = 7`), tracked via `PrefsService`.
+- **Optional Supabase Sync (`core/supabase/`)**: `SupabaseSyncService` and `SupabaseProductsService` support merging remote catalog/banners/promos/settings into the local Drift cache; `main.dart` currently boots in offline-first SQLite mode.

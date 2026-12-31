@@ -1,23 +1,14 @@
 # Project Brief — Remas Land
 
 ## Purpose
-**Remas Land** is an English-only mobile e-commerce & wallet app (Android + iOS) for fresh artisanal Egyptian dairy, farm products, and pastries (milk, cheese, yogurt, butter & cream, Qashtouta desserts, ice cream, and bakery items), powered completely by a local SQLite backend (Drift) with no remote server.
+**Remas Land** (`ريماس لاند`) is a bilingual (**Arabic default / RTL** & **English / LTR**), Light & Dark theme mobile e-commerce app (Android + iOS) for fresh artisanal Egyptian dairy, farm products, desserts, and wholesale market orders. It runs offline-first on a local SQLite database (**Drift**) with optional **Supabase** background catalog sync.
 
-## Core User Flow
-1. **Browse Home (`Home`)**: View delivery address & notifications, swipe promo banners, browse "Explore Qishta & Co." aisles, "The Spotlight" products, "Special Offers", "Shop by Brands", "Shop Deals & More", and "Shop by Category" grid; quick-add items to cart.
-2. **Search & Filter (`Search`)**: Search products by keyword, tap popular search chips (`Fresh Cheese`, `Milk`, `Qashtouta`, etc.), filter results, and add items to cart.
-3. **Browse Category (`Category Products`)**: Drill into any category/brand/deal from Home or Empty Cart, search within category, filter (`All`, `Popular`, `New Arrivals`, `On Sale`), sort (`Recommended`, etc.), toggle favorites, and adjust cart quantities inline.
-4. **Manage Cart (`Cart`)**:
-   - **Empty Cart**: View empty-state illustration, tap "Explore Products" or trending category pills to jump back into discovery.
-   - **Populated Cart**: Adjust item quantities or remove items, add "Goes Great With" pairings, view cold-chain guarantee, apply promo codes, review itemized bill, and proceed to checkout (local order placement).
-5. **Wallet & Loyalty (`Pay`)**: View EGP balance (with hide/show toggle), top up balance or manage saved cards, view "Qishta Privilege" digital card & perks, access quick-pay actions (`Send Cash`, `Scan QR`, `Fawry Pay`, `Auto-Debit`), and inspect transaction history.
-6. **Account & Care (`More`)**: View customer profile & loyalty tier, access `Orders` and `Rewards` bento cards, view `Morning Milking Pass`, manage favorites, invite a friend, promo codes, delivery addresses, concierge chat, settings, help/FAQs, and log out.
-
-## Screen List (7 Figma Frames)
-1. **Remas Land - Food Home Page** (`1:502`)
-2. **Remas Land - Search & Discover** (`1:1591`)
-3. **Qishta & Co. - Category Products Page** (`1:4`)
-4. **Remas Land - Empty Cart** (`1:2082`)
-5. **Remas Land - Cart with Products** (`1:1327`)
-6. **Remas Land - Remas Pay & Wallet** (`1:1052`)
-7. **Remas Land - More & Account** (`1:276`)
+## Core User Flows
+1. **Onboarding & Authentication (`Auth`)**: Splash screen, first-launch onboarding, Login/Register with **Customer** vs. **Market (Wholesale)** account mode selection, Forgot Password, 6-digit OTP verification, and Reset Password.
+2. **Browse Home (`Home`)**:
+   - **Consumer Home**: Branded header, search bar, auto-sliding cover carousel, 3-column category photo grid (crossfading to localized Arabic/English calligraphy labels on hover/press), Popular Items, New Offers, Top Rated rail, and Recommended grid.
+   - **Market Home**: Wholesale-focused layout with bulk product grid and limited-offer categories.
+3. **Catalog & Product Details (`Catalog`)**: Browse Categories, Offers, and Top Rated; open Product Detail to pick variants/sizes, inspect nutrition/storage facts, toggle favorites, and add to cart.
+4. **Search & Filter (`Search`)**: Real-time debounced (300ms) bilingual Arabic/English search with search history, quick category chips, and filter/sort bottom sheet (category, EGP price range, sort by popular/price/newest).
+5. **Cart, Promos & Checkout (`Cart`)**: Reactive Empty/Filled cart, COD vs. Visa selection, quantity steppers, promo codes, saved/new Visa card screens, OTP/failed payment states, and Checkout confirmation creating a persistent local order with a unique 12-digit numeric order number.
+6. **Account, Orders & Support (`More`)**: Edit Profile (with camera/gallery avatar picker), Orders history & 4-stage Track Order timeline, Delivery Addresses CRUD & Cairo map picker, Favorites, Rewards/Wallet, Promos, Notifications (mark-all & tap-to-read detail sheet), Settings (Arabic/English switcher), Help/FAQs, Contact Us, About Us, Legal Documents, and floating **Remo AI** assistant button.
