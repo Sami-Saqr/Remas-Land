@@ -49,7 +49,7 @@ class HomeCategoryIndex extends StatelessWidget {
       photoAsset: AppAssets.catPhotoFreshNatural,
       labelAssetAr: AppAssets.catAr5,
       labelAssetEn: AppAssets.catEn5,
-      categoryId: 'cheese',
+      categoryId: 'fresh-natural',
     ),
     _CategoryTileSpec(
       photoAsset: AppAssets.catPhotoMilkRayeb,
@@ -68,7 +68,7 @@ class HomeCategoryIndex extends StatelessWidget {
       photoAsset: AppAssets.catPhotoSpreads,
       labelAssetAr: AppAssets.catAr4,
       labelAssetEn: AppAssets.catEn4,
-      categoryId: 'bakery',
+      categoryId: 'packaged-vegan',
     ),
     _CategoryTileSpec(
       photoAsset: AppAssets.catPhotoYogurt,
@@ -80,7 +80,7 @@ class HomeCategoryIndex extends StatelessWidget {
       photoAsset: AppAssets.catPhotoPackagedNatural,
       labelAssetAr: AppAssets.catAr2,
       labelAssetEn: AppAssets.catEn2,
-      categoryId: 'fresh-dairy',
+      categoryId: 'packaged-natural',
     ),
     null, // "عرض المزيد" / "View More" tile
     _CategoryTileSpec(
@@ -93,7 +93,7 @@ class HomeCategoryIndex extends StatelessWidget {
       photoAsset: AppAssets.catPhotoSalads,
       labelAssetAr: AppAssets.catAr6,
       labelAssetEn: AppAssets.catEn6,
-      categoryId: 'fresh-farm',
+      categoryId: 'salad',
     ),
   ];
 
@@ -116,13 +116,13 @@ class HomeCategoryIndex extends StatelessWidget {
       photoAsset: AppAssets.catPhotoFreshNatural,
       labelAssetAr: AppAssets.catAr5,
       labelAssetEn: AppAssets.catEn5,
-      categoryId: 'cheese',
+      categoryId: 'fresh-natural',
     ),
     _CategoryTileSpec(
       photoAsset: AppAssets.catPhotoSpreads,
       labelAssetAr: AppAssets.catAr4,
       labelAssetEn: AppAssets.catEn4,
-      categoryId: 'bakery',
+      categoryId: 'cheese',
     ),
     _CategoryTileSpec(
       photoAsset: AppAssets.catPhotoYogurt,
@@ -134,7 +134,7 @@ class HomeCategoryIndex extends StatelessWidget {
       photoAsset: AppAssets.catPhotoSalads,
       labelAssetAr: AppAssets.catAr6,
       labelAssetEn: AppAssets.catEn6,
-      categoryId: 'fresh-farm',
+      categoryId: 'salad',
     ),
     _CategoryTileSpec(
       photoAsset: AppAssets.catPhotoDesserts,
@@ -146,13 +146,13 @@ class HomeCategoryIndex extends StatelessWidget {
       photoAsset: AppAssets.catPhotoPackagedNatural,
       labelAssetAr: AppAssets.catAr2,
       labelAssetEn: AppAssets.catEn2,
-      categoryId: 'fresh-dairy',
+      categoryId: 'packaged-natural',
     ),
     _CategoryTileSpec(
       photoAsset: AppAssets.catPhotoPackagedVegan,
       labelAssetAr: AppAssets.catAr4,
       labelAssetEn: AppAssets.catEn4,
-      categoryId: 'butter-cream',
+      categoryId: 'packaged-vegan',
     ),
   ];
 

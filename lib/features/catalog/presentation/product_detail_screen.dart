@@ -52,7 +52,7 @@ class _ProductDetailView extends StatefulWidget {
 }
 
 class _ProductDetailViewState extends State<_ProductDetailView> {
-  int _selectedSizeIndex = 0;
+  int? _selectedSizeIndex;
   int _quantity = 1;
 
   void _addToCart(BuildContext context, ProductEntity product) {
@@ -141,21 +141,27 @@ class _ProductDetailViewState extends State<_ProductDetailView> {
     final colors = context.colors;
     final isDark = context.isDarkMode;
 
-    final defaultSizes = resolveDefaultProductSizes(
-      product,
-      isArabic: isArabic,
-    );
+    final resolvedSizes = resolveProductSizes(product, isArabic: isArabic);
+    final defaultSizes = resolvedSizes.options;
     final sizeLabels = variants.length > 1
         ? variants.map((v) => v.label).toList()
         : defaultSizes.map((s) => s.label).toList();
-    final safeIdx = _selectedSizeIndex.clamp(0, sizeLabels.length - 1);
+    final initialIdx = variants.length > 1 ? 0 : resolvedSizes.defaultIndex;
+    final safeIdx = (_selectedSizeIndex ?? initialIdx).clamp(
+      0,
+      sizeLabels.length - 1,
+    );
 
     final unitPiasters = variants.length > 1
         ? variants[safeIdx].pricePiasters
         : (product.pricePiasters * defaultSizes[safeIdx].multiplier).round();
+    final totalPiasters = calculateDisplayedProductTotalPiasters(
+      unitPricePiasters: unitPiasters,
+      quantity: _quantity,
+    );
     final currency = context.strings.currencyCode;
     final priceText =
-        '${(unitPiasters / AppConstants.piastersPerEgp).toStringAsFixed(2)} $currency';
+        '${(totalPiasters / AppConstants.piastersPerEgp).toStringAsFixed(2)} $currency';
     final description = product.localizedDescription(isArabic);
     final recommended = allProducts
         .where((p) => p.id != product.id)

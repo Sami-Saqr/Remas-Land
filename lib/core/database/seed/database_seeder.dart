@@ -14,12 +14,27 @@ class DatabaseSeeder {
   final AppDatabase db;
   final PrefsService? prefs;
 
-  /// Seeds initial catalog, cart, wallet, orders, and account data once.
+  /// Seeds initial catalog, cart, wallet, orders, and account data once, and
+  /// automatically refreshes catalog rows whenever [SeedProductsData] or
+  /// [SeedCatalogMeta] content changes (without manually bumping seed version).
   ///
-  /// Safe to invoke multiple times; skips if already seeded.
+  /// Safe to invoke multiple times; skips if version and content signature match.
   Future<void> seedIfNeeded() async {
+    final categories = SeedCatalogMeta.categories();
+    final brands = SeedCatalogMeta.brands();
+    final products = SeedProductsData.products();
+    final banners = SeedCatalogMeta.banners();
+    final currentSignature = _computeCatalogSignature(
+      categories: categories,
+      brands: brands,
+      products: products,
+      banners: banners,
+    );
+
     final prefsVersion = prefs?.getSeedVersion() ?? 0;
-    if (prefsVersion >= AppConstants.currentSeedVersion) {
+    final storedSignature = prefs?.getSeedContentSignature();
+    if (prefsVersion >= AppConstants.currentSeedVersion &&
+        storedSignature == currentSignature) {
       return;
     }
 
@@ -27,16 +42,16 @@ class DatabaseSeeder {
     final isFirstInstall = existingCategories.isEmpty;
 
     await db.transaction(() async {
-      for (final category in SeedCatalogMeta.categories()) {
+      for (final category in categories) {
         await db.into(db.categories).insertOnConflictUpdate(category);
       }
-      for (final brand in SeedCatalogMeta.brands()) {
+      for (final brand in brands) {
         await db.into(db.brands).insertOnConflictUpdate(brand);
       }
-      for (final product in SeedProductsData.products()) {
+      for (final product in products) {
         await db.into(db.products).insertOnConflictUpdate(product);
       }
-      for (final banner in SeedCatalogMeta.banners()) {
+      for (final banner in banners) {
         await db.into(db.banners).insertOnConflictUpdate(banner);
       }
       await _seedPromoCodes();
@@ -53,22 +68,62 @@ class DatabaseSeeder {
     });
 
     await prefs?.setSeedVersion(AppConstants.currentSeedVersion);
+    await prefs?.setSeedContentSignature(currentSignature);
+  }
+
+  /// Deterministic FNV-1a 32-bit hash over all seed catalog companions so any
+  /// edit to product names, prices, descriptions, or images triggers re-seeding.
+  static String _computeCatalogSignature({
+    required List<CategoriesCompanion> categories,
+    required List<BrandsCompanion> brands,
+    required List<ProductsCompanion> products,
+    required List<BannersCompanion> banners,
+  }) {
+    var hash = 0x811c9dc5;
+    void mix(String value) {
+      for (final unit in value.codeUnits) {
+        hash ^= unit;
+        hash = (hash * 0x01000193) & 0xffffffff;
+      }
+    }
+
+    for (final c in categories) {
+      mix(c.toString());
+    }
+    for (final b in brands) {
+      mix(b.toString());
+    }
+    for (final p in products) {
+      mix(p.toString());
+    }
+    for (final banner in banners) {
+      mix(banner.toString());
+    }
+    return hash.toRadixString(16).padLeft(8, '0');
   }
 
   /// Ensures local offline seed rows are active and hides stale remote `sb_*`
-  /// rows when running in offline mode without Supabase.
+  /// rows as well as retired legacy local catalog rows.
   Future<void> ensureOfflineLocalDataActive() async {
+    final activeProductIds = SeedProductsData.products()
+        .map((p) => p.id.value)
+        .toList();
+    final activeCategoryIds = SeedCatalogMeta.categories()
+        .map((c) => c.id.value)
+        .toList();
+
     await db.transaction(() async {
-      await (db.update(db.products)..where((t) => t.id.like('sb_%'))).write(
-        const ProductsCompanion(isActive: Value(false)),
-      );
-      await (db.update(db.products)..where((t) => t.id.like('sb_%').not()))
+      await (db.update(db.products)
+            ..where((t) => t.id.isNotIn(activeProductIds)))
+          .write(const ProductsCompanion(isActive: Value(false)));
+      await (db.update(db.products)..where((t) => t.id.isIn(activeProductIds)))
           .write(const ProductsCompanion(isActive: Value(true)));
 
-      await (db.update(db.categories)..where((t) => t.id.like('sb_%'))).write(
-        const CategoriesCompanion(isActive: Value(false)),
-      );
-      await (db.update(db.categories)..where((t) => t.id.like('sb_%').not()))
+      await (db.update(db.categories)
+            ..where((t) => t.id.isNotIn(activeCategoryIds)))
+          .write(const CategoriesCompanion(isActive: Value(false)));
+      await (db.update(db.categories)
+            ..where((t) => t.id.isIn(activeCategoryIds)))
           .write(const CategoriesCompanion(isActive: Value(true)));
 
       await (db.update(db.banners)..where((t) => t.id.like('sb_%'))).write(

@@ -267,9 +267,9 @@ void main() {
       final products = await db.catalogDao.watchAllProducts().first;
       final banners = await db.catalogDao.watchBanners().first;
 
-      expect(categories.length, 9);
+      expect(categories.length, 8);
       expect(brands.length, 7);
-      expect(products.length, 13);
+      expect(products.length, 72);
       expect(banners.length, 5);
       expect(products.every((p) => !p.id.startsWith('sb_')), isTrue);
     },
@@ -374,8 +374,8 @@ void main() {
     );
     final failedFirst = await failingSync.syncAll();
     expect(failedFirst.totalSynced, 0);
-    expect((await db.catalogDao.watchAllProducts().first).length, 13);
-    expect((await db.catalogDao.watchCategories().first).length, 9);
+    expect((await db.catalogDao.watchAllProducts().first).length, 72);
+    expect((await db.catalogDao.watchCategories().first).length, 8);
 
     // Case 2: sync succeeds once.
     final workingSync = buildSyncService(

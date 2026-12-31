@@ -1,19 +1,17 @@
 # Session Handover
 
 ## Current Milestone
-Supplemental Architecture, OOP, SOLID & Naming Refactor — Complete
+Real 72-Product WebP Catalog Migration — Complete
 
 ## Completed in This Session
-- **Naming & Glossary**: Renamed `_FigmaOrderCard` -> `_OrderSummaryCard`; replaced duplicated `fmt(...)` closures in Cart/Checkout with `AppFormatters.formatPiasters`; expanded abbreviated locals; added Arabic ↔ English **Domain Glossary** and OOP/SOLID/Pattern rules to `docs/CODING_STYLE.md`.
-- **OOP & SOLID**:
-  - Eliminated primitive obsession with `OrderStatus` (`order_status.dart`), `PromoDiscountType` (`promo_discount_type.dart`), and `UserGender` (`user_gender.dart`) while preserving 100% of serialized SQLite/SharedPreferences string contracts.
-  - Added Tell-Don't-Ask extensions (`OrderEntityDomainX`, `PromoCodeEntityDomainX`).
-  - Removed `static int _orderSequence` mutable global state via `OrderNumberGenerator`.
-  - Fixed DIP in `HomeBloc` by removing unused concrete `SupabaseSyncService` and `SupabaseProductsService` constructor parameters.
-- **Selective Patterns**: Applied Strategy pattern (`DiscountStrategy` with `PercentageDiscountStrategy` / `FixedAmountDiscountStrategy`) and extracted pure `ProductSearchFilter` from `SearchScreen`. Documented rejected patterns (UseCases, Payment Gateway Adapter, Checkout Facade, Builder, State classes) with YAGNI rationale.
-- **Tests & Docs**: Added `test/features/cart/domain_rules_test.dart` (7 unit tests); updated `docs/CODE_MAP.md` and `docs/CODING_STYLE.md`.
+- **WebP Conversion (`assets/images/products/`)**: Converted all **72** PNG/JPEG product images across 8 category folders (`cheese`, `desserts`, `fresh natural`, `milk`, `packaged natural`, `packaged vegan`, `salad`, `yogurt`) to resized WebP (max 800px, quality 80), shrinking total size from **30.54 MB → 1.63 MB (−94.7%)** with 0 non-WebP files remaining.
+- **Asset Registration & Catalog Seeding**:
+  - Registered all 8 product subfolders in `pubspec.yaml` and updated `AppAssets`.
+  - Aligned `SeedCatalogMeta.categories()` and `HomeCategoryIndex` to the 8 product folders (`milk`, `cheese`, `yogurt`, `desserts`, `fresh-natural`, `packaged-natural`, `packaged-vegan`, `salad`).
+  - Replaced demo products in `SeedProductsData` with all **72** bilingual (AR/EN) products mapped 1-to-1 to their category WebP images.
+  - Bumped `AppConstants.currentSeedVersion` to `8`, added automatic catalog content-hash detection (`PrefsService.getSeedContentSignature()` + FNV-1a signature in `DatabaseSeeder.seedIfNeeded()`) so any edit in `SeedProductsData` / `SeedCatalogMeta` auto-updates SQLite on next launch without manually bumping `currentSeedVersion`, and updated `ensureOfflineLocalDataActive()` to hide retired legacy rows.
+- **Docs**: Updated `docs/ASSETS.md` and `handover.md`.
 
 ## Verification
-- `flutter analyze`: **0 issues**
-- `flutter test test/database/ test/features/catalog/product_size_resolver_test.dart test/features/cart/domain_rules_test.dart`: **22/22 passing**
-- Release APK (`android-arm64`): built cleanly (24.5 MB)
+- Every single `imageRelPath` in `SeedProductsData` verified on disk (72/72).
+- `dart format lib test`, `flutter analyze` (0 issues), `flutter test` (22/22 DB + unit tests), and release APK build verified.

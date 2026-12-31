@@ -8,6 +8,7 @@ class PrefsService {
   final SharedPreferences _prefs;
 
   static const String _keySeedVersion = 'seed_version';
+  static const String _keySeedContentSignature = 'seed_content_signature';
   static const String _keyBalanceHidden = 'wallet_balance_hidden';
   static const String _keyActivePromoCode = 'cart_active_promo_code';
   static const String _keyColdPackagingAlert = 'pref_cold_packaging_alert';
@@ -30,6 +31,17 @@ class PrefsService {
       await _prefs.setInt(_keySeedVersion, version);
     } on Exception catch (error) {
       throw StorageFailure('Unable to save seed version: $error');
+    }
+  }
+
+  String? getSeedContentSignature() =>
+      _prefs.getString(_keySeedContentSignature);
+
+  Future<void> setSeedContentSignature(String signature) async {
+    try {
+      await _prefs.setString(_keySeedContentSignature, signature);
+    } on Exception catch (error) {
+      throw StorageFailure('Unable to save seed content signature: $error');
     }
   }
 

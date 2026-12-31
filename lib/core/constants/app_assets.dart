@@ -110,25 +110,42 @@ abstract final class AppAssets {
   static const String catMilk = catPhotoMilkRayeb;
   static const String catCheese = catPhotoFreshNatural;
   static const String catYogurt = catPhotoYogurt;
-  static const String catButterCream = catPhotoPackagedVegan;
   static const String catDesserts = catPhotoDesserts;
+  static const String catFreshNatural = catPhotoFreshNatural;
+  static const String catPackagedNatural = catPhotoPackagedNatural;
+  static const String catPackagedVegan = catPhotoPackagedVegan;
+  static const String catSalad = catPhotoSalads;
+  static const String catButterCream = catPhotoPackagedVegan;
   static const String catFreshDairy = catPhotoPackagedNatural;
   static const String catIceCream = catPhotoDesserts;
   static const String catBakery = catPhotoSpreads;
   static const String catFreshFarm = catPhotoSalads;
 
-  // Products (all Remas Land cheese & dairy)
-  static const String prodBuffaloMilk = '$_images/fc51b.webp';
-  static const String prodBuffaloMilkGlass = '$_images/top_milk_bottles.webp';
-  static const String prodQashtoutaLotus = remasSheklata;
-  static const String prodRumiCheese = remasCheddar;
-  static const String prodBaladiQishta = remasQishta;
-  static const String prodLabanRayeb = '$_images/fc51b.webp';
-  static const String prodBuffaloButter = remasMorta;
-  static const String prodCheeseFeastBox = remasSpreads;
-  static const String prodDomtyFeta = remasQuraish;
-  static const String prodGreekYogurt = '$_images/pop_yogurt.webp';
-  static const String prodSaltedButter = remasCreamy;
-  static const String prodCloverHoney = remasSauces;
-  static const String prodMiniFeteer = remasNaturalSpreads;
+  // Products base path
+  static const String productsBase = '$_images/products';
+
+  // Featured product aliases (backed by assets/images/products/)
+  static const String prodBuffaloMilk = '$productsBase/milk/rayeb.webp';
+  static const String prodBuffaloMilkGlass =
+      '$productsBase/milk/fresh milk.webp';
+  static const String prodQashtoutaLotus =
+      '$productsBase/desserts/shakalatah.webp';
+  static const String prodRumiCheese =
+      '$productsBase/packaged vegan/olive cheddar.webp';
+  static const String prodBaladiQishta =
+      '$productsBase/packaged vegan/cream with honey.webp';
+  static const String prodLabanRayeb = '$productsBase/milk/rayeb.webp';
+  static const String prodBuffaloButter =
+      '$productsBase/packaged vegan/morta.webp';
+  static const String prodCheeseFeastBox =
+      '$productsBase/packaged natural/natural spread.webp';
+  static const String prodDomtyFeta = '$productsBase/cheese/Feta Cheese.webp';
+  static const String prodGreekYogurt =
+      '$productsBase/yogurt/Greek Yogurt.webp';
+  static const String prodSaltedButter =
+      '$productsBase/packaged vegan/plain cream.webp';
+  static const String prodCloverHoney =
+      '$productsBase/salad/Feta Cheese with Olive Oil.webp';
+  static const String prodMiniFeteer =
+      '$productsBase/fresh natural/natural cream cheese.webp';
 }

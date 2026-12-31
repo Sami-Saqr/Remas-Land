@@ -14,10 +14,12 @@ All fonts, vector icons, and optimized WebP raster images are bundled locally in
 Rendered via `flutter_svg` with zero runtime network dependencies:
 - Bottom navigation icons, empty-cart illustration, privilege card graphic, contactless NFC icon, explore grid dots, and UI action icons.
 
-## 3. Raster Images (`assets/images/` — 59 WebP/PNG files across 3 folders)
+## 3. Raster Images (`assets/images/`)
 - **`assets/images/` (42 files)**: Brand logos, cover carousel backgrounds & hero products, offer cards (`healthawiya`, `garas_elfosha`), empty-state illustrations (search, notifications, cart), Cairo map preview, user avatars, and localized category calligraphy labels (`cat_ar_1..7`, `cat_en_1..7`).
 - **`assets/images/categories/` (8 files)**: Category photography tiles used in the 3-column Home category grid (`HomeCategoryIndex` / `CategoryHoverTileWidget`), which crossfade to localized calligraphy labels on hover/press.
-- **`assets/images/Photos/` (9 files)**: High-resolution product photography (optimized WebP) used across Home rails, Catalog, Search, and Product Detail.
+- **`assets/images/products/` (72 WebP files, 1.63 MB — converted from 30.54 MB PNG/JPEG, −94.7%)**: Full product catalog organized into 8 category folders matching the 8 app categories:
+  - `cheese/` (8), `desserts/` (14), `fresh natural/` (6), `milk/` (14), `packaged natural/` (8), `packaged vegan/` (7), `salad/` (9), `yogurt/` (6).
+- **`assets/images/Photos/` (9 files)**: Legacy promotional banner photography.
 
 ## 4. App Launcher Icon (`assets/launcher/` — 1 file)
 - `assets/launcher/icons.png` — configured via `flutter_launcher_icons` in `pubspec.yaml` for both Android and iOS (`remove_alpha_ios: true`).
