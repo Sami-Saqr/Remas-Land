@@ -267,18 +267,13 @@ class _SearchViewState extends State<_SearchView> {
                                         context.read<CartBloc>().add(
                                           CartItemAdded(product.id),
                                         );
-                                        ScaffoldMessenger.of(
+                                        AppTopToast.show(
                                           context,
-                                        ).showSnackBar(
-                                          SnackBar(
-                                            content: Text(
-                                              strings.addedToCartMessage(
-                                                product.localizedName(isArabic),
-                                              ),
-                                            ),
-                                            duration: AppConstants
-                                                .snackbarShortDuration,
+                                          message: strings.addedToCartMessage(
+                                            product.localizedName(isArabic),
                                           ),
+                                          icon: Icons
+                                              .shopping_cart_checkout_rounded,
                                         );
                                       },
                                     ),

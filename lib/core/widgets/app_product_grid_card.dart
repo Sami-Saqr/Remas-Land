@@ -4,6 +4,7 @@ import 'package:remas_land/app/theme/app_theme.dart';
 import 'package:remas_land/core/constants/app_constants.dart';
 import 'package:remas_land/core/constants/app_strings.dart';
 import 'package:remas_land/core/widgets/app_product_image.dart';
+import 'package:remas_land/core/widgets/fly_to_cart_animator.dart';
 import 'package:remas_land/features/catalog/domain/product_entity.dart';
 
 /// Compact 2-column product card shared by Search and Categories grids.
@@ -27,6 +28,7 @@ class AppProductGridCard extends StatelessWidget {
     final priceText =
         '${(product.pricePiasters / AppConstants.piastersPerEgp).toStringAsFixed(2)} ${context.strings.currencyCode}';
     final description = product.localizedDescription(isArabic);
+    final imageKey = GlobalKey();
 
     return GestureDetector(
       onTap: onTap,
@@ -39,6 +41,7 @@ class AppProductGridCard extends StatelessWidget {
         child: Column(
           children: [
             ClipRRect(
+              key: imageKey,
               borderRadius: BorderRadius.circular(10),
               child: SizedBox(
                 width: 100,
@@ -91,7 +94,14 @@ class AppProductGridCard extends StatelessWidget {
                   ),
                 ),
                 GestureDetector(
-                  onTap: onAddToCart,
+                  onTap: () {
+                    FlyToCartAnimator.fly(
+                      context,
+                      imageAsset: product.imageAsset,
+                      sourceKey: imageKey,
+                    );
+                    onAddToCart();
+                  },
                   child: Container(
                     width: 25,
                     height: 25,

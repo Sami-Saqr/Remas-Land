@@ -217,16 +217,13 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
                                     context.read<CartBloc>().add(
                                       CartItemAdded(product.id),
                                     );
-                                    ScaffoldMessenger.of(context).showSnackBar(
-                                      SnackBar(
-                                        content: Text(
-                                          strings.addedToCartMessage(
-                                            product.localizedName(isArabic),
-                                          ),
-                                        ),
-                                        duration:
-                                            AppConstants.snackbarShortDuration,
+                                    AppTopToast.show(
+                                      context,
+                                      message: strings.addedToCartMessage(
+                                        product.localizedName(isArabic),
                                       ),
+                                      icon:
+                                          Icons.shopping_cart_checkout_rounded,
                                     );
                                   },
                                 ),

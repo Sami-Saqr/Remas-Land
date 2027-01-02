@@ -86,15 +86,12 @@ class HomeProductRailSection extends StatelessWidget {
                   onTap: () => onProductTap(product),
                   onAddToCart: () {
                     context.read<CartBloc>().add(CartItemAdded(product.id));
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(
-                        content: Text(
-                          strings.addedToCartMessage(
-                            product.localizedName(isArabic),
-                          ),
-                        ),
-                        duration: AppConstants.snackbarShortDuration,
+                    AppTopToast.show(
+                      context,
+                      message: strings.addedToCartMessage(
+                        product.localizedName(isArabic),
                       ),
+                      icon: Icons.shopping_cart_checkout_rounded,
                     );
                   },
                 ),
@@ -130,6 +127,7 @@ class _FigmaRailProductCard extends StatelessWidget {
         '${(product.pricePiasters / AppConstants.piastersPerEgp).toStringAsFixed(2)} ${context.strings.currencyCode}';
     final name = product.localizedName(isArabic);
     final desc = product.localizedDescription(isArabic);
+    final imageKey = GlobalKey();
 
     return GestureDetector(
       onTap: onTap,
@@ -145,6 +143,7 @@ class _FigmaRailProductCard extends StatelessWidget {
             Stack(
               children: [
                 ClipRRect(
+                  key: imageKey,
                   borderRadius: BorderRadius.circular(10),
                   child: SizedBox(
                     width: 100,
@@ -224,7 +223,14 @@ class _FigmaRailProductCard extends StatelessWidget {
                   ),
                 ),
                 GestureDetector(
-                  onTap: onAddToCart,
+                  onTap: () {
+                    FlyToCartAnimator.fly(
+                      context,
+                      imageAsset: product.imageAsset,
+                      sourceKey: imageKey,
+                    );
+                    onAddToCart();
+                  },
                   child: Container(
                     width: 25,
                     height: 25,

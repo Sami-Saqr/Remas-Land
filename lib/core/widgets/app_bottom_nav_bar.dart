@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:remas_land/app/theme/app_theme.dart';
 import 'package:remas_land/core/constants/app_constants.dart';
 import 'package:remas_land/core/constants/app_strings.dart';
+import 'package:remas_land/core/widgets/fly_to_cart_animator.dart';
 
 /// Glassy floating pill bottom navigation bar matching Figma node 117:2272.
 ///
@@ -127,9 +128,13 @@ class AppBottomNavBar extends StatelessWidget {
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             _NavIconWithBadge(
+                              key: tab.isCart
+                                  ? FlyToCartAnimator.cartTargetKey
+                                  : null,
                               icon: isSelected ? tab.activeIcon : tab.icon,
                               color: iconColor,
                               badgeCount: tab.isCart ? cartItemCount : 0,
+                              listenToCartImpact: tab.isCart,
                             ),
                             AnimatedSize(
                               duration: AppConstants.indicatorAnimationDuration,
@@ -181,24 +186,84 @@ class _GlassNavTab {
   final bool isCart;
 }
 
-class _NavIconWithBadge extends StatelessWidget {
+class _NavIconWithBadge extends StatefulWidget {
   const _NavIconWithBadge({
     required this.icon,
     required this.color,
     this.badgeCount = 0,
+    this.listenToCartImpact = false,
+    super.key,
   });
 
   final IconData icon;
   final Color color;
   final int badgeCount;
+  final bool listenToCartImpact;
+
+  @override
+  State<_NavIconWithBadge> createState() => _NavIconWithBadgeState();
+}
+
+class _NavIconWithBadgeState extends State<_NavIconWithBadge>
+    with SingleTickerProviderStateMixin {
+  AnimationController? _bounceController;
+  Animation<double>? _bounceScale;
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.listenToCartImpact) {
+      _bounceController = AnimationController(
+        vsync: this,
+        duration: const Duration(milliseconds: 280),
+      );
+      _bounceScale = TweenSequence<double>([
+        TweenSequenceItem(
+          tween: Tween<double>(
+            begin: 1.0,
+            end: 1.32,
+          ).chain(CurveTween(curve: Curves.easeOut)),
+          weight: 45,
+        ),
+        TweenSequenceItem(
+          tween: Tween<double>(
+            begin: 1.32,
+            end: 0.92,
+          ).chain(CurveTween(curve: Curves.easeInOut)),
+          weight: 30,
+        ),
+        TweenSequenceItem(
+          tween: Tween<double>(
+            begin: 0.92,
+            end: 1.0,
+          ).chain(CurveTween(curve: Curves.easeOut)),
+          weight: 25,
+        ),
+      ]).animate(_bounceController!);
+      FlyToCartAnimator.cartImpactTick.addListener(_onCartImpact);
+    }
+  }
+
+  void _onCartImpact() {
+    _bounceController?.forward(from: 0);
+  }
+
+  @override
+  void dispose() {
+    if (widget.listenToCartImpact) {
+      FlyToCartAnimator.cartImpactTick.removeListener(_onCartImpact);
+      _bounceController?.dispose();
+    }
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
-    return Stack(
+    final content = Stack(
       clipBehavior: Clip.none,
       children: [
-        Icon(icon, size: 22, color: color),
-        if (badgeCount > 0)
+        Icon(widget.icon, size: 22, color: widget.color),
+        if (widget.badgeCount > 0)
           PositionedDirectional(
             end: -7,
             top: -5,
@@ -211,7 +276,7 @@ class _NavIconWithBadge extends StatelessWidget {
               ),
               alignment: Alignment.center,
               child: Text(
-                badgeCount > 99 ? '99+' : '$badgeCount',
+                widget.badgeCount > 99 ? '99+' : '${widget.badgeCount}',
                 style: AppTypography.overline.copyWith(
                   color: AppColors.onPrimary,
                   fontSize: 9,
@@ -222,5 +287,8 @@ class _NavIconWithBadge extends StatelessWidget {
           ),
       ],
     );
+
+    if (_bounceScale == null) return content;
+    return ScaleTransition(scale: _bounceScale!, child: content);
   }
 }

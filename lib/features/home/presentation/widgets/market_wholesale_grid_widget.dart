@@ -122,6 +122,16 @@ class _WholesaleProductCard extends StatelessWidget {
 
     final borderColor = isDark ? colors.border : AppColors.authGreen300;
     final primaryText = isDark ? colors.inkPrimary : AppColors.authGreen500;
+    final imageKey = GlobalKey();
+
+    void addCarton() {
+      FlyToCartAnimator.fly(
+        context,
+        imageAsset: product.imageAsset,
+        sourceKey: imageKey,
+      );
+      context.read<CartBloc>().add(CartItemAdded(product.id));
+    }
 
     return GestureDetector(
       onTap: onTap,
@@ -136,6 +146,7 @@ class _WholesaleProductCard extends StatelessWidget {
             Stack(
               children: [
                 ClipRRect(
+                  key: imageKey,
                   borderRadius: BorderRadius.circular(10),
                   child: SizedBox(
                     width: 100,
@@ -223,11 +234,7 @@ class _WholesaleProductCard extends StatelessWidget {
                   ),
                   Expanded(
                     child: GestureDetector(
-                      onTap: cartQty == 0
-                          ? () => context.read<CartBloc>().add(
-                              CartItemAdded(product.id),
-                            )
-                          : null,
+                      onTap: cartQty == 0 ? addCarton : null,
                       behavior: HitTestBehavior.opaque,
                       child: Text(
                         strings.cartonsCountLabel(cartQty),
@@ -247,8 +254,7 @@ class _WholesaleProductCard extends StatelessWidget {
                   _StepperIconBtn(
                     icon: Icons.add_rounded,
                     color: primaryText,
-                    onTap: () =>
-                        context.read<CartBloc>().add(CartItemAdded(product.id)),
+                    onTap: addCarton,
                   ),
                 ],
               ),
