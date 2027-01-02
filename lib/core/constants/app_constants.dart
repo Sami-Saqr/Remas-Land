@@ -5,6 +5,7 @@ abstract final class AppConstants {
   static const String routeOnboarding = '/onboarding';
   static const String routeLogin = '/login';
   static const String routeRegister = '/register';
+  static const String routeMarketBusinessType = '/register/market-type';
   static const String routeForgotPassword = '/forgot-password';
   static const String routeVerifyOtp = '/verify-otp';
   static const String routeResetPassword = '/reset-password';

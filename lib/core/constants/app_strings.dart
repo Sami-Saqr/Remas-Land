@@ -194,6 +194,7 @@ abstract class AppStrings {
   String get forgetPasswordLink;
   String get continueWithFacebook;
   String get continueWithGoogle;
+  String get continueWithApple;
   String get enterEmailToReset;
   String get enterPhoneToReset;
   String get enterYourEmailHint;

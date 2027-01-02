@@ -109,6 +109,7 @@ class HomePopularItemsSection extends StatelessWidget {
                       TextSpan(
                         text: strings.popularTitle,
                         style: AppTypography.sectionTitle.copyWith(
+                          //AppSpacing.xl
                           fontSize: AppSpacing.xl,
                           fontWeight: FontWeight.w700,
                           color: colors.inkPrimary,
@@ -153,7 +154,7 @@ class HomePopularItemsSection extends StatelessWidget {
         ),
         const SizedBox(height: AppSpacing.sm),
         SizedBox(
-          height: 34,
+          height: 40,
           child: ListView.separated(
             scrollDirection: Axis.horizontal,
             padding: const EdgeInsets.symmetric(horizontal: 20),
@@ -172,9 +173,13 @@ class HomePopularItemsSection extends StatelessWidget {
                 child: Container(
                   height: 42,
                   padding: const EdgeInsetsDirectional.only(
-                    start: AppSpacing.sm,
-                    end: AppSpacing.xl,
+                    //AppSpacing.sm
+                    start: 10,
+                    //AppSpacing.xl
+                    end: 10,
+                    //AppSpacing.tight
                     top: AppSpacing.tight,
+                    //AppSpacing.tight
                     bottom: AppSpacing.tight,
                   ),
                   decoration: BoxDecoration(
@@ -187,14 +192,16 @@ class HomePopularItemsSection extends StatelessWidget {
                     children: [
                       AppProductImage(
                         imagePath: item.imageAsset,
-                        height: 26,
+                        height: 40,
+                        // AppSpacing.xxxl
                         width: AppSpacing.xxxl,
                       ),
-                      const SizedBox(width: AppSpacing.sm),
+                      const SizedBox(width: 5),
+                      // momo , sheklata, yogurt text editing
                       Text(
                         item.label,
                         style: AppTypography.bodySemiBold.copyWith(
-                          fontSize: 17,
+                          fontSize: 15,
                           fontWeight: FontWeight.w700,
                           color: item.textColor,
                           letterSpacing: -0.4,

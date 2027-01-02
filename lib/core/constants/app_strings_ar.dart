@@ -189,9 +189,11 @@ class AppStringsAr extends AppStrings {
   @override
   String get forgetPasswordLink => 'نسيت كلمة المرور؟';
   @override
-  String get continueWithFacebook => 'المتابعة عبر فيسبوك';
+  String get continueWithFacebook => 'المتابعة باستخدام فيسبوك';
   @override
-  String get continueWithGoogle => 'المتابعة عبر جوجل';
+  String get continueWithGoogle => 'المتابعة باستخدام جوجل';
+  @override
+  String get continueWithApple => 'المتابعة باستخدام Apple';
   @override
   String get enterEmailToReset =>
       'أدخل بريدك الإلكتروني لإعادة تعيين كلمة المرور';
@@ -849,11 +851,11 @@ class AppStringsAr extends AppStrings {
   @override
   String get accountTypeCustomerTitle => 'عميل';
   @override
-  String get accountTypeCustomerSubtitle => 'للمنزل والعائلة';
+  String get accountTypeCustomerSubtitle => 'المنزل والعائلة';
   @override
-  String get accountTypeMarketTitle => 'ماركت';
+  String get accountTypeMarketTitle => 'تاجر';
   @override
-  String get accountTypeMarketSubtitle => 'للمحلات والجملة';
+  String get accountTypeMarketSubtitle => 'متاجر وطلبات بالجملة';
   @override
   String get wholesalePriceListTitle => 'قائمة أسعار الجملة';
   @override

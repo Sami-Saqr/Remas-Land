@@ -28,8 +28,10 @@ import 'package:remas_land/features/account/presentation/profile_screen.dart';
 import 'package:remas_land/features/account/presentation/promos_screen.dart';
 import 'package:remas_land/features/account/presentation/rewards_screen.dart';
 import 'package:remas_land/features/account/presentation/settings_screen.dart';
+import 'package:remas_land/features/auth/domain/market_business_type.dart';
 import 'package:remas_land/features/auth/presentation/forgot_password_screen.dart';
 import 'package:remas_land/features/auth/presentation/login_screen.dart';
+import 'package:remas_land/features/auth/presentation/market_business_type_screen.dart';
 import 'package:remas_land/features/auth/presentation/otp_verification_screen.dart';
 import 'package:remas_land/features/auth/presentation/register_screen.dart';
 import 'package:remas_land/features/auth/presentation/reset_password_screen.dart';
@@ -111,6 +113,12 @@ GoRouter createAppRouter() {
               ),
             );
           },
+        ),
+      ),
+      GoRoute(
+        path: AppConstants.routeMarketBusinessType,
+        builder: (context, state) => MarketBusinessTypeScreen(
+          initialSelection: state.extra as MarketBusinessType?,
         ),
       ),
       GoRoute(

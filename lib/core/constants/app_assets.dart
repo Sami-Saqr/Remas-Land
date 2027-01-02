@@ -31,6 +31,7 @@ abstract final class AppAssets {
   static const String onboarding3 = '$_images/onboarding_3.webp';
   static const String authGoogle = '$_icons/google.svg';
   static const String authFacebook = '$_icons/facebook.svg';
+  static const String authApple = '$_icons/apple.svg';
   static const String authUser = '$_icons/auth_user.svg';
   static const String authMail = '$_icons/auth_mail.svg';
   static const String authPhone = '$_icons/auth_phone.svg';

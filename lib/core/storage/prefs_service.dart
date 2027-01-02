@@ -23,6 +23,7 @@ class PrefsService {
   static const String _keyProfileGender = 'pref_profile_gender';
   static const String _keyProfileDob = 'pref_profile_dob';
   static const String _keyAccountType = 'pref_account_type';
+  static const String _keyMarketBusinessType = 'pref_market_business_type';
 
   int getSeedVersion() => _prefs.getInt(_keySeedVersion) ?? 0;
 
@@ -190,6 +191,20 @@ class PrefsService {
       await _prefs.setString(_keyAccountType, type);
     } on Exception catch (error) {
       throw StorageFailure('Unable to save account type: $error');
+    }
+  }
+
+  String? getMarketBusinessType() => _prefs.getString(_keyMarketBusinessType);
+
+  Future<void> setMarketBusinessType(String? businessType) async {
+    try {
+      if (businessType == null || businessType.isEmpty) {
+        await _prefs.remove(_keyMarketBusinessType);
+      } else {
+        await _prefs.setString(_keyMarketBusinessType, businessType);
+      }
+    } on Exception catch (error) {
+      throw StorageFailure('Unable to save market business type: $error');
     }
   }
 }

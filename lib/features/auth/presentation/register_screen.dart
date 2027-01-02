@@ -1,3 +1,10 @@
+/// Register screen matching Figma nodes 450:4135 (EN) and 505:63027 (AR).
+///
+/// Includes Customer / Market selector (tapping Market opens
+/// [MarketBusinessTypeScreen] and returns the selected business type),
+/// 4 registration fields, Next CTA, and Facebook / Google / Apple sign-in.
+library;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -6,12 +13,14 @@ import 'package:remas_land/app/theme/app_theme.dart';
 import 'package:remas_land/core/constants/app_assets.dart';
 import 'package:remas_land/core/constants/app_constants.dart';
 import 'package:remas_land/core/constants/app_strings.dart';
+import 'package:remas_land/features/auth/domain/market_business_type.dart';
 import 'package:remas_land/features/auth/presentation/cubit/auth_cubit.dart';
 import 'package:remas_land/features/auth/presentation/otp_verification_screen.dart';
+import 'package:remas_land/features/auth/presentation/widgets/auth_account_type_selector_widget.dart';
 import 'package:remas_land/features/auth/presentation/widgets/auth_brand_header_widget.dart';
 import 'package:remas_land/features/auth/presentation/widgets/auth_form_widgets.dart';
 
-/// Register screen matching Figma layout with username, email, password, and confirm password.
+/// Register screen with Customer/Market selection, form fields, and social CTAs.
 class RegisterScreen extends StatefulWidget {
   const RegisterScreen({super.key});
 
@@ -35,6 +44,21 @@ class _RegisterScreenState extends State<RegisterScreen> {
     _passwordController.dispose();
     _confirmPasswordController.dispose();
     super.dispose();
+  }
+
+  Future<void> _onAccountTypeSelected(UserAccountType type) async {
+    final authCubit = context.read<AuthCubit>();
+    if (type == UserAccountType.customer) {
+      await authCubit.setAccountType(UserAccountType.customer);
+      return;
+    }
+
+    final chosen = await context.push<MarketBusinessType>(
+      AppConstants.routeMarketBusinessType,
+      extra: authCubit.state.marketBusinessType,
+    );
+    if (!mounted || chosen == null) return;
+    await authCubit.setMarketBusinessType(chosen);
   }
 
   void _signUp() {
@@ -61,9 +85,12 @@ class _RegisterScreenState extends State<RegisterScreen> {
   Widget build(BuildContext context) {
     final strings = context.strings;
     final colors = context.colors;
+    final isDark = context.isDarkMode;
+    final isArabic = context.isArabic;
+    final authState = context.watch<AuthCubit>().state;
 
     return Scaffold(
-      backgroundColor: colors.surface,
+      backgroundColor: isDark ? colors.scaffoldBg : AppColors.figmaBg,
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.symmetric(
@@ -75,7 +102,14 @@ class _RegisterScreenState extends State<RegisterScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                AuthBrandHeader(title: strings.freshnessStartWithYou),
+                AuthBrandHeader(
+                  title: isArabic ? null : strings.freshnessStartWithYou,
+                ),
+                const SizedBox(height: AppSpacing.xxl),
+                AuthAccountTypeSelector(
+                  selectedType: authState.accountType,
+                  onChanged: _onAccountTypeSelected,
+                ),
                 const SizedBox(height: AppSpacing.xxl),
                 AuthTextField(
                   controller: _usernameController,
@@ -130,15 +164,16 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 ),
                 const SizedBox(height: AppSpacing.xxl),
                 AuthPrimaryButton(
-                  label: strings.signUpCtaButton,
+                  label: strings.nextButton,
                   onPressed: _signUp,
                 ),
-                const SizedBox(height: AppSpacing.xxl),
+                const SizedBox(height: AppSpacing.md),
                 const AuthOrDivider(),
                 const SizedBox(height: AppSpacing.xs),
                 AuthSocialSection(
                   onFacebookTap: _socialSignIn,
                   onGoogleTap: _socialSignIn,
+                  onAppleTap: _socialSignIn,
                 ),
                 const SizedBox(height: AppSpacing.md),
                 AuthFooterPrompt(

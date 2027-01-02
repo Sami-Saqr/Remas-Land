@@ -112,20 +112,23 @@ class AuthOrDivider extends StatelessWidget {
   }
 }
 
-/// Facebook & Google bordered social buttons matching Figma Auth layout.
+/// Facebook, Google & optional Apple bordered social buttons matching Figma Auth layout.
 class AuthSocialSection extends StatelessWidget {
   const AuthSocialSection({
     required this.onFacebookTap,
     required this.onGoogleTap,
+    this.onAppleTap,
     super.key,
   });
 
   final VoidCallback onFacebookTap;
   final VoidCallback onGoogleTap;
+  final VoidCallback? onAppleTap;
 
   @override
   Widget build(BuildContext context) {
     final strings = context.strings;
+    final isDark = context.isDarkMode;
 
     return Column(
       mainAxisSize: MainAxisSize.min,
@@ -141,6 +144,20 @@ class AuthSocialSection extends StatelessWidget {
           label: strings.continueWithGoogle,
           onTap: onGoogleTap,
         ),
+        if (onAppleTap != null) ...[
+          const SizedBox(height: AppSpacing.xs),
+          _AuthSocialButton(
+            iconAsset: AppAssets.authApple,
+            label: strings.continueWithApple,
+            iconColorFilter: isDark
+                ? const ColorFilter.mode(
+                    AppColors.darkInkPrimary,
+                    BlendMode.srcIn,
+                  )
+                : null,
+            onTap: onAppleTap!,
+          ),
+        ],
       ],
     );
   }
@@ -151,11 +168,13 @@ class _AuthSocialButton extends StatelessWidget {
     required this.iconAsset,
     required this.label,
     required this.onTap,
+    this.iconColorFilter,
   });
 
   final String iconAsset;
   final String label;
   final VoidCallback onTap;
+  final ColorFilter? iconColorFilter;
 
   @override
   Widget build(BuildContext context) {
@@ -181,6 +200,7 @@ class _AuthSocialButton extends StatelessWidget {
                 iconAsset,
                 width: AppSpacing.authIconSize,
                 height: AppSpacing.authIconSize,
+                colorFilter: iconColorFilter,
               ),
             ),
             Padding(

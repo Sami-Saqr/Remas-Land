@@ -191,6 +191,8 @@ class AppStringsEn extends AppStrings {
   @override
   String get continueWithGoogle => 'Continue with Google';
   @override
+  String get continueWithApple => 'Continue with Apple';
+  @override
   String get enterEmailToReset => 'Enter your email to reset your password';
   @override
   String get enterPhoneToReset =>
